@@ -26,18 +26,81 @@ public static class Fx
         shrink.AddPoint(new Vector2(1, 0.35f));
         var puff = new CpuParticles3D
         {
-            TopLevel = true, OneShot = true, Emitting = false, Amount = (int)(28 * scale), Lifetime = 0.65f,
-            Explosiveness = 0.95f, Mesh = mesh, EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring,
-            EmissionRingAxis = Vector3.Up, EmissionRingRadius = 0.25f * scale, EmissionRingInnerRadius = 0.1f,
-            EmissionRingHeight = 0.02f, Direction = Vector3.Up, Spread = 75f,
-            InitialVelocityMin = 1.5f * scale, InitialVelocityMax = 3.5f * scale, Gravity = new Vector3(0, -5f, 0),
-            DampingMin = 2f, DampingMax = 3f, ScaleAmountMin = 0.8f * scale, ScaleAmountMax = 1.6f * scale,
-            ScaleAmountCurve = shrink, ColorRamp = ramp,
+            TopLevel = true,
+            OneShot = true,
+            Emitting = false,
+            Amount = (int)(28 * scale),
+            Lifetime = 0.65f,
+            Explosiveness = 0.95f,
+            Mesh = mesh,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring,
+            EmissionRingAxis = Vector3.Up,
+            EmissionRingRadius = 0.25f * scale,
+            EmissionRingInnerRadius = 0.1f,
+            EmissionRingHeight = 0.02f,
+            Direction = Vector3.Up,
+            Spread = 75f,
+            InitialVelocityMin = 1.5f * scale,
+            InitialVelocityMax = 3.5f * scale,
+            Gravity = new Vector3(0, -5f, 0),
+            DampingMin = 2f,
+            DampingMax = 3f,
+            ScaleAmountMin = 0.8f * scale,
+            ScaleAmountMax = 1.6f * scale,
+            ScaleAmountCurve = shrink,
+            ColorRamp = ramp,
         };
         parent.AddChild(puff);
         puff.GlobalPosition = position;
         puff.Emitting = true;
         puff.GetTree().CreateTimer(1.2).Timeout += puff.QueueFree;
+    }
+
+    /// <summary>Fine streaks radiating from contact, with a longer tail on heavy blows.</summary>
+    public static void Sparks(Node parent, Vector3 position, bool heavy)
+    {
+        var material = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            VertexColorUseAsAlbedo = true,
+            BlendMode = BaseMaterial3D.BlendModeEnum.Add
+        };
+        var heat = new Gradient();
+        heat.SetColor(0, new Color(1, 1, .89f));
+        heat.AddPoint(.36f, new Color(1, .71f, .18f));
+        heat.SetColor(1, new Color(1, .26f, .07f, 0));
+        var spark = new CpuParticles3D
+        {
+            TopLevel = true,
+            Emitting = false,
+            OneShot = true,
+            Lifetime = .31f,
+            Explosiveness = 1,
+            Amount = heavy ? 24 : 14,
+            Direction = Vector3.Up,
+            Spread = 152,
+            ColorRamp = heat,
+            Mesh = new SphereMesh
+            {
+                Radius = .019f,
+                Height = heavy ? .31f : .16f,
+                RadialSegments = 5,
+                Rings = 3,
+                Material = material
+            },
+            ParticleFlagAlignY = true,
+            Gravity = Vector3.Down * 8,
+            InitialVelocityMin = 1.7f,
+            InitialVelocityMax = heavy ? 6.9f : 4.3f,
+            ScaleAmountMin = .41f,
+            ScaleAmountMax = 1.1f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
+        parent.AddChild(spark);
+        spark.GlobalPosition = position;
+        spark.Emitting = true;
+        spark.Finished += spark.QueueFree;
     }
 
     /// <summary>A number that floats up and fades, parented to the target.</summary>
@@ -46,13 +109,13 @@ public static class Fx
         var label = new Label3D
         {
             Text = damage.ToString(),
-            FontSize = heavy ? 96 : 72,
-            PixelSize = 0.006f,
+            FontSize = heavy ? 72 : 59,
+            PixelSize = 0.0045f,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
             Modulate = heavy ? new Color(1f, 0.75f, 0.2f) : Colors.White,
             OutlineModulate = new Color(0.1f, 0.05f, 0.05f),
-            OutlineSize = 18,
+            OutlineSize = 13,
             Position = new Vector3(GD.Randf() * 0.4f - 0.2f, height, 0),
         };
         target.AddChild(label);

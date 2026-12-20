@@ -489,6 +489,20 @@ for sx, length in ((1, .442), (-1, .304)):
         rows.append(((x, .135 + .072 * math.sin(t * 1.64) + sx * .014, z), half, .011, w))
     rings = tube(body, rows, ['Scarf', 'Scarf', 'Scarf', 'Scarf', 'Garnet', 'Gold', 'Garnet', 'Coral', 'Scarf'],
                  segs=8, ref=(1, 0, 0))
+    # Twin gold lozenges woven into each spring-driven tail. Follow the same
+    # weights and curve as the fabric so the embroidery stays on the cloth.
+    for t, size in ((.54,.021),(.68,.011)):
+        def stitch(dx,dt):
+            u = t + dt / length
+            z = 1.408 - length*u
+            x = sx*(.024+.081*u+.022*math.sin(4*u))
+            y = .149+.072*math.sin(u*1.64)+sx*.014
+            w = chain_weights(z,[('Scarf3',1.11),('Scarf2',1.235),('Scarf1',1.346),('UpperChest',1.41)])
+            return body.vert((x+dx,y,z),w)
+        top, right, bottom, left, mid = [stitch(x*size,h*size) for x,h in
+            ((0,-1.45),(1,0),(0,1.45),(-1,0),(0,0))]
+        body.face([top,right,bottom,mid],'Gold')
+        body.face([top,mid,bottom,left],'Linen')
     for ring in rings[-6:]:
         for v in ring:
             body.v[v].z -= sx * .62 * (body.v[v].x - rows[-1][0][0])
@@ -689,8 +703,8 @@ for i in range(8):
 
 # A double bevel, recessed blue fuller and a raised central inlay. The blade
 # broadens immediately beyond the guard, then narrows into the point.
-sections = [(.099, .043, .014), (.174, .058, .014), (.213, .046, .013),
-            (.62, .036, .01), (.739, .028, .008), (.832, .001, .001)]
+sections = [(.099, .043, .014), (.174, .065, .015), (.213, .05, .014),
+            (.62, .04, .011), (.739, .033, .008), (.832, .001, .001)]
 for sx in (-1, 1):
     prev = None
     for d, width, depth in sections:
@@ -711,6 +725,14 @@ for sx in (-1, 1):
         pyramid(blade, G + Vector((sx*.017, -.10, sign*.028)), (.009, 0, 0),
                 (0, .019, .017 * sign), G + Vector((sx*.01, -.181, sign*.033)), 'Gold', SW)
     cabochon(blade, G + Vector((sx*.022, -.102, 0)), (sx, 0, 0), .044, SW)
+    # Twin gilt fins framing the gemstone and etched chevrons on both faces.
+    for sign in (-1, 1):
+        tube(blade, [(G+Vector((sx*x,-d,sign*z)),w,w*.65,SW) for d,x,z,w in
+              [(.105,.021,.026,.008),(.151,.019,.043,.006),(.192,.013,.028,.002)]],
+             ['Gold','Brass'],6)
+        for d in (.287,.328,.369):
+            tube(blade, [(G+Vector((sx*.014,-d,sign*.021)),.002,.002,SW),
+                         (G+Vector((sx*.014,-d-.024,0)),.003,.003,SW)], 'Gold',5)
     for d, size in ((.205, .013), (.244, .008), (.273, .004)):
         box(blade, G + Vector((sx*.012, -d, 0)), (.004, size*1.6, size*1.6), 'Gold', SW,
             Matrix.Rotation(math.pi/4, 3, 'X'))
@@ -905,17 +927,21 @@ def solve_feet(p, q, loc, D, H):
         pitch = math.radians(p[key+'pitch'])
         tilt = Quaternion(AXES['X'], pitch)
         lift = max(0, p[key+'height'])
+        wall = min(1,max(0,p.get(key+'wall',0)))
         pivot = Vector((0, -.12, -.06)) if pitch >= 0 else Vector((0, .064, -.081))
-        goal = Vector((p[key+'x'], -p[key+'forward'], .081 + lift)) + yaw @ (pivot - tilt @ pivot)
+        goal = Vector((p[key+'x'], -p[key+'forward'], .081 + lift)) + (1-wall)*(yaw @ (pivot - tilt @ pivot))
         v = goal - H[upper]
         reach = thigh.length + shin.length - .001
         loc.z = min(loc.z, start_z + v.z + math.sqrt(max(0, reach**2 - v.x**2 - v.y**2)))
-        targets.append((side, upper, lower, foot, thigh, shin, goal, yaw, tilt, pitch, lift))
+        targets.append((side, upper, lower, foot, thigh, shin, goal, yaw, tilt, pitch, lift, wall))
     _, hips = fk(q, loc)
-    for side, upper, lower, foot, thigh, shin, goal, yaw, tilt, pitch, lift in targets:
+    for side, upper, lower, foot, thigh, shin, goal, yaw, tilt, pitch, lift, wall in targets:
         delta = goal - hips[upper]
         axis = delta.normalized()
-        hinge = axis.cross(yaw @ Vector((0, -1, 0))).normalized()
+        pole = yaw @ Vector((0, -1, 0))
+        # Match the real-time pole when inspecting the action off the wall.
+        pole.x += (1 if side == 'Left' else -1) * wall*1.12
+        hinge = axis.cross(pole).normalized()
         bend = hinge.cross(axis)
         along = (thigh.length_squared + delta.length_squared - shin.length_squared) / (2 * delta.length)
         knee = axis * along + bend * math.sqrt(max(0, thigh.length_squared - along**2))
@@ -928,7 +954,8 @@ def solve_feet(p, q, loc, D, H):
         q[upper] = D['Hips'].inverted() @ thigh_q
         q[lower] = thigh_q.inverted() @ shin_q
         q[foot] = shin_q.inverted() @ yaw @ tilt
-        q[side+'Toes'] = Quaternion(AXES['X'], -max(0, pitch) * (1-smoothstep(.01, .15, lift)))
+        q[side+'Toes'] = Quaternion(AXES['X'], -min(.53,max(0,pitch)) * (1-smoothstep(.01,.155,lift))
+                                      * (1-smoothstep(.96,1.22,pitch)))
 
 
 def solve_hands(p, q, loc):
@@ -1305,9 +1332,10 @@ def roll(f):
                        'legR.fwd': 49, 'legR.knee': 114, 'legR.ankle': 42, 'legR.toe': -38,
                        'spine.pitch': 31, 'head.pitch': 5, 'armR.down': 47, 'armL.fwd': 47},
               sword(-82, -6, 60))
-    return sample([(0, STAND, 'out'), (2, CROUCH), (4, dive), (7, P(tuck, hips__pitch=122)),
-                   (10, P(tuck, hips__pitch=202, hips__side=6)), (13, P(tuck, hips__pitch=282)),
-                   (16, P(catch, hips__pitch=342)), (18, catch), (21, P(CROUCH, hips__pitch=360)),
+    return sample([(0, STAND, 'linear'), (2, CROUCH), (4, dive), (7, P(tuck, hips__pitch=122)),
+                   (10, P(tuck, hips__pitch=209, hips__side=6)), (12, P(tuck, hips__pitch=277, legL__fwd=98, legR__fwd=82)),
+                   (14, P(tuck, hips__pitch=312, legL__fwd=91, legR__fwd=75)),
+                   (16, P(catch, hips__pitch=339)), (18, catch), (21, P(CROUCH, hips__pitch=360)),
                    (24, P(STAND, hips__pitch=360))], f)
 
 
@@ -1331,8 +1359,8 @@ def jump_start(f):
     push = P(AIR, {'legL.fwd': 21, 'legL.knee': 29, 'legR.fwd': -24, 'legR.knee': 7,
                    'legR.ankle': 36, 'spine.pitch': -1, 'armR.fwd': 25, 'armR.elbow': 33,
                    'armL.fwd': -36}, sword(-50, -19, 41))
-    return sample([(0, P(CROUCH, armL__fwd=-22, armR__fwd=-15), 'out'),
-                   (2, push), (5, P(AIR, legL__fwd=72, armR__fwd=59, armR__bpitch=28)), (8, AIR)], f)
+    return sample([(0, P(CROUCH, armL__fwd=-22, armR__fwd=-15, legL__knee=59, legR__knee=62), 'smooth'),
+                   (3, push), (5, P(AIR, legL__fwd=72, armR__fwd=59, armR__bpitch=28)), (8, AIR)], f)
 
 
 @action('JumpAir', 24, loop=True)
@@ -1359,7 +1387,7 @@ def land(f):
     low = stance(P(CROUCH, spine__pitch=26, chest__pitch=16, armR__down=43, armL__down=42,
                    armR__byaw=-83, armR__bpitch=-10), .29, .018, -.048, REST_L, REST_R)
     settle = P(low, head__pitch=9, chest__pitch=20, hips__z=-.267, armL__fwd=8, armR__fwd=-15)
-    return sample([(0, contact, 'out'), (3, low), (5, settle), (9, stance(P(GUARD, head__pitch=-12),
+    return sample([(0, contact, 'linear'), (3, low), (5, settle), (9, stance(P(GUARD, head__pitch=-12),
                    .116, -.01, -.028, REST_L, REST_R)), (14, idle(0))], f)
 
 
@@ -1519,14 +1547,15 @@ def jump_attack(f):
     raise_blade = airborne(P(overhead(AIR), armR__bpitch=128), (.15, .26, .38, 40, 6), (-.16, -.12, .3, 50, -8), .02)
     swing = airborne(chop(AIR, 18, 98, 35), (.15, .3, .27, 30, 6), (-.16, -.18, .23, 34, -8))
     brace = airborne(P(chop(AIR, 30, 76, 6), head__pitch=-12), (.15, .3, .11, 18, 6), (-.17, -.22, .13, 26, -8))
-    strike = P(chop(GUARD, 40, 58, -45), {'armR.tip': 1, 'armR.tipz': .015, 'head.pitch': -16, 'spine.side': -3})
+    strike = P(chop(GUARD, 40, 58, -8), {'armR.tip': 1, 'armR.tipz': .015, 'head.pitch': -16, 'spine.side': -3})
     impact = stance(strike, .34, .03, .085, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 30, -10))
     settle = stance(P(strike, chest__pitch=19, head__pitch=-20), .38, .035, .095, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 34, -10))
     hold = stance(P(strike, head__pitch=-8), .31, .02, .08, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 26, -10))
     rise = stance(P(GUARD, armR__bpitch=-12), .13, .01, .03, BRACE_L, (-.185, -.262, .06, 22, -16))
-    return sample([(0, airborne(P(AIR), (.15, .22, .32, 35, 6), (-.16, -.2, .24, 45, -8)), 'out'),
-                   (4, raise_blade), (6, P(raise_blade, armR__bpitch=146), 'in3'), (8, swing, 'out'),
-                   (JUMP_HOLD, brace, 'in'), (JUMP_IMPACT, impact, 'out'), (16, settle, 'smooth'),
+    return sample([(0, airborne(P(AIR), (.15, .22, .32, 35, 6), (-.16, -.2, .24, 45, -8)), 'linear'),
+                   (3, P(raise_blade, chest__yaw=-17, hips__side=-9)),
+                   (6, P(raise_blade, armR__bpitch=146, spine__pitch=-14, shR__up=15), 'in'), (8, swing, 'out'),
+                   (JUMP_HOLD, brace, 'linear'), (JUMP_IMPACT, impact, 'out'), (16, P(settle, hips__side=7, chest__yaw=14, shL__up=-9), 'smooth'),
                    (22, hold, 'smooth'), (28, rise), (36, idle(0))], f)
 
 
@@ -1610,8 +1639,6 @@ def hit(f):
 # Lock-on strafing, crouching and chained rolls
 # ----------------------------------------------------------------------------
 # Speeds must match PlayerController.StrafeAnimSpeed / StrafeSideAnimSpeed / CrouchAnimSpeed.
-GAITS['Strafe'] = (24, 2.0, .36, 13, -7, 30, [
-    (.2, -.52, .08, 36), (.47, -.16, .11, 24), (.76, .27, .07, 2), (.9, .35, .03, -6)])
 GAITS['Sneak'] = (30, 1.5, .36, 18, -4, 22, [
     (.2, -.56, .06, 30), (.47, -.2, .09, 20), (.76, .26, .06, 2), (.9, .34, .025, -4)])
 STRAFE_SIDE_SPEED = 1.6
@@ -1627,91 +1654,63 @@ def lock_idle(f):
                    'armR.bpitch': 3*math.sin(a-.7), 'armL.elbow': 2*c, 'head.yaw': -2*c})
 
 
-def guard_walk(f, back=False):
-    a = TAU*f/24
-    p = P(GUARD, {'hips.x': .03*math.sin(a), 'hips.z': -.1-.012*math.sin(2*a),
-                  'hips.yaw': -12-4*math.cos(a), 'spine.yaw': 4*math.cos(a), 'head.yaw': -3*math.cos(a),
-                  'armR.fwd': GUARD['armR.fwd'] + 5*math.cos(a), 'armR.bpitch': GUARD['armR.bpitch'] + 4*math.sin(a),
-                  'armL.fwd': GUARD['armL.fwd'] - 4*math.cos(a)})
-    p = stride(p, 'Strafe', f)
-    if back:
-        for s in 'LR':
-            p[f'foot{s}.forward'] *= -1
-            p[f'foot{s}.pitch'] *= -.45
-        add(p, {'spine.pitch': -3, 'armR.bpitch': 6})
-    return p
-
-
-@action('StrafeForward', 24, loop=True)
-def strafe_forward(f):
-    return guard_walk(f)
-
-
-@action('StrafeBack', 24, loop=True)
-def strafe_back(f):
-    return guard_walk(f, back=True)
-
-
-def shuffle(f, direction, length=14, support=.55, width=.25, stagger=.13):
-    """Quick side shuffle (+1 = toward the hero's left). Each boot slides back at
-    the body speed while planted, so the clip covers STRAFE_SIDE_SPEED m/s."""
-    a = TAU*f/length
-    v = STRAFE_SIDE_SPEED/FPS
-    planted = support*length
-    p = P(GUARD, hips__x=.025*math.sin(a), hips__z=-.13-.012*math.sin(2*a),
-          spine__side=direction*4, head__side=-direction*4, armR__bpitch=GUARD['armR.bpitch'] + 3*math.sin(a))
+def battle_step(f, mx, forward, mode):
+    """Travel is independent of the target. Rotate the pelvis into a cross-step,
+    keep the gaze level, and let the blade lag a half beat behind the buckler."""
+    run, low, block = mode == 'StrafeRun', mode == 'Crouch', mode == 'Block'
+    frames, speed = {'StrafeRun': (20, 4.4), 'Crouch': (30, 1.5), 'Strafe': (24, 2.0),
+                     'Block': (32, 1.35)}[mode]
+    if forward == 0 and not run:
+        frames, speed = (24, .9) if block else (20, 1.5) if low else (18, STRAFE_SIDE_SPEED)
+    a = TAU * f / frames
+    bounce, sway, twist = math.cos(2*a-1.35), math.sin(a+.18), math.cos(a-.2)
+    turn = mx * (54 if run else 26) * (-1 if forward < 0 else 1)
+    width = (.13 if run else .17) + abs(mx)*(.024 if run else .07)
+    drop = .406 if low else .145 if block else .104
+    p = P(SNEAK if low else BLOCK if block else GUARD)
+    p.update({'hips.x': .034*sway + mx*.027, 'hips.z': -drop-(.041 if run else .016)*bounce,
+              'hips.yaw': turn - 6 - 8*twist, 'hips.side': 2.8*sway, 'spine.yaw': 5*twist-turn*.46,
+              'chest.yaw': 7*twist-turn*.34, 'neck.yaw': -turn*.12, 'head.yaw': -4*twist-turn*.08,
+              'spine.side': mx*(9 if run else 5)-4*sway, 'head.side': sway-5*mx})
+    add(p, {'spine.pitch': forward*(7 if run else 3)+1.5*bounce, 'head.pitch': -forward*4-1.5*bounce,
+            'shR.fwd': 5*twist, 'shL.fwd': -3*twist, 'shL.up': 2*math.sin(2*a-.7),
+            'armR.fwd': (15 if run else 8)*twist, 'armL.fwd': -(10 if run else 6)*twist,
+            'armR.elbow': 6*math.cos(a-.7), 'armR.bpitch': 5*math.cos(a-1.1)})
+    # Exact constant speed through stance, continuous velocity into toe-off and heel strike.
+    support = .22 if run else .49 if mx else .55
+    travel = speed*frames/FPS
     for s, sign in (('L', 1), ('R', -1)):
-        t = (f + (0 if s == 'L' else length/2)) % length
-        u = max(0, t-planted)/(length-planted)
-        offset = v*(planted/2 - t) + v*length*smoothstep(0, 1, u)
-        plant(p, s, width*sign + direction*offset, stagger*sign, .08*math.sin(math.pi*u)**2, 0, 12*sign)
+        phase = (f/frames + (0 if sign == 1 else .5)) % 1
+        u = max(0, (phase-support)/(1-support))
+        stride_pos = travel*(.5*support - phase + smoothstep(0, 1, u))
+        lift = math.sin(math.pi*u)**2
+        if run:
+            # Keep the swing ankle inside the knee's reach at the apex.
+            stride_pos *= 1-.225*math.sin(math.pi*u)**.85
+        side = width*math.cos(math.radians(turn))*sign + mx*stride_pos
+        reach = -width*math.sin(math.radians(turn))*sign + forward*stride_pos
+        # A slightly wider recovery lets the passing boot clear the supporting knee.
+        heel = smoothstep(.65*support, support, phase)*(1-smoothstep(.22,.88,u))
+        pitch = (35 if run else 19)*heel - 5*(1-smoothstep(0,.06,phase)+smoothstep(.84,1,u))
+        plant(p, s, side+.036*sign*lift, reach, (.295*math.sin(math.pi*u)**1.4 if run else .095*lift)*(1.15-.3*u),
+              pitch if forward >= 0 else 13*lift - 4*math.sin(math.pi*u*2)*lift, turn+sign*7)
     return p
 
 
-@action('StrafeLeft', 14, loop=True)
-def strafe_left(f):
-    return shuffle(f, 1)
-
-
-@action('StrafeRight', 14, loop=True)
-def strafe_right(f):
-    return shuffle(f, -1)
-
-
-def strafe_run(f, turn=0.0, back=False):
-    """Locked-on running at full speed (RunAnimSpeed). Sideways: rotate the run cycle's
-    footprints into the travel direction and turn the pelvis with them while the chest and
-    head twist back toward the target. Backward: the run cycle with reversed foot paths."""
-    p = running(f, False)
-    if back:
-        for s in 'LR':
-            p[f'foot{s}.forward'] *= -1
-            p[f'foot{s}.pitch'] *= -.45
-        return add(p, {'spine.pitch': -11, 'chest.pitch': -5, 'neck.pitch': 7, 'head.pitch': 8})
-    th = math.radians(turn)
-    c, s_ = math.cos(th), math.sin(th)
-    for s in 'LR':
-        x, y = p[f'foot{s}.x'], -p[f'foot{s}.forward']
-        p[f'foot{s}.x'], p[f'foot{s}.forward'] = x*c - y*s_, -(x*s_ + y*c)
-        p[f'foot{s}.turn'] += turn*.75
-    twist = turn*.62
-    return add(p, {'hips.yaw': twist, 'spine.yaw': -twist*.38, 'chest.yaw': -twist*.34, 'neck.yaw': -twist*.16,
-                   'head.yaw': -twist*.12, 'spine.pitch': -4, 'armL.fwd': 8, 'armR.fwd': 6})
-
-
-@action('StrafeRunLeft', 20, loop=True)
-def strafe_run_left(f):
-    return strafe_run(f, 90)
-
-
-@action('StrafeRunRight', 20, loop=True)
-def strafe_run_right(f):
-    return strafe_run(f, -90)
-
-
-@action('StrafeRunBack', 20, loop=True)
-def strafe_run_back(f):
-    return strafe_run(f, back=True)
+# Compass directions are expressed in character space (+X is anatomical left).
+for mode in ('Strafe', 'StrafeRun', 'Crouch', 'Block'):
+    for vertical, dy in (('Forward', 1), ('Back', -1), ('', 0)):
+        for side, dx in (('Left', 1), ('Right', -1), ('', 0)):
+            if not dx and (not dy or mode == 'Block' or (dy > 0 and mode == 'Crouch')):
+                continue
+            if mode == 'Block' and not dy:
+                continue
+            length = {'Strafe': 24, 'StrafeRun': 20, 'Crouch': 30, 'Block': 32}[mode]
+            if not dy:
+                length = {'Strafe': 18, 'StrafeRun': 20, 'Crouch': 20}[mode]
+            norm = math.hypot(dx, dy)
+            action(mode+vertical+side, length, loop=True)(
+                lambda f, x=dx/norm, y=dy/norm, m=mode: battle_step(f, x, y, m))
 
 
 # Low sneak: knees deep, chest over the thighs, sword tucked back so the head stays under 1.25 m.
@@ -1737,17 +1736,21 @@ def crouch_idle(f):
 def crouch_walk(f):
     a = TAU*f/30
     c, lift = math.cos(a-.2), math.sin(a)
-    p = P(SNEAK, {'hips.x': .03*lift, 'hips.z': -.4-.015*math.sin(2*a+.4), 'hips.yaw': -6-6*math.cos(a),
+    p = P(SNEAK, {'hips.x': .052*math.sin(a+.19), 'hips.z': -.421-.021*math.sin(2*a+.4), 'hips.yaw': -6-6*math.cos(a),
                   'spine.yaw': 5*c, 'chest.yaw': 5*c, 'head.yaw': -4*c, 'spine.side': -2*lift,
-                  'armR.fwd': 18+9*c, 'armL.fwd': 28-8*c, 'armR.bpitch': -26+4*math.cos(a-.6)})
+                  'shR.fwd': 6*c, 'shL.fwd': -6*c, 'head.pitch': -11-2*math.sin(2*a),
+                  'armR.fwd': 14+15*c, 'armL.fwd': 31-14*c, 'armR.bpitch': -22+7*math.cos(a-.6)})
     return stride(p, 'Sneak', f)
 
 
 @action('RollChain', 22)
 def roll_chain(f):
-    # The roll without its standing anticipation. The controller alternates
-    # Roll and RollChain so each chained roll can crossfade from the last.
-    return roll(f + 2)
+    # Plant low and dive over the other shoulder without standing between rolls.
+    p = roll(f+2)
+    weight = smoothstep(0,4,f)*(1-smoothstep(12,19,f))
+    return add(p, {'hips.side': -18*weight, 'chest.yaw': -14*weight, 'hips.x': -.046*weight,
+                   'legR.fwd': 13*weight, 'legL.fwd': -11*weight, 'armL.fwd': -8*weight,
+                   'armR.bpitch': -13*weight})
 
 
 # ----------------------------------------------------------------------------
@@ -1781,71 +1784,68 @@ def cling(p, left_hand, right_hand, left_foot, right_foot, x=0.0, z=.02, y=-.03)
     """Pose against the wall. Hands: (x, height, pull-away); feet: (x, lift, pull-away)."""
     p = P(p, {'hips.ground': 0, 'hips.x': x, 'hips.z': z, 'hips.y': y})
     hands(p, *[(hx, hh, WALL - .09 - pull) for hx, hh, pull in (left_hand, right_hand)])
+    p['handL.back'] = p['handR.back'] = .68
     for s, (fx, lift, pull), turn in (('L', left_foot, 8), ('R', right_foot, -8)):
-        plant(p, s, fx, WALL - .12 - pull, lift, 72, turn)
+        # Press the ball of the boot into the hold with a low heel. Let
+        # the toe drop during recovery, before the knee drives into the next step.
+        plant(p, s, fx, WALL - .165 - pull, lift, -9 + 24*smoothstep(.01,.14,pull), turn)
+        p['foot'+s+'.wall'] = 1
     return p
 
 
 HOLD_L, HOLD_R = (.24, 1.76, 0), (-.24, 1.64, 0)
-STEP_L, STEP_R = (.16, .34, 0), (-.16, .16, 0)
+STEP_L, STEP_R = (.215, .385, 0), (-.225, .23, 0)
 
 
 @action('ClimbIdle', 60, loop=True)
 def climb_idle(f):
     s = math.sin(TAU*f/60)
-    p = cling(CLING, HOLD_L, HOLD_R, STEP_L, STEP_R, z=.02 - .008*s)
+    p = cling(CLING, HOLD_L, HOLD_R, STEP_L, STEP_R, x=.034+.009*s, y=-.095, z=-.03 - .012*s)
     return add(p, {'chest.pitch': -1.5*s, 'shL.up': 1.5*s, 'shR.up': 1.5*s, 'head.yaw': 8*math.sin(TAU*f/60 + .8)})
 
 
-def climb(f, mx, mz, speed, length=36):
-    """In-place climbing cycle travelling (mx, mz) on the wall (+x = hero's left, +z = up).
-    Planted hands and boots slide back at `speed`; diagonal pairs (left hand + right boot) move together."""
-    support = .62 * length
-    stroke = speed / FPS * support
+def climb(f, mx, mz, length=36):
+    """Load a planted foot, extend the opposite arm, then pull the hips up.
+    The reach phases are shared with the runtime wall contact modifier."""
+    def limb(base_x, base_h, phase, hand, sign):
+        t = (f/length+phase) % 1
+        support = .64 if hand else .67
+        u = max(0, (t-support)/(1-support))
+        arc = math.sin(math.pi*u)**2
+        offset = (support*.5-t+smoothstep(0, 1, u))*length/FPS
+        return (sign*(base_x+.066*arc)+mx*offset*CLIMB_SIDE_SPEED,
+                base_h + mz*offset*CLIMB_SPEED + (.066 if hand else .119)*arc,
+                (.104 if hand else .14)*arc)
 
-    def limb(phase):
-        t = ((f / length + phase) % 1.0) * length
-        if t <= support:
-            return stroke * (.5 - t / support), 0.0
-        u = (t - support) / (length - support)
-        return stroke * (smoothstep(0, 1, u) - .5), math.sin(math.pi * u)
-
-    def place(base, phase, reach):
-        offset, pull = limb(phase)
-        return base[0] + mx*offset, base[1] + mz*offset + reach*pull, .07*pull
-
-    a = TAU * f / length
-    p = cling(CLING, place(HOLD_L, 0, .06), place(HOLD_R, .5, .06), place(STEP_L, .58, .05), place(STEP_R, .08, .05),
-              x=.03*math.sin(a) + mx*.02, z=.02 + .018*math.sin(2*a - .6))
-    return add(p, {'spine.side': -3*math.sin(a), 'head.yaw': 6*mx + 3*math.sin(a), 'head.pitch': -8*mz})
-
-
-@action('ClimbUp', 36, loop=True)
-def climb_up(f):
-    return climb(f, 0, 1, CLIMB_SPEED)
+    a = TAU*f/length
+    load, push = math.sin(a+.8), math.cos(2*a-.65)
+    p = cling(CLING, limb(.233,1.544,0,True,1), limb(.233,1.544,.5,True,-1),
+              limb(.21,.355,.37,False,1), limb(.21,.355,.87,False,-1),
+              x=.062*load + .026*mx, z=-.044-.028*push, y=-.09-.018*math.sin(2*a))
+    return add(p, {'hips.yaw': -8*load, 'hips.side': -4*math.cos(a), 'spine.side': 6*math.cos(a),
+                   'chest.yaw': 13*load, 'spine.pitch': 4*push, 'chest.pitch': -3*push,
+                   'shL.up': 7*math.cos(a+.27), 'shR.up': -7*math.cos(a+.27),
+                   'head.yaw': 17*mx + 7*math.cos(a+.72), 'head.pitch': -10*mz + 3*push})
 
 
-@action('ClimbDown', 36, loop=True)
-def climb_down(f):
-    return climb(f, 0, -1, CLIMB_SPEED)
-
-
-@action('ClimbLeft', 36, loop=True)
-def climb_left(f):
-    return climb(f, 1, 0, CLIMB_SIDE_SPEED)
-
-
-@action('ClimbRight', 36, loop=True)
-def climb_right(f):
-    return climb(f, -1, 0, CLIMB_SIDE_SPEED)
+for vert, dz in (('Up', 1), ('Down', -1), ('', 0)):
+    for side, dx in (('Left', 1), ('Right', -1), ('', 0)):
+        if dx or dz:
+            norm = math.hypot(dx,dz)
+            action('Climb'+vert+side, 36, loop=True)(lambda f, x=dx/norm, z=dz/norm: climb(f, x, z))
 
 
 @action('ClimbJump', 16)
 def climb_jump(f):
-    # Coil against the wall, then throw both arms up; the game launches the body upward.
-    coil = add(cling(CLING, (.22, 1.42, 0), (-.22, 1.38, 0), (.16, .55, 0), (-.16, .5, 0), z=-.1), {'spine.pitch': 6})
-    reach = cling(P(CLING, head__pitch=-30), (.18, 2.2, .04), (-.18, 2.15, .04), (.15, .1, .08), (-.16, .02, .1), z=.08)
-    return sample([(0, climb_idle(0), 'out'), (4, coil, 'in'), (8, reach, 'out'), (16, climb_idle(0))], f)
+    # Launch is immediate in the controller. Pull the knees in on the way up and catch left first.
+    push = cling(CLING, (.24,1.35,0), (-.25,1.52,0), (.19,.49,0), (-.21,.41,0), z=-.074)
+    spring = cling(P(CLING, head__pitch=-28), (.16,1.91,.12), (-.29,1.54,.16),
+                   (.15,.03,.16), (-.22,.22,.21), z=.062, y=-.11)
+    apex = cling(P(CLING, head__pitch=-19, chest__yaw=9), (.22,1.84,.01), (-.28,1.72,.09),
+                 (.23,.31,.19), (-.23,.55,.13), z=.022, y=-.093)
+    catch = cling(CLING, (.22,1.72,0), (-.28,1.6,0), (.23,.27,.04), (-.23,.46,0),
+                  x=.036, y=-.11, z=-.061)
+    return sample([(0,push,'smooth'), (4,spring), (8,apex), (11,catch,'out'), (16,climb_idle(0))], f)
 
 
 def mantle_path(t):
@@ -1894,17 +1894,24 @@ def grip_bar(p, weight=1.0):
 
 @action('GlideOpen', 10)
 def glide_open(f):
-    swing = grip_bar(P(GLIDE, legL__fwd=30, legL__knee=50, legR__fwd=10, legR__knee=60), .7)
-    return sample([(0, grip_bar(P(FALL), 0), 'out'), (4, swing, 'smooth'),
-                   (10, grip_bar(P(GLIDE, spine__pitch=8)))], f)
+    cast = grip_bar(P(GLIDE, legL__fwd=47, legL__knee=62, legR__fwd=18, legR__knee=77,
+                      hips__z=-.063, chest__yaw=7, head__pitch=-21),.83)
+    taut = grip_bar(P(GLIDE, legL__fwd=23, legL__knee=36, legR__fwd=-22, legR__knee=44,
+                      hips__z=-.042, hips__y=.08, spine__pitch=11))
+    return sample([(0,grip_bar(P(FALL,armR__aim=0,armR__htwist=31),0),'smooth'), (4,cast), (7,taut,'out'), (10,glide(0))], f)
 
 
 @action('Glide', 60, loop=True)
 def glide(f):
     a = TAU*f/60
     s, c = math.sin(a), math.cos(a)
-    return add(grip_bar(P(GLIDE)), {'legL.fwd': 7*s, 'legR.fwd': -7*s, 'legL.knee': 5*c, 'legR.knee': -5*c,
-                                    'spine.side': 2*s, 'head.yaw': 7*math.sin(a + .6), 'chest.pitch': 1.5*c})
+    p = grip_bar(P(GLIDE, hips__x=.049*s, hips__y=.079+.052*c, hips__z=.014*math.sin(2*a),
+                   hips__yaw=8*math.sin(a-.35), hips__side=-5*s, head__pitch=-6+3*math.cos(2*a),
+                   legL__fwd=3, legR__fwd=-17, legR__knee=44, legL__knee=32))
+    return add(p, {'legL.fwd': 11*math.sin(a-.6), 'legR.fwd': -9*s, 'legL.knee': -8*c,
+                   'legR.knee': 12*math.cos(a-.5), 'legL.out': 8+4*c, 'legR.out': 7-4*s,
+                   'legL.ankle': 6*math.cos(a-.9), 'legR.ankle': -9*c, 'spine.side': 3*s,
+                   'chest.yaw': -6*s, 'head.yaw': 10*math.sin(a+.6), 'chest.pitch': 3*c})
 
 
 @action('Death', 44)
@@ -1924,8 +1931,14 @@ def death(f):
                      'legR.fwd': -6, 'legR.knee': 15, 'legL.lock': 0, 'legR.lock': 0, 'legL.ankle': 40,
                      'legR.ankle': 45, 'armL.down': 30, 'armL.fwd': 60, 'armL.elbow': 40, 'armR.down': 20,
                      'armR.fwd': 40, 'armR.elbow': 30, 'armR.sweep': 30}, sword(-100, 0, 80, .4))
-    return sample([(0, STAND, 'out'), (5, reel, 'smooth'), (14, kneel, 'in'), (24, down, 'out'),
-                   (28, P(down, hips__pitch=77, head__pitch=-14), 'smooth'), (32, down), (44, down)], f)
+    stagger = P(reel, hips__x=-.073, chest__yaw=-17, head__pitch=-5, legR__knee=46, legL__knee=28)
+    sink = P(kneel, hips__side=9, spine__pitch=16, chest__yaw=13, head__pitch=11, armL__elbow=44)
+    brace = P(kneel, hips__pitch=46, head__pitch=7, armL__fwd=76, armL__elbow=18, legL__fwd=35,
+              armR__down=36, armR__fwd=26, armR__bpitch=-14, legR__fwd=24, legR__knee=70)
+    return sample([(0, STAND, 'out'), (3, reel), (8, stagger, 'smooth'), (14, kneel, 'out'),
+                   (16, sink), (21, P(sink, head__pitch=23), 'in'), (25, brace, 'smooth'),
+                   (30, down, 'out'), (32, P(down, hips__pitch=76, head__pitch=-15,
+                                             legR__knee=34, armR__elbow=38)), (39, down), (44, down)], f)
 
 
 # ----------------------------------------------------------------------------
@@ -1937,7 +1950,7 @@ ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', '
 # Blink start, closure, release and end. The upper lash travels over the
 # compressed eye, keeping a dark curved line at full closure.
 BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1, 6, 10),
-          'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6),
+          'RollChain': (1, 3, 10, 13), 'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6),
           'LockIdle': (28, 30, 31, 34), 'CrouchIdle': (40, 42, 43, 46), 'JumpAttack': (12, 13, 15, 18),
           'ClimbIdle': (40, 42, 43, 46), 'Glide': (30, 32, 33, 36), 'Death': (20, 26, 200, 201)}
 
@@ -2126,6 +2139,8 @@ def render_previews():
     for name, frames, loop, fn in ACTIONS:
         if ONLY and name not in ONLY:
             continue
+        for prop in MESH_OBJECTS[1:]:
+            prop.hide_render = name.startswith(('Glide','Climb'))
         high = name in ('JumpAttack', 'Attack3')
         wide = high or name in ('Attack1', 'Attack2', 'SpinAttack', 'Fall', 'ChargeLoop')
         for camera, z in zip(cams, (1.48, 1.11)):

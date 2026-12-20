@@ -30,6 +30,7 @@ public static class ToonMaterials
                     paint = new ShaderMaterial { Shader = shader };
                     paint.SetShaderParameter("pigment", source.AlbedoColor);
                     paint.SetShaderParameter("polish", source.Metallic * 1.65f);
+                    paint.SetShaderParameter("hair", name is "Hair" or "Copper" or "Chestnut" ? 1f : 0f);
                     paint.SetShaderParameter("softness", name is "Skin" or "Blush" ? 1f : 0f);
                     paint.SetShaderParameter("glow", name switch
                     {

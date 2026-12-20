@@ -13,7 +13,7 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class CameraRig : Node3D
 {
-    [Export] public float Distance = 4.8f;
+    [Export] public float Distance = 4.25f;
     [Export] public float MinDistance = 2.0f;
     [Export] public float MaxDistance = 10f;
     [Export] public Vector3 TargetOffset = new(0, 1.45f, 0);
@@ -39,7 +39,9 @@ public partial class CameraRig : Node3D
     private SpringArm3D _arm;
     private Camera3D _camera;
     private float _yaw;
-    private float _pitch = Mathf.DegToRad(-16f);
+    private const float HomePitch = -10f;
+    private float _pitch = Mathf.DegToRad(HomePitch);
+    private float _duelAngle;
     private float _zoom;
     private Vector3 _follow;
     private bool _snap = true;
@@ -82,7 +84,13 @@ public partial class CameraRig : Node3D
     }
 
     public void SetYaw(float yaw) => _yaw = yaw;
-    public void Snap() => _snap = true;
+    public void Snap()
+    {
+        _snap = true;
+        _pitch = Mathf.DegToRad(HomePitch);
+        _duelAngle = 0;
+        _framing = Vector3.Zero;
+    }
     public void Shake(float amount) => _shake = Mathf.Max(_shake, amount);
     public void SetSprint(bool sprint) => _sprint = sprint;
     public void SetCrouch(bool crouch) => _crouch = crouch;
@@ -192,6 +200,7 @@ public partial class CameraRig : Node3D
 
         _lockBlend = Mathf.MoveToward(_lockBlend, locked ? 1f : 0f, dt * 4f);
         var framing = Vector3.Zero;
+        float duelAngle = 0;
         if (locked)
         {
             var to = ((ILockable)_lock).LockPoint - pivot;
@@ -204,19 +213,24 @@ public partial class CameraRig : Node3D
                 float wanted = Mathf.DegToRad(LockPitchDeg) + Mathf.Atan2(to.Y, dist) * 0.5f;
                 _pitch = Mathf.Lerp(_pitch, wanted, 1f - Mathf.Exp(-5f * dt));
                 ClampPitch();
-                framing = flat / dist * Mathf.Min(dist * LockFraming, LockFramingMax);
+                // Separate the silhouettes in close combat. Keep the input basis
+                // aligned with the lock target so strafing keeps its original direction.
+                float close = 1f - Mathf.SmoothStep(1.8f, 5f, dist);
+                duelAngle = close * Mathf.DegToRad(31f);
+                framing = flat / dist * Mathf.Min(dist * Mathf.Lerp(LockFraming, .43f, close), LockFramingMax);
             }
         }
         else if (_recenterTime > 0f)
         {
             _recenterTime -= dt;
             _yaw = Mathf.LerpAngle(_yaw, _recenterYaw, 1f - Mathf.Exp(-14f * dt));
-            _pitch = Mathf.Lerp(_pitch, Mathf.DegToRad(-16f), 1f - Mathf.Exp(-10f * dt));
+            _pitch = Mathf.Lerp(_pitch, Mathf.DegToRad(HomePitch), 1f - Mathf.Exp(-10f * dt));
         }
         _framing = _framing.Lerp(framing, 1f - Mathf.Exp(-6f * dt));
 
         GlobalPosition = pivot + _framing * _lockBlend;
-        Rotation = new Vector3(0, _yaw, 0);
+        _duelAngle = Mathf.Lerp(_duelAngle, duelAngle, 1f - Mathf.Exp(-6f * dt));
+        Rotation = new Vector3(0, _yaw + _duelAngle, 0);
         // Under a low ceiling (crawl spaces) swing the arm level and pull in, instead of letting
         // the spring arm collapse onto the hero's back.
         _ceiling = Mathf.MoveToward(_ceiling, UnderCeiling(GlobalPosition) ? 1f : 0f, dt * 3f);

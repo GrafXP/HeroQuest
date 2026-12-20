@@ -47,68 +47,81 @@ def export(objects, path):
 # ----------------------------------------------------------------------------
 scene = rk.reset_scene()
 col = scene.collection
-MATS = rk.make_materials({'Canopy': (.06, .6, .6), 'CanopyUnder': (.04, .34, .42), 'Vein': (1, .7, .25),
-                          'Trim': (.94, .18, .14), 'Frame': (.5, .3, .16), 'Grip': (.55, .26, .14)},
-                         rough={'Vein': .35}, metal={'Vein': .5})
-SPAN, CHORD, LIFT = 1.2, .95, .56   # half span, chord, canopy height above the bar
+MATS = rk.make_materials({'Jade': (.03,.63,.59), 'Peacock': (.045,.4,.49), 'Indigo': (.06,.15,.27),
+                          'Gold': (1,.71,.25), 'Silk': (1,.9,.64), 'Lacquer': (.85,.125,.085),
+                          'Walnut': (.29,.12,.085), 'Crystal': (.07,.95,1)},
+                         rough={'Gold': .32}, metal={'Gold': .46})
+SPAN, LIFT = 1.71, .65
+frame = rk.MeshBuilder('Yoke')
 
 
-def outline(x):
-    """Leaf outline: front and back edge (Blender y, front is -y) at span position x."""
-    k = max(0.0, 1 - abs(x / SPAN) ** 1.8) ** .55
-    return -.55 * CHORD * k, .45 * CHORD * k
+def rod(mesh, a, b, radius, mat, end=None):
+    mesh.tube([(a, radius, radius, None), (b, end or radius, end or radius, None)], mat, 8)
 
 
-def canopy_z(x, y):
-    front, back = outline(x)
-    mid, half = (front + back) / 2, max(1e-3, (back - front) / 2)
-    camber = .07 * max(0.0, 1 - ((y - mid) / half) ** 2)
-    return LIFT + .2 * (1 - (x / SPAN) ** 2) + camber
+rod(frame, (-.425,0,0), (.425,0,0), .022, 'Walnut')
+objects = []
+for sx in (1,-1):
+    for x in (.202,.334,.4):
+        rod(frame, (sx*(x-.012),0,0), (sx*(x+.012),0,0), .029, 'Gold')
+    rod(frame, (sx*.36,0,0), (sx*.17,0,LIFT-.06), .019, 'Walnut')
+    rod(frame, (sx*.396,0,0), (sx*.36,0,.123), .025, 'Gold', .013)
+    rod(frame, (sx*.36,0,.055), (0,0,LIFT-.11), .009, 'Gold')
+    # Local origin on the hinge. The two sails fold independently in Godot.
+    wing = rk.MeshBuilder('Port' if sx>0 else 'Starboard')
 
+    def sail(u,v):
+        chord = 1.17 - .54*u*u - .39*u**9
+        scallop = .125 * math.sin(math.pi*6*u)**2
+        y = -.64 + .66*u**1.65 + v*chord + (.09-scallop)*v**3
+        z = .172*math.sin(math.pi*v) - .31*u**1.34 - .18*(v-.26)**2
+        z += .038*math.sin(math.pi*6*u)**2 * v - .1*u**8
+        return (sx*u*SPAN, y, z)
 
-glider = rk.MeshBuilder('Glider')
-NX, NY = 28, 8
-top, bottom = {}, {}
-for i in range(NX + 1):
-    x = -SPAN + 2 * SPAN * i / NX
-    front, back = outline(x)
-    for j in range(NY + 1):
-        y = front + (back - front) * j / NY
-        z = canopy_z(x, y)
-        top[i, j] = glider.vert((x, y, z + .012))
-        bottom[i, j] = glider.vert((x, y, z - .012))
-for i in range(NX):
-    for j in range(NY):
-        glider.face([top[i, j], top[i + 1, j], top[i + 1, j + 1], top[i, j + 1]], 'Canopy')
-        glider.face([bottom[i, j + 1], bottom[i + 1, j + 1], bottom[i + 1, j], bottom[i, j]], 'CanopyUnder')
-rim = [(i, 0) for i in range(NX + 1)] + [(NX, j) for j in range(1, NY + 1)] + \
-      [(i, NY) for i in range(NX - 1, -1, -1)] + [(0, j) for j in range(NY - 1, 0, -1)]
-for a, b in zip(rim, rim[1:] + rim[:1]):
-    glider.face([top[a], bottom[a], bottom[b], top[b]], 'Trim', outward=(0, 0, LIFT + .1))
-# Trim piping along the outline, gold veins on top
-glider.tube([((-SPAN + 2 * SPAN * i / NX, outline(-SPAN + 2 * SPAN * i / NX)[0],
-               canopy_z(-SPAN + 2 * SPAN * i / NX, outline(-SPAN + 2 * SPAN * i / NX)[0]) + .005), .016, .016, None)
-             for i in range(NX + 1)], 'Trim', 6, cap0=False, cap1=False)
-glider.tube([((0, y, canopy_z(0, y) + .02), .014, .014, None)
-             for y in [outline(0)[0] + (outline(0)[1] - outline(0)[0]) * t / 8 for t in range(9)]], 'Vein', 6)
-for sx in (1, -1):
-    for x_end, y_end in ((.95, -.18), (.7, .22), (.45, -.38)):
-        pts = []
-        for t in range(6):
-            u = t / 5
-            x, y = sx * x_end * u, (y_end * u ** 1.4) - .05 * (1 - u)
-            pts.append(((x, y, canopy_z(x, y) + .018), .011, .011, None))
-        glider.tube(pts, 'Vein', 6)
-# Frame: grip bar, struts up to the canopy
-glider.tube([((-.4, 0, 0), .022, .022, None), ((.4, 0, 0), .022, .022, None)], 'Frame', 10, ref=(0, 0, 1))
-for sx in (1, -1):
-    glider.tube([((sx * .27 - .05, 0, 0), .027, .027, None), ((sx * .27 + .05, 0, 0), .027, .027, None)],
-                'Grip', 10, ref=(0, 0, 1))
-    glider.tube([((sx * .36, 0, 0), .016, .016, None), ((sx * .55, .02, canopy_z(sx * .55, .02) - .01), .014, .014, None)],
-                'Frame', 8)
-glider.tube([((0, 0, 0), .018, .018, None), ((0, .02, canopy_z(0, .02) - .01), .016, .016, None)], 'Frame', 8)
-glider_obj = glider.finalize(MATS, None, col)
-export([glider_obj], OUT / 'glider.glb')
+    # Woven feather pattern. Both sides of each sail are visible in flight.
+    nx, ny = 72, 24
+    for layer in (1,-1):
+        grid = {}
+        for i in range(nx+1):
+            for j in range(ny+1):
+                x,y,z = sail(i/nx,j/ny)
+                grid[i,j] = wing.vert((x,y,z+.007*layer))
+        for i in range(nx):
+            for j in range(ny):
+                stripe = i%12
+                gem = abs(stripe-5.5)+abs(j-13.5)*.65
+                mat = 'Peacock' if stripe<6 else 'Jade'
+                if stripe in (0,11) or j<3 or j>=20:
+                    mat = 'Indigo'
+                if j in (2,20) or 3.5<gem<=4.65:
+                    mat = 'Gold'
+                if gem<=2.6 or j==19:
+                    mat = 'Silk'
+                if j==22 or i<2:
+                    mat = 'Lacquer'
+                quad = [grid[i,j],grid[i+1,j],grid[i+1,j+1],grid[i,j+1]]
+                wing.face(quad if layer*sx>0 else quad[::-1],mat)
+    for edge in (0,1):
+        wing.tube([(sail(i/nx,edge),.021 if not edge else .012,.014,None)
+                   for i in range(nx+1)], 'Gold' if not edge else 'Lacquer', 7)
+    for i in range(7):
+        wing.tube([(sail(i/6,j/ny),.012,.014,None) for j in range(ny+1)],'Gold',6,(1,0,0))
+    # Braced spars and red wingtip tassels.
+    rod(wing,(0,0,-.073),sail(.87,.03),.027,'Walnut',.012)
+    rod(wing,(0,.23,-.061),sail(.66,.98),.022,'Gold',.009)
+    x,y,z = sail(1,.81)
+    wing.ellipsoid((x,y,z),(.05,.076,.063),'Gold',None)
+    wing.tube([((x+sx*dx,y+dy,z+dz),w,.008,None) for dx,dy,dz,w in
+              [(0,0,0,.025),(.034,.18,-.083,.045),(.07,.32,-.121,.036),(.014,.57,-.08,.009)]],
+              ['Lacquer','Lacquer','Silk'],7,(1,0,0))
+    o = wing.finalize(MATS,None,col,sharp_angle=38)
+    o.location.z = LIFT
+    objects.append(o)
+rod(frame,(0,-.67,LIFT),(0,.625,LIFT-.027),.038,'Gold')
+frame.ellipsoid((0,.56,LIFT-.076),(.116,.096,.128),'Gold',None,8,6)
+frame.ellipsoid((0,.63,LIFT-.076),(.076,.051,.091),'Crystal',None,8,5)
+objects.append(frame.finalize(MATS,None,col))
+export(objects, OUT / 'glider.glb')
 
 # ----------------------------------------------------------------------------
 # Climbing hill

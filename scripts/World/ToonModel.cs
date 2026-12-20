@@ -1,13 +1,24 @@
 using Godot;
-using HeroQuest.Core;
 
 namespace HeroQuest.World;
 
-/// <summary>Applies the shared cel shading to an imported model (e.g. the climbing hill).</summary>
+/// <summary>Keep the cliff material boundaries from Blender and add world-space detail.</summary>
 public partial class ToonModel : Node3D
 {
-    /// <summary>Outline hull width in metres; 0 for terrain.</summary>
-    [Export] public float OutlineWidth = 0f;
-
-    public override void _Ready() => ToonMaterials.ApplyCreature(this, OutlineWidth);
+    public override void _Ready()
+    {
+        var shader = GD.Load<Shader>("res://shaders/proto_grid.gdshader");
+        foreach (MeshInstance3D mesh in FindChildren("*", "MeshInstance3D", true, false))
+        {
+            if (mesh.Mesh == null) continue;
+            for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mesh.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D src) continue;
+                var m = new ShaderMaterial { Shader = shader };
+                m.SetShaderParameter("surface", src.ResourceName.StartsWith("Rock") ? 3 : 4);
+                m.SetShaderParameter("base_color", new Color(src.ResourceName == "RockDark" ? "636977" : "899198"));
+                mesh.SetSurfaceOverrideMaterial(i, m);
+            }
+        }
+    }
 }

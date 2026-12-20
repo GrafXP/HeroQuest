@@ -17,18 +17,25 @@ public partial class PlayerAnimator : Node
     [Export] public Vector3 GliderMount = new(0, 1.8f, 0.04f);
     [Export] public string GliderScene = "res://assets/props/glider.glb";
 
-    /// <summary>Clips that loop. Everything else plays once and holds its last frame.</summary>
-    public static readonly string[] LoopingClips =
-        { "Idle", "Walk", "Run", "Sprint", "JumpAir", "Fall", "ChargeLoop", "BlockIdle",
-          "BlockWalk", "BlockLeft", "BlockRight", "BlockBack", "LockIdle", "StrafeForward",
-          "StrafeBack", "StrafeLeft", "StrafeRight", "StrafeRunLeft", "StrafeRunRight", "StrafeRunBack",
-          "CrouchIdle", "CrouchWalk", "ClimbIdle", "ClimbUp", "ClimbDown", "ClimbLeft", "ClimbRight", "Glide" };
-
-    /// <summary>Cycles authored with the same foot phase (left contact at t=0), so switching keeps the step.</summary>
+    // Left boot contact on frame zero for ground motion, left hand for climbing.
     private static readonly string[] PhaseLockedClips =
-        { "Walk", "Run", "Sprint", "BlockWalk", "BlockLeft", "BlockRight", "BlockBack",
-          "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", "StrafeRunLeft", "StrafeRunRight",
-          "StrafeRunBack", "CrouchWalk", "ClimbUp", "ClimbDown", "ClimbLeft", "ClimbRight" };
+    {
+        "Walk", "Run", "Sprint", "BlockWalk",
+        "BlockLeft", "BlockRight", "BlockBack", "CrouchWalk",
+        "StrafeForwardLeft", "StrafeForwardRight", "StrafeForward", "StrafeBackLeft",
+        "StrafeBackRight", "StrafeBack", "StrafeLeft", "StrafeRight",
+        "StrafeRunForwardLeft", "StrafeRunForwardRight", "StrafeRunForward", "StrafeRunBackLeft",
+        "StrafeRunBackRight", "StrafeRunBack", "StrafeRunLeft", "StrafeRunRight",
+        "BlockForwardLeft", "BlockForwardRight", "BlockBackLeft", "BlockBackRight",
+        "CrouchForwardLeft", "CrouchForwardRight", "CrouchBackLeft", "CrouchBackRight",
+        "CrouchBack", "CrouchLeft", "CrouchRight", "ClimbUpLeft",
+        "ClimbUpRight", "ClimbUp", "ClimbDownLeft", "ClimbDownRight",
+        "ClimbDown", "ClimbLeft", "ClimbRight",
+    };
+
+    public static readonly string[] LoopingClips = PhaseLockedClips.Concat(new[] {
+        "Idle", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "LockIdle", "CrouchIdle", "ClimbIdle", "Glide"
+    }).ToArray();
 
     private AnimationPlayer _player;
     private float _speedScale = 1f;
@@ -37,6 +44,9 @@ public partial class PlayerAnimator : Node
     private ClimbContact _contact;
     private TwoBoneIK3D _limbIK;
     private Tween _gliderTween;
+    private BoneAttachment3D _pack;
+    private Node3D _port, _starboard;
+    private float _spread, _air;
     private MeshInstance3D[] _gear = System.Array.Empty<MeshInstance3D>();
 
     public Skeleton3D Skeleton { get; private set; }
@@ -79,6 +89,7 @@ public partial class PlayerAnimator : Node
         SetupClimbIK();
         _gear = Model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
             .Where(m => m.Name.ToString().Contains("Sword") || m.Name.ToString().Contains("Shield")).ToArray();
+        SetupPack();
         Play("Idle", 0f);
     }
 
@@ -104,11 +115,12 @@ public partial class PlayerAnimator : Node
     /// <summary>Locomotion cycles: keeps the foot phase when switching between walk/run/sprint.</summary>
     public void PlayLoco(string clip, float speed, float blend = 0.2f)
     {
-        _speedScale = Mathf.Clamp(speed, 0.45f, 1.9f);
+        _speedScale = Mathf.Clamp(speed, 0.08f, 2.35f);
         if (Current == clip && _player.IsPlaying())
             return;
         float phase = PhaseLockedClips.Contains(Current) ? Normalized : 0f;
-        bool keepPhase = PhaseLockedClips.Contains(Current) && PhaseLockedClips.Contains(clip);
+        bool keepPhase = PhaseLockedClips.Contains(Current) && PhaseLockedClips.Contains(clip)
+            && Current.StartsWith("Climb") == clip.StartsWith("Climb");
         Current = clip;
         _player.Play(clip, blend, 1f);
         if (keepPhase)
@@ -117,33 +129,65 @@ public partial class PlayerAnimator : Node
 
     public void SetSpeed(float speed) => _speedScale = speed;
 
-    /// <summary>Hide the sword and shield while the hands are busy (climbing, gliding).</summary>
+    // Rigid copies use the original mesh surfaces and palette. Transform from
+    // model bind space to the back socket so both hands can release their gear.
+    private void SetupPack()
+    {
+        _pack = new BoneAttachment3D { Name = "Pack", BoneName = "Chest", Visible = false };
+        Skeleton.AddChild(_pack);
+        var rest = Skeleton.GetBoneGlobalRest(Skeleton.FindBone("Chest")).AffineInverse();
+        foreach (var mesh in _gear)
+        {
+            bool sword = mesh.Name.ToString().Contains("Sword");
+            var anchor = sword ? new Vector3(-.695f, 1.345f, -.005f) : new Vector3(.53f, 1.4f, -.005f);
+            var at = sword ? new Vector3(-.253f, 1.475f, -.176f) : new Vector3(.035f, 1.145f, -.208f);
+            var blade = new Vector3(.627f, -.779f, 0).Normalized();
+            var frame = sword ? new Basis(Vector3.Forward, blade.Cross(Vector3.Forward), blade)
+                              : new Basis(Vector3.Right, Vector3.Forward, Vector3.Up);
+            var packed = new MeshInstance3D
+            {
+                Mesh = mesh.Mesh,
+                Skeleton = new NodePath(""),
+                Transform = rest * new Transform3D(frame, at - frame * anchor)
+            };
+            for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+                packed.SetSurfaceOverrideMaterial(i, mesh.GetSurfaceOverrideMaterial(i));
+            _pack.AddChild(packed);
+        }
+    }
+
     public void SetGearStowed(bool stowed)
     {
-        foreach (var mesh in _gear)
-            mesh.Visible = !stowed;
+        foreach (var mesh in _gear) mesh.Visible = !stowed;
+        if (_pack != null) _pack.Visible = stowed;
     }
 
     public void OpenGlider()
     {
-        if (_glider == null)
-            return;
+        if (_glider == null) return;
         _gliderTween?.Kill();
+        if (!_glider.Visible) _spread = 0;
         _glider.Visible = true;
-        _glider.Scale = new Vector3(0.12f, 0.5f, 0.12f);
         _gliderTween = CreateTween();
-        _gliderTween.TweenProperty(_glider, "scale", Vector3.One, 0.24f)
+        _gliderTween.TweenMethod(Callable.From<float>(SetSpread), _spread, 1f, .29)
             .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
     }
 
     public void CloseGlider()
     {
-        if (_glider == null || !_glider.Visible)
-            return;
+        if (_glider == null || !_glider.Visible) return;
         _gliderTween?.Kill();
         _gliderTween = CreateTween();
-        _gliderTween.TweenProperty(_glider, "scale", new Vector3(0.1f, 0.4f, 0.1f), 0.12f);
+        _gliderTween.TweenMethod(Callable.From<float>(SetSpread), _spread, 0f, .16)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         _gliderTween.TweenCallback(Callable.From(() => _glider.Visible = false));
+    }
+
+    private void SetSpread(float value)
+    {
+        _spread = value;
+        // Fold up at the hinge while the yoke telescopes into the hands.
+        _glider.Scale = Vector3.One * Mathf.Lerp(.06f, 1, Mathf.SmoothStep(0, .79f, value));
     }
 
     /// <summary>Place hands and boots on the climbing surface (0 = off).</summary>
@@ -151,7 +195,9 @@ public partial class PlayerAnimator : Node
     {
         if (_contact == null)
             return;
-        _contact.Weight = weight;
+        _contact.Clip = Current;
+        _contact.Phase = Normalized;
+        if (weight <= .001f) _contact.Release();
         _contact.WallNormal = wallNormal;
         _contact.WallRight = wallRight;
         bool on = weight > 0.001f;
@@ -190,7 +236,9 @@ public partial class PlayerAnimator : Node
         Model.AddChild(_glider);
         _glider.Position = GliderMount;
         _glider.Visible = false;
-        ToonMaterials.ApplyCreature(_glider, 0.004f);
+        _port = _glider.FindChild("Port", true, false) as Node3D;
+        _starboard = _glider.FindChild("Starboard", true, false) as Node3D;
+        ToonMaterials.ApplyCreature(_glider, 0.0016f, "Crystal");
     }
 
     /// <summary>Jump within the current clip (keeps any crossfade that is in progress).</summary>
@@ -203,6 +251,14 @@ public partial class PlayerAnimator : Node
     {
         if (_player == null)
             return;
+        if (_glider is { Visible: true } && _port != null && _starboard != null)
+        {
+            _air += (float)delta;
+            float fold = 1.29f * (1 - _spread);
+            float bow = .037f * Mathf.Sin(4.7f * _air) + .016f * Mathf.Sin(8.1f * _air);
+            _port.Rotation = Vector3.Back * (fold + bow);
+            _starboard.Rotation = Vector3.Forward * (fold + bow + .024f * Mathf.Sin(5 * _air));
+        }
         if (_hitStop > 0f)
         {
             _hitStop -= (float)delta / (float)Mathf.Max(Engine.TimeScale, 0.01);

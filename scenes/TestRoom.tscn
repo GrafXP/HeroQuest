@@ -10,83 +10,61 @@
 [ext_resource type="Script" path="res://scripts/World/Updraft.cs" id="8_updraft"]
 [ext_resource type="Script" path="res://scripts/UI/Hud.cs" id="9_hud"]
 [ext_resource type="Script" path="res://scripts/World/MovingPlatform.cs" id="10_movingplatform"]
+[ext_resource type="Shader" path="res://shaders/highland_sky.gdshader" id="11_highland_sky"]
+[ext_resource type="Script" path="res://scripts/World/Valley.cs" id="12_valley"]
 
 [sub_resource type="ShaderMaterial" id="Mat_grass"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.47, 0.65, 0.36, 1.0)
-shader_parameter/line_strength = 0.14
+shader_parameter/base_color = Color(0.56, 0.72, 0.32, 1.0)
+shader_parameter/surface = 0
 
-[sub_resource type="ShaderMaterial" id="Mat_orange"]
+[sub_resource type="ShaderMaterial" id="Mat_sandstone"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.95, 0.58, 0.28, 1.0)
-shader_parameter/line_strength = 0.18
+shader_parameter/base_color = Color(0.82, 0.66, 0.47, 1.0)
+shader_parameter/surface = 1
 
-[sub_resource type="ShaderMaterial" id="Mat_blue"]
+[sub_resource type="ShaderMaterial" id="Mat_slate"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.38, 0.58, 0.88, 1.0)
-shader_parameter/line_strength = 0.18
+shader_parameter/base_color = Color(0.53, 0.64, 0.65, 1.0)
+shader_parameter/surface = 1
 
-[sub_resource type="ShaderMaterial" id="Mat_stone"]
+[sub_resource type="ShaderMaterial" id="Mat_limestone"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.66, 0.66, 0.7, 1.0)
-shader_parameter/line_strength = 0.18
+shader_parameter/base_color = Color(0.78, 0.76, 0.64, 1.0)
+shader_parameter/surface = 1
 
-[sub_resource type="ShaderMaterial" id="Mat_purple"]
+[sub_resource type="ShaderMaterial" id="Mat_tower"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.62, 0.48, 0.82, 1.0)
-shader_parameter/line_strength = 0.18
+shader_parameter/base_color = Color(0.48, 0.51, 0.57, 1.0)
+shader_parameter/surface = 1
 
-[sub_resource type="ShaderMaterial" id="Mat_sand"]
+[sub_resource type="ShaderMaterial" id="Mat_earth"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.86, 0.77, 0.56, 1.0)
-shader_parameter/line_strength = 0.1
+shader_parameter/base_color = Color(0.84, 0.72, 0.51, 1.0)
+shader_parameter/surface = 2
 
-[sub_resource type="ShaderMaterial" id="Mat_white"]
+[sub_resource type="ShaderMaterial" id="Mat_altar"]
 shader = ExtResource("1_proto_grid")
-shader_parameter/base_color = Color(0.92, 0.92, 0.9, 1.0)
-shader_parameter/line_strength = 0.1
+shader_parameter/base_color = Color(0.37, 0.48, 0.46, 1.0)
+shader_parameter/surface = 2
 
-[sub_resource type="StandardMaterial3D" id="Mat_mover"]
-resource_name = "Mat_mover"
-albedo_color = Color(0.96, 0.8, 0.3, 1.0)
-roughness = 0.9
-diffuse_mode = 3
-specular_mode = 1
+[sub_resource type="ShaderMaterial" id="Mat_mover"]
+shader = ExtResource("1_proto_grid")
+shader_parameter/base_color = Color(0.9, 0.72, 0.39, 1.0)
+shader_parameter/surface = 5
 
-[sub_resource type="StandardMaterial3D" id="Mat_trunk"]
-resource_name = "Mat_trunk"
-albedo_color = Color(0.42, 0.28, 0.17, 1.0)
-roughness = 0.9
-diffuse_mode = 3
-specular_mode = 1
+[sub_resource type="ShaderMaterial" id="Mat_oak"]
+shader = ExtResource("1_proto_grid")
+shader_parameter/base_color = Color(0.36, 0.19, 0.13, 1.0)
+shader_parameter/surface = 2
 
-[sub_resource type="StandardMaterial3D" id="Mat_leaves"]
-resource_name = "Mat_leaves"
-albedo_color = Color(0.3, 0.55, 0.28, 1.0)
-roughness = 0.9
-diffuse_mode = 3
-specular_mode = 1
+[sub_resource type="ShaderMaterial" id="Mat_rock"]
+shader = ExtResource("1_proto_grid")
+shader_parameter/base_color = Color(0.58, 0.63, 0.65, 1.0)
+shader_parameter/surface = 3
 
-[sub_resource type="StandardMaterial3D" id="Mat_leaves_light"]
-resource_name = "Mat_leaves_light"
-albedo_color = Color(0.42, 0.66, 0.3, 1.0)
-roughness = 0.9
-diffuse_mode = 3
-specular_mode = 1
-
-[sub_resource type="StandardMaterial3D" id="Mat_rock"]
-resource_name = "Mat_rock"
-albedo_color = Color(0.55, 0.55, 0.58, 1.0)
-roughness = 0.9
-diffuse_mode = 3
-specular_mode = 1
-
-[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
-sky_top_color = Color(0.27, 0.47, 0.82, 1.0)
-sky_horizon_color = Color(0.7, 0.8, 0.92, 1.0)
-ground_bottom_color = Color(0.3, 0.36, 0.26, 1.0)
-ground_horizon_color = Color(0.7, 0.8, 0.92, 1.0)
-sun_angle_max = 25.0
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("11_highland_sky")
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMat")
@@ -94,20 +72,21 @@ sky_material = SubResource("SkyMat")
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
 sky = SubResource("Sky")
-ambient_light_source = 3
-ambient_light_energy = 1.0
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.8, 0.99, 1.0)
+ambient_light_energy = 0.67
 tonemap_mode = 4
 tonemap_white = 6.0
 ssao_enabled = true
-ssao_radius = 1.2
-ssao_intensity = 1.6
+ssao_radius = 1.05
+ssao_intensity = 2.6
 glow_enabled = true
-glow_intensity = 0.35
-glow_bloom = 0.04
+glow_intensity = 0.4
+glow_bloom = 0.009
 fog_enabled = true
-fog_light_color = Color(0.72, 0.81, 0.93, 1.0)
-fog_density = 0.004
-fog_aerial_perspective = 0.5
+fog_light_color = Color(0.53, 0.76, 1.0, 1.0)
+fog_density = 0.0063
+fog_aerial_perspective = 0.16
 fog_sky_affect = 0.0
 
 [sub_resource type="BoxMesh" id="Mesh_mover"]
@@ -123,11 +102,11 @@ size = Vector3(3, 0.4, 3)
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -38, 0)
-light_color = Color(1, 0.96, 0.88, 1.0)
-light_energy = 1.3
+rotation_degrees = Vector3(-38, -44, 0)
+light_color = Color(1, 0.919, 0.786, 1.0)
+light_energy = 1.52
 shadow_enabled = true
-directional_shadow_max_distance = 80.0
+directional_shadow_max_distance = 85.0
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0, 0)
@@ -158,12 +137,14 @@ use_collision = false
 radius = 1.4
 height = 0.03
 sides = 24
-material = SubResource("Mat_white")
+material = SubResource("Mat_altar")
 
-[node name="Sign" type="Label3D" parent="Ground"]
+[node name="Sign" type="Label3D" parent="Ground" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 3.4, -3)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 0.9, 0.55, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -172,10 +153,12 @@ text = "HeroQuest test room"
 
 [node name="Heights" type="Node3D" parent="."]
 
-[node name="Sign2" type="Label3D" parent="Heights"]
+[node name="Sign2" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 3.4, -12)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -186,12 +169,14 @@ text = "STEP / JUMP HEIGHTS"
 position = Vector3(-10.5, 0.1, -12)
 use_collision = true
 size = Vector3(2.2, 0.2, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign3" type="Label3D" parent="Heights"]
+[node name="Sign3" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(-10.5, 0.7, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -202,12 +187,14 @@ text = "0.20 m"
 position = Vector3(-7.5, 0.175, -12)
 use_collision = true
 size = Vector3(2.2, 0.35, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign4" type="Label3D" parent="Heights"]
+[node name="Sign4" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(-7.5, 0.85, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -218,12 +205,14 @@ text = "0.35 m"
 position = Vector3(-4.5, 0.25, -12)
 use_collision = true
 size = Vector3(2.2, 0.5, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign5" type="Label3D" parent="Heights"]
+[node name="Sign5" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(-4.5, 1, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -234,12 +223,14 @@ text = "0.50 m"
 position = Vector3(-1.5, 0.375, -12)
 use_collision = true
 size = Vector3(2.2, 0.75, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign6" type="Label3D" parent="Heights"]
+[node name="Sign6" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(-1.5, 1.25, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -250,12 +241,14 @@ text = "0.75 m"
 position = Vector3(1.5, 0.5, -12)
 use_collision = true
 size = Vector3(2.2, 1, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign7" type="Label3D" parent="Heights"]
+[node name="Sign7" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(1.5, 1.5, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -266,12 +259,14 @@ text = "1.00 m"
 position = Vector3(4.5, 0.625, -12)
 use_collision = true
 size = Vector3(2.2, 1.25, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign8" type="Label3D" parent="Heights"]
+[node name="Sign8" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(4.5, 1.75, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -282,12 +277,14 @@ text = "1.25 m"
 position = Vector3(7.5, 0.75, -12)
 use_collision = true
 size = Vector3(2.2, 1.5, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign9" type="Label3D" parent="Heights"]
+[node name="Sign9" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(7.5, 2, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -298,12 +295,14 @@ text = "1.50 m"
 position = Vector3(10.5, 1, -12)
 use_collision = true
 size = Vector3(2.2, 2, 2.4)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign10" type="Label3D" parent="Heights"]
+[node name="Sign10" type="Label3D" parent="Heights" groups=["course_sign"]]
+visible = false
 position = Vector3(10.5, 2.5, -10.6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -312,10 +311,12 @@ text = "2.00 m"
 
 [node name="JumpGaps" type="Node3D" parent="."]
 
-[node name="Sign11" type="Label3D" parent="JumpGaps"]
+[node name="Sign11" type="Label3D" parent="JumpGaps" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 3.2, -18)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -327,18 +328,20 @@ position = Vector3(0, 0.1482, -17.221)
 rotation_degrees = Vector3(21.0375, 0, 0)
 use_collision = true
 size = Vector3(3, 0.6, 3.1857)
-material = SubResource("Mat_blue")
+material = SubResource("Mat_slate")
 
 [node name="Island" type="CSGBox3D" parent="JumpGaps"]
 position = Vector3(0, 0.5, -20)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign12" type="Label3D" parent="JumpGaps"]
+[node name="Sign12" type="Label3D" parent="JumpGaps" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 1.6, -22)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -349,12 +352,14 @@ text = "1 m"
 position = Vector3(0, 0.5, -24)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign13" type="Label3D" parent="JumpGaps"]
+[node name="Sign13" type="Label3D" parent="JumpGaps" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 1.6, -26.5)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -365,12 +370,14 @@ text = "2 m"
 position = Vector3(0, 0.5, -29)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign14" type="Label3D" parent="JumpGaps"]
+[node name="Sign14" type="Label3D" parent="JumpGaps" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 1.6, -32)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -381,12 +388,14 @@ text = "3 m"
 position = Vector3(0, 0.5, -35)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign15" type="Label3D" parent="JumpGaps"]
+[node name="Sign15" type="Label3D" parent="JumpGaps" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 1.6, -38.5)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -397,12 +406,14 @@ text = "4 m"
 position = Vector3(0, 0.5, -42)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
-[node name="Sign16" type="Label3D" parent="JumpGaps"]
+[node name="Sign16" type="Label3D" parent="JumpGaps" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 1.6, -46)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -413,14 +424,16 @@ text = "5 m"
 position = Vector3(0, 0.5, -50)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_orange")
+material = SubResource("Mat_sandstone")
 
 [node name="CameraCorridor" type="Node3D" parent="."]
 
-[node name="Sign17" type="Label3D" parent="CameraCorridor"]
+[node name="Sign17" type="Label3D" parent="CameraCorridor" groups=["course_sign"]]
+visible = false
 position = Vector3(-8.5, 4.2, -15)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -431,50 +444,52 @@ text = "CORRIDOR / TUNNEL (camera)"
 position = Vector3(-10.25, 1.5, -21)
 use_collision = true
 size = Vector3(0.5, 3, 10)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Wall2" type="CSGBox3D" parent="CameraCorridor"]
 position = Vector3(-6.75, 1.5, -21)
 use_collision = true
 size = Vector3(0.5, 3, 10)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Roof" type="CSGBox3D" parent="CameraCorridor"]
 position = Vector3(-8.5, 2.6, -23.5)
 use_collision = true
 size = Vector3(4, 0.4, 5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Pillar" type="CSGBox3D" parent="CameraCorridor"]
 position = Vector3(-14, 1.5, -17)
 use_collision = true
 size = Vector3(0.8, 3, 0.8)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Pillar2" type="CSGBox3D" parent="CameraCorridor"]
 position = Vector3(-16.5, 1.5, -19.6)
 use_collision = true
 size = Vector3(0.8, 3, 0.8)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Pillar3" type="CSGBox3D" parent="CameraCorridor"]
 position = Vector3(-14, 1.5, -22.2)
 use_collision = true
 size = Vector3(0.8, 3, 0.8)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Pillar4" type="CSGBox3D" parent="CameraCorridor"]
 position = Vector3(-16.5, 1.5, -24.8)
 use_collision = true
 size = Vector3(0.8, 3, 0.8)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Slopes" type="Node3D" parent="."]
 
-[node name="Sign18" type="Label3D" parent="Slopes"]
+[node name="Sign18" type="Label3D" parent="Slopes" groups=["course_sign"]]
+visible = false
 position = Vector3(-20, 4.2, -6)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -485,19 +500,21 @@ text = "SLOPES (walkable up to 46 deg)"
 position = Vector3(-20, 1, -9)
 use_collision = true
 size = Vector3(16, 2, 6)
-material = SubResource("Mat_blue")
+material = SubResource("Mat_slate")
 
 [node name="Ramp2" type="CSGBox3D" parent="Slopes"]
 position = Vector3(-14, 0.6585, -2.1524)
 rotation_degrees = Vector3(15, 0, 0)
 use_collision = true
 size = Vector3(3, 0.6, 8.1274)
-material = SubResource("Mat_blue")
+material = SubResource("Mat_slate")
 
-[node name="Sign19" type="Label3D" parent="Slopes"]
+[node name="Sign19" type="Label3D" parent="Slopes" groups=["course_sign"]]
+visible = false
 position = Vector3(-14, 1, 2.2641)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -509,12 +526,14 @@ position = Vector3(-18, 0.6402, -4.2447)
 rotation_degrees = Vector3(30, 0, 0)
 use_collision = true
 size = Vector3(3, 0.6, 4.4)
-material = SubResource("Mat_blue")
+material = SubResource("Mat_slate")
 
-[node name="Sign20" type="Label3D" parent="Slopes"]
+[node name="Sign20" type="Label3D" parent="Slopes" groups=["course_sign"]]
+visible = false
 position = Vector3(-18, 1, -1.7359)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -526,12 +545,14 @@ position = Vector3(-22, 0.6464, -5.0707)
 rotation_degrees = Vector3(45, 0, 0)
 use_collision = true
 size = Vector3(3, 0.6, 3.2284)
-material = SubResource("Mat_blue")
+material = SubResource("Mat_slate")
 
-[node name="Sign21" type="Label3D" parent="Slopes"]
+[node name="Sign21" type="Label3D" parent="Slopes" groups=["course_sign"]]
+visible = false
 position = Vector3(-22, 1, -3.2)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -543,12 +564,14 @@ position = Vector3(-26, 0.6641, -5.4308)
 rotation_degrees = Vector3(55, 0, 0)
 use_collision = true
 size = Vector3(3, 0.6, 2.8415)
-material = SubResource("Mat_blue")
+material = SubResource("Mat_slate")
 
-[node name="Sign22" type="Label3D" parent="Slopes"]
+[node name="Sign22" type="Label3D" parent="Slopes" groups=["course_sign"]]
+visible = false
 position = Vector3(-26, 1, -3.7996)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -557,10 +580,12 @@ text = "55 deg"
 
 [node name="Stairs" type="Node3D" parent="."]
 
-[node name="Sign23" type="Label3D" parent="Stairs"]
+[node name="Sign23" type="Label3D" parent="Stairs" groups=["course_sign"]]
+visible = false
 position = Vector3(15.5, 4.6, -3)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -571,78 +596,80 @@ text = "STAIRS"
 position = Vector3(15.5, 1.1, -7.6)
 use_collision = true
 size = Vector3(9, 2.2, 6)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.1, -0.4)
 use_collision = true
 size = Vector3(3, 0.2, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA2" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.2, -0.8)
 use_collision = true
 size = Vector3(3, 0.4, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA3" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.3, -1.2)
 use_collision = true
 size = Vector3(3, 0.6, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA4" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.4, -1.6)
 use_collision = true
 size = Vector3(3, 0.8, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA5" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.5, -2)
 use_collision = true
 size = Vector3(3, 1, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA6" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.6, -2.4)
 use_collision = true
 size = Vector3(3, 1.2, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA7" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.7, -2.8)
 use_collision = true
 size = Vector3(3, 1.4, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA8" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.8, -3.2)
 use_collision = true
 size = Vector3(3, 1.6, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA9" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 0.9, -3.6)
 use_collision = true
 size = Vector3(3, 1.8, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA10" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 1, -4)
 use_collision = true
 size = Vector3(3, 2, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepA11" type="CSGBox3D" parent="Stairs"]
 position = Vector3(17.5, 1.1, -4.4)
 use_collision = true
 size = Vector3(3, 2.2, 0.4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
-[node name="Sign24" type="Label3D" parent="Stairs"]
+[node name="Sign24" type="Label3D" parent="Stairs" groups=["course_sign"]]
+visible = false
 position = Vector3(17.5, 0.9, 1)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -653,54 +680,56 @@ text = "0.2 m risers"
 position = Vector3(12.5, 0.1375, -0.85)
 use_collision = true
 size = Vector3(3, 0.275, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB2" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 0.275, -1.35)
 use_collision = true
 size = Vector3(3, 0.55, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB3" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 0.4125, -1.85)
 use_collision = true
 size = Vector3(3, 0.825, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB4" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 0.55, -2.35)
 use_collision = true
 size = Vector3(3, 1.1, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB5" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 0.6875, -2.85)
 use_collision = true
 size = Vector3(3, 1.375, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB6" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 0.825, -3.35)
 use_collision = true
 size = Vector3(3, 1.65, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB7" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 0.9625, -3.85)
 use_collision = true
 size = Vector3(3, 1.925, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="StepB8" type="CSGBox3D" parent="Stairs"]
 position = Vector3(12.5, 1.1, -4.35)
 use_collision = true
 size = Vector3(3, 2.2, 0.5)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
-[node name="Sign25" type="Label3D" parent="Stairs"]
+[node name="Sign25" type="Label3D" parent="Stairs" groups=["course_sign"]]
+visible = false
 position = Vector3(12.5, 0.9, 1)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -715,12 +744,14 @@ use_collision = false
 radius = 7.5
 height = 0.03
 sides = 40
-material = SubResource("Mat_sand")
+material = SubResource("Mat_earth")
 
-[node name="Sign26" type="Label3D" parent="Arena"]
+[node name="Sign26" type="Label3D" parent="Arena" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 3.4, 19.5)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -753,15 +784,17 @@ use_collision = false
 radius = 4.2
 height = 0.03
 sides = 32
-material = SubResource("Mat_sand")
+material = SubResource("Mat_earth")
 
 [node name="SwingingLog" parent="Arena" instance=ExtResource("4_swinginglog")]
 position = Vector3(11, 0, 15)
 
-[node name="Sign27" type="Label3D" parent="Arena"]
+[node name="Sign27" type="Label3D" parent="Arena" groups=["course_sign"]]
+visible = false
 position = Vector3(11, 3.2, 15)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -770,10 +803,12 @@ text = "SWINGING LOG: jump, roll or block"
 
 [node name="MovingPlatforms" type="Node3D" parent="."]
 
-[node name="Sign28" type="Label3D" parent="MovingPlatforms"]
+[node name="Sign28" type="Label3D" parent="MovingPlatforms" groups=["course_sign"]]
+visible = false
 position = Vector3(-14, 3.6, 14)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -784,13 +819,13 @@ text = "MOVING PLATFORM"
 position = Vector3(-14, 0.5, 7)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_purple")
+material = SubResource("Mat_tower")
 
 [node name="LedgeB" type="CSGBox3D" parent="MovingPlatforms"]
 position = Vector3(-14, 0.5, 21)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = SubResource("Mat_purple")
+material = SubResource("Mat_tower")
 
 [node name="Mover" type="AnimatableBody3D" parent="MovingPlatforms"]
 position = Vector3(-14, 0.8, 10)
@@ -807,10 +842,12 @@ shape = SubResource("Shape_mover")
 
 [node name="Tower" type="Node3D" parent="."]
 
-[node name="Sign29" type="Label3D" parent="Tower"]
+[node name="Sign29" type="Label3D" parent="Tower" groups=["course_sign"]]
+visible = false
 position = Vector3(22, 6.4, 13)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -821,13 +858,13 @@ text = "ELEVATOR -> 4.7 m TOWER"
 position = Vector3(22, 2.35, 14.5)
 use_collision = true
 size = Vector3(4, 4.7, 6)
-material = SubResource("Mat_purple")
+material = SubResource("Mat_tower")
 
 [node name="Ledge" type="CSGBox3D" parent="Tower"]
 position = Vector3(26.5, 1.25, 14.5)
 use_collision = true
 size = Vector3(3, 2.5, 6)
-material = SubResource("Mat_purple")
+material = SubResource("Mat_tower")
 
 [node name="Elevator" type="AnimatableBody3D" parent="Tower"]
 position = Vector3(22, 0.15, 10)
@@ -844,10 +881,12 @@ shape = SubResource("Shape_mover")
 
 [node name="CrouchTunnel" type="Node3D" parent="."]
 
-[node name="Sign30" type="Label3D" parent="CrouchTunnel"]
+[node name="Sign30" type="Label3D" parent="CrouchTunnel" groups=["course_sign"]]
+visible = false
 position = Vector3(-5, 2.4, -2.2)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -858,19 +897,19 @@ text = "CROUCH TUNNEL (1.3 m)"
 position = Vector3(-6.65, 0.65, -5)
 use_collision = true
 size = Vector3(0.3, 1.3, 4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Wall4" type="CSGBox3D" parent="CrouchTunnel"]
 position = Vector3(-3.35, 0.65, -5)
 use_collision = true
 size = Vector3(0.3, 1.3, 4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="Roof2" type="CSGBox3D" parent="CrouchTunnel"]
 position = Vector3(-5, 1.45, -5)
 use_collision = true
 size = Vector3(3.6, 0.3, 4)
-material = SubResource("Mat_stone")
+material = SubResource("Mat_limestone")
 
 [node name="GnarlCamp" type="Node3D" parent="."]
 
@@ -880,12 +919,14 @@ use_collision = false
 radius = 7
 height = 0.03
 sides = 36
-material = SubResource("Mat_sand")
+material = SubResource("Mat_earth")
 
-[node name="Sign31" type="Label3D" parent="GnarlCamp"]
+[node name="Sign31" type="Label3D" parent="GnarlCamp" groups=["course_sign"]]
+visible = false
 position = Vector3(0, 3.6, 29.5)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 0.7, 0.5, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -975,35 +1016,35 @@ position = Vector3(0, 0.12, 37)
 rotation_degrees = Vector3(0, 0, 0)
 use_collision = false
 size = Vector3(0.14, 0.14, 1)
-material = SubResource("Mat_trunk")
+material = SubResource("Mat_oak")
 
 [node name="FireLog2" type="CSGBox3D" parent="GnarlCamp"]
 position = Vector3(0, 0.12, 37)
 rotation_degrees = Vector3(0, 60, 0)
 use_collision = false
 size = Vector3(0.14, 0.14, 1)
-material = SubResource("Mat_trunk")
+material = SubResource("Mat_oak")
 
 [node name="FireLog3" type="CSGBox3D" parent="GnarlCamp"]
 position = Vector3(0, 0.12, 37)
 rotation_degrees = Vector3(0, 120, 0)
 use_collision = false
 size = Vector3(0.14, 0.14, 1)
-material = SubResource("Mat_trunk")
+material = SubResource("Mat_oak")
 
 [node name="LogSeat" type="CSGBox3D" parent="GnarlCamp"]
 position = Vector3(-3, 0.2, 38.5)
 rotation_degrees = Vector3(0, 20, 0)
 use_collision = true
 size = Vector3(2.2, 0.4, 0.45)
-material = SubResource("Mat_trunk")
+material = SubResource("Mat_oak")
 
 [node name="LogSeat2" type="CSGBox3D" parent="GnarlCamp"]
 position = Vector3(3.2, 0.2, 38)
 rotation_degrees = Vector3(0, -25, 0)
 use_collision = true
 size = Vector3(2.2, 0.4, 0.45)
-material = SubResource("Mat_trunk")
+material = SubResource("Mat_oak")
 
 [node name="ClimbHill" type="Node3D" parent="."]
 
@@ -1013,20 +1054,24 @@ script = ExtResource("7_toonmodel")
 
 [node name="Hill" parent="ClimbHill/Terrain" instance=ExtResource("6_hill")]
 
-[node name="Sign32" type="Label3D" parent="ClimbHill"]
+[node name="Sign32" type="Label3D" parent="ClimbHill" groups=["course_sign"]]
+visible = false
 position = Vector3(34, 6.5, -1)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 0.9, 0.55, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
 font_size = 80
 text = "CLIMB & GLIDE HILL"
 
-[node name="Sign33" type="Label3D" parent="ClimbHill"]
+[node name="Sign33" type="Label3D" parent="ClimbHill" groups=["course_sign"]]
+visible = false
 position = Vector3(34, 5.3, -1)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(1, 1, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -1038,10 +1083,12 @@ position = Vector3(30, 0, -8)
 script = ExtResource("8_updraft")
 Speed = 7.0
 
-[node name="Sign34" type="Label3D" parent="ClimbHill"]
+[node name="Sign34" type="Label3D" parent="ClimbHill" groups=["course_sign"]]
+visible = false
 position = Vector3(30, 3.2, -8)
 billboard = 1
-pixel_size = 0.008
+pixel_size = 0.005
+visibility_range_end = 30
 modulate = Color(0.8, 0.95, 1, 1.0)
 outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
@@ -1056,25 +1103,7 @@ use_collision = true
 radius = 0.272
 height = 2.55
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-34, 3.655, -30)
-use_collision = false
-radius = 1.785
-height = 3.06
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves2" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-34, 5.015, -30)
-use_collision = false
-radius = 1.275
-height = 2.21
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk2" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-38, 1.59, -8)
@@ -1082,25 +1111,7 @@ use_collision = true
 radius = 0.3392
 height = 3.18
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves3" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-38, 4.558, -8)
-use_collision = false
-radius = 2.2260000000000004
-height = 3.8160000000000003
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves4" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-38, 6.254, -8)
-use_collision = false
-radius = 1.59
-height = 2.7560000000000002
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk3" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-36, 1.455, 18)
@@ -1108,25 +1119,7 @@ use_collision = true
 radius = 0.3104
 height = 2.91
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves5" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-36, 4.171, 18)
-use_collision = false
-radius = 2.037
-height = 3.492
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves6" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-36, 5.723, 18)
-use_collision = false
-radius = 1.455
-height = 2.522
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk4" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-28, 1.32, 34)
@@ -1134,25 +1127,7 @@ use_collision = true
 radius = 0.2816
 height = 2.64
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves7" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-28, 3.784, 34)
-use_collision = false
-radius = 1.848
-height = 3.168
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves8" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-28, 5.192, 34)
-use_collision = false
-radius = 1.32
-height = 2.2880000000000003
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk5" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-6, 1.635, 38)
@@ -1160,25 +1135,7 @@ use_collision = true
 radius = 0.34879999999999994
 height = 3.2699999999999996
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves9" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-6, 4.687, 38)
-use_collision = false
-radius = 2.2889999999999997
-height = 3.9239999999999995
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves10" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-6, 6.431, 38)
-use_collision = false
-radius = 1.6349999999999998
-height = 2.8339999999999996
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk6" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(14, 1.5, 36)
@@ -1186,25 +1143,7 @@ use_collision = true
 radius = 0.32
 height = 3.0
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves11" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(14, 4.3, 36)
-use_collision = false
-radius = 2.1
-height = 3.6
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves12" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(14, 5.9, 36)
-use_collision = false
-radius = 1.5
-height = 2.6
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk7" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(34, 1.365, 30)
@@ -1212,25 +1151,7 @@ use_collision = true
 radius = 0.29119999999999996
 height = 2.7299999999999995
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves13" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(34, 3.913, 30)
-use_collision = false
-radius = 1.9109999999999998
-height = 3.276
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves14" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(34, 5.369, 30)
-use_collision = false
-radius = 1.3649999999999998
-height = 2.3659999999999997
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk8" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(26, 1.68, -36)
@@ -1238,25 +1159,7 @@ use_collision = true
 radius = 0.3584
 height = 3.3599999999999994
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves15" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(26, 4.816, -36)
-use_collision = false
-radius = 2.352
-height = 4.032
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves16" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(26, 6.608, -36)
-use_collision = false
-radius = 1.6799999999999997
-height = 2.912
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk9" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(4, 1.545, -58)
@@ -1264,25 +1167,7 @@ use_collision = true
 radius = 0.3296
 height = 3.09
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves17" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(4, 4.429, -58)
-use_collision = false
-radius = 2.1630000000000003
-height = 3.708
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves18" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(4, 6.077, -58)
-use_collision = false
-radius = 1.545
-height = 2.6780000000000004
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk10" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-18, 1.41, -40)
@@ -1290,25 +1175,7 @@ use_collision = true
 radius = 0.3008
 height = 2.82
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves19" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-18, 4.042, -40)
-use_collision = false
-radius = 1.974
-height = 3.384
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves20" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-18, 5.546, -40)
-use_collision = false
-radius = 1.41
-height = 2.444
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk11" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(30, 1.275, 48)
@@ -1316,25 +1183,7 @@ use_collision = true
 radius = 0.272
 height = 2.55
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves21" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(30, 3.655, 48)
-use_collision = false
-radius = 1.785
-height = 3.06
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves22" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(30, 5.015, 48)
-use_collision = false
-radius = 1.275
-height = 2.21
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk12" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-44, 1.59, 40)
@@ -1342,25 +1191,7 @@ use_collision = true
 radius = 0.3392
 height = 3.18
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves23" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-44, 4.558, 40)
-use_collision = false
-radius = 2.2260000000000004
-height = 3.8160000000000003
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves24" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-44, 6.254, 40)
-use_collision = false
-radius = 1.59
-height = 2.7560000000000002
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk13" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(46, 1.455, -40)
@@ -1368,25 +1199,7 @@ use_collision = true
 radius = 0.3104
 height = 2.91
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves25" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(46, 4.171, -40)
-use_collision = false
-radius = 2.037
-height = 3.492
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves26" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(46, 5.723, -40)
-use_collision = false
-radius = 1.455
-height = 2.522
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk14" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-48, 1.32, -24)
@@ -1394,25 +1207,7 @@ use_collision = true
 radius = 0.2816
 height = 2.64
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves27" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-48, 3.784, -24)
-use_collision = false
-radius = 1.848
-height = 3.168
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves28" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-48, 5.192, -24)
-use_collision = false
-radius = 1.32
-height = 2.2880000000000003
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk15" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(8, 1.635, 26)
@@ -1420,25 +1215,7 @@ use_collision = true
 radius = 0.34879999999999994
 height = 3.2699999999999996
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves29" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(8, 4.687, 26)
-use_collision = false
-radius = 2.2889999999999997
-height = 3.9239999999999995
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
-
-[node name="Leaves30" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(8, 6.431, 26)
-use_collision = false
-radius = 1.6349999999999998
-height = 2.8339999999999996
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Trunk16" type="CSGCylinder3D" parent="Scenery"]
 position = Vector3(-26, 1.5, 26)
@@ -1446,25 +1223,7 @@ use_collision = true
 radius = 0.32
 height = 3.0
 sides = 8
-material = SubResource("Mat_trunk")
-
-[node name="Leaves31" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-26, 4.3, 26)
-use_collision = false
-radius = 2.1
-height = 3.6
-sides = 8
-material = SubResource("Mat_leaves")
-cone = true
-
-[node name="Leaves32" type="CSGCylinder3D" parent="Scenery"]
-position = Vector3(-26, 5.9, 26)
-use_collision = false
-radius = 1.5
-height = 2.6
-sides = 8
-material = SubResource("Mat_leaves_light")
-cone = true
+material = SubResource("Mat_oak")
 
 [node name="Rock" type="CSGSphere3D" parent="Scenery"]
 position = Vector3(-8, 0.42, 6)
@@ -1519,3 +1278,6 @@ radius = 1.3
 radial_segments = 10
 rings = 6
 material = SubResource("Mat_rock")
+
+[node name="Valley" type="Node3D" parent="."]
+script = ExtResource("12_valley")

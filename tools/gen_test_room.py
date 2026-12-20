@@ -92,36 +92,33 @@ HUD = ext_res('Script', 'res://scripts/UI/Hud.cs')
 MOVER = ext_res('Script', 'res://scripts/World/MovingPlatform.cs')
 
 
-def grid_mat(rid, rgb, strength=0.18):
-    return sub('ShaderMaterial', rid, shader=f'ExtResource("{SHADER}")',
-               **{'shader_parameter/base_color': color(*rgb), 'shader_parameter/line_strength': strength})
+SKY = ext_res('Shader', 'res://shaders/highland_sky.gdshader')
+VALLEY = ext_res('Script', 'res://scripts/World/Valley.cs')
 
 
-def toon_mat(rid, rgb, rough=0.9):
-    return sub('StandardMaterial3D', rid, resource_name=f'"{rid}"', albedo_color=color(*rgb), roughness=rough,
-               diffuse_mode=3, specular_mode=1)
+def surface(rid, rgb, kind=1):
+    return sub('ShaderMaterial', 'Mat_' + rid, shader=f'ExtResource("{SHADER}")',
+               **{'shader_parameter/base_color': color(*rgb), 'shader_parameter/surface': kind})
 
 
-M_GRASS = grid_mat('Mat_grass', (0.47, 0.65, 0.36), 0.14)
-M_ORANGE = grid_mat('Mat_orange', (0.95, 0.58, 0.28))
-M_BLUE = grid_mat('Mat_blue', (0.38, 0.58, 0.88))
-M_STONE = grid_mat('Mat_stone', (0.66, 0.66, 0.7))
-M_PURPLE = grid_mat('Mat_purple', (0.62, 0.48, 0.82))
-M_SAND = grid_mat('Mat_sand', (0.86, 0.77, 0.56), 0.1)
-M_WHITE = grid_mat('Mat_white', (0.92, 0.92, 0.9), 0.1)
-M_YELLOW = toon_mat('Mat_mover', (0.96, 0.8, 0.3))
-M_TRUNK = toon_mat('Mat_trunk', (0.42, 0.28, 0.17))
-M_LEAF = toon_mat('Mat_leaves', (0.3, 0.55, 0.28))
-M_LEAF2 = toon_mat('Mat_leaves_light', (0.42, 0.66, 0.3))
-M_ROCK = toon_mat('Mat_rock', (0.55, 0.55, 0.58))
+M_GRASS = surface('grass', (.56, .72, .32), 0)
+M_ORANGE = surface('sandstone', (.82, .66, .47))
+M_BLUE = surface('slate', (.53, .64, .65))
+M_STONE = surface('limestone', (.78, .76, .64))
+M_PURPLE = surface('tower', (.48, .51, .57))
+M_SAND = surface('earth', (.84, .72, .51), 2)
+M_WHITE = surface('altar', (.37, .48, .46), 2)
+M_YELLOW = surface('mover', (.9, .72, .39), 5)
+M_TRUNK = surface('oak', (.36, .19, .13), 2)
+M_ROCK = surface('rock', (.58, .63, .65), 3)
 
-sub('ProceduralSkyMaterial', 'SkyMat', sky_top_color=color(0.27, 0.47, 0.82), sky_horizon_color=color(0.7, 0.8, 0.92),
-    ground_bottom_color=color(0.3, 0.36, 0.26), ground_horizon_color=color(0.7, 0.8, 0.92), sun_angle_max='25.0')
+sub('ShaderMaterial', 'SkyMat', shader=f'ExtResource("{SKY}")')
 sub('Sky', 'Sky', sky_material='SubResource("SkyMat")')
-sub('Environment', 'Env', background_mode=2, sky='SubResource("Sky")', ambient_light_source=3,
-    ambient_light_energy=1.0, tonemap_mode=4, tonemap_white=6.0, ssao_enabled='true', ssao_radius=1.2, ssao_intensity=1.6,
-    glow_enabled='true', glow_intensity=0.35, glow_bloom=0.04, fog_enabled='true',
-    fog_light_color=color(0.72, 0.81, 0.93), fog_density=0.004, fog_aerial_perspective=0.5, fog_sky_affect=0.0)
+sub('Environment', 'Env', background_mode=2, sky='SubResource("Sky")', ambient_light_source=2,
+    ambient_light_color=color(.70, .80, .99), ambient_light_energy=.67,
+    tonemap_mode=4, tonemap_white=6.0, ssao_enabled='true', ssao_radius=1.05, ssao_intensity=2.6,
+    glow_enabled='true', glow_intensity=0.4, glow_bloom=0.009, fog_enabled='true',
+    fog_light_color=color(.53, .76, 1.), fog_density=0.0063, fog_aerial_perspective=0.16, fog_sky_affect=0.0)
 
 MOVER_MESH = sub('BoxMesh', 'Mesh_mover', material=f'SubResource("{M_YELLOW}")', size=vec3(3, 0.4, 3))
 MOVER_SHAPE = sub('BoxShape3D', 'Shape_mover', size=vec3(3, 0.4, 3))
@@ -149,7 +146,8 @@ def cyl(name, parent, center, radius, height, mat, collide=True, cone=False, sid
 
 
 def label(parent, text, pos, size=64, col=(1, 1, 1)):
-    return node(unique('Sign'), 'Label3D', parent, position=vec3(*pos), billboard=1, pixel_size=0.008,
+    return node(unique('Sign'), 'Label3D', parent, groups=['course_sign'], visible='false',
+                position=vec3(*pos), billboard=1, pixel_size=0.005, visibility_range_end=30,
                 modulate=color(*col), outline_modulate=color(0.08, 0.1, 0.14), outline_size=14,
                 font_size=size, text=f'"{text}"')
 
@@ -170,8 +168,8 @@ def ramp(name, parent, x, width, z_bottom, z_top, height, mat, thickness=0.6):
 # ---------------------------------------------------------------------------- scene
 node('TestRoom', 'Node3D', parent=None)
 node('WorldEnvironment', 'WorldEnvironment', environment='SubResource("Env")')
-node('Sun', 'DirectionalLight3D', rotation_degrees=vec3(-52, -38, 0), light_color=color(1, 0.96, 0.88),
-     light_energy=1.3, shadow_enabled='true', directional_shadow_max_distance=80.0)
+node('Sun', 'DirectionalLight3D', rotation_degrees=vec3(-38, -44, 0), light_color=color(1, 0.919, 0.786),
+     light_energy=1.52, shadow_enabled='true', directional_shadow_max_distance=85.0)
 
 node('Player', parent='.', instance=PLAYER, position=vec3(0, 0, 0))
 node('UI', 'CanvasLayer')
@@ -305,12 +303,12 @@ trees = [(-34, -30), (-38, -8), (-36, 18), (-28, 34), (-6, 38), (14, 36), (34, 3
 for i, (x, zz) in enumerate(trees):
     s = 0.85 + 0.3 * ((i * 37) % 10) / 10
     cyl('Trunk', N, (x, 1.5 * s, zz), 0.32 * s, 3 * s, M_TRUNK, sides=8)
-    cyl('Leaves', N, (x, 4.3 * s, zz), 2.1 * s, 3.6 * s, M_LEAF if i % 2 else M_LEAF2, collide=False, cone=True, sides=8)
-    cyl('Leaves', N, (x, 5.9 * s, zz), 1.5 * s, 2.6 * s, M_LEAF2 if i % 2 else M_LEAF, collide=False, cone=True, sides=8)
 rocks = [(-8, 6, 1.2), (7, 5, 0.8), (-22, 4, 1.6), (26, -6, 1.4), (-4, -30, 1.1), (18, 24, 1.3)]
 for x, zz, r in rocks:
     node(unique('Rock'), 'CSGSphere3D', N, position=vec3(x, r * 0.35, zz), scale=vec3(1.3, 0.7, 1.0),
          use_collision='true', radius=r, radial_segments=10, rings=6, material=f'SubResource("{M_ROCK}")')
+
+node('Valley', 'Node3D', script=f'ExtResource("{VALLEY}")')
 
 # ---------------------------------------------------------------------------- write
 out = ['[gd_scene format=3]', '']

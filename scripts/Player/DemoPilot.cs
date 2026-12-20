@@ -101,9 +101,9 @@ public partial class DemoPilot : Node
         At(0.9f, "shot", "14_gnarl_alert");
         Tap(0.3f, GameInput.LockOn);
         At(0.1f, "press", GameInput.Block);
-        At(1.3f, "shot", "15_gnarl_windup");
-        At(1.4f, "shot", "16_blocking");
-        At(1.6f, "release", GameInput.Block);
+        At(1.65f, "shot", "15_gnarl_windup");
+        At(.37f, "shot", "16_blocking");
+        At(2.28f, "release", GameInput.Block);
         for (int i = 0; i < 14; i++)
             Tap(i == 0 ? 0.1f : 0.32f, GameInput.Attack);
         At(0.2f, "shot", "17_fight");
@@ -142,9 +142,10 @@ public partial class DemoPilot : Node
         At(0.3f, "shot", "29_falling");
         At(3.0f, "shot", "30_landed");
 
-        // Death: take hits until the hearts run out, then respawn.
-        for (int i = 0; i < 5; i++)
-            Tap(i == 0 ? 0.2f : 1.1f, GameInput.DebugHit);
+        // Start at full health so combat damage cannot move the death shots past respawn.
+        Tap(.2f, GameInput.Respawn);
+        for (int i = 0; i < _player.MaxHearts; i++)
+            Tap(i == 0 ? 0.45f : 1.1f, GameInput.DebugHit);
         At(0.9f, "shot", "31_death");
         At(1.6f, "shot", "32_fade");
         At(1.4f, "shot", "33_respawned");

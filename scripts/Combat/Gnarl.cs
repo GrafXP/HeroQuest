@@ -82,7 +82,10 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
         Health = MaxHealth;
         _layer = CollisionLayer;
         _mask = CollisionMask;
-        _rng.Randomize();
+        if (OS.GetCmdlineUserArgs().Contains("--demo"))
+            _rng.Seed = Name.ToString().EndsWith("1") ? 36UL : 38UL;
+        else
+            _rng.Randomize();
         _idleWait = _rng.RandfRange(1f, 3f);
         AddToGroup("enemies");
         AddToGroup("lockable");
@@ -386,10 +389,13 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
         if (_clip == clip && _anim.IsPlaying() && !restart)
             return;
         bool same = _clip == clip;
+        bool moving = (_clip is "Walk" or "Run") && (clip is "Walk" or "Run");
+        double phase = moving && _anim.CurrentAnimationLength > 0
+            ? _anim.CurrentAnimationPosition / _anim.CurrentAnimationLength : 0;
         _clip = clip;
         _anim.Play(clip, blend);
-        if (same || restart)
-            _anim.Seek(0, true);
+        if (same || restart || moving)
+            _anim.Seek(phase * _anim.GetAnimation(clip).Length, true);
     }
 
     private void PlayMove(float authoredSpeed)
@@ -401,6 +407,6 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
             return;
         }
         bool run = hs > (WalkSpeed + RunSpeed) * 0.5f;
-        Play(run ? "Run" : "Walk", 0.2f, false, Mathf.Clamp(hs / (run ? RunAnimSpeed : WalkAnimSpeed), 0.5f, 1.6f));
+        Play(run ? "Run" : "Walk", 0.145f, false, Mathf.Clamp(hs / (run ? RunAnimSpeed : WalkAnimSpeed), 0.2f, 1.9f));
     }
 }

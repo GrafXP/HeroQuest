@@ -334,7 +334,7 @@ public partial class PlayerController : CharacterBody3D
         _animator.SetGearStowed(handsBusy);
         if (next == State.Glide && Current != State.Glide)
             _animator.OpenGlider();
-        else if (next != State.Glide && Current == State.Glide)
+        else if (next != State.Glide && Current is State.Glide or State.Viewer)
             _animator.CloseGlider();
         Current = next;
         _stateTime = 0f;
@@ -386,13 +386,15 @@ public partial class PlayerController : CharacterBody3D
         float hs = HorizontalSpeed;
         if (_crouched)
         {
-            if (hs < 0.2f && speed == 0f)
+            if (locked)
+                PlayDirectional("CrouchIdle", "CrouchWalk", "CrouchBack", "CrouchLeft", "CrouchRight", CrouchAnimSpeed, CrouchAnimSpeed);
+            else if (hs < 0.2f && speed == 0f)
                 _animator.PlayLoco("CrouchIdle", 1f, 0.25f);
             else
-                _animator.PlayLoco("CrouchWalk", Mathf.Max(hs, 0.6f) / CrouchAnimSpeed);
+                _animator.PlayLoco("CrouchWalk", hs / CrouchAnimSpeed);
         }
         else if (locked && !Sprinting && hs > (WalkSpeed + RunSpeed) * 0.5f)
-            PlayDirectional("LockIdle", "Run", "StrafeRunBack", "StrafeRunLeft", "StrafeRunRight", RunAnimSpeed, RunAnimSpeed);
+            PlayDirectional("LockIdle", "StrafeRunForward", "StrafeRunBack", "StrafeRunLeft", "StrafeRunRight", RunAnimSpeed, RunAnimSpeed);
         else if (locked && !Sprinting)
             PlayDirectional("LockIdle", "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", StrafeAnimSpeed, StrafeSideAnimSpeed);
         else if (hs < 0.2f && speed == 0f)
@@ -402,7 +404,7 @@ public partial class PlayerController : CharacterBody3D
         else if (hs > (WalkSpeed + RunSpeed) * 0.5f)
             _animator.PlayLoco("Run", hs / RunAnimSpeed);
         else
-            _animator.PlayLoco("Walk", Mathf.Max(hs, 0.8f) / WalkAnimSpeed);
+            _animator.PlayLoco("Walk", hs / WalkAnimSpeed);
         _camera.SetSprint(Sprinting);
     }
 
@@ -418,12 +420,23 @@ public partial class PlayerController : CharacterBody3D
         }
         float ahead = Velocity.Dot(Facing);
         float side = Velocity.Dot(Facing.Cross(Vector3.Up));
-        // A small dead band stops diagonal stick noise switching clips every frame.
-        bool strafing = _animator.Current == left || _animator.Current == right;
-        if (Mathf.Abs(side) > Mathf.Abs(ahead) * (strafing ? 0.9f : 1.1f))
-            _animator.PlayLoco(side > 0 ? right : left, hs / sideSpeed, 0.12f);
+        // Eight sectors with hysteresis. Keep the same supporting foot during a turn.
+        string prefix = forward switch
+        {
+            "BlockWalk" => "Block",
+            "CrouchWalk" => "Crouch",
+            "StrafeRunForward" => "StrafeRun",
+            _ => "Strafe"
+        };
+        string diagonal = prefix + (ahead > 0 ? "Forward" : "Back") + (side > 0 ? "Right" : "Left");
+        float angle = Mathf.Atan2(Mathf.Abs(side), Mathf.Abs(ahead));
+        float margin = _animator.Current == diagonal ? .065f : -.045f;
+        if (angle > Mathf.Pi * .375f + margin)
+            _animator.PlayLoco(side > 0 ? right : left, hs / sideSpeed, 0.135f);
+        else if (angle < Mathf.Pi * .125f - margin)
+            _animator.PlayLoco(ahead > 0 ? forward : back, hs / forwardSpeed, 0.135f);
         else
-            _animator.PlayLoco(ahead > 0 ? forward : back, hs / forwardSpeed, 0.12f);
+            _animator.PlayLoco(diagonal, hs / forwardSpeed, 0.135f);
     }
 
     private void DoJump()
@@ -731,6 +744,7 @@ public partial class PlayerController : CharacterBody3D
     {
         var tip = _animator.BladeTip != null ? _animator.BladeTip.GlobalPosition : GlobalPosition + Facing;
         Fx.Dust(GetParent(), new Vector3(tip.X, GlobalPosition.Y + 0.03f, tip.Z), 1.2f);
+        Fx.Sparks(GetParent(), new Vector3(tip.X, GlobalPosition.Y + .11f, tip.Z), true);
         _camera.Shake(0.2f);
         _animator.HitStop(0.06f);
         _hitTargets.Clear();
@@ -894,8 +908,16 @@ public partial class PlayerController : CharacterBody3D
         if (input.Y > 0.3f && TryMantle()) return;
         if (input.Y < -0.3f && FloorBelow(0.25f)) { SetState(State.Move); return; }
 
-        if (!moving)
+        // Settle into a hold when an obstacle prevents further progress.
+        var actual = GetPositionDelta().Slide(_wallNormal).Length() / Mathf.Max(dt, .001f);
+        if (!moving || actual < .045f)
             _animator.PlayLoco("ClimbIdle", 1f, 0.2f);
+        else if (Mathf.Min(Mathf.Abs(input.X), Mathf.Abs(input.Y)) > .38f * input.Length())
+        {
+            string clip = (input.Y > 0 ? "ClimbUp" : "ClimbDown") + (input.X > 0 ? "Right" : "Left");
+            _animator.PlayLoco(clip, new Vector2(ClimbSideSpeed * input.X / ClimbSideAnimSpeed,
+                ClimbSpeed * input.Y / ClimbAnimSpeed).Length(), .16f);
+        }
         else if (Mathf.Abs(input.X) > Mathf.Abs(input.Y))
             _animator.PlayLoco(input.X > 0 ? "ClimbRight" : "ClimbLeft", ClimbSideSpeed * Mathf.Abs(input.X) / ClimbSideAnimSpeed, 0.15f);
         else
@@ -1221,6 +1243,7 @@ public partial class PlayerController : CharacterBody3D
             _animator.Play("BlockImpact", 0.04f, 1f, true);
             Velocity = -toSource * hit.Knockback * 0.5f;
             _camera.Shake(0.07f);
+            Fx.Sparks(GetParent(), GlobalPosition + Vector3.Up * 1.17f + Facing * .56f, true);
             _animator.HitStop(0.05f);
             return;
         }
@@ -1296,12 +1319,17 @@ public partial class PlayerController : CharacterBody3D
             }
             var info = new HitInfo
             {
-                Source = this, Origin = GlobalPosition, Direction = dir.LengthSquared() > 1e-4f ? dir.Normalized() : Facing,
-                Damage = a.Damage, Knockback = a.Knockback, Heavy = a.Damage > 1,
+                Source = this,
+                Origin = GlobalPosition,
+                Direction = dir.LengthSquared() > 1e-4f ? dir.Normalized() : Facing,
+                Damage = a.Damage,
+                Knockback = a.Knockback,
+                Heavy = a.Damage > 1,
             };
             if (target.TakeHit(info))
             {
                 HitsLanded++;
+                Fx.Sparks(GetParent(), node.GlobalPosition + Vector3.Up * .96f - info.Direction * .28f, info.Heavy);
                 _animator.HitStop(a.Damage > 1 ? 0.09f : 0.055f);
                 _camera.Shake(a.Damage > 1 ? 0.13f : 0.07f);
             }
@@ -1358,6 +1386,14 @@ public partial class PlayerController : CharacterBody3D
         Velocity = Vector3.Zero;
         if (_viewerIndex < 0)
             _viewerIndex = System.Array.IndexOf(_animator.Clips, "Idle");
+        PlayPreview();
+    }
+
+    private void PlayPreview()
+    {
+        _animator.SetGearStowed(ViewerClip.StartsWith("Climb") || ViewerClip.StartsWith("Glide"));
+        if (ViewerClip.StartsWith("Glide")) _animator.OpenGlider();
+        else _animator.CloseGlider();
         _animator.Play(ViewerClip, 0.1f, 1f, true);
     }
 
@@ -1365,8 +1401,12 @@ public partial class PlayerController : CharacterBody3D
     {
         var preview = ViewerClip switch
         {
-            "Attack1" => Combo[0], "Attack2" => Combo[1], "Attack3" => Combo[2],
-            "SpinAttack" => SpinAttack, "JumpAttack" => JumpAttack, _ => null,
+            "Attack1" => Combo[0],
+            "Attack2" => Combo[1],
+            "Attack3" => Combo[2],
+            "SpinAttack" => SpinAttack,
+            "JumpAttack" => JumpAttack,
+            _ => null,
         };
         _trail.Emitting = ShowTrail(preview, _animator.Position);
         Velocity = new Vector3(0, Velocity.Y, 0);
@@ -1376,7 +1416,7 @@ public partial class PlayerController : CharacterBody3D
         if (step != 0 && _animator.Clips.Length > 0)
         {
             _viewerIndex = (_viewerIndex + step + _animator.Clips.Length) % _animator.Clips.Length;
-            _animator.Play(ViewerClip, 0.1f, 1f, true);
+            PlayPreview();
             _viewerPause = 0f;
         }
         else if (_animator.IsDone)
@@ -1385,7 +1425,7 @@ public partial class PlayerController : CharacterBody3D
             if (_viewerPause > 0.5f)
             {
                 _viewerPause = 0f;
-                _animator.Play(ViewerClip, 0.1f, 1f, true);
+                PlayPreview();
             }
         }
     }

@@ -17,12 +17,27 @@ public partial class ClimbContact : SkeletonModifier3D
     {
         new("LeftHand", "LeftUpperArm", 0.09f, 1, true),
         new("RightHand", "RightUpperArm", 0.09f, -1, true),
-        new("LeftFoot", "LeftUpperLeg", 0.11f, 1, false),
-        new("RightFoot", "RightUpperLeg", 0.11f, -1, false),
+        new("LeftFoot", "LeftUpperLeg", 0.165f, 1, false),
+        new("RightFoot", "RightUpperLeg", 0.165f, -1, false),
     };
 
-    /// <summary>0 = animation only, 1 = limbs fully placed on the surface.</summary>
-    public float Weight { get; set; }
+    public string Clip { get; set; } = "";
+    public float Phase { get; set; }
+    private static readonly float[] Offset = { 0f, .5f, .37f, .87f };
+    private readonly Vector3?[] _holds = new Vector3?[4];
+    public void Release() => System.Array.Clear(_holds);
+
+    private float Clearance(int i)
+    {
+        // Same stance interval as climb() in build_hero.py. No holds in flight.
+        if (Clip == "ClimbIdle") return 0;
+        if (Clip == "ClimbJump") return Mathf.Sin(Mathf.Pi * Mathf.Min(1, Phase / .75f));
+        if (!Clip.StartsWith("Climb")) return 1;
+        float support = i < 2 ? .64f : .67f;
+        float u = Mathf.Max(0, (Phase + Offset[i]) % 1 - support) / (1 - support);
+        float reach = Mathf.Sin(Mathf.Pi * u);
+        return reach * reach;
+    }
     public Vector3 WallNormal { get; set; } = Vector3.Back;
     /// <summary>The hero's right along the wall (world space).</summary>
     public Vector3 WallRight { get; set; } = Vector3.Right;
@@ -49,6 +64,18 @@ public partial class ClimbContact : SkeletonModifier3D
             ("LeftUpperLeg", "LeftLowerLeg", "LeftFoot"), ("RightUpperLeg", "RightLowerLeg", "RightFoot"),
         };
 
+    private static Vector3 KneePole(Vector3 hip, Vector3 ankle, Vector3 outward, Vector3 normal)
+    {
+        // Work in the plane of the bend, including when the wall slopes. Keep
+        // the lateral component orthogonal to forward so neither leg can flip
+        // back when the boot is high or crossing under the body.
+        var axis = (ankle - hip).Normalized();
+        var forward = (-normal).Slide(axis).Normalized();
+        var outside = outward.Slide(axis).Slide(forward).Normalized();
+        float flex = 1f - Mathf.SmoothStep(.33f, .76f, hip.DistanceTo(ankle));
+        return hip + forward * .55f + outside * (.48f + .62f * flex);
+    }
+
     public override void _ProcessModificationWithDelta(double delta)
     {
         var skeleton = GetSkeleton();
@@ -71,19 +98,27 @@ public partial class ClimbContact : SkeletonModifier3D
             var animated = toWorld * skeleton.GetBoneGlobalPose(_end[i] - 1).Origin;
             var root = toWorld * skeleton.GetBoneGlobalPose(_root[i] - 1).Origin;
             var target = animated;
-            if (Weight > 0.001f)
+            float release = Clearance(i);
+            var ray = PhysicsRayQueryParameters3D.Create(animated + n * .45f, animated - n * .6f, Layers.World);
+            var hit = space.IntersectRay(ray);
+            if (hit.Count > 0)
             {
-                var ray = PhysicsRayQueryParameters3D.Create(animated + n * 0.45f, animated - n * 0.6f, Layers.World);
-                var hit = space.IntersectRay(ray);
-                if (hit.Count > 0)
-                    target = animated.Lerp((Vector3)hit["position"] + n * limb.Clearance, Weight);
+                var contact = (Vector3)hit["position"] + n * limb.Clearance;
+                var anchor = _holds[i] ?? contact;
+                // Preserve the grip through body sway, yielding near ledges and on direction changes.
+                float slip = Mathf.SmoothStep(.075f, .22f, anchor.DistanceTo(contact));
+                anchor = anchor.Lerp(contact, slip);
+                _holds[i] = release < .04f ? anchor : null;
+                target = anchor.Lerp(contact + n * (limb.Arm ? .112f : .145f), release);
             }
+            else _holds[i] = null;
             Targets[i].GlobalPosition = target;
-            // Elbows out and down, knees out and away from the rock.
+            // The normal points out of the cliff. Elbows fold toward it, but
+            // the knee pole belongs on the opposite side of the hip-ankle line.
             var outward = -WallRight * limb.Side;
             Poles[i].GlobalPosition = limb.Arm
                 ? root + outward * 0.5f + n * 0.25f + Vector3.Down * 0.35f
-                : root + outward * 0.3f + n * 0.6f + Vector3.Down * 0.2f;
+                : KneePole(root, target, outward, n);
         }
     }
 }
