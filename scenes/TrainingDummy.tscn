@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Combat/TrainingDummy.cs" id="1_dummy"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+resource_name = "DummyWood"
+albedo_color = Color(0.47, 0.31, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_straw"]
+resource_name = "DummyStraw"
+albedo_color = Color(0.88, 0.76, 0.43, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_cloth"]
+resource_name = "DummyCloth"
+albedo_color = Color(0.72, 0.22, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Mat_wood")
+top_radius = 0.34
+bottom_radius = 0.4
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_post"]
+material = SubResource("Mat_wood")
+top_radius = 0.06
+bottom_radius = 0.075
+height = 1.75
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="Mesh_body"]
+material = SubResource("Mat_straw")
+top_radius = 0.25
+bottom_radius = 0.2
+height = 0.72
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_sash"]
+material = SubResource("Mat_cloth")
+top_radius = 0.248
+bottom_radius = 0.235
+height = 0.1
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_straw")
+radius = 0.18
+height = 0.34
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_arm"]
+material = SubResource("Mat_wood")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.05
+radial_segments = 8
+
+[sub_resource type="CylinderShape3D" id="Shape_body"]
+height = 1.85
+radius = 0.32
+
+[node name="TrainingDummy" type="StaticBody3D"]
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1_dummy")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.925, 0)
+shape = SubResource("Shape_body")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Pivot" type="Node3D" parent="."]
+position = Vector3(0, 0.14, 0)
+
+[node name="Post" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0.875, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="Body" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Sash" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0.88, 0)
+mesh = SubResource("Mesh_sash")
+
+[node name="Head" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 1.62, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="Arms" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 1.28, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_arm")

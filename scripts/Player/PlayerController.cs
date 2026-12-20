@@ -1,0 +1,807 @@
+using System.Collections.Generic;
+using Godot;
+using HeroQuest.Combat;
+using HeroQuest.Core;
+
+namespace HeroQuest.Player;
+
+/// <summary>
+/// Third-person hero controller: camera-relative movement, walk/run/sprint with stamina,
+/// jump with coyote time and buffering, step-up for stairs, dodge roll, 3-hit combo,
+/// charge + spin attack, jump attack, shield block and hit reactions.
+/// The body never rotates; only Visual turns to face the movement direction.
+/// </summary>
+public partial class PlayerController : CharacterBody3D
+{
+    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer }
+
+    [ExportGroup("Speeds")]
+    [Export] public float WalkSpeed = 1.8f;
+    [Export] public float RunSpeed = 5.0f;
+    [Export] public float SprintSpeed = 7.6f;
+    [Export] public float BlockMoveSpeed = 1.6f;
+    [Export] public float GroundAcceleration = 30f;
+    [Export] public float GroundDeceleration = 38f;
+    [Export] public float AirAcceleration = 9f;
+    [Export] public float TurnSharpness = 13f;
+
+    [ExportGroup("Jump & Fall")]
+    [Export] public float JumpVelocity = 8.3f;
+    [Export] public float Gravity = 24f;
+    [Export] public float FallGravityMultiplier = 1.35f;
+    [Export] public float JumpCutGravityMultiplier = 1.8f;
+    [Export] public float MaxFallSpeed = 45f;
+    [Export] public float CoyoteTime = 0.12f;
+    [Export] public float BufferTime = 0.16f;
+    [Export] public float HardLandingSpeed = 11f;
+    [Export] public float StepHeight = 0.36f;
+    [Export] public float KillHeight = -30f;
+
+    [ExportGroup("Roll")]
+    [Export] public float RollSpeed = 7.2f;
+    [Export] public float RollMoveTime = 0.6f;
+    [Export] public float RollCancelTime = 0.6f;
+    [Export] public float RollInvulnerability = 0.45f;
+
+    [ExportGroup("Stamina & Health")]
+    [Export] public float MaxStamina = 100f;
+    [Export] public float SprintStaminaPerSecond = 20f;
+    [Export] public float StaminaRegenPerSecond = 40f;
+    [Export] public float StaminaRegenDelay = 0.6f;
+    [Export] public float SpinStaminaCost = 25f;
+    [Export] public int MaxHearts = 5;
+
+    [ExportGroup("Animation speed matching (m/s each cycle was authored for)")]
+    [Export] public float WalkAnimSpeed = 1.35f;
+    [Export] public float RunAnimSpeed = 4.4f;
+    [Export] public float SprintAnimSpeed = 6.8f;
+    [Export] public float BlockWalkAnimSpeed = 1.35f;
+
+    /// <summary>Timings in seconds from the start of the clip.</summary>
+    public record AttackDef(string Clip, float HitStart, float HitEnd, float ComboOpen, float ChainAt, float Recover,
+        float LungeStart, float LungeEnd, float LungeSpeed, int Damage, float Reach, float Radius, float Height,
+        float ArcDegrees, float Knockback);
+
+    public static readonly AttackDef[] Combo =
+    {
+        new("Attack1", 0.15f, 0.42f, 0.18f, 0.40f, 0.60f, 0.06f, 0.30f, 3.2f, 1, 1.0f, 1.25f, 1.0f, 160f, 2.5f),
+        new("Attack2", 0.18f, 0.46f, 0.22f, 0.45f, 0.62f, 0.10f, 0.34f, 3.0f, 1, 1.0f, 1.25f, 1.0f, 160f, 2.5f),
+        new("Attack3", 0.28f, 0.52f, 0f, 0f, 0.85f, 0.18f, 0.44f, 4.4f, 2, 1.15f, 1.2f, 0.9f, 110f, 6f),
+    };
+    public static readonly AttackDef SpinAttack = new("SpinAttack", 0.08f, 0.66f, 0, 0, 0.95f, 0, 0, 0, 2, 0f, 2.3f, 1.0f, 360f, 7f);
+    public static readonly AttackDef JumpAttack = new("JumpAttack", 0.16f, 0.42f, 0, 0, 0, 0, 0, 0, 2, 0.9f, 1.35f, 0.5f, 140f, 5f);
+
+    // ---- runtime state -------------------------------------------------------------------
+    public State Current { get; private set; } = State.Move;
+    public float Stamina { get; private set; }
+    public bool Exhausted { get; private set; }
+    public int Hearts { get; private set; }
+    public float ChargeAmount { get; private set; }
+    public int HitsLanded { get; private set; }
+    public int ComboIndex { get; private set; }
+    public bool Sprinting { get; private set; }
+    public string ViewerClip => _viewerIndex >= 0 && _viewerIndex < _animator.Clips.Length ? _animator.Clips[_viewerIndex] : "";
+    public int ViewerIndex => _viewerIndex;
+    public PlayerAnimator Animator => _animator;
+    public float HorizontalSpeed => new Vector2(Velocity.X, Velocity.Z).Length();
+    public Vector3 Facing => new(-Mathf.Sin(_facingYaw), 0, -Mathf.Cos(_facingYaw));
+
+    private Node3D _visual;
+    private PlayerAnimator _animator;
+    private CameraRig _camera;
+    private SwordTrail _trail;
+
+    private Vector3 _moveDir;
+    private float _moveAmount;
+    private float _facingYaw;
+    private float _stateTime;
+    private float _coyote;
+    private float _jumpBuffer, _rollBuffer, _attackBuffer;
+    private bool _jumpHeld;
+    private bool _attackHeldSinceStart;
+    private float _regenDelay;
+    private float _invulnerable;
+    private float _airTime, _peakFallSpeed, _airMaxSpeed;
+    private bool _jumpAttackUsed;
+    private float _landLock;
+    private Vector3 _rollDir;
+    private AttackDef _attack;
+    private bool _queuedCombo;
+    private float _blockImpactTimer;
+    private float _visualYOffset;
+    private Vector3 _spawnPosition;
+    private float _spawnYaw;
+    private int _viewerIndex = -1;
+    private float _viewerPause;
+    private readonly HashSet<IHittable> _hitTargets = new();
+    private readonly SphereShape3D _queryShape = new();
+    private PhysicsShapeQueryParameters3D _query;
+
+    public override void _Ready()
+    {
+        _visual = GetNode<Node3D>("Visual");
+        _animator = GetNode<PlayerAnimator>("Animator");
+        _camera = GetNode<CameraRig>("CameraRig");
+        _facingYaw = Rotation.Y;
+        Rotation = Vector3.Zero;
+        _visual.Rotation = new Vector3(0, _facingYaw, 0);
+        _camera.SetYaw(_facingYaw);
+        _spawnPosition = GlobalPosition;
+        _spawnYaw = _facingYaw;
+        Stamina = MaxStamina;
+        Hearts = MaxHearts;
+        AddToGroup("player");
+
+        _query = new PhysicsShapeQueryParameters3D
+        {
+            Shape = _queryShape,
+            CollisionMask = Layers.Hittable,
+            CollideWithAreas = true,
+            CollideWithBodies = true,
+        };
+
+        _trail = new SwordTrail { Name = "SwordTrail" };
+        AddChild(_trail);
+        CallDeferred(MethodName.InitTrail);
+
+        foreach (var arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--demo"))
+                AddChild(new DemoPilot { Name = "DemoPilot" });
+    }
+
+    private void InitTrail() => _trail.Init(_animator.BladeBase, _animator.BladeTip);
+
+    // =======================================================================================
+    // Main loop
+    // =======================================================================================
+    public override void _PhysicsProcess(double delta)
+    {
+        float dt = (float)delta;
+        ReadInput(dt);
+        _stateTime += dt;
+        _invulnerable = Mathf.Max(0f, _invulnerable - dt);
+        _blockImpactTimer = Mathf.Max(0f, _blockImpactTimer - dt);
+
+        switch (Current)
+        {
+            case State.Move: TickMove(dt); break;
+            case State.Air: TickAir(dt); break;
+            case State.Land: TickLand(dt); break;
+            case State.Roll: TickRoll(dt); break;
+            case State.Attack: TickAttack(dt); break;
+            case State.Charge: TickCharge(dt); break;
+            case State.Spin: TickSpin(dt); break;
+            case State.JumpAttack: TickJumpAttack(dt); break;
+            case State.Block: TickBlock(dt); break;
+            case State.Hit: TickHit(dt); break;
+            case State.Viewer: TickViewer(dt); break;
+        }
+
+        if (Current != State.Move)
+            UpdateStamina(dt, false);
+        if (Current is not (State.Move or State.Air))
+            _camera.SetSprint(false);
+
+        _visual.Rotation = new Vector3(0, _facingYaw, 0);
+        _visualYOffset = Mathf.Lerp(_visualYOffset, 0f, 1f - Mathf.Exp(-14f * dt));
+        _visual.Position = new Vector3(0, _visualYOffset, 0);
+
+        if (GlobalPosition.Y < KillHeight)
+            Respawn();
+    }
+
+    private void ReadInput(float dt)
+    {
+        var raw = Input.GetVector(GameInput.MoveLeft, GameInput.MoveRight, GameInput.MoveForward, GameInput.MoveBack);
+        _moveAmount = Mathf.Min(raw.Length(), 1f);
+        _moveDir = _moveAmount > 0.01f ? (_camera.FlatBasis * new Vector3(raw.X, 0, raw.Y)).Normalized() : Vector3.Zero;
+
+        _jumpBuffer = Input.IsActionJustPressed(GameInput.Jump) ? BufferTime : Mathf.Max(0f, _jumpBuffer - dt);
+        _rollBuffer = Input.IsActionJustPressed(GameInput.Roll) ? BufferTime : Mathf.Max(0f, _rollBuffer - dt);
+        _attackBuffer = Input.IsActionJustPressed(GameInput.Attack) ? 0.25f : Mathf.Max(0f, _attackBuffer - dt);
+        _jumpHeld = Input.IsActionPressed(GameInput.Jump);
+        if (!Input.IsActionPressed(GameInput.Attack))
+            _attackHeldSinceStart = false;
+
+        if (Input.IsActionJustPressed(GameInput.AnimViewer))
+            ToggleViewer();
+        if (Input.IsActionJustPressed(GameInput.Respawn))
+            Respawn();
+        if (Input.IsActionJustPressed(GameInput.DebugHit))
+            ReceiveHit(new HitInfo { Origin = GlobalPosition + Facing * 1.5f, Damage = 1, Knockback = 5f, Source = this });
+    }
+
+    private void SetState(State next)
+    {
+        if (Current is State.Attack or State.Spin or State.JumpAttack)
+            _trail.Emitting = false;
+        Current = next;
+        _stateTime = 0f;
+    }
+
+    // =======================================================================================
+    // States
+    // =======================================================================================
+    private void TickMove(float dt)
+    {
+        bool grounded = IsOnFloor();
+        _coyote = grounded ? CoyoteTime : _coyote - dt;
+        if (!grounded && _coyote <= 0f) { EnterAir(false); return; }
+        if (_jumpBuffer > 0f && (grounded || _coyote > 0f)) { DoJump(); return; }
+        if (_rollBuffer > 0f && grounded) { StartRoll(); return; }
+        if (_attackBuffer > 0f) { StartAttack(0); return; }
+        if (Input.IsActionPressed(GameInput.Block) && grounded) { SetState(State.Block); return; }
+
+        float speed = 0f;
+        Sprinting = false;
+        if (_moveAmount > 0.05f)
+        {
+            bool walk = Input.IsActionPressed(GameInput.Walk) || _moveAmount < 0.5f;
+            speed = walk ? WalkSpeed : RunSpeed;
+            if (!walk && Input.IsActionPressed(GameInput.Sprint) && !Exhausted)
+            {
+                speed = SprintSpeed;
+                Sprinting = true;
+            }
+        }
+        UpdateStamina(dt, Sprinting);
+
+        float accel = speed > HorizontalSpeed ? GroundAcceleration : GroundDeceleration;
+        Accelerate(_moveDir * speed, accel, dt);
+        TurnToward(_moveDir, dt, TurnSharpness);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+
+        float hs = HorizontalSpeed;
+        if (hs < 0.2f && speed == 0f)
+            _animator.PlayLoco("Idle", 1f, 0.22f);
+        else if (Sprinting && hs > RunSpeed * 0.9f)
+            _animator.PlayLoco("Sprint", hs / SprintAnimSpeed);
+        else if (hs > (WalkSpeed + RunSpeed) * 0.5f)
+            _animator.PlayLoco("Run", hs / RunAnimSpeed);
+        else
+            _animator.PlayLoco("Walk", Mathf.Max(hs, 0.8f) / WalkAnimSpeed);
+        _camera.SetSprint(Sprinting);
+    }
+
+    private void DoJump()
+    {
+        _jumpBuffer = 0f;
+        _coyote = 0f;
+        var v = Velocity;
+        v.Y = JumpVelocity;
+        Velocity = v;
+        EnterAir(true);
+    }
+
+    private void EnterAir(bool jumped)
+    {
+        SetState(State.Air);
+        _airTime = 0f;
+        _peakFallSpeed = 0f;
+        _jumpAttackUsed = false;
+        _airMaxSpeed = Mathf.Max(HorizontalSpeed, RunSpeed);
+        if (jumped)
+            _animator.Play("JumpStart", 0.08f, 1f, true);
+        else
+            _animator.Play("Fall", 0.3f);
+    }
+
+    private void TickAir(float dt)
+    {
+        _airTime += dt;
+        _coyote -= dt;
+        if (_jumpBuffer > 0f && _coyote > 0f) { DoJump(); return; }
+        if (_attackBuffer > 0f && !_jumpAttackUsed) { StartJumpAttack(); return; }
+
+        AirControl(dt, 1f);
+        TurnToward(_moveDir, dt, TurnSharpness * 0.5f);
+        ApplyGravity(dt, Velocity.Y > 0f && !_jumpHeld ? JumpCutGravityMultiplier : 1f);
+        MoveBody(dt, false);
+        _peakFallSpeed = Mathf.Max(_peakFallSpeed, -Velocity.Y);
+
+        if (_animator.Current == "JumpStart" && _animator.IsDone)
+            _animator.Play(Velocity.Y > 0f ? "JumpAir" : "Fall", 0.15f);
+        else if (_animator.Current == "JumpAir" && Velocity.Y < -2f)
+            _animator.Play("Fall", 0.35f);
+
+        if (IsOnFloor())
+            Landed(0.08f);
+    }
+
+    private void Landed(float minLock)
+    {
+        if (_jumpBuffer > 0f) { DoJump(); return; }
+        if (_peakFallSpeed > HardLandingSpeed)
+        {
+            SetState(State.Land);
+            _landLock = 0.32f;
+            _animator.Play("Land", 0.05f, 1f, true);
+            _camera.Shake(0.12f);
+        }
+        else if (_peakFallSpeed > 5f || minLock > 0.1f)
+        {
+            SetState(State.Land);
+            _landLock = minLock;
+            _animator.Play("Land", 0.06f, 1.5f, true);
+        }
+        else
+        {
+            SetState(State.Move);
+        }
+    }
+
+    private void TickLand(float dt)
+    {
+        Accelerate(Vector3.Zero, GroundDeceleration * 0.6f, dt);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+        if (!IsOnFloor()) { EnterAir(false); return; }
+        if (_stateTime < _landLock) return;
+        if (_jumpBuffer > 0f) { DoJump(); return; }
+        if (_rollBuffer > 0f) { StartRoll(); return; }
+        if (_attackBuffer > 0f) { StartAttack(0); return; }
+        if (_moveAmount > 0.1f || _animator.IsDone)
+            SetState(State.Move);
+    }
+
+    private void StartRoll()
+    {
+        _rollBuffer = 0f;
+        _rollDir = _moveAmount > 0.1f ? _moveDir : Facing;
+        _facingYaw = YawOf(_rollDir);
+        _invulnerable = Mathf.Max(_invulnerable, RollInvulnerability);
+        SetState(State.Roll);
+        _animator.Play("Roll", 0.05f, 1f, true);
+    }
+
+    private void TickRoll(float dt)
+    {
+        float t = _stateTime;
+        if (_moveAmount > 0.1f && t < RollMoveTime * 0.5f)
+            _rollDir = _rollDir.Slerp(_moveDir, Mathf.Min(1f, dt * 3f)).Normalized();
+        _facingYaw = YawOf(_rollDir);
+        float k = t < RollMoveTime ? 1f - Mathf.Pow(t / RollMoveTime, 2f) : 0f;
+        var target = _rollDir * RollSpeed * k;
+        Velocity = new Vector3(target.X, Velocity.Y, target.Z);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+
+        if (!IsOnFloor() && t > 0.15f) { EnterAir(false); return; }
+        if (t > RollCancelTime)
+        {
+            if (_attackBuffer > 0f) { StartAttack(0); return; }
+            if (_jumpBuffer > 0f) { DoJump(); return; }
+            if (_rollBuffer > 0f) { StartRoll(); return; }
+            if (_moveAmount > 0.1f && t > RollCancelTime + 0.05f) { SetState(State.Move); return; }
+        }
+        if (_animator.IsDone)
+            SetState(State.Move);
+    }
+
+    private void StartAttack(int index)
+    {
+        _attackBuffer = 0f;
+        _queuedCombo = false;
+        ComboIndex = index;
+        _attack = Combo[index];
+        _hitTargets.Clear();
+        _attackHeldSinceStart = Input.IsActionPressed(GameInput.Attack);
+        var aim = _moveAmount > 0.2f ? _moveDir : SoftTarget() ?? Facing;
+        _facingYaw = YawOf(aim);
+        SetState(State.Attack);
+        _animator.Play(_attack.Clip, index == 0 ? 0.08f : 0.06f, 1f, true);
+    }
+
+    private void TickAttack(float dt)
+    {
+        float t = _stateTime;
+        var a = _attack;
+        float lunge = t >= a.LungeStart && t <= a.LungeEnd
+            ? a.LungeSpeed * Mathf.Sin(Mathf.Pi * (t - a.LungeStart) / (a.LungeEnd - a.LungeStart))
+            : 0f;
+        Accelerate(Facing * lunge, 40f, dt);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+        SwingWindow(a, t);
+
+        // Holding the button through the first slash turns it into a charge (spin attack).
+        if (ComboIndex == 0 && _attackHeldSinceStart && t > 0.36f && !Exhausted) { StartCharge(); return; }
+        if (_attackBuffer > 0f && t >= a.ComboOpen && a.ChainAt > 0f)
+            _queuedCombo = true;
+        if (_queuedCombo && t >= a.ChainAt) { StartAttack(ComboIndex + 1); return; }
+
+        if (t > a.HitEnd)
+        {
+            if (_rollBuffer > 0f) { StartRoll(); return; }
+            if (_jumpBuffer > 0f && IsOnFloor()) { DoJump(); return; }
+            if (Input.IsActionPressed(GameInput.Block) && t > a.HitEnd + 0.1f) { SetState(State.Block); return; }
+        }
+        if (!IsOnFloor() && t > 0.25f) { EnterAir(false); return; }
+        if ((t >= a.Recover && _moveAmount > 0.2f) || _animator.IsDone)
+            SetState(State.Move);
+    }
+
+    private void StartCharge()
+    {
+        SetState(State.Charge);
+        ChargeAmount = 0f;
+        _animator.Play("ChargeLoop", 0.22f);
+    }
+
+    private void TickCharge(float dt)
+    {
+        ChargeAmount = Mathf.Min(1f, ChargeAmount + dt / 0.6f);
+        Accelerate(Vector3.Zero, GroundDeceleration, dt);
+        TurnToward(_moveDir, dt, 5f);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+        if (_rollBuffer > 0f) { ChargeAmount = 0f; StartRoll(); return; }
+        if (!Input.IsActionPressed(GameInput.Attack))
+        {
+            if (ChargeAmount >= 1f && Stamina > 0f)
+                StartSpin();
+            else
+                SetState(State.Move);
+            ChargeAmount = 0f;
+        }
+    }
+
+    private void StartSpin()
+    {
+        Stamina = Mathf.Max(0f, Stamina - SpinStaminaCost);
+        _regenDelay = StaminaRegenDelay;
+        _attack = SpinAttack;
+        _hitTargets.Clear();
+        SetState(State.Spin);
+        _animator.Play(SpinAttack.Clip, 0.05f, 1f, true);
+        _camera.Shake(0.06f);
+    }
+
+    private void TickSpin(float dt)
+    {
+        float t = _stateTime;
+        Accelerate(Vector3.Zero, GroundDeceleration, dt);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+        SwingWindow(_attack, t);
+        if ((t >= _attack.Recover && _moveAmount > 0.2f) || _animator.IsDone)
+            SetState(State.Move);
+    }
+
+    private void StartJumpAttack()
+    {
+        _attackBuffer = 0f;
+        _jumpAttackUsed = true;
+        _attack = JumpAttack;
+        _hitTargets.Clear();
+        var v = Velocity;
+        v.Y = Mathf.Max(v.Y, 3f);
+        Velocity = v;
+        SetState(State.JumpAttack);
+        _animator.Play(JumpAttack.Clip, 0.06f, 1f, true);
+    }
+
+    private void TickJumpAttack(float dt)
+    {
+        AirControl(dt, 0.4f);
+        ApplyGravity(dt);
+        MoveBody(dt, false);
+        _peakFallSpeed = Mathf.Max(_peakFallSpeed, -Velocity.Y);
+        SwingWindow(_attack, _stateTime);
+        if (IsOnFloor() && _stateTime > 0.05f)
+        {
+            _camera.Shake(0.07f);
+            Landed(0.25f);
+        }
+        else if (_animator.IsDone && !IsOnFloor())
+        {
+            SetState(State.Air);
+            _animator.Play("Fall", 0.3f);
+        }
+    }
+
+    private void TickBlock(float dt)
+    {
+        if (!Input.IsActionPressed(GameInput.Block) && _blockImpactTimer <= 0f) { SetState(State.Move); return; }
+        if (_rollBuffer > 0f) { StartRoll(); return; }
+        if (_attackBuffer > 0f) { StartAttack(0); return; }
+        if (!IsOnFloor()) { EnterAir(false); return; }
+
+        TurnToward(-_camera.FlatBasis.Z, dt, 14f);
+        Accelerate(_moveDir * BlockMoveSpeed * _moveAmount, GroundAcceleration, dt);
+        ApplyGravity(dt);
+        MoveBody(dt, true);
+        if (_blockImpactTimer > 0f)
+            return;
+        if (HorizontalSpeed > 0.3f)
+            _animator.PlayLoco("BlockWalk", HorizontalSpeed / BlockWalkAnimSpeed);
+        else
+            _animator.PlayLoco("BlockIdle", 1f, 0.15f);
+    }
+
+    private void TickHit(float dt)
+    {
+        Accelerate(Vector3.Zero, 9f, dt);
+        ApplyGravity(dt);
+        MoveBody(dt, false);
+        if (_stateTime > 0.5f)
+        {
+            if (Hearts <= 0)
+                Respawn();
+            else if (IsOnFloor())
+                SetState(State.Move);
+            else
+                EnterAir(false);
+        }
+    }
+
+    // =======================================================================================
+    // Hits
+    // =======================================================================================
+    public void ReceiveHit(in HitInfo hit)
+    {
+        if (_invulnerable > 0f || Current == State.Viewer)
+            return;
+        var toSource = hit.Origin - GlobalPosition;
+        toSource.Y = 0f;
+        toSource = toSource.LengthSquared() > 1e-4f ? toSource.Normalized() : Facing;
+
+        if (Current == State.Block && Facing.Dot(toSource) > 0.25f)
+        {
+            _blockImpactTimer = 0.38f;
+            _animator.Play("BlockImpact", 0.04f, 1f, true);
+            Velocity = -toSource * hit.Knockback * 0.5f;
+            _camera.Shake(0.07f);
+            _animator.HitStop(0.05f);
+            return;
+        }
+
+        Hearts = Mathf.Max(0, Hearts - hit.Damage);
+        _invulnerable = 1.0f;
+        _facingYaw = YawOf(toSource);
+        SetState(State.Hit);
+        _animator.Play("Hit", 0.05f, 1f, true);
+        Velocity = -toSource * hit.Knockback + Vector3.Up * 2.5f;
+        _camera.Shake(0.16f);
+        _animator.HitStop(0.08f);
+    }
+
+    private void SwingWindow(AttackDef a, float t)
+    {
+        bool active = t >= a.HitStart && t <= a.HitEnd;
+        _trail.Emitting = t >= a.HitStart - 0.04f && t <= a.HitEnd + 0.04f;
+        if (active)
+            HitQuery(a);
+    }
+
+    private void HitQuery(AttackDef a)
+    {
+        var center = GlobalPosition + Vector3.Up * a.Height + Facing * a.Reach;
+        _queryShape.Radius = a.Radius;
+        _query.Transform = new Transform3D(Basis.Identity, center);
+        var results = GetWorld3D().DirectSpaceState.IntersectShape(_query, 16);
+        foreach (var result in results)
+        {
+            var target = FindHittable(result["collider"].AsGodotObject() as Node);
+            if (target is not Node3D node || !_hitTargets.Add(target))
+                continue;
+            var dir = node.GlobalPosition - GlobalPosition;
+            dir.Y = 0f;
+            if (a.ArcDegrees < 359f && dir.LengthSquared() > 0.04f &&
+                Mathf.RadToDeg(Facing.AngleTo(dir.Normalized())) > a.ArcDegrees * 0.5f)
+            {
+                _hitTargets.Remove(target); // may still enter the arc later in the swing
+                continue;
+            }
+            var info = new HitInfo
+            {
+                Source = this, Origin = GlobalPosition, Direction = dir.LengthSquared() > 1e-4f ? dir.Normalized() : Facing,
+                Damage = a.Damage, Knockback = a.Knockback, Heavy = a.Damage > 1,
+            };
+            if (target.TakeHit(info))
+            {
+                HitsLanded++;
+                _animator.HitStop(a.Damage > 1 ? 0.09f : 0.055f);
+                _camera.Shake(a.Damage > 1 ? 0.13f : 0.07f);
+            }
+        }
+    }
+
+    private static IHittable FindHittable(Node node)
+    {
+        for (var n = node; n != null; n = n.GetParent())
+            if (n is IHittable h)
+                return h;
+        return null;
+    }
+
+    /// <summary>Nearest hittable roughly in front of the hero, used to aim attacks without lock-on.</summary>
+    private Vector3? SoftTarget()
+    {
+        Vector3? best = null;
+        float bestScore = float.MaxValue;
+        foreach (var node in GetTree().GetNodesInGroup("hittable"))
+        {
+            if (node is not Node3D t)
+                continue;
+            var d = t.GlobalPosition - GlobalPosition;
+            d.Y = 0f;
+            float dist = d.Length();
+            if (dist < 0.05f || dist > 3.2f)
+                continue;
+            float angle = Facing.AngleTo(d / dist);
+            if (angle > 1.4f)
+                continue;
+            float score = dist + angle * 1.5f;
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = d / dist;
+            }
+        }
+        return best;
+    }
+
+    // =======================================================================================
+    // Debug: animation viewer & respawn
+    // =======================================================================================
+    private void ToggleViewer()
+    {
+        if (Current == State.Viewer)
+        {
+            SetState(State.Move);
+            return;
+        }
+        SetState(State.Viewer);
+        Velocity = Vector3.Zero;
+        if (_viewerIndex < 0)
+            _viewerIndex = System.Array.IndexOf(_animator.Clips, "Idle");
+        _animator.Play(ViewerClip, 0.1f, 1f, true);
+    }
+
+    private void TickViewer(float dt)
+    {
+        Velocity = new Vector3(0, Velocity.Y, 0);
+        ApplyGravity(dt);
+        MoveBody(dt, false);
+        int step = (Input.IsActionJustPressed(GameInput.NextAnim) ? 1 : 0) - (Input.IsActionJustPressed(GameInput.PrevAnim) ? 1 : 0);
+        if (step != 0 && _animator.Clips.Length > 0)
+        {
+            _viewerIndex = (_viewerIndex + step + _animator.Clips.Length) % _animator.Clips.Length;
+            _animator.Play(ViewerClip, 0.1f, 1f, true);
+            _viewerPause = 0f;
+        }
+        else if (_animator.IsDone)
+        {
+            _viewerPause += dt;
+            if (_viewerPause > 0.5f)
+            {
+                _viewerPause = 0f;
+                _animator.Play(ViewerClip, 0.1f, 1f, true);
+            }
+        }
+    }
+
+    public void Respawn()
+    {
+        Teleport(_spawnPosition, _spawnYaw);
+        Hearts = MaxHearts;
+        Stamina = MaxStamina;
+        Exhausted = false;
+        _animator.Play("Idle", 0f, 1f, true);
+    }
+
+    /// <summary>Move instantly (yaw in radians, 0 = facing -Z) and reset camera + state.</summary>
+    public void Teleport(Vector3 position, float yaw)
+    {
+        GlobalPosition = position;
+        Velocity = Vector3.Zero;
+        _facingYaw = yaw;
+        _camera.SetYaw(yaw);
+        _camera.Snap();
+        SetState(State.Move);
+        ResetPhysicsInterpolation();
+    }
+
+    // =======================================================================================
+    // Movement helpers
+    // =======================================================================================
+    private void Accelerate(Vector3 target, float accel, float dt)
+    {
+        var v = Velocity;
+        var h = new Vector3(v.X, 0, v.Z).MoveToward(new Vector3(target.X, 0, target.Z), accel * dt);
+        Velocity = new Vector3(h.X, v.Y, h.Z);
+    }
+
+    private void AirControl(float dt, float strength)
+    {
+        float max = Mathf.Max(_airMaxSpeed, RunSpeed);
+        var target = _moveDir * max * _moveAmount;
+        if (_moveAmount < 0.05f)
+            Accelerate(Vector3.Zero, AirAcceleration * 0.25f * strength, dt);
+        else
+            Accelerate(target, AirAcceleration * strength, dt);
+    }
+
+    private void ApplyGravity(float dt, float multiplier = 1f)
+    {
+        if (IsOnFloor() && Velocity.Y <= 0f)
+            return;
+        var v = Velocity;
+        float g = Gravity * multiplier * (v.Y < 0f ? FallGravityMultiplier : 1f);
+        v.Y = Mathf.Max(v.Y - g * dt, -MaxFallSpeed);
+        Velocity = v;
+    }
+
+    private void MoveBody(float dt, bool allowStep)
+    {
+        if (allowStep)
+            TryStepUp(dt);
+        MoveAndSlide();
+    }
+
+    /// <summary>Climb small ledges (stairs) instead of being blocked by them.</summary>
+    private void TryStepUp(float dt)
+    {
+        if (!IsOnFloor())
+            return;
+        var horizontal = new Vector3(Velocity.X, 0, Velocity.Z);
+        if (horizontal.LengthSquared() < 0.04f)
+            return;
+        var from = GlobalTransform;
+        var motion = horizontal * dt;
+        var hit = new KinematicCollision3D();
+        if (!TestMove(from, motion, hit) || hit.GetNormal().Y > 0.7f)
+            return;
+        var up = Vector3.Up * StepHeight;
+        if (TestMove(from, up))
+            return;
+        var raised = from.Translated(up);
+        // Probe about a capsule radius ahead so the rounded bottom lands flat on the step top
+        // instead of grazing its edge. Only the vertical rise is applied, so this never teleports forward.
+        var forward = motion.Normalized() * Mathf.Max(motion.Length(), 0.32f);
+        if (TestMove(raised, forward))
+            return;
+        var ahead = raised.Translated(forward);
+        if (!TestMove(ahead, -up, hit) || hit.GetNormal().Y < 0.7f)
+            return;
+        float rise = (ahead.Origin + hit.GetTravel()).Y - from.Origin.Y;
+        if (rise < 0.02f || rise > StepHeight)
+            return;
+        GlobalPosition += Vector3.Up * (rise + 0.01f);
+        _visualYOffset -= rise;
+    }
+
+    private void TurnToward(Vector3 dir, float dt, float sharpness)
+    {
+        if (dir.LengthSquared() < 1e-4f)
+            return;
+        _facingYaw = Mathf.LerpAngle(_facingYaw, YawOf(dir), 1f - Mathf.Exp(-sharpness * dt));
+    }
+
+    private static float YawOf(Vector3 dir) => Mathf.Atan2(-dir.X, -dir.Z);
+
+    private void UpdateStamina(float dt, bool draining)
+    {
+        if (draining)
+        {
+            Stamina -= SprintStaminaPerSecond * dt;
+            _regenDelay = StaminaRegenDelay;
+            if (Stamina <= 0f)
+            {
+                Stamina = 0f;
+                Exhausted = true;
+            }
+            return;
+        }
+        if (_regenDelay > 0f)
+        {
+            _regenDelay -= dt;
+            return;
+        }
+        Stamina = Mathf.Min(MaxStamina, Stamina + StaminaRegenPerSecond * (Exhausted ? 0.6f : 1f) * dt);
+        if (Exhausted && Stamina >= MaxStamina)
+            Exhausted = false;
+    }
+}
