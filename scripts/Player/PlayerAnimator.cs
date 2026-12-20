@@ -13,23 +13,31 @@ public partial class PlayerAnimator : Node
 {
     [Export] public NodePath ModelPath = "../Visual/Hero";
     [Export] public float DefaultBlend = 0.15f;
+    /// <summary>Glider grip bar in model space; matches GLIDER_BAR in build_hero.py (forward 0.04, height 1.8).</summary>
+    [Export] public Vector3 GliderMount = new(0, 1.8f, 0.04f);
+    [Export] public string GliderScene = "res://assets/props/glider.glb";
 
     /// <summary>Clips that loop. Everything else plays once and holds its last frame.</summary>
     public static readonly string[] LoopingClips =
         { "Idle", "Walk", "Run", "Sprint", "JumpAir", "Fall", "ChargeLoop", "BlockIdle",
           "BlockWalk", "BlockLeft", "BlockRight", "BlockBack", "LockIdle", "StrafeForward",
           "StrafeBack", "StrafeLeft", "StrafeRight", "StrafeRunLeft", "StrafeRunRight", "StrafeRunBack",
-          "CrouchIdle", "CrouchWalk" };
+          "CrouchIdle", "CrouchWalk", "ClimbIdle", "ClimbUp", "ClimbDown", "ClimbLeft", "ClimbRight", "Glide" };
 
     /// <summary>Cycles authored with the same foot phase (left contact at t=0), so switching keeps the step.</summary>
     private static readonly string[] PhaseLockedClips =
         { "Walk", "Run", "Sprint", "BlockWalk", "BlockLeft", "BlockRight", "BlockBack",
           "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", "StrafeRunLeft", "StrafeRunRight",
-          "StrafeRunBack", "CrouchWalk" };
+          "StrafeRunBack", "CrouchWalk", "ClimbUp", "ClimbDown", "ClimbLeft", "ClimbRight" };
 
     private AnimationPlayer _player;
     private float _speedScale = 1f;
     private float _hitStop;
+    private Node3D _glider;
+    private ClimbContact _contact;
+    private TwoBoneIK3D _limbIK;
+    private Tween _gliderTween;
+    private MeshInstance3D[] _gear = System.Array.Empty<MeshInstance3D>();
 
     public Skeleton3D Skeleton { get; private set; }
     public Node3D Model { get; private set; }
@@ -67,6 +75,10 @@ public partial class PlayerAnimator : Node
         ToonMaterials.ApplyHero(Model);
         SetupScarf();
         SetupBladeMarkers();
+        SetupGlider();
+        SetupClimbIK();
+        _gear = Model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+            .Where(m => m.Name.ToString().Contains("Sword") || m.Name.ToString().Contains("Shield")).ToArray();
         Play("Idle", 0f);
     }
 
@@ -104,6 +116,82 @@ public partial class PlayerAnimator : Node
     }
 
     public void SetSpeed(float speed) => _speedScale = speed;
+
+    /// <summary>Hide the sword and shield while the hands are busy (climbing, gliding).</summary>
+    public void SetGearStowed(bool stowed)
+    {
+        foreach (var mesh in _gear)
+            mesh.Visible = !stowed;
+    }
+
+    public void OpenGlider()
+    {
+        if (_glider == null)
+            return;
+        _gliderTween?.Kill();
+        _glider.Visible = true;
+        _glider.Scale = new Vector3(0.12f, 0.5f, 0.12f);
+        _gliderTween = CreateTween();
+        _gliderTween.TweenProperty(_glider, "scale", Vector3.One, 0.24f)
+            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+    }
+
+    public void CloseGlider()
+    {
+        if (_glider == null || !_glider.Visible)
+            return;
+        _gliderTween?.Kill();
+        _gliderTween = CreateTween();
+        _gliderTween.TweenProperty(_glider, "scale", new Vector3(0.1f, 0.4f, 0.1f), 0.12f);
+        _gliderTween.TweenCallback(Callable.From(() => _glider.Visible = false));
+    }
+
+    /// <summary>Place hands and boots on the climbing surface (0 = off).</summary>
+    public void SetClimbContact(float weight, Vector3 wallNormal, Vector3 wallRight)
+    {
+        if (_contact == null)
+            return;
+        _contact.Weight = weight;
+        _contact.WallNormal = wallNormal;
+        _contact.WallRight = wallRight;
+        bool on = weight > 0.001f;
+        _contact.Active = on;
+        _limbIK.Active = on;
+        _limbIK.Influence = weight;
+    }
+
+    private void SetupClimbIK()
+    {
+        _contact = new ClimbContact { Name = "ClimbContact", Active = false };
+        _limbIK = new TwoBoneIK3D { Name = "LimbIK", Active = false, Influence = 0f };
+        Skeleton.AddChild(_contact);
+        Skeleton.AddChild(_limbIK);
+        // Modifiers run in child order: contact probe, then IK, then the scarf spring.
+        Skeleton.MoveChild(_contact, 0);
+        Skeleton.MoveChild(_limbIK, 1);
+        var chains = ClimbContact.Chains;
+        _limbIK.SettingCount = chains.Length;
+        for (int i = 0; i < chains.Length; i++)
+        {
+            _limbIK.SetRootBoneName(i, chains[i].Root);
+            _limbIK.SetMiddleBoneName(i, chains[i].Middle);
+            _limbIK.SetEndBoneName(i, chains[i].End);
+            _limbIK.SetTargetNode(i, _limbIK.GetPathTo(_contact.Targets[i]));
+            _limbIK.SetPoleNode(i, _limbIK.GetPathTo(_contact.Poles[i]));
+        }
+    }
+
+    private void SetupGlider()
+    {
+        if (!ResourceLoader.Exists(GliderScene))
+            return;
+        _glider = GD.Load<PackedScene>(GliderScene).Instantiate<Node3D>();
+        _glider.Name = "Glider";
+        Model.AddChild(_glider);
+        _glider.Position = GliderMount;
+        _glider.Visible = false;
+        ToonMaterials.ApplyCreature(_glider, 0.004f);
+    }
 
     /// <summary>Jump within the current clip (keeps any crossfade that is in progress).</summary>
     public void Seek(float seconds) => _player?.Seek(seconds, true);

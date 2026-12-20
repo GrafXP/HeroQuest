@@ -110,7 +110,44 @@ public partial class DemoPilot : Node
         for (int i = 0; i < 12; i++)
             Tap(0.32f, GameInput.Attack);
         At(0.6f, "shot", "18_after_fight");
-        At(2.0f, "shot", "19_end");
+
+        // Climbing hill: walk into the west cliff, climb, climb jump, mantle onto a ledge.
+        At(1.0f, "teleport", "38.8,0,-11.2,-109");
+        At(0.8f, "shot", "19_cliff_base");
+        At(0.1f, "press", GameInput.MoveForward);
+        At(1.8f, "shot", "20_climbing");
+        Tap(0.1f, GameInput.Jump);                  // climb jump
+        At(0.22f, "shot", "21_climb_jump");
+        At(2.6f, "yaw", "-40");                      // look along the wall to check contact
+        At(0.5f, "shot", "22a_side_view");
+        At(0.05f, "yaw", "-109");
+        At(1.1f, "shot", "22_climb_more");
+        At(0.1f, "release", GameInput.MoveForward);
+        At(0.1f, "press", GameInput.MoveRight);
+        At(1.0f, "shot", "23_climb_side");
+        At(0.1f, "release", GameInput.MoveRight);
+        Tap(0.3f, GameInput.Roll);                  // let go
+        At(0.4f, "shot", "24_let_go");
+
+        // Summit: run off the cliff, open the glider, ride the updraft.
+        At(1.6f, "teleport", "48,13,-8,90");
+        At(1.0f, "shot", "25_summit");
+        At(0.1f, "press", GameInput.MoveForward);
+        Tap(1.35f, GameInput.Jump);                 // falling off the cliff edge: open the glider
+        At(1.0f, "shot", "26_gliding");
+        At(2.6f, "shot", "27_updraft");
+        At(1.4f, "release", GameInput.MoveForward);
+        At(1.2f, "shot", "28_glide_high");
+        Tap(0.1f, GameInput.Jump);                  // close the glider
+        At(0.3f, "shot", "29_falling");
+        At(3.0f, "shot", "30_landed");
+
+        // Death: take hits until the hearts run out, then respawn.
+        for (int i = 0; i < 5; i++)
+            Tap(i == 0 ? 0.2f : 1.1f, GameInput.DebugHit);
+        At(0.9f, "shot", "31_death");
+        At(1.6f, "shot", "32_fade");
+        At(1.4f, "shot", "33_respawned");
         At(0.5f, "quit");
     }
 

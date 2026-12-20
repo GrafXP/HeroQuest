@@ -16,6 +16,7 @@ public partial class Hud : Control
     private float _staminaAlpha;
     private float _fps;
     private float _bars;
+    private float _fade;
     private float _spin;
 
     private static readonly string[] Help =
@@ -33,6 +34,9 @@ public partial class Hud : Control
         "  hold LMB          Charge -> release = Spin",
         "  LMB in air        Jump attack (slams the ground)",
         "RMB / Q / LB        Shield block",
+        "Walk into steep rock  Climb  (Space: climb jump,",
+        "                    Space + back: kick off, Ctrl/B: let go)",
+        "Space in the air    Open / close the glider",
         "H                   Simulate getting hit",
         "F2  Animation viewer (Z / X switch clip)",
         "F3  Slow motion   F4 / R  Respawn",
@@ -58,6 +62,7 @@ public partial class Hud : Control
         {
             bool show = _player.Stamina < _player.MaxStamina - 0.01f || _player.Sprinting;
             _staminaAlpha = Mathf.MoveToward(_staminaAlpha, show ? 1f : 0f, real * 3f);
+            _fade = _player.DeathFade > _fade ? _player.DeathFade : Mathf.MoveToward(_fade, 0f, real * 1.5f);
             _bars = Mathf.MoveToward(_bars, _player.LockTarget != null ? 1f : 0f, real * 4f);
             _spin += real * 1.6f;
         }
@@ -117,6 +122,14 @@ public partial class Hud : Control
         {
             Text(font, new Vector2(24, y), l, 15, new Color(0.85f, 0.95f, 1f));
             y += 20;
+        }
+
+        if (_fade > 0.001f)
+        {
+            DrawRect(new Rect2(Vector2.Zero, size), new Color(0, 0, 0, _fade));
+            if (_player.Current == PlayerController.State.Dead)
+                DrawString(font, new Vector2(0, size.Y * 0.5f), "You fell...", HorizontalAlignment.Center, size.X, 36,
+                    new Color(1f, 0.9f, 0.8f, _fade));
         }
 
         if (_showHelp)

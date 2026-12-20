@@ -19,6 +19,7 @@ public partial class MovingPlatform : AnimatableBody3D
     {
         _start = GlobalPosition;
         SyncToPhysics = true;
+        AddToGroup("noclimb");   // grabbing a moving ledge is not supported
         Core.ToonMaterials.Apply(this, 0.02f, 0.1f);
     }
 

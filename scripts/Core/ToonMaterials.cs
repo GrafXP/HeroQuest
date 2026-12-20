@@ -56,7 +56,7 @@ public static class ToonMaterials
     public static void ApplyCreature(Node model, float outlineWidth = 0.006f, params string[] glowing)
     {
         var shader = GD.Load<Shader>("res://shaders/hero.gdshader");
-        var hull = CreateOutline(outlineWidth, new Color("23192b"));
+        var hull = outlineWidth > 0f ? CreateOutline(outlineWidth, new Color("23192b")) : null;
         var palette = new System.Collections.Generic.Dictionary<string, ShaderMaterial>();
         foreach (MeshInstance3D mesh in model.FindChildren("*", "MeshInstance3D", true, false))
         {

@@ -16,6 +16,7 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   south-east  elevator to a 4.7 m tower (fall / hard landing test)
   near spawn  crouch tunnel (1.3 m clearance)
   far south   Gnarl camp: two enemies to fight and lock on to
+  far east    climbing hill (art/blender/build_props.py): west cliff, south ramp, summit to glide from, updraft
 """
 import math
 from pathlib import Path
@@ -84,6 +85,9 @@ PLAYER = ext_res('PackedScene', 'res://scenes/Player.tscn')
 DUMMY = ext_res('PackedScene', 'res://scenes/TrainingDummy.tscn')
 LOG = ext_res('PackedScene', 'res://scenes/SwingingLog.tscn')
 GNARL = ext_res('PackedScene', 'res://scenes/Gnarl.tscn')
+HILL = ext_res('PackedScene', 'res://assets/props/hill.glb')
+TOON = ext_res('Script', 'res://scripts/World/ToonModel.cs')
+UPDRAFT = ext_res('Script', 'res://scripts/World/Updraft.cs')
 HUD = ext_res('Script', 'res://scripts/UI/Hud.cs')
 MOVER = ext_res('Script', 'res://scripts/World/MovingPlatform.cs')
 
@@ -285,9 +289,18 @@ for yaw in (0, 60, 120):
 for x, zz, yaw in ((-3, 38.5, 20), (3.2, 38, -25)):
     box('LogSeat', E, (x, .2, zz), (2.2, .4, .45), M_TRUNK, rot=(0, yaw, 0))
 
+# --- far east: climbing hill and updraft
+C2 = node('ClimbHill', 'Node3D')
+hill_root = node('Terrain', 'Node3D', C2, position=vec3(48, 0, -8), script=f'ExtResource("{TOON}")')
+node('Hill', parent=hill_root, instance=HILL)
+label(C2, 'CLIMB & GLIDE HILL', (34, 6.5, -1), 80, (1, .9, .55))
+label(C2, 'cliff: climb | south ramp: walk up | summit: jump + Space to glide', (34, 5.3, -1), 40)
+node('Updraft', 'Area3D', C2, position=vec3(30, 0, -8), script=f'ExtResource("{UPDRAFT}")', Speed=7.0)
+label(C2, 'UPDRAFT', (30, 3.2, -8), 56, (.8, .95, 1))
+
 # --- scenery
 N = node('Scenery', 'Node3D')
-trees = [(-34, -30), (-38, -8), (-36, 18), (-28, 34), (-6, 38), (14, 36), (34, 30), (38, 6), (36, -18), (26, -36),
+trees = [(-34, -30), (-38, -8), (-36, 18), (-28, 34), (-6, 38), (14, 36), (34, 30), (26, -36),
          (4, -58), (-18, -40), (30, 48), (-44, 40), (46, -40), (-48, -24), (8, 26), (-26, 26)]
 for i, (x, zz) in enumerate(trees):
     s = 0.85 + 0.3 * ((i * 37) % 10) / 10

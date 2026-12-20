@@ -931,6 +931,45 @@ def solve_feet(p, q, loc, D, H):
         q[side+'Toes'] = Quaternion(AXES['X'], -max(0, pitch) * (1-smoothstep(.01, .15, lift)))
 
 
+def solve_hands(p, q, loc):
+    """Two-bone arm IK for poses with wrist targets (handL/handR .x .forward .height).
+    .w blends from the FK arm (0) to the IK arm (1). .out/.back/.down steer the elbow."""
+    D, H = fk(q, loc)
+    for s, side, sx in (('L', 'Left', 1), ('R', 'Right', -1)):
+        key = f'hand{s}.'
+        weight = min(1.0, p.get(key + 'w', 1.0))
+        if key + 'x' not in p or weight <= 1e-4:
+            continue
+        ua, la, hand = side + 'UpperArm', side + 'LowerArm', side + 'Hand'
+        upper, lower = REST_HEAD[la] - REST_HEAD[ua], REST_HEAD[hand] - REST_HEAD[la]
+        a, b = upper.length, lower.length
+        shoulder = H[ua]
+        target = Vector((p[key + 'x'], -p[key + 'forward'], p[key + 'height']))
+        pole = Vector((sx * p.get(key + 'out', 1.0), p.get(key + 'back', .3), -p.get(key + 'down', .8)))
+        delta = target - shoulder
+        d = max(.05, min(delta.length, a + b - 1e-3))
+        axis = delta.normalized()
+        bend = pole - axis * pole.dot(axis)
+        if bend.length < 1e-5:
+            bend = axis.orthogonal()
+        bend.normalize()
+        along = (a * a + d * d - b * b) / (2 * d)
+        elbow = shoulder + axis * along + bend * math.sqrt(max(0.0, a * a - along * along))
+        u = (elbow - shoulder).normalized()
+        w = (shoulder + axis * d - elbow).normalized()
+        hinge = bend.cross(axis).normalized()
+        rest_dir = upper.normalized()
+        rest = frame_rot(rest_dir, rest_dir.cross(Vector((0, -1, 0))).normalized()).transposed()
+        d_ua = (frame_rot(u, hinge) @ rest).to_quaternion()
+        d_la = (frame_rot(w, hinge) @ rest).to_quaternion()
+        ik_ua = D[side + 'Shoulder'].inverted() @ d_ua
+        ik_la = d_ua.inverted() @ d_la
+        for b_name, ik in ((ua, ik_ua), (la, ik_la)):
+            if q[b_name].dot(ik) < 0:
+                ik.negate()
+            q[b_name] = q[b_name].slerp(ik, weight)
+
+
 def to_bones(p):
     """Semantic pose -> {bone: armature-aligned quaternion}, hips offset.
 
@@ -975,6 +1014,9 @@ def to_bones(p):
     D, H = fk(q, loc)
     if 'footL.x' in p:
         solve_feet(p, q, loc, D, H)
+    if 'handL.x' in p or 'handR.x' in p:
+        solve_hands(p, q, loc)
+        D, H = fk(q, loc)
     aim = g(p, 'armR.aim')
     if aim > 1e-4:
         b, e = blade_axes(g(p, 'armR.byaw'), g(p, 'armR.bpitch'), g(p, 'armR.broll'))
@@ -1709,6 +1751,184 @@ def roll_chain(f):
 
 
 # ----------------------------------------------------------------------------
+# Climbing and gliding
+# ----------------------------------------------------------------------------
+# The wall is a vertical plane WALL metres in front of the root; the game keeps the
+# capsule axis at PlayerController.ClimbDistance from the surface. Climb speeds must
+# match ClimbAnimSpeed / ClimbSideAnimSpeed; the mantle path matches Mantle() in code.
+WALL = .36
+CLIMB_SPEED, CLIMB_SIDE_SPEED = .8, .7
+MANTLE_HEIGHT, MANTLE_FORWARD = 1.72, .7
+GLIDER_BAR = (.04, 1.8)  # forward, height of the glider grip (PlayerAnimator.GliderMount)
+
+CLING = P(STAND, {
+    'hips.yaw': 0, 'spine.yaw': 0, 'chest.yaw': 0, 'neck.yaw': 0, 'head.yaw': 0, 'spine.side': 0, 'head.side': 0,
+    'spine.pitch': 9, 'chest.pitch': -3, 'neck.pitch': -10, 'head.pitch': -16,
+    'shL.up': 9, 'shR.up': 9, 'shL.fwd': 7, 'shR.fwd': 7, 'armR.aim': 0,
+    'armL.flex': -20, 'armR.flex': -20, 'armL.htwist': 30, 'armR.htwist': 30,
+})
+
+
+def hands(p, left, right, weight=1.0, down=.8):
+    """Wrist targets (x, height, forward) for both hands."""
+    for s, (x, h, fwd) in zip('LR', (left, right)):
+        p.update({f'hand{s}.x': x, f'hand{s}.height': h, f'hand{s}.forward': fwd,
+                  f'hand{s}.w': weight, f'hand{s}.down': down})
+    return p
+
+
+def cling(p, left_hand, right_hand, left_foot, right_foot, x=0.0, z=.02, y=-.03):
+    """Pose against the wall. Hands: (x, height, pull-away); feet: (x, lift, pull-away)."""
+    p = P(p, {'hips.ground': 0, 'hips.x': x, 'hips.z': z, 'hips.y': y})
+    hands(p, *[(hx, hh, WALL - .09 - pull) for hx, hh, pull in (left_hand, right_hand)])
+    for s, (fx, lift, pull), turn in (('L', left_foot, 8), ('R', right_foot, -8)):
+        plant(p, s, fx, WALL - .12 - pull, lift, 72, turn)
+    return p
+
+
+HOLD_L, HOLD_R = (.24, 1.76, 0), (-.24, 1.64, 0)
+STEP_L, STEP_R = (.16, .34, 0), (-.16, .16, 0)
+
+
+@action('ClimbIdle', 60, loop=True)
+def climb_idle(f):
+    s = math.sin(TAU*f/60)
+    p = cling(CLING, HOLD_L, HOLD_R, STEP_L, STEP_R, z=.02 - .008*s)
+    return add(p, {'chest.pitch': -1.5*s, 'shL.up': 1.5*s, 'shR.up': 1.5*s, 'head.yaw': 8*math.sin(TAU*f/60 + .8)})
+
+
+def climb(f, mx, mz, speed, length=36):
+    """In-place climbing cycle travelling (mx, mz) on the wall (+x = hero's left, +z = up).
+    Planted hands and boots slide back at `speed`; diagonal pairs (left hand + right boot) move together."""
+    support = .62 * length
+    stroke = speed / FPS * support
+
+    def limb(phase):
+        t = ((f / length + phase) % 1.0) * length
+        if t <= support:
+            return stroke * (.5 - t / support), 0.0
+        u = (t - support) / (length - support)
+        return stroke * (smoothstep(0, 1, u) - .5), math.sin(math.pi * u)
+
+    def place(base, phase, reach):
+        offset, pull = limb(phase)
+        return base[0] + mx*offset, base[1] + mz*offset + reach*pull, .07*pull
+
+    a = TAU * f / length
+    p = cling(CLING, place(HOLD_L, 0, .06), place(HOLD_R, .5, .06), place(STEP_L, .58, .05), place(STEP_R, .08, .05),
+              x=.03*math.sin(a) + mx*.02, z=.02 + .018*math.sin(2*a - .6))
+    return add(p, {'spine.side': -3*math.sin(a), 'head.yaw': 6*mx + 3*math.sin(a), 'head.pitch': -8*mz})
+
+
+@action('ClimbUp', 36, loop=True)
+def climb_up(f):
+    return climb(f, 0, 1, CLIMB_SPEED)
+
+
+@action('ClimbDown', 36, loop=True)
+def climb_down(f):
+    return climb(f, 0, -1, CLIMB_SPEED)
+
+
+@action('ClimbLeft', 36, loop=True)
+def climb_left(f):
+    return climb(f, 1, 0, CLIMB_SIDE_SPEED)
+
+
+@action('ClimbRight', 36, loop=True)
+def climb_right(f):
+    return climb(f, -1, 0, CLIMB_SIDE_SPEED)
+
+
+@action('ClimbJump', 16)
+def climb_jump(f):
+    # Coil against the wall, then throw both arms up; the game launches the body upward.
+    coil = add(cling(CLING, (.22, 1.42, 0), (-.22, 1.38, 0), (.16, .55, 0), (-.16, .5, 0), z=-.1), {'spine.pitch': 6})
+    reach = cling(P(CLING, head__pitch=-30), (.18, 2.2, .04), (-.18, 2.15, .04), (.15, .1, .08), (-.16, .02, .1), z=.08)
+    return sample([(0, climb_idle(0), 'out'), (4, coil, 'in'), (8, reach, 'out'), (16, climb_idle(0))], f)
+
+
+def mantle_path(t):
+    return MANTLE_HEIGHT * smoothstep(0, .62, t), MANTLE_FORWARD * smoothstep(.4, 1, t)
+
+
+@action('ClimbTop', 24)
+def climb_top(f):
+    # The game moves the capsule along mantle_path; hands and boots stay on the ledge in world space.
+    def at(t, pose_fn):
+        up, fwd = mantle_path(t)
+        return pose_fn(MANTLE_HEIGHT - up, WALL - fwd)   # ledge top height and edge distance in root space
+
+    def grab(top, edge):
+        p = cling(P(CLING, head__pitch=-6), (.22, top + .04, -(.1)), (-.22, top + .04, -(.1)),
+                  (.16, max(0, top - 1.3), 0), (-.16, max(0, top - 1.5), 0))
+        return hands(p, (.22, top + .04, edge + .1), (-.22, top + .04, edge + .1), down=.2)
+
+    def press(top, edge):
+        p = P(CLING, {'hips.ground': 0, 'hips.z': .0, 'hips.y': -.06, 'spine.pitch': 34, 'chest.pitch': 10,
+                      'neck.pitch': -12, 'head.pitch': -6})
+        hands(p, (.24, top + .1, edge + .12), (-.24, top + .1, edge + .12), down=-.4)
+        plant(p, 'L', .16, edge + .1, top + .02, 0, 8)            # knee up onto the ledge
+        return plant(p, 'R', -.16, edge - .12, max(0, top - .6), 60, -8)
+
+    def rise(top, edge):
+        p = stance(P(CROUCH, {'spine.pitch': 24, 'head.pitch': -8}), .3, .0, -.02, (.15, .12, 0, 0, 8),
+                   (-.17, -.12, .04, 18, -10))
+        return hands(p, (.25, top + .3, edge + .15), (-.25, top + .3, edge + .15), weight=.3, down=-.2)
+
+    end = hands(idle(0), (.25, 1.0, .2), (-.25, 1.0, .2), weight=0)
+    return sample([(0, at(0, grab)), (6, at(.25, grab), 'smooth'), (11, at(.46, press), 'smooth'),
+                   (17, at(.71, rise), 'smooth'), (24, end)], f)
+
+
+GLIDE = P(AIR, {'hips.yaw': 0, 'spine.yaw': 0, 'chest.yaw': 0, 'head.yaw': 0, 'spine.pitch': 5, 'chest.pitch': -3,
+                'neck.pitch': -6, 'head.pitch': -10, 'shL.up': 16, 'shR.up': 16, 'armR.aim': 0,
+                'legL.fwd': 12, 'legL.knee': 22, 'legL.ankle': 28, 'legR.fwd': -8, 'legR.knee': 34, 'legR.ankle': 30,
+                'armL.flex': -30, 'armR.flex': -30, 'armL.htwist': 80, 'armR.htwist': 80})
+
+
+def grip_bar(p, weight=1.0):
+    fwd, h = GLIDER_BAR
+    return hands(p, (.27, h, fwd), (-.27, h, fwd), weight=weight, down=-.2)
+
+
+@action('GlideOpen', 10)
+def glide_open(f):
+    swing = grip_bar(P(GLIDE, legL__fwd=30, legL__knee=50, legR__fwd=10, legR__knee=60), .7)
+    return sample([(0, grip_bar(P(FALL), 0), 'out'), (4, swing, 'smooth'),
+                   (10, grip_bar(P(GLIDE, spine__pitch=8)))], f)
+
+
+@action('Glide', 60, loop=True)
+def glide(f):
+    a = TAU*f/60
+    s, c = math.sin(a), math.cos(a)
+    return add(grip_bar(P(GLIDE)), {'legL.fwd': 7*s, 'legR.fwd': -7*s, 'legL.knee': 5*c, 'legR.knee': -5*c,
+                                    'spine.side': 2*s, 'head.yaw': 7*math.sin(a + .6), 'chest.pitch': 1.5*c})
+
+
+@action('Death', 44)
+def death(f):
+    # Reel back, buckle onto the knees, then fall forward and lie still (eyes close).
+    reel = P(STAND, {'spine.pitch': -16, 'chest.pitch': -10, 'neck.pitch': -6, 'head.pitch': -18, 'head.yaw': 14,
+                     'chest.yaw': -12, 'legL.fwd': 8, 'legL.knee': 22, 'legR.fwd': -16, 'legR.knee': 18,
+                     'armL.down': 48, 'armL.fwd': 26, 'armR.down': 44, 'armR.fwd': 30, 'armR.elbow': 40},
+             sword(-80, -20, 40, .5))
+    kneel = P(STAND, {'hips.body': 1, 'hips.yaw': 0, 'spine.pitch': 24, 'chest.pitch': 12, 'neck.pitch': 10,
+                      'head.pitch': 22, 'head.yaw': 6, 'legL.fwd': 75, 'legL.knee': 125, 'legL.lock': 0, 'legL.ankle': 30,
+                      'legR.fwd': 40, 'legR.knee': 130, 'legR.lock': 0, 'legR.ankle': 40, 'legR.toe': -20,
+                      'armL.down': 75, 'armL.fwd': 10, 'armL.elbow': 20, 'armR.down': 74, 'armR.fwd': 14,
+                      'armR.elbow': 25}, sword(-60, -70, 20, .5))
+    down = P(STAND, {'hips.body': 1, 'hips.pitch': 82, 'hips.yaw': 15, 'spine.pitch': 6, 'chest.pitch': 4,
+                     'neck.pitch': -20, 'head.pitch': -10, 'head.yaw': 55, 'legL.fwd': 10, 'legL.knee': 35,
+                     'legR.fwd': -6, 'legR.knee': 15, 'legL.lock': 0, 'legR.lock': 0, 'legL.ankle': 40,
+                     'legR.ankle': 45, 'armL.down': 30, 'armL.fwd': 60, 'armL.elbow': 40, 'armR.down': 20,
+                     'armR.fwd': 40, 'armR.elbow': 30, 'armR.sweep': 30}, sword(-100, 0, 80, .4))
+    return sample([(0, STAND, 'out'), (5, reel, 'smooth'), (14, kneel, 'in'), (24, down, 'out'),
+                   (28, P(down, hips__pitch=77, head__pitch=-14), 'smooth'), (32, down), (44, down)], f)
+
+
+# ----------------------------------------------------------------------------
 # Bake actions
 # ----------------------------------------------------------------------------
 ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', 'Scarf1', 'Scarf2', 'Scarf3',
@@ -1718,7 +1938,8 @@ ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', '
 # compressed eye, keeping a dark curved line at full closure.
 BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1, 6, 10),
           'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6),
-          'LockIdle': (28, 30, 31, 34), 'CrouchIdle': (40, 42, 43, 46), 'JumpAttack': (12, 13, 15, 18)}
+          'LockIdle': (28, 30, 31, 34), 'CrouchIdle': (40, 42, 43, 46), 'JumpAttack': (12, 13, 15, 18),
+          'ClimbIdle': (40, 42, 43, 46), 'Glide': (30, 32, 33, 36), 'Death': (20, 26, 200, 201)}
 
 
 def bake(name, frames, fn):

@@ -110,8 +110,9 @@ class MeshBuilder:
     def __init__(self, name):
         self.name, self.v, self.w, self.f, self.fm, self.mats = name, [], [], [], [], []
 
-    def vert(self, co, w):
+    def vert(self, co, w=None):
         co = Vector(co)
+        w = w or {'Root': 1.0}   # static meshes carry a dummy weight
         tot = sum(w.values())
         self.v.append(co)
         self.w.append({k: x / tot for k, x in w.items() if x / tot > 1e-4})
@@ -228,6 +229,14 @@ class MeshBuilder:
         me.polygons.foreach_set('material_index', self.fm)
         obj = bpy.data.objects.new(self.name, me)
         collection.objects.link(obj)
+        if armature is None:   # static prop: no skin
+            me.shade_smooth()
+            try:
+                me.set_sharp_from_angle(angle=math.radians(sharp_angle))
+            except Exception:
+                pass
+            print(f'  {self.name}: {len(me.vertices)} verts, {len(me.polygons)} faces')
+            return obj
         groups = {}
         for old in used:
             for b, x in self.w[old].items():
