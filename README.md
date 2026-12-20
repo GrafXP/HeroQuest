@@ -19,7 +19,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Jump | Space | A |
 | Roll: press again mid-roll to chain, or late in a fall to roll out of the landing | Ctrl | B |
 | Crouch (toggle) | C | L3 |
-| Climb: walk or jump into steep rock (over about 50°). While climbing, Jump is a climb jump, Jump + back kicks off, Roll lets go. Climbing and climb jumps use stamina. | move into the wall, Space, Ctrl | stick, A, B |
+| Walk or jump into steep rock (over about 50°) to climb. Jump leaps up the wall, Jump + back kicks off, and Roll lets go. Release the stick or movement key and press it again to regrab. Moving costs 5.5 stamina per second and a climb jump costs 20. Holding still or pushing against an obstruction costs nothing. | move into the wall, Space, Ctrl | stick, A, B |
 | Glider: open or close in the air. Steer with the stick; pull back to slow down. Updrafts lift you. Uses stamina slowly. | Space in the air | A in the air |
 | Lock on / release; flick the mouse or right stick to switch target. Movement speed is unchanged, and the lock is released (not handed on) when the target is defeated. | E, Tab or MMB | R3 |
 | Attack: tap ×3 for the combo, hold then release for the spin, press in the air for the jump attack (it plunges and slams the blade into the ground) | LMB or F | X |
@@ -34,7 +34,7 @@ Esc frees the mouse and a click captures it again. Bindings are registered in `s
 
 You spawn on the compass inlay looking north (−Z). Press **F1** for the controls, live movement data, nearby course labels and a 1 m grid on the practice surfaces. Press it again to return to the play view.
 
-The paths, banners, meadow, orchard, mountain ridges, campfire and decorative ruins are generated at runtime. The original test course defines collision. Decorative scenery outside the course has no collision of its own.
+The stone pillars along the north jump course and on the tower are climbable. The three overhead beams are solid and walkable. If you reach the underside of a beam, climb sideways around the column to clear it. The paths, banners, meadow, orchard, distant ridges and campfire are decorative.
 
 | Where | What it tests |
 |---|---|
@@ -93,8 +93,10 @@ The 67 hero clips are authored in place at 30 fps. The controller moves the caps
 | Hit | 18 | | Taking damage |
 | Death | 44 | | Losing the last heart: reel, knees buckle, fall face-down. The screen fades and the hero respawns after 3 s. |
 | ClimbIdle and eight Climb directions | 60, 36 | yes | Authored against a flat wall 0.36 m in front of the capsule (arm IK). Up and down are authored at 0.8 m/s, sideways at 0.7 m/s. In game, `ClimbContact` and a `TwoBoneIK3D` move the hands and boots onto the real rock, and the body leans around the chest to match the slope. |
-| ClimbJump, ClimbTop | 16, 24 | | Climb jump; the mantle onto a ledge follows the same root path the game moves the capsule along |
+| ClimbJump, ClimbTop | 16, 24 | | The pull-up follows the authored reach and rise. The collision capsule clears the lip before moving onto the landing. |
 | GlideOpen, Glide | 10, 60 | Glide | The yoke extends and the sails pivot on separate hinges. The sword and shield attach to the back in both glide and climb states. |
+
+After `dotnet build`, run `godot --headless --path . --fixed-fps 60 --script tools/test_traversal.gd` with the .NET build of Godot. It drives the player through climbs, jumps, releases, low ceilings, wall seams and ledges, then tests the tower, pillars and beams in the actual test room. Append `-- --sweep` to run 66 hill approaches, including angled runs and a jump on the demo route. A failed check returns exit code 1.
 
 To check knee direction on the actual cliff, build the C# project and run `godot --path . --fixed-fps 30 --script tools/test_climb.gd -- --shots=movie/side`. The test captures side views and checks the final pose after IK for both legs. It exits with a failure if the knee bends behind the hip-to-ankle line or a traversal direction is missing. Omit the arguments after `test_climb.gd` for a check without screenshots.
 
@@ -186,7 +188,7 @@ To swap in a hand-made model, export a GLB to the same path with the same bone a
 | `scripts/World/Updraft.cs` | Rising air column that lifts the glider |
 | `scripts/World/ToonModel.cs` | Gives imported props (the hill) the shared cel shading |
 | `scripts/UI/Hud.cs` | Hearts, stamina wheel, charge meter, lock-on bars and reticle, health bars, debug readout, help, viewer banner |
-| `scripts/World/Valley.cs` | Seeded environment meshes, grass instances and camp effects |
+| `scripts/World/Valley.cs` | Seeded environment meshes, climbable stonework, grass instances and camp effects |
 | `shaders/proto_grid.gdshader` | Procedural meadow, ashlar, earth, slate and survey overlay |
 | `shaders/valley.gdshader`, `shaders/highland_sky.gdshader` | Foliage, cloth movement and sky |
 

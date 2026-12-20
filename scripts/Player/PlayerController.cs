@@ -72,12 +72,12 @@ public partial class PlayerController : CharacterBody3D
     [Export] public float ClimbReach = 0.75f;
     /// <summary>Surfaces whose normal.Y is below this (steeper than about 50 degrees) can be climbed.</summary>
     [Export] public float ClimbMaxNormalY = 0.64f;
-    [Export] public float ClimbStaminaPerSecond = 10f;
+    [Export] public float ClimbStaminaPerSecond = 5.5f;
     [Export] public float ClimbJumpStamina = 20f;
     [Export] public float ClimbJumpSpeed = 5.5f;
     [Export] public float ClimbJumpTime = 0.38f;
     [Export] public float ClimbRegrabDelay = 0.45f;
-    /// <summary>Mantle path; must match mantle_path() in build_hero.py.</summary>
+    /// <summary>Duration and nominal reach of ClimbTop in build_hero.py.</summary>
     [Export] public float MantleTime = 0.8f;
     [Export] public float MantleForward = 0.7f;
 
@@ -177,9 +177,11 @@ public partial class PlayerController : CharacterBody3D
     private float _lockHidden;
     private Vector3 _wallNormal = Vector3.Back;
     private float _regrabTimer;
+    private Vector3 _releasedInput;
     private Vector3 _climbJumpDir;
-    private Vector3 _mantleFrom, _mantleDir;
-    private float _mantleHeight;
+    private Vector3 _mantleFrom, _mantleTravel;
+    private Vector3 _climbOffset, _climbOffsetTarget;
+    private float _mantleHeight, _mantleSettle;
     private float _glideSpeed;
     private float _updraft;
     private float _visualPitch, _visualRoll, _pitchTarget, _rollTarget;
@@ -242,7 +244,7 @@ public partial class PlayerController : CharacterBody3D
     {
         float dt = (float)delta;
         ReadInput(dt);
-        if (Current != State.Viewer)
+        if (Current is not (State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
             UpdateLock(dt);
         _stateTime += dt;
         _invulnerable = Mathf.Max(0f, _invulnerable - dt);
@@ -273,6 +275,8 @@ public partial class PlayerController : CharacterBody3D
         _contactWeight = Mathf.MoveToward(_contactWeight, climbing ? 1f : 0f, dt * 5f);
         WallAxes(out _, out var wallRight);
         _animator.SetClimbContact(_contactWeight, _wallNormal, wallRight);
+        if (!climbing) _climbOffsetTarget = Vector3.Zero;
+        _climbOffset = _climbOffset.Lerp(_climbOffsetTarget, 1f - Mathf.Exp(-14f * dt));
 
         _regrabTimer = Mathf.Max(0f, _regrabTimer - dt);
         if (_deathTimer > 0f && (_deathTimer -= dt) <= 0f)
@@ -294,7 +298,8 @@ public partial class PlayerController : CharacterBody3D
         _visualYOffset = Mathf.Lerp(_visualYOffset, 0f, 1f - Mathf.Exp(-14f * dt));
         // Lean around the chest on walls (so it keeps its gap to the rock) and swing under the bar when gliding.
         var pivot = Vector3.Up * (Current == State.Glide ? 1.8f : 1.0f);
-        _visual.Position = new Vector3(0, _visualYOffset, 0) + pivot - Basis.FromEuler(rotation) * pivot;
+        var offset = Current == State.Mantle ? MantlePoseOffset() : Vector3.Zero;
+        _visual.Position = _climbOffset + offset + Vector3.Up * _visualYOffset + pivot - Basis.FromEuler(rotation) * pivot;
 
         if (GlobalPosition.Y < KillHeight)
             Respawn();
@@ -306,6 +311,8 @@ public partial class PlayerController : CharacterBody3D
         _moveAmount = Mathf.Min(raw.Length(), 1f);
         _moveDir = _moveAmount > 0.01f ? (_camera.FlatBasis * new Vector3(raw.X, 0, raw.Y)).Normalized() : Vector3.Zero;
 
+        if (_moveDir.Dot(_releasedInput) < .5f || Input.IsActionJustPressed(GameInput.Jump))
+            _releasedInput = Vector3.Zero;
         _rollPressed = Input.IsActionJustPressed(GameInput.Roll);
         _jumpBuffer = Input.IsActionJustPressed(GameInput.Jump) ? BufferTime : Mathf.Max(0f, _jumpBuffer - dt);
         _rollBuffer = _rollPressed ? BufferTime : Mathf.Max(0f, _rollBuffer - dt);
@@ -786,6 +793,7 @@ public partial class PlayerController : CharacterBody3D
     // =======================================================================================
     private static readonly (float Height, float Side)[] WallProbes =
         { (1.0f, 0f), (0.55f, 0f), (1.45f, 0f), (1.0f, -0.25f), (1.0f, 0.25f) };
+    private static readonly float[] MantleOffsets = { 0f, -.18f, .18f, .36f };
 
     private Godot.Collections.Dictionary Ray(Vector3 from, Vector3 to) =>
         GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, Layers.World, new() { GetRid() }));
@@ -808,25 +816,50 @@ public partial class PlayerController : CharacterBody3D
     }
 
     /// <summary>Grab a steep surface in front of the chest when moving into it.</summary>
-    private bool TryStartClimb(Vector3 direction)
+    private bool TryStartClimb(Vector3 direction, bool fromMantle = false)
     {
-        if (_regrabTimer > 0f || Stamina <= 1f)
+        if (_regrabTimer > 0f || !_releasedInput.IsZeroApprox() || Exhausted || Stamina <= 1f)
             return false;
+        // Reversing away from a wall can back the player into another one.
+        // Don't immediately interpret the same stick position as "climb down".
+        if (ClimbInput().Y < -.3f && (IsOnFloor() || FloorBelow(.25f))) return false;
         var dir = new Vector3(direction.X, 0, direction.Z);
         if (dir.LengthSquared() < 1e-4f)
             return false;
         dir = dir.Normalized();
         var chest = GlobalPosition + Vector3.Up * 1.0f;
         var hit = Ray(chest, chest + dir * ClimbReach);
+        // A sloping apron can stop the capsule before the chest reaches the
+        // steeper face. Extend the upper probe only when there is rock at shin level.
+        if (hit.Count == 0 && (IsOnWall() || fromMantle))
+        {
+            var shin = GlobalPosition + Vector3.Up * (StepHeight + .02f);
+            var baseHit = Ray(shin, shin + dir * ClimbReach);
+            if (baseHit.Count == 0 || NotClimbable(baseHit)) return false;
+            hit = Ray(chest, chest + dir * (ClimbReach + .42f));
+            // A low shelf can block walking but end below the chest. Keep
+            // stairs on the ordinary step-up path and require a safe landing.
+            if (!fromMantle && hit.Count == 0 && IsOnFloor() && ClimbInput().Y > .3f &&
+                dir.Dot(-(Vector3)baseHit["normal"]) > .45f && TryMantle(dir, StepHeight))
+            {
+                _wallNormal = -dir;
+                _facingYaw = YawOf(dir);
+                SetLock(null);
+                Sprinting = false;
+                _coyote = 0f;
+                return true;
+            }
+        }
         if (hit.Count == 0 || NotClimbable(hit))
             return false;
         var normal = (Vector3)hit["normal"];
         if (normal.Y >= ClimbMaxNormalY || normal.Y < -0.6f || dir.Dot(-normal) < 0.55f)
             return false;
+        if (!StandUp()) return false;
         _wallNormal = normal;
         SetLock(null);
-        if (_crouched)
-            SetCrouched(false);
+        _coyote = _rollBuffer = _attackBuffer = 0f;
+        Sprinting = false;
         Velocity = Vector3.Zero;
         SetState(State.Climb);
         _facingYaw = YawOf(-FlatNormal);
@@ -834,29 +867,36 @@ public partial class PlayerController : CharacterBody3D
         return true;
     }
 
+    [System.Flags]
+    private enum WallSupport { None = 0, Left = 1, Right = 2, Chest = 4 }
+
     /// <summary>Average the wall normal under the body and measure the gap at chest height.</summary>
-    private bool ProbeWall(out Vector3 normal, out float distance)
+    private bool ProbeWall(out Vector3 normal, out float distance, out WallSupport support)
     {
         WallAxes(out _, out var right);
-        var into = -_wallNormal;
+        var into = -FlatNormal;
         normal = Vector3.Zero;
+        support = WallSupport.None;
         distance = -1f;
         int hits = 0;
         foreach (var (height, side) in WallProbes)
         {
             var from = GlobalPosition + Vector3.Up * height + right * side;
-            var hit = Ray(from, from + into * (ClimbDistance + 0.65f));
+            var hit = Ray(from, from + into * (ClimbReach + .47f));
             if (hit.Count == 0 || NotClimbable(hit))
                 continue;
             var n = (Vector3)hit["normal"];
-            if (n.Y >= ClimbMaxNormalY + 0.12f)
+            if (n.Y >= ClimbMaxNormalY + .12f || n.Y < -.6f || n.Dot(into) > -.25f)
                 continue;
             normal += n;
             hits++;
+            if (side <= 0f) support |= WallSupport.Left;
+            if (side >= 0f) support |= WallSupport.Right;
+            if (height >= 1f) support |= WallSupport.Chest;
             if (distance < 0f && side == 0f)
-                distance = from.DistanceTo((Vector3)hit["position"]);
+                distance = from.DistanceTo((Vector3)hit["position"]) + (1f - height) * n.Y / -n.Dot(into);
         }
-        if (hits == 0)
+        if (hits == 0 || normal.IsZeroApprox())
             return false;
         normal = normal.Normalized();
         if (distance < 0f)
@@ -877,40 +917,69 @@ public partial class PlayerController : CharacterBody3D
         return new Vector2(raw.X, -raw.Y);   // x = right, y = up the wall
     }
 
-    private void StickToWall(Vector3 move, float distance)
+    /// <summary>Travel tangent to the face, then correct the gap separately.
+    /// Floating MoveAndSlide preserves the full speed on collision. Feeding it
+    /// the wall attraction too can turn a small step into a surge or a dead stop.</summary>
+    private float StickToWall(Vector3 move, float distance, float dt)
     {
-        var hold = -_wallNormal * Mathf.Clamp((distance - ClimbDistance) * 8f, -2f, 2f);
-        Velocity = move + hold;
+        var origin = GlobalPosition;
+        Velocity = move;
         MoveAndSlide();
+        float progress = (GlobalPosition - origin).Dot(move.Normalized()) / dt;
+
+        // The standing capsule touches a slope at its lower end. Its chest is
+        // farther from the rock than the leaning model's chest.
+        float flat = Mathf.Max(.6f, _wallNormal.Dot(FlatNormal));
+        float gap = ClimbDistance / flat;
+        float error = distance - gap;
+        var correction = -FlatNormal * Mathf.Clamp(error * 10f, -2f, 2f) * dt;
+        if (!correction.IsZeroApprox())
+            MoveAndCollide(correction);
+        float residual = error + (GlobalPosition - origin - move * dt).Dot(FlatNormal);
+        _climbOffsetTarget = -FlatNormal * Mathf.Clamp(residual, 0f, .52f);
         _facingYaw = YawOf(-FlatNormal);
-        // Lie against slanted rock, lean back a little under overhangs.
-        _pitchTarget = -Mathf.Asin(Mathf.Clamp(_wallNormal.Y, -0.3f, 0.6f));
+        _pitchTarget = -Mathf.Asin(Mathf.Clamp(_wallNormal.Y, -.35f, .69f));
+        return Mathf.Max(0f, progress);
     }
 
     private void TickClimb(float dt)
     {
-        if (_rollPressed || Stamina <= 0f) { LetGo(); return; }
+        if (_rollPressed || Stamina <= 0f) { LetGo(requireNewInput: true); return; }
         var input = ClimbInput();
-        if (!ProbeWall(out var normal, out float distance))
+        if (!ProbeWall(out var normal, out float distance, out var support))
         {
-            if (!(input.Y > 0.3f && TryMantle()))
+            if (!(input.Y > 0.3f && TryMantle(-FlatNormal)))
                 LetGo();
             return;
         }
         _wallNormal = _wallNormal.Slerp(normal, Mathf.Min(1f, dt * 8f)).Normalized();
         WallAxes(out var up, out var right);
+        // Hold at an exposed end or under a blocked lip. The player can
+        // reverse, traverse, kick off or drop without losing the last grip.
+        if (input.X < 0 && (support & WallSupport.Left) == 0 ||
+            input.X > 0 && (support & WallSupport.Right) == 0)
+            input.X = 0f;
+        if ((support & WallSupport.Chest) == 0 && input.Y >= 0)
+        {
+            if (input.Y > .3f && TryMantle(-FlatNormal)) return;
+            input.Y = 0f;
+            if (input.X == 0f) _jumpBuffer = 0f;
+        }
         if (_jumpBuffer > 0f) { StartClimbJump(input, up, right); return; }
 
-        bool moving = input.LengthSquared() > 0.04f;
-        StickToWall(right * input.X * ClimbSideSpeed + up * input.Y * ClimbSpeed, distance);
-        if (moving)
-            Drain(ClimbStaminaPerSecond * dt);
-        if (input.Y > 0.3f && TryMantle()) return;
-        if (input.Y < -0.3f && FloorBelow(0.25f)) { SetState(State.Move); return; }
+        bool moving = input.LengthSquared() > .04f;
+        var move = moving ? right * input.X * ClimbSideSpeed + up * input.Y * ClimbSpeed : Vector3.Zero;
+        float speed = StickToWall(move, distance, dt);
+        if (speed > .045f) Drain(ClimbStaminaPerSecond * dt);
+        if (input.Y > .3f && TryMantle(-FlatNormal)) return;
+        if (input.Y < -.3f && FloorBelow(.25f))
+        {
+            _regrabTimer = ClimbRegrabDelay;
+            FinishClimb(dt, .29f);
+            return;
+        }
 
-        // Settle into a hold when an obstacle prevents further progress.
-        var actual = GetPositionDelta().Slide(_wallNormal).Length() / Mathf.Max(dt, .001f);
-        if (!moving || actual < .045f)
+        if (speed <= .045f)
             _animator.PlayLoco("ClimbIdle", 1f, 0.2f);
         else if (Mathf.Min(Mathf.Abs(input.X), Mathf.Abs(input.Y)) > .38f * input.Length())
         {
@@ -935,8 +1004,7 @@ public partial class PlayerController : CharacterBody3D
             Velocity = away * 3.5f + Vector3.Up * 4f;
             return;
         }
-        if (Stamina < 1f)
-            return;
+        if (Stamina < ClimbJumpStamina) return;
         Drain(ClimbJumpStamina);
         _climbJumpDir = input.LengthSquared() > 0.04f ? (right * input.X + up * input.Y).Normalized() : up;
         SetState(State.ClimbJump);
@@ -947,56 +1015,104 @@ public partial class PlayerController : CharacterBody3D
     {
         float t = _stateTime;
         float k = Mathf.Max(0f, 1f - Mathf.Pow(t / ClimbJumpTime, 2f));
-        bool wall = ProbeWall(out var normal, out float distance);
+        bool wall = ProbeWall(out var normal, out float distance, out var support);
         if (wall)
             _wallNormal = _wallNormal.Slerp(normal, Mathf.Min(1f, dt * 8f)).Normalized();
-        StickToWall(_climbJumpDir * ClimbJumpSpeed * k, wall ? distance : ClimbDistance);
-        if (_climbJumpDir.Y > 0.3f && TryMantle()) return;
-        if (t < ClimbJumpTime)
+        if (_rollPressed) { LetGo(requireNewInput: true); return; }
+        bool atLip = wall && (support & WallSupport.Chest) == 0 && _climbJumpDir.Y > .3f;
+        var leap = wall ? _climbJumpDir.Slide(_wallNormal).Normalized() : _climbJumpDir;
+        if (atLip) leap = Vector3.Zero;
+        StickToWall(leap * ClimbJumpSpeed * k, wall ? distance : ClimbDistance, dt);
+        if (_climbJumpDir.Y > 0.3f && TryMantle(-FlatNormal)) return;
+        if (!atLip && t < ClimbJumpTime)
             return;
         if (wall)
         {
             SetState(State.Climb);
             _animator.Play("ClimbIdle", 0.2f);
         }
-        else if (!TryMantle())
+        else if (!TryMantle(-FlatNormal))
             LetGo();
     }
 
     /// <summary>Pull up onto the top when the face is clear above the hands and there is floor beyond the edge.</summary>
-    private bool TryMantle()
+    private bool TryMantle(Vector3 into, float minHeight = .2f)
     {
-        var into = -FlatNormal;
         var head = GlobalPosition + Vector3.Up * 1.65f;
         if (Ray(head, head + into * (ClimbDistance + 0.35f)).Count > 0)
             return false;
-        // Probe just past the edge so narrow cliff shelves count as places to stand and rest.
-        var probe = GlobalPosition + Vector3.Up * 2.35f + into * (ClimbDistance + 0.25f);
-        var down = Ray(probe, probe + Vector3.Down * 1.8f);
-        if (down.Count == 0 || NotClimbable(down))
-            return false;
-        float height = ((Vector3)down["position"]).Y - GlobalPosition.Y;
-        if (((Vector3)down["normal"]).Y < 0.65f || height < 0.4f || height > 2.3f)
-            return false;
-        _mantleFrom = GlobalPosition;
-        _mantleHeight = height;
-        _mantleDir = into;
-        Velocity = Vector3.Zero;
-        SetState(State.Mantle);
-        _animator.Play("ClimbTop", 0.1f, 1f, true);
-        return true;
+        // Sample a landing for the whole capsule. A single downward ray can
+        // hit a thin lip, a surface under a ceiling, or a step backed by a wall.
+        foreach (var offset in MantleOffsets)
+        {
+            var travel = into * (MantleForward + offset);
+            var probe = GlobalPosition + Vector3.Up * 1.85f + travel;
+            var down = Ray(probe, probe - Vector3.Up * 1.68f);
+            if (down.Count == 0 || NotClimbable(down)) continue;
+            // The ray only estimates the height. A steep triangle on a
+            // rounded rim can lie under the centre of a stable footing.
+            float height = ((Vector3)down["position"]).Y - GlobalPosition.Y;
+            if (height < minHeight || height > 1.75f) continue;
+
+            var rise = Vector3.Up * (height + .12f);
+            var high = GlobalTransform.Translated(rise);
+            if (TestMove(GlobalTransform, rise) || TestMove(high, travel)) continue;
+            var landing = new KinematicCollision3D();
+            if (!TestMove(high.Translated(travel), Vector3.Down * .23f, landing) ||
+                landing.GetNormal().Y < Mathf.Cos(FloorMaxAngle)) continue;
+            _mantleFrom = GlobalPosition;
+            _mantleHeight = rise.Y;
+            _mantleSettle = Mathf.Max(0f, -landing.GetTravel().Y - .015f);
+            _mantleTravel = travel;
+            Velocity = Vector3.Zero;
+            SetState(State.Mantle);
+            _animator.Play("ClimbTop", .1f, .8f / MantleTime, true);
+            return true;
+        }
+        return false;
+    }
+
+    private Vector3 MantlePoseOffset()
+    {
+        // Keep the hands on the lip using the overlapping rise and reach
+        // from mantle_path() in build_hero.py, scaled to this landing.
+        float t = Mathf.Min(1f, _stateTime / MantleTime);
+        var pose = _mantleFrom + Vector3.Up * ((_mantleHeight - _mantleSettle) * Mathf.SmoothStep(0, .62f, t))
+                   + _mantleTravel * Mathf.SmoothStep(.4f, 1f, t);
+        return pose - GlobalPosition;
     }
 
     private void TickMantle(float dt)
     {
-        // Same path as mantle_path() in build_hero.py, so the hands stay on the edge.
+        // Keep the capsule outside the lip until it clears the top. Sweep
+        // through the actual path too, in case something moves into the way.
         float t = Mathf.Min(1f, _stateTime / MantleTime);
-        GlobalPosition = _mantleFrom + Vector3.Up * (_mantleHeight * Mathf.SmoothStep(0f, 0.62f, t))
-                         + _mantleDir * (MantleForward * Mathf.SmoothStep(0.4f, 1f, t));
+        var target = _mantleFrom + Vector3.Up * (_mantleHeight * Mathf.SmoothStep(0, .56f, t))
+                     + _mantleTravel * Mathf.SmoothStep(.56f, .91f, t)
+                     - Vector3.Up * (_mantleSettle * Mathf.SmoothStep(.91f, 1f, t));
+        var hit = MoveAndCollide(target - GlobalPosition);
+        if (hit != null && hit.GetRemainder().Length() > .002f)
+        {
+            LetGo();
+            return;
+        }
+        if (t >= 1f) FinishClimb(dt, .065f);
+    }
+
+    private void FinishClimb(float dt, float snap)
+    {
+        // The floating controller doesn't retain floor contact. Re-establish
+        // it before switching to locomotion to avoid an extra airborne frame.
+        MotionMode = MotionModeEnum.Grounded;
+        Velocity = Vector3.Down * (snap / dt);
+        MoveAndSlide();
         Velocity = Vector3.Zero;
-        _pitchTarget = 0f;
-        if (t >= 1f)
-            SetState(State.Move);
+        if (!IsOnFloor()) { EnterAir(false); return; }
+        // On a narrow shelf, continued upward input should catch the next
+        // face before returning to camera-relative running along the edge.
+        if (Current == State.Mantle && ClimbInput().Y > .3f && _moveDir.Dot(Facing) > .7f &&
+            TryStartClimb(Facing, fromMantle: true)) return;
+        SetState(State.Move);
     }
 
     private bool FloorBelow(float distance)
@@ -1006,8 +1122,10 @@ public partial class PlayerController : CharacterBody3D
         return hit.Count > 0 && ((Vector3)hit["normal"]).Y > 0.7f;
     }
 
-    private void LetGo()
+    private void LetGo(bool requireNewInput = false)
     {
+        if (requireNewInput) _releasedInput = _moveDir;
+        _rollBuffer = _jumpBuffer = _attackBuffer = _coyote = 0f;
         _regrabTimer = ClimbRegrabDelay;
         Velocity = FlatNormal * 1.5f;
         EnterAir(false);
@@ -1448,6 +1566,9 @@ public partial class PlayerController : CharacterBody3D
         _facingYaw = yaw;
         _camera.SetYaw(yaw);
         _camera.Snap();
+        _contactWeight = _regrabTimer = _visualPitch = _visualRoll = _visualYOffset = 0f;
+        _releasedInput = _climbOffset = _climbOffsetTarget = Vector3.Zero;
+        _animator.SetClimbContact(0, _wallNormal, Vector3.Right);
         SetLock(null);
         _crouched = false;
         SetCapsule(StandHeight);

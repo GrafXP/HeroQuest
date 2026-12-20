@@ -1,10 +1,11 @@
 using Godot;
+using HeroQuest.Combat;
 using System.Collections.Generic;
 using static Godot.Mathf;
 
 namespace HeroQuest.World;
 
-/// <summary>Seeded, visual-only dressing. The authored course owns all physics.</summary>
+/// <summary>Seeded scenery and the climbable stonework around the course.</summary>
 public partial class Valley : Node3D
 {
     private readonly System.Random _rng = new(437);
@@ -292,7 +293,14 @@ public partial class Valley : Node3D
                     var top = basePos + Up(height);
                     Shaft(top, top - Vector3.Right * basePos.X * 2, .51f, .51f, Stone);
                     Shaft(top + Up(.55f), top + Up(.55f) - Vector3.Right * basePos.X * 2, .17f, .17f, Dark);
-                    Standard(top - Vector3.Right * basePos.X, 3.2f, false);
+                    // Keep the coping walkable across the full span of the lintel.
+                    var lintel = StoneBody("Lintel", top - Vector3.Right * basePos.X);
+                    lintel.AddChild(new CollisionShape3D
+                    {
+                        Position = Up(.105f),
+                        Shape = new BoxShape3D { Size = new(basePos.X * 2, 1.23f, .94f) }
+                    });
+                    Standard(lintel.Position + Vector3.Forward * .46f, 3.2f, false);
                 }
             }
         }
@@ -323,8 +331,32 @@ public partial class Valley : Node3D
             if (q.Z > 29 && i % 2 == 0) Shrubs(q, .53f);
         }
     }
+    private StaticBody3D StoneBody(string name, Vector3 position)
+    {
+        var body = new StaticBody3D { Name = name, Position = position, CollisionLayer = Layers.World };
+        AddChild(body, true);
+        return body;
+    }
+
     private void Pillar(Vector3 p, float h)
     {
+        // The visual mesh is batched with foliage. Give the stone its own
+        // continuous climbing surface, bridging the small decorative rings.
+        var column = StoneBody("TemplePillar", p);
+        void Section(float bottom, float top, float r0, float r1, int sides)
+        {
+            var points = new Vector3[2 * sides];
+            for (int i = 0; i < sides; i++)
+            {
+                var dir = Radial(i * Tau / sides);
+                points[i] = Up(bottom) + dir * r0;
+                points[i + sides] = Up(top) + dir * r1;
+            }
+            column.AddChild(new CollisionShape3D { Shape = new ConvexPolygonShape3D { Points = points } });
+        }
+        Section(0, .72f, .83f, .66f, 8);
+        Section(0, h, .56f, .46f, 12);
+        Section(h - .86f, h + .15f, .51f, .78f, 8);
         Shaft(p, p + Up(h), .56f, .46f, Stone, 12);
         Shaft(p, p + Up(.67f), .83f, .65f, Dark);
         Shaft(p + Up(.61f), p + Up(.72f), .66f, .66f, Bronze);
