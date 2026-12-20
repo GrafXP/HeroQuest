@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -14,6 +15,8 @@ public partial class Hud : Control
     private bool _showHelp = true;
     private float _staminaAlpha;
     private float _fps;
+    private float _bars;
+    private float _spin;
 
     private static readonly string[] Help =
     {
@@ -22,10 +25,13 @@ public partial class Hud : Control
         "Shift / RB / L3     Sprint (uses stamina)",
         "Alt / CapsLock      Walk",
         "Space / A           Jump",
-        "Ctrl / C / B        Roll",
+        "Ctrl / B            Roll (again mid-roll = chain,",
+        "                    late in a fall = landing roll)",
+        "C / L3              Crouch (sneak, fits 1.3 m gaps)",
+        "E / Tab / MMB / R3  Lock on  (flick mouse/stick: switch)",
         "LMB / F / X         Attack (tap x3 = combo)",
         "  hold LMB          Charge -> release = Spin",
-        "  LMB in air        Jump attack",
+        "  LMB in air        Jump attack (slams the ground)",
         "RMB / Q / LB        Shield block",
         "H                   Simulate getting hit",
         "F2  Animation viewer (Z / X switch clip)",
@@ -52,6 +58,8 @@ public partial class Hud : Control
         {
             bool show = _player.Stamina < _player.MaxStamina - 0.01f || _player.Sprinting;
             _staminaAlpha = Mathf.MoveToward(_staminaAlpha, show ? 1f : 0f, real * 3f);
+            _bars = Mathf.MoveToward(_bars, _player.LockTarget != null ? 1f : 0f, real * 4f);
+            _spin += real * 1.6f;
         }
         QueueRedraw();
     }
@@ -62,6 +70,21 @@ public partial class Hud : Control
             return;
         var font = ThemeDB.FallbackFont;
         var size = GetViewportRect().Size;
+        var camera = GetViewport().GetCamera3D();
+
+        // Cinematic bars slide in while locked on.
+        if (_bars > 0.001f)
+        {
+            float barH = size.Y * 0.075f * Mathf.Ease(_bars, 0.4f);
+            DrawRect(new Rect2(0, 0, size.X, barH), new Color(0, 0, 0, 0.92f));
+            DrawRect(new Rect2(0, size.Y - barH, size.X, barH), new Color(0, 0, 0, 0.92f));
+        }
+        if (camera != null)
+        {
+            DrawHealthBars(camera);
+            if (_player.LockTarget is ILockable locked && !camera.IsPositionBehind(locked.LockPoint))
+                DrawReticle(camera.UnprojectPosition(locked.LockPoint));
+        }
 
         DrawHearts(new Vector2(30, 34));
         DrawStamina(size * 0.5f + new Vector2(95, -55));
@@ -81,7 +104,8 @@ public partial class Hud : Control
         var p = _player;
         string[] lines =
         {
-            $"state  {p.Current}{(p.Current == PlayerController.State.Attack ? $" #{p.ComboIndex + 1}" : "")}",
+            $"state  {p.Current}{(p.Current == PlayerController.State.Attack ? $" #{p.ComboIndex + 1}" : "")}" +
+            $"{(p.Crouched ? "  crouched" : "")}{(p.LockTarget != null ? $"  lock: {p.LockTarget.Name}" : "")}",
             $"anim   {p.Animator.Current}  {p.Animator.Position:0.00}/{p.Animator.Length:0.00}s  x{p.Animator.SpeedScale:0.00}",
             $"speed  {p.HorizontalSpeed:0.00} m/s   vy {p.Velocity.Y:0.00}   floor {(p.IsOnFloor() ? "yes" : "no")}",
             $"stamina {p.Stamina:0}{(p.Exhausted ? " (exhausted)" : "")}   hits {p.HitsLanded}",
@@ -97,7 +121,7 @@ public partial class Hud : Control
 
         if (_showHelp)
         {
-            float w = 360, h = Help.Length * 19 + 34;
+            float w = 420, h = Help.Length * 19 + 34;
             var r = new Rect2(size.X - w - 16, 16, w, h);
             DrawPanel(r);
             Text(font, r.Position + new Vector2(12, 22), "CONTROLS", 15, new Color(1f, 0.85f, 0.4f));
@@ -107,6 +131,43 @@ public partial class Hud : Control
                 Text(font, new Vector2(r.Position.X + 12, hy), l, 14, Colors.White);
                 hy += 19;
             }
+        }
+    }
+
+    private void DrawReticle(Vector2 c)
+    {
+        var gold = new Color(1f, 0.82f, 0.3f);
+        float r = 26f + 3f * Mathf.Sin(_spin * 2.5f);
+        for (int i = 0; i < 4; i++)
+        {
+            float a = _spin + i * Mathf.Pi / 2f;
+            var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            var side = new Vector2(-dir.Y, dir.X);
+            var tip = c + dir * r;
+            Vector2[] tri = { tip, tip + dir * 13f + side * 7f, tip + dir * 13f - side * 7f };
+            DrawColoredPolygon(tri, new Color(0, 0, 0, 0.5f));
+            DrawColoredPolygon(new[] { tri[0] - dir * 1.5f, tri[1] - dir * 3f, tri[2] - dir * 3f }, gold);
+        }
+    }
+
+    private void DrawHealthBars(Camera3D camera)
+    {
+        foreach (var node in GetTree().GetNodesInGroup("lockable"))
+        {
+            if (node is not IHasHealth h || node is not Node3D n || h.Health <= 0)
+                continue;
+            bool locked = n == _player.LockTarget;
+            if (h.Health >= h.MaxHealth && !locked)
+                continue;
+            var point = h.HealthBarPoint;
+            if (camera.IsPositionBehind(point) || point.DistanceTo(camera.GlobalPosition) > 30f)
+                continue;
+            var c = camera.UnprojectPosition(point);
+            const float w = 64f, hgt = 7f;
+            var rect = new Rect2(c.X - w / 2, c.Y - hgt / 2, w, hgt);
+            DrawRect(rect.Grow(2f), new Color(0.05f, 0.04f, 0.06f, 0.8f));
+            DrawRect(new Rect2(rect.Position, new Vector2(w * h.Health / h.MaxHealth, hgt)),
+                n is Gnarl ? new Color(0.95f, 0.35f, 0.25f) : new Color(0.95f, 0.8f, 0.35f));
         }
     }
 

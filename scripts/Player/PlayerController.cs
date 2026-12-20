@@ -7,9 +7,10 @@ namespace HeroQuest.Player;
 
 /// <summary>
 /// Third-person hero controller: camera-relative movement, walk/run/sprint with stamina,
-/// jump with coyote time and buffering, step-up for stairs, dodge roll, 3-hit combo,
-/// charge + spin attack, jump attack, shield block and hit reactions.
-/// The body never rotates; only Visual turns to face the movement direction.
+/// jump with coyote time and buffering, step-up for stairs, crouch/sneak, dodge roll
+/// (chainable, and as a landing roll), lock-on targeting with strafing, 3-hit combo,
+/// charge + spin attack, plunging jump attack with a ground slam, shield block and hit reactions.
+/// The body never rotates; only Visual turns to face the movement direction or the target.
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
@@ -20,6 +21,9 @@ public partial class PlayerController : CharacterBody3D
     [Export] public float RunSpeed = 5.0f;
     [Export] public float SprintSpeed = 7.6f;
     [Export] public float BlockMoveSpeed = 1.6f;
+    [Export] public float CrouchSpeed = 1.5f;
+    [Export] public float LockMoveSpeed = 2.0f;
+    [Export] public float LockSideSpeed = 1.6f;
     [Export] public float GroundAcceleration = 30f;
     [Export] public float GroundDeceleration = 38f;
     [Export] public float AirAcceleration = 9f;
@@ -37,11 +41,29 @@ public partial class PlayerController : CharacterBody3D
     [Export] public float StepHeight = 0.36f;
     [Export] public float KillHeight = -30f;
 
+    [ExportGroup("Crouch")]
+    [Export] public float StandHeight = 1.7f;
+    [Export] public float CrouchHeight = 1.15f;
+
     [ExportGroup("Roll")]
     [Export] public float RollSpeed = 7.2f;
     [Export] public float RollMoveTime = 0.6f;
     [Export] public float RollCancelTime = 0.6f;
     [Export] public float RollInvulnerability = 0.45f;
+    /// <summary>Roll presses after this point in a roll are remembered for a chained roll.</summary>
+    [Export] public float RollQueueOpen = 0.12f;
+    /// <summary>A queued roll starts here, at the crouched catch of the previous one.</summary>
+    [Export] public float RollChainAt = 0.5f;
+    /// <summary>Roll presses this long before touchdown turn the landing into a roll.</summary>
+    [Export] public float AirRollWindow = 0.45f;
+
+    [ExportGroup("Lock-on")]
+    [Export] public float LockRange = 16f;
+    [Export] public float LockBreakRange = 22f;
+    [Export] public float LockSightGrace = 1.5f;
+
+    [ExportGroup("Jump attack")]
+    [Export] public float PlungeSpeed = 16f;
 
     [ExportGroup("Stamina & Health")]
     [Export] public float MaxStamina = 100f;
@@ -57,6 +79,9 @@ public partial class PlayerController : CharacterBody3D
     [Export] public float SprintAnimSpeed = 6.8f;
     [Export] public float BlockWalkAnimSpeed = 1.35f;
     [Export] public float BlockSideAnimSpeed = 0.9f;
+    [Export] public float StrafeAnimSpeed = 2.0f;
+    [Export] public float StrafeSideAnimSpeed = 1.6f;
+    [Export] public float CrouchAnimSpeed = 1.5f;
 
     /// <summary>Timings in seconds from the start of the clip.</summary>
     public record AttackDef(string Clip, float HitStart, float HitEnd, float ComboOpen, float ChainAt, float Recover,
@@ -70,7 +95,12 @@ public partial class PlayerController : CharacterBody3D
         new("Attack3", 0.38f, 0.52f, 0f, 0f, 0.85f, 0.18f, 0.44f, 4.4f, 2, 1.15f, 1.2f, 0.9f, 110f, 6f),
     };
     public static readonly AttackDef SpinAttack = new("SpinAttack", 0.08f, 0.66f, 0, 0, 0.95f, 0, 0, 0, 2, 0f, 2.3f, 1.0f, 360f, 7f);
-    public static readonly AttackDef JumpAttack = new("JumpAttack", 0.26f, 0.42f, 0, 0, 0, 0, 0, 0, 2, 0.9f, 1.35f, 0.5f, 140f, 5f);
+    /// <summary>The aerial swing. The clip holds on JumpHoldTime while falling (see build_hero.py JUMP_HOLD).</summary>
+    public static readonly AttackDef JumpAttack = new("JumpAttack", 0.17f, 0.34f, 0, 0, 0, 0, 0, 0, 2, 0.9f, 1.35f, 0.6f, 140f, 5f);
+    /// <summary>Shockwave where the blade strikes the floor after a jump attack.</summary>
+    public static readonly AttackDef GroundSlam = new("JumpAttack", 0, 0, 0, 0, 0.8f, 0, 0, 0, 2, 1.0f, 1.7f, 0.3f, 360f, 7f);
+    public const float JumpHoldTime = 10f / 30f;
+    public const float JumpImpactTime = 13f / 30f;
 
     // ---- runtime state -------------------------------------------------------------------
     public State Current { get; private set; } = State.Move;
@@ -81,6 +111,8 @@ public partial class PlayerController : CharacterBody3D
     public int HitsLanded { get; private set; }
     public int ComboIndex { get; private set; }
     public bool Sprinting { get; private set; }
+    public bool Crouched => _crouched;
+    public Node3D LockTarget => HasLock ? _lock : null;
     public string ViewerClip => _viewerIndex >= 0 && _viewerIndex < _animator.Clips.Length ? _animator.Clips[_viewerIndex] : "";
     public int ViewerIndex => _viewerIndex;
     public PlayerAnimator Animator => _animator;
@@ -91,6 +123,8 @@ public partial class PlayerController : CharacterBody3D
     private PlayerAnimator _animator;
     private CameraRig _camera;
     private SwordTrail _trail;
+    private CollisionShape3D _collider;
+    private CapsuleShape3D _capsule;
 
     private Vector3 _moveDir;
     private float _moveAmount;
@@ -98,14 +132,22 @@ public partial class PlayerController : CharacterBody3D
     private float _stateTime;
     private float _coyote;
     private float _jumpBuffer, _rollBuffer, _attackBuffer;
+    private bool _rollPressed;
     private bool _jumpHeld;
     private bool _attackHeldSinceStart;
     private float _regenDelay;
     private float _invulnerable;
     private float _airTime, _peakFallSpeed, _airMaxSpeed;
+    private float _airRoll;
     private bool _jumpAttackUsed;
+    private bool _slamLanded, _slamDone;
     private float _landLock;
     private Vector3 _rollDir;
+    private float _rollSpeed;
+    private bool _rollQueued;
+    private bool _crouched;
+    private Node3D _lock;
+    private float _lockHidden;
     private AttackDef _attack;
     private bool _queuedCombo;
     private float _blockImpactTimer;
@@ -123,6 +165,10 @@ public partial class PlayerController : CharacterBody3D
         _visual = GetNode<Node3D>("Visual");
         _animator = GetNode<PlayerAnimator>("Animator");
         _camera = GetNode<CameraRig>("CameraRig");
+        _collider = GetNode<CollisionShape3D>("Collision");
+        _capsule = (CapsuleShape3D)_collider.Shape.Duplicate();
+        _collider.Shape = _capsule;
+        SetCapsule(StandHeight);
         _facingYaw = Rotation.Y;
         Rotation = Vector3.Zero;
         _visual.Rotation = new Vector3(0, _facingYaw, 0);
@@ -159,6 +205,8 @@ public partial class PlayerController : CharacterBody3D
     {
         float dt = (float)delta;
         ReadInput(dt);
+        if (Current != State.Viewer)
+            UpdateLock(dt);
         _stateTime += dt;
         _invulnerable = Mathf.Max(0f, _invulnerable - dt);
         _blockImpactTimer = Mathf.Max(0f, _blockImpactTimer - dt);
@@ -197,8 +245,9 @@ public partial class PlayerController : CharacterBody3D
         _moveAmount = Mathf.Min(raw.Length(), 1f);
         _moveDir = _moveAmount > 0.01f ? (_camera.FlatBasis * new Vector3(raw.X, 0, raw.Y)).Normalized() : Vector3.Zero;
 
+        _rollPressed = Input.IsActionJustPressed(GameInput.Roll);
         _jumpBuffer = Input.IsActionJustPressed(GameInput.Jump) ? BufferTime : Mathf.Max(0f, _jumpBuffer - dt);
-        _rollBuffer = Input.IsActionJustPressed(GameInput.Roll) ? BufferTime : Mathf.Max(0f, _rollBuffer - dt);
+        _rollBuffer = _rollPressed ? BufferTime : Mathf.Max(0f, _rollBuffer - dt);
         _attackBuffer = Input.IsActionJustPressed(GameInput.Attack) ? 0.25f : Mathf.Max(0f, _attackBuffer - dt);
         _jumpHeld = Input.IsActionPressed(GameInput.Jump);
         if (!Input.IsActionPressed(GameInput.Attack))
@@ -216,6 +265,8 @@ public partial class PlayerController : CharacterBody3D
     {
         if (Current is State.Attack or State.Spin or State.JumpAttack or State.Viewer)
             _trail.Emitting = false;
+        if (Current == State.Roll && next != State.Roll)
+            RestoreCapsuleAfterRoll();
         Current = next;
         _stateTime = 0f;
     }
@@ -228,18 +279,26 @@ public partial class PlayerController : CharacterBody3D
         bool grounded = IsOnFloor();
         _coyote = grounded ? CoyoteTime : _coyote - dt;
         if (!grounded && _coyote <= 0f) { EnterAir(false); return; }
-        if (_jumpBuffer > 0f && (grounded || _coyote > 0f)) { DoJump(); return; }
+        if (Input.IsActionJustPressed(GameInput.Crouch))
+            SetCrouched(!_crouched);
+        if (_jumpBuffer > 0f && (grounded || _coyote > 0f) && StandUp()) { DoJump(); return; }
         if (_rollBuffer > 0f && grounded) { StartRoll(); return; }
-        if (_attackBuffer > 0f) { StartAttack(0); return; }
-        if (Input.IsActionPressed(GameInput.Block) && grounded) { SetState(State.Block); return; }
+        if (_attackBuffer > 0f && StandUp()) { StartAttack(0); return; }
+        if (Input.IsActionPressed(GameInput.Block) && grounded && StandUp()) { SetState(State.Block); return; }
 
+        bool locked = HasLock;
         float speed = 0f;
         Sprinting = false;
         if (_moveAmount > 0.05f)
         {
             bool walk = Input.IsActionPressed(GameInput.Walk) || _moveAmount < 0.5f;
-            speed = walk ? WalkSpeed : RunSpeed;
-            if (!walk && Input.IsActionPressed(GameInput.Sprint) && !Exhausted)
+            if (_crouched)
+                speed = CrouchSpeed * (walk ? 0.6f : 1f);
+            else if (locked)
+                speed = Mathf.Lerp(LockSideSpeed, LockMoveSpeed, Mathf.Abs(_moveDir.Dot(Facing))) * (walk ? 0.6f : 1f);
+            else
+                speed = walk ? WalkSpeed : RunSpeed;
+            if (!walk && Input.IsActionPressed(GameInput.Sprint) && !Exhausted && StandUp())
             {
                 speed = SprintSpeed;
                 Sprinting = true;
@@ -249,12 +308,24 @@ public partial class PlayerController : CharacterBody3D
 
         float accel = speed > HorizontalSpeed ? GroundAcceleration : GroundDeceleration;
         Accelerate(_moveDir * speed, accel, dt);
-        TurnToward(_moveDir, dt, TurnSharpness);
+        if (locked && !Sprinting)
+            TurnToward(DirToLock(), dt, 16f);
+        else
+            TurnToward(_moveDir, dt, TurnSharpness);
         ApplyGravity(dt);
         MoveBody(dt, true);
 
         float hs = HorizontalSpeed;
-        if (hs < 0.2f && speed == 0f)
+        if (_crouched)
+        {
+            if (hs < 0.2f && speed == 0f)
+                _animator.PlayLoco("CrouchIdle", 1f, 0.25f);
+            else
+                _animator.PlayLoco("CrouchWalk", Mathf.Max(hs, 0.6f) / CrouchAnimSpeed);
+        }
+        else if (locked && !Sprinting)
+            PlayDirectional("LockIdle", "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", StrafeAnimSpeed, StrafeSideAnimSpeed);
+        else if (hs < 0.2f && speed == 0f)
             _animator.PlayLoco("Idle", 1f, 0.22f);
         else if (Sprinting && hs > RunSpeed * 0.9f)
             _animator.PlayLoco("Sprint", hs / SprintAnimSpeed);
@@ -263,6 +334,26 @@ public partial class PlayerController : CharacterBody3D
         else
             _animator.PlayLoco("Walk", Mathf.Max(hs, 0.8f) / WalkAnimSpeed);
         _camera.SetSprint(Sprinting);
+    }
+
+    /// <summary>Pick the idle / forward / back / side clip from velocity relative to the facing.</summary>
+    private void PlayDirectional(string idle, string forward, string back, string left, string right,
+        float forwardSpeed, float sideSpeed)
+    {
+        float hs = HorizontalSpeed;
+        if (hs <= 0.3f)
+        {
+            _animator.PlayLoco(idle, 1f, 0.15f);
+            return;
+        }
+        float ahead = Velocity.Dot(Facing);
+        float side = Velocity.Dot(Facing.Cross(Vector3.Up));
+        // A small dead band stops diagonal stick noise switching clips every frame.
+        bool strafing = _animator.Current == left || _animator.Current == right;
+        if (Mathf.Abs(side) > Mathf.Abs(ahead) * (strafing ? 0.9f : 1.1f))
+            _animator.PlayLoco(side > 0 ? right : left, hs / sideSpeed, 0.12f);
+        else
+            _animator.PlayLoco(ahead > 0 ? forward : back, hs / forwardSpeed, 0.12f);
     }
 
     private void DoJump()
@@ -279,6 +370,7 @@ public partial class PlayerController : CharacterBody3D
     {
         SetState(State.Air);
         _airTime = 0f;
+        _airRoll = 0f;
         _peakFallSpeed = 0f;
         _jumpAttackUsed = false;
         _airMaxSpeed = Mathf.Max(HorizontalSpeed, RunSpeed);
@@ -292,11 +384,12 @@ public partial class PlayerController : CharacterBody3D
     {
         _airTime += dt;
         _coyote -= dt;
+        _airRoll = _rollPressed ? AirRollWindow : Mathf.Max(0f, _airRoll - dt);
         if (_jumpBuffer > 0f && _coyote > 0f) { DoJump(); return; }
         if (_attackBuffer > 0f && !_jumpAttackUsed) { StartJumpAttack(); return; }
 
         AirControl(dt, 1f);
-        TurnToward(_moveDir, dt, TurnSharpness * 0.5f);
+        TurnToward(HasLock ? DirToLock() : _moveDir, dt, TurnSharpness * 0.5f);
         ApplyGravity(dt, Velocity.Y > 0f && !_jumpHeld ? JumpCutGravityMultiplier : 1f);
         MoveBody(dt, false);
         _peakFallSpeed = Mathf.Max(_peakFallSpeed, -Velocity.Y);
@@ -312,7 +405,14 @@ public partial class PlayerController : CharacterBody3D
 
     private void Landed(float minLock)
     {
-        if (_jumpBuffer > 0f) { DoJump(); return; }
+        if (_jumpBuffer > 0f && StandUp()) { DoJump(); return; }
+        // Roll pressed late in the fall: roll out of the landing (also skips the hard landing).
+        if (_airRoll > 0f || _rollBuffer > 0f)
+        {
+            _airRoll = 0f;
+            StartRoll(carry: true);
+            return;
+        }
         if (_peakFallSpeed > HardLandingSpeed)
         {
             SetState(State.Land);
@@ -338,42 +438,62 @@ public partial class PlayerController : CharacterBody3D
         ApplyGravity(dt);
         MoveBody(dt, true);
         if (!IsOnFloor()) { EnterAir(false); return; }
+        if (_rollBuffer > 0f) { StartRoll(carry: true); return; }   // rolling out works through the landing lock
         if (_stateTime < _landLock) return;
         if (_jumpBuffer > 0f) { DoJump(); return; }
-        if (_rollBuffer > 0f) { StartRoll(); return; }
         if (_attackBuffer > 0f) { StartAttack(0); return; }
         if (_moveAmount > 0.1f || _animator.IsDone)
             SetState(State.Move);
     }
 
-    private void StartRoll()
+    private void StartRoll(bool chained = false, bool carry = false)
     {
         _rollBuffer = 0f;
-        _rollDir = _moveAmount > 0.1f ? _moveDir : Facing;
+        _rollQueued = false;
+        var flat = new Vector3(Velocity.X, 0, Velocity.Z);
+        _rollDir = _moveAmount > 0.1f ? _moveDir : carry && flat.Length() > 1f ? flat.Normalized() : Facing;
+        _rollSpeed = carry ? Mathf.Max(RollSpeed, flat.Length()) : RollSpeed;
         _facingYaw = YawOf(_rollDir);
         _invulnerable = Mathf.Max(_invulnerable, RollInvulnerability);
+        SetCapsule(CrouchHeight);  // a rolling body fits under low ceilings
         SetState(State.Roll);
-        _animator.Play("Roll", 0.05f, 1f, true);
+        if (chained)
+        {
+            // Alternate clips so the chained roll can crossfade, and skip the standing anticipation.
+            bool useChain = _animator.Current != "RollChain";
+            _animator.Play(useChain ? "RollChain" : "Roll", 0.12f, 1f, true);
+            if (!useChain)
+                _animator.Seek(2f / 30f);
+        }
+        else
+        {
+            _animator.Play("Roll", carry ? 0.04f : 0.05f, 1f, true);
+            if (carry)
+                _animator.Seek(2f / 30f);   // landing rolls start already crouched
+        }
     }
 
     private void TickRoll(float dt)
     {
         float t = _stateTime;
+        if (_rollPressed && t > RollQueueOpen)
+            _rollQueued = true;
         if (_moveAmount > 0.1f && t < RollMoveTime * 0.5f)
             _rollDir = _rollDir.Slerp(_moveDir, Mathf.Min(1f, dt * 3f)).Normalized();
         _facingYaw = YawOf(_rollDir);
         float k = t < RollMoveTime ? 1f - Mathf.Pow(t / RollMoveTime, 2f) : 0f;
-        var target = _rollDir * RollSpeed * k;
+        var target = _rollDir * _rollSpeed * k;
+        _rollSpeed = Mathf.MoveToward(_rollSpeed, RollSpeed, dt * 6f);
         Velocity = new Vector3(target.X, Velocity.Y, target.Z);
         ApplyGravity(dt);
         MoveBody(dt, true);
 
         if (!IsOnFloor() && t > 0.15f) { EnterAir(false); return; }
+        if (_rollQueued && t >= RollChainAt) { StartRoll(chained: true); return; }
         if (t > RollCancelTime)
         {
-            if (_attackBuffer > 0f) { StartAttack(0); return; }
-            if (_jumpBuffer > 0f) { DoJump(); return; }
-            if (_rollBuffer > 0f) { StartRoll(); return; }
+            if (_attackBuffer > 0f && CanStand()) { StartAttack(0); return; }
+            if (_jumpBuffer > 0f && CanStand()) { DoJump(); return; }
             if (_moveAmount > 0.1f && t > RollCancelTime + 0.05f) { SetState(State.Move); return; }
         }
         if (_animator.IsDone)
@@ -388,7 +508,7 @@ public partial class PlayerController : CharacterBody3D
         _attack = Combo[index];
         _hitTargets.Clear();
         _attackHeldSinceStart = Input.IsActionPressed(GameInput.Attack);
-        var aim = _moveAmount > 0.2f ? _moveDir : SoftTarget() ?? Facing;
+        var aim = HasLock ? DirToLock() : _moveAmount > 0.2f ? _moveDir : SoftTarget() ?? Facing;
         _facingYaw = YawOf(aim);
         SetState(State.Attack);
         _animator.Play(_attack.Clip, index == 0 ? 0.08f : 0.06f, 1f, true);
@@ -434,7 +554,7 @@ public partial class PlayerController : CharacterBody3D
     {
         ChargeAmount = Mathf.Min(1f, ChargeAmount + dt / 0.6f);
         Accelerate(Vector3.Zero, GroundDeceleration, dt);
-        TurnToward(_moveDir, dt, 5f);
+        TurnToward(HasLock ? DirToLock() : _moveDir, dt, 5f);
         ApplyGravity(dt);
         MoveBody(dt, true);
         if (_rollBuffer > 0f) { ChargeAmount = 0f; StartRoll(); return; }
@@ -474,8 +594,12 @@ public partial class PlayerController : CharacterBody3D
     {
         _attackBuffer = 0f;
         _jumpAttackUsed = true;
+        _slamLanded = false;
+        _slamDone = false;
         _attack = JumpAttack;
         _hitTargets.Clear();
+        if (HasLock)
+            _facingYaw = YawOf(DirToLock());
         var v = Velocity;
         v.Y = Mathf.Max(v.Y, 3f);
         Velocity = v;
@@ -485,21 +609,60 @@ public partial class PlayerController : CharacterBody3D
 
     private void TickJumpAttack(float dt)
     {
-        AirControl(dt, 0.4f);
+        float at = _animator.Position;
+        if (!_slamLanded)
+        {
+            AirControl(dt, 0.3f);
+            if (at >= JumpHoldTime - 0.005f)
+            {
+                // Freeze on the pre-impact pose and plunge until the boots touch down.
+                _animator.SetSpeed(0f);
+                Accelerate(Vector3.Zero, 10f, dt);
+                Velocity = new Vector3(Velocity.X, Mathf.Min(Velocity.Y, -PlungeSpeed), Velocity.Z);
+            }
+            ApplyGravity(dt);
+            MoveBody(dt, false);
+            SwingWindow(JumpAttack, at);
+            if (IsOnFloor() && _stateTime > 0.04f)
+            {
+                _slamLanded = true;
+                // A short hop can land before the swing finishes: hurry it to the strike.
+                _animator.SetSpeed(at < JumpHoldTime ? 2.5f : 1f);
+            }
+            return;
+        }
+
+        if (at >= JumpHoldTime)
+            _animator.SetSpeed(1f);
+        Accelerate(Vector3.Zero, GroundDeceleration, dt);
         ApplyGravity(dt);
-        MoveBody(dt, false);
-        _peakFallSpeed = Mathf.Max(_peakFallSpeed, -Velocity.Y);
-        SwingWindow(_attack, _stateTime);
-        if (IsOnFloor() && _stateTime > 0.05f)
+        MoveBody(dt, true);
+        _trail.Emitting = at >= JumpHoldTime - 0.04f && at <= JumpImpactTime + 0.05f;
+        if (!_slamDone && at >= JumpImpactTime)
         {
-            _camera.Shake(0.07f);
-            Landed(0.25f);
+            _slamDone = true;
+            Slam();
         }
-        else if (_animator.IsDone && !IsOnFloor())
+        if (!IsOnFloor()) { EnterAir(false); return; }
+        if (_slamDone && at > JumpImpactTime + 0.3f)
         {
-            SetState(State.Air);
-            _animator.Play("Fall", 0.3f);
+            if (_rollBuffer > 0f) { StartRoll(); return; }
+            if (_jumpBuffer > 0f) { DoJump(); return; }
+            if (_attackBuffer > 0f) { StartAttack(0); return; }
         }
+        if ((at >= GroundSlam.Recover && _moveAmount > 0.2f) || _animator.IsDone)
+            SetState(State.Move);
+    }
+
+    /// <summary>The blade hits the floor: dust, shake and a shockwave around the impact.</summary>
+    private void Slam()
+    {
+        var tip = _animator.BladeTip != null ? _animator.BladeTip.GlobalPosition : GlobalPosition + Facing;
+        Fx.Dust(GetParent(), new Vector3(tip.X, GlobalPosition.Y + 0.03f, tip.Z), 1.2f);
+        _camera.Shake(0.2f);
+        _animator.HitStop(0.06f);
+        _hitTargets.Clear();
+        HitQuery(GroundSlam);
     }
 
     private void TickBlock(float dt)
@@ -509,25 +672,13 @@ public partial class PlayerController : CharacterBody3D
         if (_attackBuffer > 0f) { StartAttack(0); return; }
         if (!IsOnFloor()) { EnterAir(false); return; }
 
-        TurnToward(-_camera.FlatBasis.Z, dt, 14f);
+        TurnToward(HasLock ? DirToLock() : -_camera.FlatBasis.Z, dt, 14f);
         Accelerate(_moveDir * BlockMoveSpeed * _moveAmount, GroundAcceleration, dt);
         ApplyGravity(dt);
         MoveBody(dt, true);
         if (_blockImpactTimer > 0f)
             return;
-        if (HorizontalSpeed <= 0.3f)
-        {
-            _animator.PlayLoco("BlockIdle", 1f, 0.15f);
-            return;
-        }
-        float forward = Velocity.Dot(Facing);
-        float side = Velocity.Dot(Facing.Cross(Vector3.Up));
-        // A small dead band stops diagonal stick noise switching clips every frame.
-        bool strafing = _animator.Current is "BlockLeft" or "BlockRight";
-        if (Mathf.Abs(side) > Mathf.Abs(forward) * (strafing ? 0.9f : 1.1f))
-            _animator.PlayLoco(side > 0 ? "BlockRight" : "BlockLeft", HorizontalSpeed / BlockSideAnimSpeed, 0.12f);
-        else
-            _animator.PlayLoco(forward > 0 ? "BlockWalk" : "BlockBack", HorizontalSpeed / BlockWalkAnimSpeed, 0.12f);
+        PlayDirectional("BlockIdle", "BlockWalk", "BlockBack", "BlockLeft", "BlockRight", BlockWalkAnimSpeed, BlockSideAnimSpeed);
     }
 
     private void TickHit(float dt)
@@ -544,6 +695,146 @@ public partial class PlayerController : CharacterBody3D
             else
                 EnterAir(false);
         }
+    }
+
+    // =======================================================================================
+    // Crouch
+    // =======================================================================================
+    private void SetCapsule(float height)
+    {
+        _capsule.Height = height;
+        _collider.Position = new Vector3(0, height * 0.5f, 0);
+    }
+
+    private bool CanStand() =>
+        _capsule.Height >= StandHeight - 0.01f || !TestMove(GlobalTransform, Vector3.Up * (StandHeight - _capsule.Height));
+
+    private void SetCrouched(bool crouched)
+    {
+        if (crouched == _crouched || (!crouched && !CanStand()))
+            return;
+        _crouched = crouched;
+        SetCapsule(crouched ? CrouchHeight : StandHeight);
+        _camera.SetCrouch(crouched);
+    }
+
+    /// <summary>Leave the crouch if there is headroom. Returns false when stuck under something.</summary>
+    private bool StandUp()
+    {
+        SetCrouched(false);
+        return !_crouched;
+    }
+
+    private void RestoreCapsuleAfterRoll()
+    {
+        if (!_crouched && CanStand())
+        {
+            SetCapsule(StandHeight);
+            return;
+        }
+        // Rolled under something low (or was sneaking): come up crouched.
+        _crouched = true;
+        SetCapsule(CrouchHeight);
+        _camera.SetCrouch(true);
+    }
+
+    // =======================================================================================
+    // Lock-on
+    // =======================================================================================
+    private bool HasLock => _lock != null && IsInstanceValid(_lock);
+
+    private Vector3 DirToLock()
+    {
+        var d = ((ILockable)_lock).LockPoint - GlobalPosition;
+        d.Y = 0f;
+        return d.LengthSquared() > 1e-4f ? d.Normalized() : Facing;
+    }
+
+    private void UpdateLock(float dt)
+    {
+        if (Input.IsActionJustPressed(GameInput.LockOn))
+        {
+            if (HasLock)
+                SetLock(null);
+            else if (FindLockTarget(null, 0) is { } target)
+                SetLock(target);
+            else
+                _camera.Recenter(_facingYaw);
+        }
+        if (!HasLock)
+        {
+            if (_lock != null)
+                SetLock(null);
+            return;
+        }
+        var lockable = (ILockable)_lock;
+        bool visible = CanSee(_lock, lockable.LockPoint);
+        _lockHidden = visible ? 0f : _lockHidden + dt;
+        bool tooFar = lockable.LockPoint.DistanceTo(GlobalPosition) > LockBreakRange;
+        if (!lockable.CanLock || tooFar || _lockHidden > LockSightGrace)
+        {
+            // A defeated target hands the lock to the next one in view.
+            SetLock(lockable.CanLock ? null : FindLockTarget(_lock, 0));
+            return;
+        }
+        int flick = _camera.ConsumeFlick();
+        if (flick != 0 && FindLockTarget(_lock, flick) is { } next)
+            SetLock(next);
+    }
+
+    private void SetLock(Node3D target)
+    {
+        _lock = target;
+        _lockHidden = 0f;
+        _camera.SetLock(target);
+    }
+
+    /// <summary>side 0: best target in front of the camera; -1 / +1: nearest to the left / right of the current one.</summary>
+    private Node3D FindLockTarget(Node3D exclude, int side)
+    {
+        var eye = GlobalPosition + Vector3.Up * 1.4f;
+        var reference = side != 0 && HasLock ? DirToLock() : -_camera.FlatBasis.Z;
+        Node3D best = null;
+        float bestScore = float.MaxValue;
+        foreach (var node in GetTree().GetNodesInGroup("lockable"))
+        {
+            if (node is not Node3D candidate || candidate == exclude || node is not ILockable lockable || !lockable.CanLock)
+                continue;
+            var to = lockable.LockPoint - eye;
+            float dist = to.Length();
+            if (dist > LockRange || dist < 0.3f)
+                continue;
+            var flat = new Vector3(to.X, 0, to.Z).Normalized();
+            float angle = reference.AngleTo(flat);
+            if (side == 0 && angle > Mathf.DegToRad(75f))
+                continue;
+            // cross.Y < 0 means the candidate lies clockwise (to the right) of the reference.
+            float cross = reference.Cross(flat).Y;
+            if (side > 0 ? cross >= 0f : side < 0 && cross <= 0f)
+                continue;
+            if (!CanSee(candidate, lockable.LockPoint))
+                continue;
+            float score = side == 0 ? angle * 3f + dist * 0.12f : angle;
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    private bool CanSee(Node3D target, Vector3 point)
+    {
+        var ray = PhysicsRayQueryParameters3D.Create(GlobalPosition + Vector3.Up * 1.4f, point, Layers.World, new() { GetRid() });
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        if (hit.Count == 0)
+            return true;
+        // Props like the dummies are on the World layer themselves.
+        for (var n = hit["collider"].AsGodotObject() as Node; n != null; n = n.GetParent())
+            if (n == target)
+                return true;
+        return false;
     }
 
     // =======================================================================================
@@ -576,6 +867,9 @@ public partial class PlayerController : CharacterBody3D
         _camera.Shake(0.16f);
         _animator.HitStop(0.08f);
     }
+
+    /// <summary>Lets enemies shake the camera for nearby impacts.</summary>
+    public void Rumble(float amount) => _camera.Shake(amount);
 
     private static bool ShowTrail(AttackDef a, float t) =>
         a != null && t >= a.HitStart - 0.04f && t <= a.HitEnd + 0.04f;
@@ -666,6 +960,7 @@ public partial class PlayerController : CharacterBody3D
             SetState(State.Move);
             return;
         }
+        SetLock(null);
         SetState(State.Viewer);
         Velocity = Vector3.Zero;
         if (_viewerIndex < 0)
@@ -719,6 +1014,10 @@ public partial class PlayerController : CharacterBody3D
         _facingYaw = yaw;
         _camera.SetYaw(yaw);
         _camera.Snap();
+        SetLock(null);
+        _crouched = false;
+        SetCapsule(StandHeight);
+        _camera.SetCrouch(false);
         SetState(State.Move);
         ResetPhysicsInterpolation();
     }

@@ -8,7 +8,7 @@ namespace HeroQuest.Combat;
 /// straw, falls over when out of HP and stands back up after a moment.
 /// Expects a child "Pivot" node that holds the visual parts.
 /// </summary>
-public partial class TrainingDummy : StaticBody3D, IHittable
+public partial class TrainingDummy : StaticBody3D, IHittable, ILockable, IHasHealth
 {
     [Export] public int MaxHealth = 8;
     [Export] public float Stiffness = 70f;
@@ -31,12 +31,17 @@ public partial class TrainingDummy : StaticBody3D, IHittable
     private CpuParticles3D _straw;
 
     public int Health => _health;
+    int IHasHealth.MaxHealth => MaxHealth;
+    public Vector3 HealthBarPoint => GlobalPosition + Vector3.Up * 2.15f;
+    public Vector3 LockPoint => GlobalPosition + Vector3.Up * 1.2f;
+    public bool CanLock => true;
 
     public override void _Ready()
     {
         _pivot = GetNode<Node3D>("Pivot");
         _health = MaxHealth;
         AddToGroup("hittable");
+        AddToGroup("lockable");
         ToonMaterials.Apply(this, 0.012f, 0.2f);
         _straw = new CpuParticles3D
         {
@@ -63,7 +68,7 @@ public partial class TrainingDummy : StaticBody3D, IHittable
         _flash = 0.09f;
         _straw.Restart();
         _straw.Emitting = true;
-        SpawnNumber(hit.Damage, hit.Heavy);
+        Fx.DamageNumber(this, hit.Damage, hit.Heavy);
         if (_health <= 0)
         {
             _fallAxis = axis;
@@ -108,28 +113,6 @@ public partial class TrainingDummy : StaticBody3D, IHittable
     {
         foreach (var node in _pivot.FindChildren("*", "MeshInstance3D", true, false))
             ((MeshInstance3D)node).MaterialOverlay = m;
-    }
-
-    private void SpawnNumber(int damage, bool heavy)
-    {
-        var label = new Label3D
-        {
-            Text = damage.ToString(),
-            FontSize = heavy ? 96 : 72,
-            PixelSize = 0.006f,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-            Modulate = heavy ? new Color(1f, 0.75f, 0.2f) : Colors.White,
-            OutlineModulate = new Color(0.1f, 0.05f, 0.05f),
-            OutlineSize = 18,
-            Position = new Vector3(GD.Randf() * 0.4f - 0.2f, 2.0f, 0),
-        };
-        AddChild(label);
-        var tween = label.CreateTween();
-        tween.SetParallel();
-        tween.TweenProperty(label, "position:y", 2.7f, 0.7f).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
-        tween.TweenProperty(label, "modulate:a", 0f, 0.7f).SetDelay(0.25f);
-        tween.Chain().TweenCallback(Callable.From(label.QueueFree));
     }
 
     private static float EaseOutBounce(float x)

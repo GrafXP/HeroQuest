@@ -17,11 +17,13 @@ public partial class PlayerAnimator : Node
     /// <summary>Clips that loop. Everything else plays once and holds its last frame.</summary>
     public static readonly string[] LoopingClips =
         { "Idle", "Walk", "Run", "Sprint", "JumpAir", "Fall", "ChargeLoop", "BlockIdle",
-          "BlockWalk", "BlockLeft", "BlockRight", "BlockBack" };
+          "BlockWalk", "BlockLeft", "BlockRight", "BlockBack", "LockIdle", "StrafeForward",
+          "StrafeBack", "StrafeLeft", "StrafeRight", "CrouchIdle", "CrouchWalk" };
 
     /// <summary>Cycles authored with the same foot phase (left contact at t=0), so switching keeps the step.</summary>
     private static readonly string[] PhaseLockedClips =
-        { "Walk", "Run", "Sprint", "BlockWalk", "BlockLeft", "BlockRight", "BlockBack" };
+        { "Walk", "Run", "Sprint", "BlockWalk", "BlockLeft", "BlockRight", "BlockBack",
+          "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", "CrouchWalk" };
 
     private AnimationPlayer _player;
     private float _speedScale = 1f;
@@ -100,6 +102,9 @@ public partial class PlayerAnimator : Node
     }
 
     public void SetSpeed(float speed) => _speedScale = speed;
+
+    /// <summary>Jump within the current clip (keeps any crossfade that is in progress).</summary>
+    public void Seek(float seconds) => _player?.Seek(seconds, true);
 
     /// <summary>Freeze the pose for a moment to sell an impact.</summary>
     public void HitStop(float seconds) => _hitStop = Mathf.Max(_hitStop, seconds);

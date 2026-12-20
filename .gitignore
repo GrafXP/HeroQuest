@@ -4,3 +4,4 @@ bin/
 obj/
 *.blend1
 /movie/
+__pycache__/

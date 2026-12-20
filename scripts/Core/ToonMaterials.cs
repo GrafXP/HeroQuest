@@ -49,6 +49,39 @@ public static class ToonMaterials
         }
     }
 
+    /// <summary>
+    /// Same cel shading as the hero for other characters: one shared paint per material name,
+    /// an outline hull on everything except the glowing materials (eyes, crystals).
+    /// </summary>
+    public static void ApplyCreature(Node model, float outlineWidth = 0.006f, params string[] glowing)
+    {
+        var shader = GD.Load<Shader>("res://shaders/hero.gdshader");
+        var hull = CreateOutline(outlineWidth, new Color("23192b"));
+        var palette = new System.Collections.Generic.Dictionary<string, ShaderMaterial>();
+        foreach (MeshInstance3D mesh in model.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            if (mesh.Mesh == null)
+                continue;
+            for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mesh.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D source)
+                    continue;
+                string name = source.ResourceName;
+                if (!palette.TryGetValue(name, out var paint))
+                {
+                    bool glow = System.Array.IndexOf(glowing, name) >= 0;
+                    paint = new ShaderMaterial { Shader = shader };
+                    paint.SetShaderParameter("pigment", source.AlbedoColor);
+                    paint.SetShaderParameter("polish", source.Metallic * 1.65f);
+                    paint.SetShaderParameter("glow", glow ? 1.6f : 0f);
+                    paint.NextPass = glow ? null : hull;
+                    palette.Add(name, paint);
+                }
+                mesh.SetSurfaceOverrideMaterial(i, paint);
+            }
+        }
+    }
+
     public static StandardMaterial3D CreateOutline(float width, Color color) => new()
     {
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,

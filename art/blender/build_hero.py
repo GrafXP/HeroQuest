@@ -992,7 +992,32 @@ def to_bones(p):
         if body_w > 1e-4:
             low += body_w * (min(low, lowest(D, H, BODY_POINTS)) - low)
         loc.z -= ground * low
+    if g(p, 'armR.tip') > 1e-4:
+        reach_ground(q, loc, g(p, 'armR.tip'), g(p, 'armR.tipz'))
     return q, loc
+
+
+BLADE_LENGTH = .832  # grip to point, matches the blade sections and PlayerAnimator.BladeTip
+
+
+def reach_ground(q, loc, weight, height):
+    """Tilt the sword wrist so the blade point reaches `height` above the floor,
+    keeping the blade's heading. Runs after grounding, so planted feet stay put."""
+    grip_rest = REST_HEAD['WeaponR']
+    for _ in range(3):  # the grip sits ahead of the wrist pivot, so converge in a few passes
+        D, H = fk(q, loc)
+        hand = D['RightHand']
+        grip = H['RightHand'] + hand @ (grip_rest - REST_HEAD['RightHand'])
+        blade = hand @ Vector((0, -1, 0))
+        heading = Vector((blade.x, blade.y, 0))
+        if heading.length < 1e-4:
+            heading = D['Chest'] @ Vector((0, -1, 0))
+            heading.z = 0
+        heading.normalize()
+        drop = max(-1.0, min(1.0, (height - grip.z) / BLADE_LENGTH))
+        want = (heading * math.sqrt(1 - drop * drop) + Vector((0, 0, drop))).normalized()
+        want = blade.lerp(want, min(1.0, weight)).normalized()
+        q['RightHand'] = D['RightLowerArm'].inverted() @ blade.rotation_difference(want) @ hand
 
 
 def P(base=None, *overrides, **kw):
@@ -1156,10 +1181,13 @@ def stride(p, gait, f):
             foot['forward'] = contact-t*speed/FPS
             foot['lift'] = 0
             foot['pitch'] = heel*(1-smoothstep(0, .22*support, t)) + push*smoothstep(.62*support, support, t)
-        wide = gait == 'BlockWalk'
-        width = .162 if wide else (.103 if gait == 'Walk' else .083)
-        plant(p, s, width*sign, foot['forward'], foot['lift'], foot['pitch'], (9 if wide else 4)*sign)
+        width, turn = GAIT_STANCE.get(gait, (.083, 4))
+        plant(p, s, width*sign, foot['forward'], foot['lift'], foot['pitch'], turn*sign)
     return p
+
+
+# Half the distance between the boots and the toe-out angle of each gait.
+GAIT_STANCE = {'Walk': (.103, 4), 'BlockWalk': (.162, 9), 'Strafe': (.15, 8), 'Sneak': (.155, 10)}
 
 
 @action('Walk', 32, loop=True)
@@ -1430,14 +1458,34 @@ def spin_attack(f):
                    (28, P(GUARD, hips__yaw=357, armR__bpitch=-19)), (34, P(STAND, hips__yaw=351))], f)
 
 
-@action('JumpAttack', 24)
+def airborne(p, left, right, rise=0.0):
+    """Air pose with ankle targets lifted off the capsule floor (x, forward, lift, pitch, turn)."""
+    p = P(p, {'hips.z': rise})
+    plant(p, 'L', *left)
+    return plant(p, 'R', *right)
+
+
+# Frames the controller relies on (PlayerController.JumpHoldFrame / JumpImpactFrame).
+JUMP_HOLD, JUMP_IMPACT = 10, 13
+
+
+@action('JumpAttack', 36)
 def jump_attack(f):
-    raise_blade = P(overhead(AIR), legL__fwd=69, legL__knee=96, legR__fwd=18, legR__knee=88)
-    fall_through = P(chop(AIR, 39, 59, -23), legL__fwd=44, legL__knee=67, legR__fwd=-14, legR__knee=47)
-    return sample([(0, AIR, 'out'), (4, raise_blade), (6, P(raise_blade, armR__bpitch=113)),
-                   (8, chop(AIR, 18, 98, 35)), (10, fall_through),
-                   (14, P(fall_through, armR__bpitch=-32, head__pitch=-6)),
-                   (24, P(fall_through, spine__pitch=17, armR__bpitch=-11, legL__fwd=30, legL__knee=45))], f)
+    # Wind up overhead in the air, swing through, then hold the pre-impact pose
+    # (the game pauses here while falling). On touchdown the boots plant and
+    # the point is driven into the floor before the hero rises back to guard.
+    raise_blade = airborne(P(overhead(AIR), armR__bpitch=128), (.15, .26, .38, 40, 6), (-.16, -.12, .3, 50, -8), .02)
+    swing = airborne(chop(AIR, 18, 98, 35), (.15, .3, .27, 30, 6), (-.16, -.18, .23, 34, -8))
+    brace = airborne(P(chop(AIR, 30, 76, 6), head__pitch=-12), (.15, .3, .11, 18, 6), (-.17, -.22, .13, 26, -8))
+    strike = P(chop(GUARD, 40, 58, -45), {'armR.tip': 1, 'armR.tipz': .015, 'head.pitch': -16, 'spine.side': -3})
+    impact = stance(strike, .34, .03, .085, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 30, -10))
+    settle = stance(P(strike, chest__pitch=19, head__pitch=-20), .38, .035, .095, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 34, -10))
+    hold = stance(P(strike, head__pitch=-8), .31, .02, .08, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 26, -10))
+    rise = stance(P(GUARD, armR__bpitch=-12), .13, .01, .03, BRACE_L, (-.185, -.262, .06, 22, -16))
+    return sample([(0, airborne(P(AIR), (.15, .22, .32, 35, 6), (-.16, -.2, .24, 45, -8)), 'out'),
+                   (4, raise_blade), (6, P(raise_blade, armR__bpitch=146), 'in3'), (8, swing, 'out'),
+                   (JUMP_HOLD, brace, 'in'), (JUMP_IMPACT, impact, 'out'), (16, settle, 'smooth'),
+                   (22, hold, 'smooth'), (28, rise), (36, idle(0))], f)
 
 
 @action('BlockIdle', 40, loop=True)
@@ -1517,6 +1565,114 @@ def hit(f):
 
 
 # ----------------------------------------------------------------------------
+# Lock-on strafing, crouching and chained rolls
+# ----------------------------------------------------------------------------
+# Speeds must match PlayerController.StrafeAnimSpeed / StrafeSideAnimSpeed / CrouchAnimSpeed.
+GAITS['Strafe'] = (24, 2.0, .36, 13, -7, 30, [
+    (.2, -.52, .08, 36), (.47, -.16, .11, 24), (.76, .27, .07, 2), (.9, .35, .03, -6)])
+GAITS['Sneak'] = (30, 1.5, .36, 18, -4, 22, [
+    (.2, -.56, .06, 30), (.47, -.2, .09, 20), (.76, .26, .06, 2), (.9, .34, .025, -4)])
+STRAFE_SIDE_SPEED = 1.6
+
+
+@action('LockIdle', 40, loop=True)
+def lock_idle(f):
+    # Guard stance facing the target: sword up and forward, weight on the balls of the feet.
+    a = TAU*f/40
+    s, c = math.sin(a), math.cos(a)
+    p = stance(P(GUARD), .1-.006*s, .015+.008*c, .02, BRACE_L, BRACE_R)
+    return add(p, {'chest.pitch': -1.5*s, 'shR.up': 1.6*s, 'shL.up': 1.2*s, 'armR.elbow': 3*s,
+                   'armR.bpitch': 3*math.sin(a-.7), 'armL.elbow': 2*c, 'head.yaw': -2*c})
+
+
+def guard_walk(f, back=False):
+    a = TAU*f/24
+    p = P(GUARD, {'hips.x': .03*math.sin(a), 'hips.z': -.1-.012*math.sin(2*a),
+                  'hips.yaw': -12-4*math.cos(a), 'spine.yaw': 4*math.cos(a), 'head.yaw': -3*math.cos(a),
+                  'armR.fwd': GUARD['armR.fwd'] + 5*math.cos(a), 'armR.bpitch': GUARD['armR.bpitch'] + 4*math.sin(a),
+                  'armL.fwd': GUARD['armL.fwd'] - 4*math.cos(a)})
+    p = stride(p, 'Strafe', f)
+    if back:
+        for s in 'LR':
+            p[f'foot{s}.forward'] *= -1
+            p[f'foot{s}.pitch'] *= -.45
+        add(p, {'spine.pitch': -3, 'armR.bpitch': 6})
+    return p
+
+
+@action('StrafeForward', 24, loop=True)
+def strafe_forward(f):
+    return guard_walk(f)
+
+
+@action('StrafeBack', 24, loop=True)
+def strafe_back(f):
+    return guard_walk(f, back=True)
+
+
+def shuffle(f, direction, length=14, support=.55, width=.25, stagger=.13):
+    """Quick side shuffle (+1 = toward the hero's left). Each boot slides back at
+    the body speed while planted, so the clip covers STRAFE_SIDE_SPEED m/s."""
+    a = TAU*f/length
+    v = STRAFE_SIDE_SPEED/FPS
+    planted = support*length
+    p = P(GUARD, hips__x=.025*math.sin(a), hips__z=-.13-.012*math.sin(2*a),
+          spine__side=direction*4, head__side=-direction*4, armR__bpitch=GUARD['armR.bpitch'] + 3*math.sin(a))
+    for s, sign in (('L', 1), ('R', -1)):
+        t = (f + (0 if s == 'L' else length/2)) % length
+        u = max(0, t-planted)/(length-planted)
+        offset = v*(planted/2 - t) + v*length*smoothstep(0, 1, u)
+        plant(p, s, width*sign + direction*offset, stagger*sign, .08*math.sin(math.pi*u)**2, 0, 12*sign)
+    return p
+
+
+@action('StrafeLeft', 14, loop=True)
+def strafe_left(f):
+    return shuffle(f, 1)
+
+
+@action('StrafeRight', 14, loop=True)
+def strafe_right(f):
+    return shuffle(f, -1)
+
+
+# Low sneak: knees deep, chest over the thighs, sword tucked back so the head stays under 1.25 m.
+SNEAK = P(STAND, {
+    'hips.yaw': -6, 'spine.pitch': 27, 'chest.pitch': 11, 'neck.pitch': -15, 'head.pitch': -10,
+    'spine.yaw': 3, 'chest.yaw': 4, 'spine.side': 1,
+    'armL.twist': 40, 'armL.down': 62, 'armL.fwd': 28, 'armL.elbow': 64,
+    'armR.twist': -4, 'armR.down': 64, 'armR.fwd': 18, 'armR.elbow': 50,
+}, sword(-120, -26, 60))
+CROUCH_L, CROUCH_R = (.17, .17, 0, 0, 10), (-.18, -.21, 0, 24, -24)
+
+
+@action('CrouchIdle', 60, loop=True)
+def crouch_idle(f):
+    a = TAU*f/60
+    s, c = math.sin(a), math.cos(a)
+    p = stance(P(SNEAK), .4-.008*s, .012*c, .02, CROUCH_L, CROUCH_R)
+    return add(p, {'chest.pitch': -1.6*s, 'shL.up': 1.4*s, 'shR.up': 1.4*s, 'head.yaw': 9*math.sin(a+.6),
+                   'neck.yaw': 4*math.sin(a+.3), 'armR.bpitch': 2*c})
+
+
+@action('CrouchWalk', 30, loop=True)
+def crouch_walk(f):
+    a = TAU*f/30
+    c, lift = math.cos(a-.2), math.sin(a)
+    p = P(SNEAK, {'hips.x': .03*lift, 'hips.z': -.4-.015*math.sin(2*a+.4), 'hips.yaw': -6-6*math.cos(a),
+                  'spine.yaw': 5*c, 'chest.yaw': 5*c, 'head.yaw': -4*c, 'spine.side': -2*lift,
+                  'armR.fwd': 18+9*c, 'armL.fwd': 28-8*c, 'armR.bpitch': -26+4*math.cos(a-.6)})
+    return stride(p, 'Sneak', f)
+
+
+@action('RollChain', 22)
+def roll_chain(f):
+    # The roll without its standing anticipation. The controller alternates
+    # Roll and RollChain so each chained roll can crossfade from the last.
+    return roll(f + 2)
+
+
+# ----------------------------------------------------------------------------
 # Bake actions
 # ----------------------------------------------------------------------------
 ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', 'Scarf1', 'Scarf2', 'Scarf3',
@@ -1525,7 +1681,8 @@ ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', '
 # Blink start, closure, release and end. The upper lash travels over the
 # compressed eye, keeping a dark curved line at full closure.
 BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1, 6, 10),
-          'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6)}
+          'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6),
+          'LockIdle': (28, 30, 31, 34), 'CrouchIdle': (40, 42, 43, 46), 'JumpAttack': (12, 13, 15, 18)}
 
 
 def bake(name, frames, fn):

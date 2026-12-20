@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Combat/Gnarl.cs" id="1_gnarl"]
+[ext_resource type="PackedScene" path="res://assets/characters/gnarl/gnarl.glb" id="2_model"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.45
+height = 1.5
+
+[node name="Gnarl" type="CharacterBody3D"]
+collision_layer = 20
+collision_mask = 19
+floor_snap_length = 0.3
+script = ExtResource("1_gnarl")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+rotation_degrees = Vector3(0, 180, 0)

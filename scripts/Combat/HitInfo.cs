@@ -22,10 +22,28 @@ public interface IHittable
     bool TakeHit(in HitInfo hit);
 }
 
+/// <summary>Anything the hero can lock on to. Nodes also join the "lockable" group.</summary>
+public interface ILockable
+{
+    /// <summary>World point the camera and reticle aim at (roughly chest height).</summary>
+    Vector3 LockPoint { get; }
+    bool CanLock { get; }
+}
+
+/// <summary>Shown as a health bar by the HUD while damaged or locked on.</summary>
+public interface IHasHealth
+{
+    int Health { get; }
+    int MaxHealth { get; }
+    /// <summary>World point just above the head where the bar is drawn.</summary>
+    Vector3 HealthBarPoint { get; }
+}
+
 public static class Layers
 {
     public const uint World = 1 << 0;
     public const uint Player = 1 << 1;
     public const uint Hittable = 1 << 2;
     public const uint Hazard = 1 << 3;
+    public const uint Enemy = 1 << 4;
 }

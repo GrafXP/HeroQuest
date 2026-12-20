@@ -15,6 +15,12 @@ public partial class DemoPilot : Node
 {
     private record Step(float At, string Kind, string Arg);
 
+    private static readonly string[] Held =
+    {
+        GameInput.MoveForward, GameInput.MoveBack, GameInput.MoveLeft, GameInput.MoveRight,
+        GameInput.Sprint, GameInput.Block, GameInput.Attack, GameInput.Walk,
+    };
+
     private readonly List<Step> _steps = new();
     private PlayerController _player;
     private CameraRig _camera;
@@ -46,55 +52,65 @@ public partial class DemoPilot : Node
         At(0.1f, "teleport", "24,0,-14.5,90");
         At(0.8f, "shot", "01_idle");
         At(0.1f, "press", GameInput.MoveForward);
-        At(0.35f, "shot", "02_walk_accel");
-        At(0.9f, "shot", "03_run");
-        At(0.1f, "press", GameInput.Sprint);
-        At(1.0f, "shot", "04_sprint");
-        At(0.1f, "release", GameInput.Sprint);
-        Tap(0.3f, GameInput.Jump);
-        At(0.2f, "shot", "05_jump");
-        At(0.3f, "shot", "06_air");
-        Tap(0.5f, GameInput.Roll);
-        At(0.25f, "shot", "07_roll");
-        At(0.2f, "release", GameInput.MoveForward);
-        At(1.0f, "teleport", "0,0,10.8,180");
-        At(0.8f, "shot", "08_arena");
+        At(1.2f, "shot", "02_run");
+        At(0.1f, "press", GameInput.Jump);
+        At(0.3f, "release", GameInput.Jump);
+        Tap(0.15f, GameInput.Roll);               // late in the fall: landing roll
+        At(0.25f, "shot", "03_landing_roll");
+        At(0.6f, "release", GameInput.MoveForward);
+        Tap(0.3f, GameInput.Roll);
+        Tap(0.25f, GameInput.Roll);               // queued: chains at the catch
+        At(0.35f, "shot", "04_roll_chain");
+        Tap(0.05f, GameInput.Roll);
+        At(1.4f, "teleport", "-5,0,0.5,0");
+
+        // Crouch through the 1.3 m tunnel; standing up inside must fail.
+        Tap(0.3f, GameInput.Crouch);
+        At(0.6f, "shot", "05_crouch");
+        At(0.1f, "press", GameInput.MoveForward);
+        At(3.6f, "release", GameInput.MoveForward);
+        Tap(0.1f, GameInput.Crouch);              // blocked by the roof
+        At(0.3f, "shot", "06_tunnel");
+        At(0.1f, "press", GameInput.MoveForward);
+        At(2.2f, "release", GameInput.MoveForward);
+        Tap(0.2f, GameInput.Crouch);              // out in the open: stands
+        At(0.4f, "teleport", "0,0,9.3,180");
+
+        // Lock on to the dummies and strafe around.
+        Tap(0.6f, GameInput.LockOn);
+        At(0.5f, "shot", "07_lock_on");
+        At(0.1f, "press", GameInput.MoveRight);
+        At(1.0f, "shot", "08_strafe_right");
+        At(0.4f, "release", GameInput.MoveRight);
+        At(0.05f, "press", GameInput.MoveBack);
+        At(0.6f, "shot", "09_strafe_back");
+        At(0.2f, "release", GameInput.MoveBack);
+        At(0.3f, "flick", "-1");
+        At(0.5f, "shot", "10_switch_target");
         Tap(0.1f, GameInput.Attack);
-        At(0.2f, "shot", "09_attack1");
-        Tap(0.2f, GameInput.Attack);
-        At(0.2f, "shot", "10_attack2");
-        Tap(0.2f, GameInput.Attack);
-        At(0.38f, "shot", "11_attack3");
-        At(1.0f, "press", GameInput.Attack);
-        At(0.9f, "shot", "12_charge");
-        At(0.1f, "release", GameInput.Attack);
-        At(0.3f, "shot", "13_spin");
-        Tap(1.2f, GameInput.Jump);
-        Tap(0.25f, GameInput.Attack);
-        At(0.25f, "shot", "14_jump_attack");
-        At(1.2f, "press", GameInput.Block);
-        At(0.5f, "shot", "15_block");
-        Tap(0.1f, GameInput.DebugHit);
-        At(0.06f, "shot", "16_block_impact");
-        At(0.6f, "release", GameInput.Block);
-        Tap(0.4f, GameInput.DebugHit);
-        At(0.1f, "shot", "17_hit");
-        // Stairs (0.2 m risers) up to the 2.2 m landing, then run off its far edge.
-        At(1.2f, "teleport", "17.5,0,2,0");
-        At(0.2f, "press", GameInput.MoveForward);
-        At(1.0f, "shot", "18_stairs");
-        At(1.6f, "shot", "19_landing_edge");
-        At(0.45f, "shot", "20_drop");
-        At(0.3f, "release", GameInput.MoveForward);
-        At(0.1f, "shot", "21_hard_landing");
-        At(0.8f, "teleport", "0,0,2,0");
-        At(0.2f, "yaw", "200");
-        At(0.8f, "shot", "22_overview");
-        Tap(0.2f, GameInput.AnimViewer);
-        Tap(0.4f, GameInput.NextAnim);
-        Tap(0.3f, GameInput.NextAnim);
-        At(0.5f, "shot", "23_viewer");
-        Tap(0.2f, GameInput.AnimViewer);
+        Tap(0.35f, GameInput.Attack);
+        At(0.15f, "shot", "11_locked_combo");
+        Tap(1.0f, GameInput.Jump);
+        Tap(0.3f, GameInput.Attack);
+        At(0.32f, "shot", "12_jump_attack_hold");
+        At(0.2f, "shot", "13_slam");
+        Tap(1.6f, GameInput.LockOn);              // release
+
+        // Gnarl camp: block a smash, then fight.
+        At(0.4f, "teleport", "0,0,26,180");
+        At(0.9f, "shot", "14_gnarl_alert");
+        Tap(0.3f, GameInput.LockOn);
+        At(0.1f, "press", GameInput.Block);
+        At(1.3f, "shot", "15_gnarl_windup");
+        At(1.4f, "shot", "16_blocking");
+        At(1.6f, "release", GameInput.Block);
+        for (int i = 0; i < 14; i++)
+            Tap(i == 0 ? 0.1f : 0.32f, GameInput.Attack);
+        At(0.2f, "shot", "17_fight");
+        for (int i = 0; i < 12; i++)
+            Tap(0.32f, GameInput.Attack);
+        At(0.6f, "shot", "18_after_fight");
+        At(2.0f, "shot", "19_end");
         At(0.5f, "quit");
     }
 
@@ -105,7 +121,7 @@ public partial class DemoPilot : Node
             Run(_steps[_next++]);
 
         _logTimer -= (float)delta;
-        string state = $"{_player.Current}/{_player.Animator.Current}";
+        string state = $"{_player.Current}/{_player.Animator.Current}/{_player.Crouched}/{_player.LockTarget?.Name}";
         if (_logTimer <= 0f || state != _lastState)
         {
             _logTimer = 0.5f;
@@ -113,8 +129,18 @@ public partial class DemoPilot : Node
             var p = _player.GlobalPosition;
             GD.Print($"[demo] t={_t:0.00} state={_player.Current} anim={_player.Animator.Current} " +
                      $"pos=({p.X:0.00},{p.Y:0.00},{p.Z:0.00}) speed={_player.HorizontalSpeed:0.00} vy={_player.Velocity.Y:0.00} " +
-                     $"floor={_player.IsOnFloor()} stamina={_player.Stamina:0} hearts={_player.Hearts} hits={_player.HitsLanded}");
+                     $"floor={_player.IsOnFloor()} crouch={_player.Crouched} lock={_player.LockTarget?.Name} " +
+                     $"stamina={_player.Stamina:0} hearts={_player.Hearts} hits={_player.HitsLanded}{EnemyStatus()}");
         }
+    }
+
+    private string EnemyStatus()
+    {
+        var s = "";
+        foreach (var node in GetTree().GetNodesInGroup("enemies"))
+            if (node is Combat.Gnarl g && g.GlobalPosition.DistanceTo(_player.GlobalPosition) < 14f)
+                s += $" {g.Name}={g.Current}:{g.Health}";
+        return s;
     }
 
     private void Run(Step s)
@@ -124,7 +150,10 @@ public partial class DemoPilot : Node
             case "press": Input.ActionPress(s.Arg); break;
             case "release": Input.ActionRelease(s.Arg); break;
             case "yaw": _camera.SetYaw(Mathf.DegToRad(float.Parse(s.Arg, CultureInfo.InvariantCulture))); break;
+            case "flick": _camera.Flick(int.Parse(s.Arg, CultureInfo.InvariantCulture)); break;
             case "teleport":
+                foreach (var action in Held)
+                    Input.ActionRelease(action);
                 var v = s.Arg.Split(',');
                 float F(int i) => float.Parse(v[i], CultureInfo.InvariantCulture);
                 _player.Teleport(new Vector3(F(0), F(1), F(2)), Mathf.DegToRad(F(3)));
@@ -135,7 +164,8 @@ public partial class DemoPilot : Node
                     var img = GetViewport().GetTexture().GetImage();
                     img.SavePng($"{_shotDir}/{s.Arg}.png");
                 }
-                GD.Print($"[demo] shot {s.Arg} state={_player.Current} anim={_player.Animator.Current}");
+                GD.Print($"[demo] shot {s.Arg} state={_player.Current} anim={_player.Animator.Current} " +
+                         $"crouch={_player.Crouched} lock={_player.LockTarget?.Name}{EnemyStatus()}");
                 break;
             case "quit":
                 GD.Print($"[demo] done, hits landed={_player.HitsLanded}");

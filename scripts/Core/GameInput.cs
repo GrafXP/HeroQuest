@@ -22,6 +22,8 @@ public partial class GameInput : Node
     public const string Roll = "roll";
     public const string Attack = "attack";
     public const string Block = "block";
+    public const string Crouch = "crouch";
+    public const string LockOn = "lock_on";
     public const string ZoomIn = "zoom_in";
     public const string ZoomOut = "zoom_out";
     public const string ToggleHelp = "debug_help";
@@ -45,9 +47,11 @@ public partial class GameInput : Node
         Axis(LookDown, JoyAxis.RightY, 1);
 
         Keys(Jump, Key.Space); Button(Jump, JoyButton.A);
-        Keys(Sprint, Key.Shift); Button(Sprint, JoyButton.LeftStick); Button(Sprint, JoyButton.RightShoulder);
+        Keys(Sprint, Key.Shift); Button(Sprint, JoyButton.RightShoulder);
         Keys(Walk, Key.Alt, Key.Capslock);
-        Keys(Roll, Key.Ctrl, Key.C); Button(Roll, JoyButton.B);
+        Keys(Roll, Key.Ctrl); Button(Roll, JoyButton.B);
+        Keys(Crouch, Key.C); Button(Crouch, JoyButton.LeftStick);
+        Keys(LockOn, Key.E, Key.Tab); Mouse(LockOn, MouseButton.Middle); Button(LockOn, JoyButton.RightStick);
         Mouse(Attack, MouseButton.Left); Keys(Attack, Key.F); Button(Attack, JoyButton.X);
         Mouse(Block, MouseButton.Right); Keys(Block, Key.Q); Button(Block, JoyButton.LeftShoulder);
         Axis(Block, JoyAxis.TriggerLeft, 1);

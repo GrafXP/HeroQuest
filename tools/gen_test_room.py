@@ -14,6 +14,8 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   south       combat arena with training dummies, swinging log hazard
   south-west  moving platform between two ledges
   south-east  elevator to a 4.7 m tower (fall / hard landing test)
+  near spawn  crouch tunnel (1.3 m clearance)
+  far south   Gnarl camp: two enemies to fight and lock on to
 """
 import math
 from pathlib import Path
@@ -81,6 +83,7 @@ SHADER = ext_res('Shader', 'res://shaders/proto_grid.gdshader')
 PLAYER = ext_res('PackedScene', 'res://scenes/Player.tscn')
 DUMMY = ext_res('PackedScene', 'res://scenes/TrainingDummy.tscn')
 LOG = ext_res('PackedScene', 'res://scenes/SwingingLog.tscn')
+GNARL = ext_res('PackedScene', 'res://scenes/Gnarl.tscn')
 HUD = ext_res('Script', 'res://scripts/UI/Hud.cs')
 MOVER = ext_res('Script', 'res://scripts/World/MovingPlatform.cs')
 
@@ -258,6 +261,29 @@ elev = node('Elevator', 'AnimatableBody3D', T, position=vec3(22, 0.15, 10), scri
             Offset=vec3(0, 4.55, 0), TravelTime=3.0, PauseTime=1.5)
 node('Mesh', 'MeshInstance3D', elev, mesh=f'SubResource("{MOVER_MESH}")')
 node('Collision', 'CollisionShape3D', elev, shape=f'SubResource("{MOVER_SHAPE}")')
+
+# --- near spawn: crouch tunnel
+K = node('CrouchTunnel', 'Node3D')
+label(K, 'CROUCH TUNNEL (1.3 m)', (-5, 2.4, -2.2))
+box('Wall', K, (-6.65, .65, -5), (.3, 1.3, 4), M_STONE)
+box('Wall', K, (-3.35, .65, -5), (.3, 1.3, 4), M_STONE)
+box('Roof', K, (-5, 1.45, -5), (3.6, .3, 4), M_STONE)
+
+# --- far south: Gnarl camp
+E = node('GnarlCamp', 'Node3D')
+cyl('Dirt', E, (0, .015, 34), 7, .03, M_SAND, collide=False, sides=36)
+label(E, 'GNARL CAMP', (0, 3.6, 29.5), 72, (1, .7, .5))
+node('Gnarl1', parent=E, instance=GNARL, position=vec3(-2.5, 0, 33))
+node('Gnarl2', parent=E, instance=GNARL, position=vec3(2.5, 0, 34.5))
+for i in range(8):
+    a = i * math.tau / 8
+    node(unique('FireStone'), 'CSGSphere3D', E, position=vec3(.7 * math.cos(a), .1, 37 + .7 * math.sin(a)),
+         scale=vec3(1, .6, 1), use_collision='false', radius=.16, radial_segments=8, rings=4,
+         material=f'SubResource("{M_ROCK}")')
+for yaw in (0, 60, 120):
+    box('FireLog', E, (0, .12, 37), (.14, .14, 1.0), M_TRUNK, collide=False, rot=(0, yaw, 0))
+for x, zz, yaw in ((-3, 38.5, 20), (3.2, 38, -25)):
+    box('LogSeat', E, (x, .2, zz), (2.2, .4, .45), M_TRUNK, rot=(0, yaw, 0))
 
 # --- scenery
 N = node('Scenery', 'Node3D')
