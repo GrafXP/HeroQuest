@@ -19,7 +19,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Jump | Space | A |
 | Roll: press again mid-roll to chain, or late in a fall to roll out of the landing | Ctrl | B |
 | Crouch (toggle) | C | L3 |
-| Lock on / release; flick the mouse or right stick to switch target | E, Tab or MMB | R3 |
+| Lock on / release; flick the mouse or right stick to switch target. Movement speed is unchanged, and the lock is released (not handed on) when the target is defeated. | E, Tab or MMB | R3 |
 | Attack: tap ×3 for the combo, hold then release for the spin, press in the air for the jump attack (it plunges and slams the blade into the ground) | LMB or F | X |
 | Shield block | RMB or Q | LB or LT |
 | Simulate getting hit | H | |
@@ -80,7 +80,8 @@ All clips are in place (the controller moves the capsule), authored at 30 fps.
 | Attack1, Attack2, Attack3 | 22, 22, 30 | | Combo: forehand slash, backhand slash, overhead finisher |
 | ChargeLoop, SpinAttack | 30, 34 | charge | Hold attack, then release for a 360° spin (costs 25 stamina) |
 | JumpAttack | 36 | | Aerial wind-up and swing. The game holds frame 10 while plunging, and the blade point strikes the floor on frame 13. |
-| LockIdle, StrafeForward, StrafeBack, StrafeLeft, StrafeRight | 40, 24, 24, 14, 14 | yes | Guard stance while locked on. Forward and back are authored at 2.0 m/s, the side shuffles at 1.6 m/s. |
+| LockIdle, StrafeForward, StrafeBack, StrafeLeft, StrafeRight | 40, 24, 24, 14, 14 | yes | Guard stance while locked on at walking pace. Forward and back are authored at 2.0 m/s, the side shuffles at 1.6 m/s. |
+| StrafeRunLeft, StrafeRunRight, StrafeRunBack | 20 | yes | Locked-on running at full speed (4.4 m/s): the legs run in the travel direction while the chest keeps facing the target. Running forward uses Run. |
 | CrouchIdle, CrouchWalk | 60, 30 | yes | Low sneak (head under 1.25 m), walk authored at 1.5 m/s |
 | BlockIdle, BlockImpact | 40, 12 | idle | Shield up and blocking a hit |
 | BlockWalk, BlockBack, BlockLeft, BlockRight | 32, 32, 24, 24 | yes | Guard steps follow the dominant movement direction |

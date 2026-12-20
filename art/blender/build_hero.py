@@ -1636,6 +1636,42 @@ def strafe_right(f):
     return shuffle(f, -1)
 
 
+def strafe_run(f, turn=0.0, back=False):
+    """Locked-on running at full speed (RunAnimSpeed). Sideways: rotate the run cycle's
+    footprints into the travel direction and turn the pelvis with them while the chest and
+    head twist back toward the target. Backward: the run cycle with reversed foot paths."""
+    p = running(f, False)
+    if back:
+        for s in 'LR':
+            p[f'foot{s}.forward'] *= -1
+            p[f'foot{s}.pitch'] *= -.45
+        return add(p, {'spine.pitch': -11, 'chest.pitch': -5, 'neck.pitch': 7, 'head.pitch': 8})
+    th = math.radians(turn)
+    c, s_ = math.cos(th), math.sin(th)
+    for s in 'LR':
+        x, y = p[f'foot{s}.x'], -p[f'foot{s}.forward']
+        p[f'foot{s}.x'], p[f'foot{s}.forward'] = x*c - y*s_, -(x*s_ + y*c)
+        p[f'foot{s}.turn'] += turn*.75
+    twist = turn*.62
+    return add(p, {'hips.yaw': twist, 'spine.yaw': -twist*.38, 'chest.yaw': -twist*.34, 'neck.yaw': -twist*.16,
+                   'head.yaw': -twist*.12, 'spine.pitch': -4, 'armL.fwd': 8, 'armR.fwd': 6})
+
+
+@action('StrafeRunLeft', 20, loop=True)
+def strafe_run_left(f):
+    return strafe_run(f, 90)
+
+
+@action('StrafeRunRight', 20, loop=True)
+def strafe_run_right(f):
+    return strafe_run(f, -90)
+
+
+@action('StrafeRunBack', 20, loop=True)
+def strafe_run_back(f):
+    return strafe_run(f, back=True)
+
+
 # Low sneak: knees deep, chest over the thighs, sword tucked back so the head stays under 1.25 m.
 SNEAK = P(STAND, {
     'hips.yaw': -6, 'spine.pitch': 27, 'chest.pitch': 11, 'neck.pitch': -15, 'head.pitch': -10,

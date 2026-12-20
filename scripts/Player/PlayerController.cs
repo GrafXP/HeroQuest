@@ -22,8 +22,6 @@ public partial class PlayerController : CharacterBody3D
     [Export] public float SprintSpeed = 7.6f;
     [Export] public float BlockMoveSpeed = 1.6f;
     [Export] public float CrouchSpeed = 1.5f;
-    [Export] public float LockMoveSpeed = 2.0f;
-    [Export] public float LockSideSpeed = 1.6f;
     [Export] public float GroundAcceleration = 30f;
     [Export] public float GroundDeceleration = 38f;
     [Export] public float AirAcceleration = 9f;
@@ -294,10 +292,8 @@ public partial class PlayerController : CharacterBody3D
             bool walk = Input.IsActionPressed(GameInput.Walk) || _moveAmount < 0.5f;
             if (_crouched)
                 speed = CrouchSpeed * (walk ? 0.6f : 1f);
-            else if (locked)
-                speed = Mathf.Lerp(LockSideSpeed, LockMoveSpeed, Mathf.Abs(_moveDir.Dot(Facing))) * (walk ? 0.6f : 1f);
             else
-                speed = walk ? WalkSpeed : RunSpeed;
+                speed = walk ? WalkSpeed : RunSpeed;   // lock-on keeps full speed
             if (!walk && Input.IsActionPressed(GameInput.Sprint) && !Exhausted && StandUp())
             {
                 speed = SprintSpeed;
@@ -323,6 +319,8 @@ public partial class PlayerController : CharacterBody3D
             else
                 _animator.PlayLoco("CrouchWalk", Mathf.Max(hs, 0.6f) / CrouchAnimSpeed);
         }
+        else if (locked && !Sprinting && hs > (WalkSpeed + RunSpeed) * 0.5f)
+            PlayDirectional("LockIdle", "Run", "StrafeRunBack", "StrafeRunLeft", "StrafeRunRight", RunAnimSpeed, RunAnimSpeed);
         else if (locked && !Sprinting)
             PlayDirectional("LockIdle", "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", StrafeAnimSpeed, StrafeSideAnimSpeed);
         else if (hs < 0.2f && speed == 0f)
@@ -773,8 +771,7 @@ public partial class PlayerController : CharacterBody3D
         bool tooFar = lockable.LockPoint.DistanceTo(GlobalPosition) > LockBreakRange;
         if (!lockable.CanLock || tooFar || _lockHidden > LockSightGrace)
         {
-            // A defeated target hands the lock to the next one in view.
-            SetLock(lockable.CanLock ? null : FindLockTarget(_lock, 0));
+            SetLock(null);   // the next target is only picked on a button press
             return;
         }
         int flick = _camera.ConsumeFlick();

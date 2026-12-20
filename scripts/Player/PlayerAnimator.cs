@@ -18,12 +18,14 @@ public partial class PlayerAnimator : Node
     public static readonly string[] LoopingClips =
         { "Idle", "Walk", "Run", "Sprint", "JumpAir", "Fall", "ChargeLoop", "BlockIdle",
           "BlockWalk", "BlockLeft", "BlockRight", "BlockBack", "LockIdle", "StrafeForward",
-          "StrafeBack", "StrafeLeft", "StrafeRight", "CrouchIdle", "CrouchWalk" };
+          "StrafeBack", "StrafeLeft", "StrafeRight", "StrafeRunLeft", "StrafeRunRight", "StrafeRunBack",
+          "CrouchIdle", "CrouchWalk" };
 
     /// <summary>Cycles authored with the same foot phase (left contact at t=0), so switching keeps the step.</summary>
     private static readonly string[] PhaseLockedClips =
         { "Walk", "Run", "Sprint", "BlockWalk", "BlockLeft", "BlockRight", "BlockBack",
-          "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", "CrouchWalk" };
+          "StrafeForward", "StrafeBack", "StrafeLeft", "StrafeRight", "StrafeRunLeft", "StrafeRunRight",
+          "StrafeRunBack", "CrouchWalk" };
 
     private AnimationPlayer _player;
     private float _speedScale = 1f;
