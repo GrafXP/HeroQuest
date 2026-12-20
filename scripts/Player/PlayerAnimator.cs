@@ -16,10 +16,12 @@ public partial class PlayerAnimator : Node
 
     /// <summary>Clips that loop. Everything else plays once and holds its last frame.</summary>
     public static readonly string[] LoopingClips =
-        { "Idle", "Walk", "Run", "Sprint", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "BlockWalk" };
+        { "Idle", "Walk", "Run", "Sprint", "JumpAir", "Fall", "ChargeLoop", "BlockIdle",
+          "BlockWalk", "BlockLeft", "BlockRight", "BlockBack" };
 
     /// <summary>Cycles authored with the same foot phase (left contact at t=0), so switching keeps the step.</summary>
-    private static readonly string[] PhaseLockedClips = { "Walk", "Run", "Sprint", "BlockWalk" };
+    private static readonly string[] PhaseLockedClips =
+        { "Walk", "Run", "Sprint", "BlockWalk", "BlockLeft", "BlockRight", "BlockBack" };
 
     private AnimationPlayer _player;
     private float _speedScale = 1f;
@@ -51,22 +53,14 @@ public partial class PlayerAnimator : Node
         foreach (var name in _player.GetAnimationList())
         {
             var anim = _player.GetAnimation(name);
-            if (LoopingClips.Contains(name.ToString()))
-            {
-                anim.LoopMode = Animation.LoopModeEnum.Linear;
-                // The last baked frame duplicates the first one; drop it so the loop wraps cleanly.
-                if (anim.Length > 0.1f)
-                    anim.Length -= 1f / 30f;
-            }
-            else
-            {
-                anim.LoopMode = Animation.LoopModeEnum.None;
-            }
+            // The duplicated endpoint is the interpolation target for the last interval.
+            anim.LoopMode = LoopingClips.Contains(name.ToString())
+                ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
         }
         Clips = _player.GetAnimationList().Select(n => n.ToString()).ToArray();
         _player.PlaybackDefaultBlendTime = DefaultBlend;
 
-        ToonMaterials.Apply(Model);
+        ToonMaterials.ApplyHero(Model);
         SetupScarf();
         SetupBladeMarkers();
         Play("Idle", 0f);
@@ -152,8 +146,8 @@ public partial class PlayerAnimator : Node
         // Bone +Y runs along the blade (Blender bone axis), from the grip toward the tip.
         var attach = new BoneAttachment3D { Name = "WeaponSocket", BoneName = "WeaponR" };
         Skeleton.AddChild(attach);
-        BladeBase = new Node3D { Name = "BladeBase", Position = new Vector3(0, 0.12f, 0) };
-        BladeTip = new Node3D { Name = "BladeTip", Position = new Vector3(0, 0.74f, 0) };
+        BladeBase = new Node3D { Name = "BladeBase", Position = new Vector3(0, 0.16f, 0) };
+        BladeTip = new Node3D { Name = "BladeTip", Position = new Vector3(0, 0.832f, 0) };
         attach.AddChild(BladeBase);
         attach.AddChild(BladeTip);
     }

@@ -9,8 +9,8 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class SwordTrail : MeshInstance3D
 {
-    [Export] public float Lifetime = 0.14f;
-    [Export] public Color Color = new(0.85f, 0.95f, 1f, 0.55f);
+    [Export] public float Lifetime = 0.17f;
+    [Export] public Color Color = new(0.08f, 0.78f, 1f, 0.52f);
 
     public bool Emitting { get; set; }
 
@@ -47,9 +47,14 @@ public partial class SwordTrail : MeshInstance3D
         };
     }
 
-    public override void _Process(double delta)
+    // BoneAttachment3D updates after the normal process callbacks. Sample the
+    // final pose for this render so the bright leading edge touches the tip.
+    public override void _EnterTree() => RenderingServer.FramePreDraw += UpdateRibbon;
+    public override void _ExitTree() => RenderingServer.FramePreDraw -= UpdateRibbon;
+
+    private void UpdateRibbon()
     {
-        float dt = (float)delta;
+        float dt = (float)GetProcessDeltaTime();
         GlobalTransform = Transform3D.Identity;
         for (int i = _samples.Count - 1; i >= 0; i--)
         {
@@ -61,21 +66,51 @@ public partial class SwordTrail : MeshInstance3D
                 _samples[i] = s;
         }
         if (Emitting && _base != null && _tip != null)
-            _samples.Add(new Sample { Base = _base.GlobalPosition, Tip = _tip.GlobalPosition, Age = 0f });
+        {
+            var tip = _tip.GlobalPosition;
+            // Skip nearly coincident points during hit-stop.
+            if (_samples.Count == 0 || tip.DistanceSquaredTo(_samples[^1].Tip) > 0.0001f)
+                _samples.Add(new Sample { Base = _base.GlobalPosition, Tip = tip });
+        }
 
         _mesh.ClearSurfaces();
         if (_samples.Count < 2)
             return;
+        // Interpolate wide gaps on the fastest arcs, especially at low frame rates.
+        DrawBand(false);
+        DrawBand(true);
+    }
+
+    private void DrawBand(bool edge)
+    {
         _mesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
-        foreach (var s in _samples)
+        for (int i = 0; i < _samples.Count - 1; i++)
         {
-            float a = 1f - s.Age / Lifetime;
-            var c = new Color(Color.R, Color.G, Color.B, Color.A * a * a);
-            _mesh.SurfaceSetColor(c with { A = c.A * 0.2f });
-            _mesh.SurfaceAddVertex(s.Base);
-            _mesh.SurfaceSetColor(c);
-            _mesh.SurfaceAddVertex(s.Tip);
+            var a = _samples[i];
+            var b = _samples[i + 1];
+            var prev = _samples[Mathf.Max(0, i - 1)];
+            var next = _samples[Mathf.Min(i + 2, _samples.Count - 1)];
+            int steps = Mathf.Clamp(Mathf.CeilToInt(a.Tip.DistanceTo(b.Tip) / 0.13f), 1, 8);
+            for (int j = 0; j < steps; j++)
+            {
+                float t = (float)j / steps;
+                DrawSection(a.Base.CubicInterpolate(b.Base, prev.Base, next.Base, t),
+                    a.Tip.CubicInterpolate(b.Tip, prev.Tip, next.Tip, t), Mathf.Lerp(a.Age, b.Age, t), edge);
+            }
         }
+        var last = _samples[^1];
+        DrawSection(last.Base, last.Tip, last.Age, edge);
         _mesh.SurfaceEnd();
+    }
+
+    private void DrawSection(Vector3 from, Vector3 to, float age, bool edge)
+    {
+        float life = 1f - age / Lifetime;
+        float alpha = Color.A * life * life;
+        var rim = to.Lerp(from, 0.065f * life);
+        _mesh.SurfaceSetColor(edge ? Color with { A = alpha } : Colors.Transparent);
+        _mesh.SurfaceAddVertex(edge ? rim : to.Lerp(from, life));
+        _mesh.SurfaceSetColor(edge ? new Color(0.73f, 1f, 1f, alpha * 1.75f) : Color with { A = alpha });
+        _mesh.SurfaceAddVertex(edge ? to : rim);
     }
 }

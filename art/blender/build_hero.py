@@ -69,6 +69,8 @@ bone('Chest', (0, 0, 1.14), (0, 0, 1.26), 'Spine')
 bone('UpperChest', (0, 0, 1.26), (0, 0, 1.37), 'Chest')
 bone('Neck', (0, 0, 1.37), (0, -0.005, 1.45), 'UpperChest')
 bone('Head', (0, -0.005, 1.45), (0, -0.005, 1.72), 'Neck')
+for part in ('Eyes', 'Lashes'):
+    bone(part, (0, -.13, 1.561), (0, -.13, 1.595), 'Head')
 for _side, _sx in (('Left', 1), ('Right', -1)):
     def _m(p, sx=_sx):
         return (p[0] * sx, p[1], p[2])
@@ -108,15 +110,20 @@ arm_obj.show_in_front = True
 # ----------------------------------------------------------------------------
 # Materials
 # ----------------------------------------------------------------------------
-PALETTE = {  # sRGB picks
-    'Skin': (0.96, 0.76, 0.62), 'Tunic': (0.15, 0.43, 0.55), 'TunicTrim': (0.90, 0.78, 0.46),
-    'Pants': (0.78, 0.68, 0.50), 'Leather': (0.45, 0.28, 0.16), 'Boots': (0.30, 0.19, 0.12),
-    'Hair': (0.36, 0.22, 0.13), 'Scarf': (0.78, 0.22, 0.17), 'Eye': (0.07, 0.07, 0.10),
-    'EyeWhite': (0.98, 0.98, 0.98), 'Steel': (0.82, 0.85, 0.90), 'Gold': (0.88, 0.67, 0.26),
-    'Wood': (0.55, 0.35, 0.19), 'Emblem': (0.78, 0.22, 0.17),
+PALETTE = {  # sRGB. Separate edge and recess colours keep the motifs legible at play distance.
+    'Skin': (1.0, .757, .555), 'Blush': (.82, .398, .291), 'Ink': (.107, .058, .108),
+    'Iris': (.073, .628, .558), 'EyeWhite': (1, .98, .907),
+    'Hair': (.47, .202, .125), 'Chestnut': (.299, .102, .09), 'Copper': (.657, .309, .147),
+    'Tunic': (.057, .58, .592), 'Teal': (.049, .36, .453), 'Lining': (.58, .911, .825),
+    'Pants': (.21, .233, .306), 'Linen': (1, .88, .65),
+    'Leather': (.554, .258, .135), 'Boots': (.285, .128, .119), 'Hide': (.748, .388, .18),
+    'Scarf': (.94, .175, .143), 'Garnet': (.64, .05, .106), 'Coral': (1, .392, .194),
+    'Steel': (.563, .769, .873), 'Edge': (.929, 1, 1), 'Fuller': (.135, .385, .565),
+    'Gold': (1, .695, .246), 'Brass': (.721, .357, .124), 'Enamel': (.071, .167, .262),
+    'Crystal': (.132, .978, .925),
 }
-ROUGH = {'Steel': 0.25, 'Gold': 0.35, 'Eye': 0.2, 'EyeWhite': 0.2}
-METAL = {'Steel': 1.0, 'Gold': 1.0}
+METAL = {'Steel': .52, 'Edge': .34, 'Fuller': .38, 'Gold': .52, 'Brass': .6}
+ROUGH = {**dict.fromkeys(METAL, .32), 'Enamel': .42, 'Crystal': .22, 'Iris': .3}
 
 
 def srgb_to_lin(c):
@@ -128,10 +135,8 @@ for _name, _rgb in PALETTE.items():
     m = bpy.data.materials.new(_name)
     lin = srgb_to_lin(_rgb)
     m.diffuse_color = (*lin, 1.0)
-    try:
+    if bpy.app.version < (5, 0, 0):
         m.use_nodes = True
-    except Exception:
-        pass
     nt = m.node_tree
     bsdf = nt.nodes.get('Principled BSDF') if nt else None
     if nt and bsdf is None:
@@ -346,215 +351,414 @@ def chain_weights(z, knots):
 SPINE_KNOTS = [('Hips', 0.96), ('Spine', 1.085), ('Chest', 1.20), ('UpperChest', 1.315), ('Neck', 1.42), ('Head', 1.50)]
 
 # ----------------------------------------------------------------------------
-# Body mesh
+# Torso and equipment
 # ----------------------------------------------------------------------------
 body = MeshBuilder('HeroBody')
+HIP, HW = {'Hips': 1}, {'Head': 1}
+TAU = 2 * math.pi
 
 
 def spine_w(p):
     return chain_weights(p.z, SPINE_KNOTS)
 
 
-# Torso (covered by the tunic)
-torso = [(0.835, 0.135, 0.105, 0.005), (0.89, 0.155, 0.115, 0.0), (0.95, 0.16, 0.115, 0.0),
-         (1.02, 0.145, 0.105, 0.0), (1.10, 0.15, 0.105, -0.003), (1.18, 0.165, 0.112, -0.008),
-         (1.26, 0.175, 0.115, -0.006), (1.32, 0.17, 0.108, 0.0), (1.365, 0.13, 0.09, 0.005),
-         (1.395, 0.07, 0.06, 0.005)]
-tube(body, [((0, y, z), rx, ry, spine_w) for z, rx, ry, y in torso], 'Tunic', segs=16, ref=(1, 0, 0))
+def loft(mb, rows, mats, weights, segs=24, offset=(0, 0, 0), shape=None, caps=True):
+    """Horizontal cross sections (height, half width, depth[, fore/aft offset]).
+    Unlike a tube, changing the centre never tilts the section. Also used for
+    turned parts with undercuts, such as the rim and boss of the shield.
+    """
+    rings = []
+    for i, (z, rx, ry, *dy) in enumerate(rows):
+        ring = []
+        for j in range(segs):
+            a = TAU * j / segs
+            p = Vector((rx * math.sin(a), (dy[0] if dy else 0) - ry * math.cos(a), z))
+            if shape:
+                p = shape(p, a, i)
+            p += Vector(offset)
+            ring.append(mb.vert(p, W(weights, p)))
+        rings.append(ring)
+    if isinstance(mats, str):
+        mats = [mats] * (len(rows) - 1)
+    assert len(mats) == len(rows) - 1
+    for r, s, mat in zip(rings, rings[1:], mats):
+        for j in range(segs):
+            mb.face([r[j-1], r[j], s[j], s[j-1]], mat)
+    if caps:
+        mb.face(rings[0][::-1], mats[0])
+        mb.face(rings[-1], mats[-1])
 
-# Tunic skirt, partially following the thighs to limit clipping
-SKIRT = [(1.00, 0.152, 0.112), (0.94, 0.168, 0.122), (0.86, 0.186, 0.142), (0.80, 0.198, 0.156), (0.765, 0.205, 0.163)]
+
+def cabochon(mb, center, normal, radius, weights, gem='Crystal'):
+    """Domed jewel, dark seat and raised bezel."""
+    n, c = Vector(normal).normalized(), Vector(center)
+    profile = [(-.26, .94), (0, 1), (.2, .93), (.24, .77), (.23, .66), (.52, .45)]
+    tube(mb, [(c + n * (h * radius), r * radius, r * radius, weights) for h, r in profile],
+         ['Brass', 'Gold', 'Gold', 'Enamel', gem], segs=10, ref=(0, 1, 0) if abs(n.z) > .8 else (0, 0, 1))
+
+
+torso = [(.88, .154, .119), (.966, .157, .116), (1.017, .15, .112),
+         (1.045, .164, .123), (1.066, .155, .114), (1.11, .153, .111, -.003),
+         (1.18, .176, .124, -.007), (1.26, .194, .133, -.008),
+         (1.317, .193, .116), (1.355, .16, .103), (1.385, .112, .085)]
+loft(body, torso, 'Tunic', spine_w)
 
 
 def skirt_w(p):
-    k = max(0.0, min(1.0, (1.0 - p.z) / 0.235)) * 0.55
-    rx = 0.205
-    s = max(-1.0, min(1.0, p.x / rx))
-    wl, wr = k * ((1 + s) / 2) ** 2, k * ((1 - s) / 2) ** 2
-    return {'Hips': max(1e-3, 1 - wl - wr), 'LeftUpperLeg': wl, 'RightUpperLeg': wr}
+    follow = .91 * smoothstep(.97, .747, p.z)
+    left = smoothstep(-.065, .065, p.x)
+    return {'Hips': 1 - follow, 'LeftUpperLeg': follow * left, 'RightUpperLeg': follow * (1 - left)}
 
 
-tube(body, [((0, 0.004, z), rx, ry, skirt_w) for z, rx, ry in SKIRT],
-     ['Tunic', 'Tunic', 'Tunic', 'TunicTrim'], segs=16, ref=(1, 0, 0), cap0=False, cap1=False)
-tube(body, [((0, 0.004, 0.765), 0.192, 0.15, skirt_w), ((0, 0.004, 0.80), 0.182, 0.142, skirt_w)],
-     'TunicTrim', segs=16, ref=(1, 0, 0), cap0=False, cap1=False, flip=True)
-
-
-# Belt (solid band), buckle, pouch
-def band(mb, cz, h, rx, ry, thick, mat, w, segs=16, y=0.0):
-    outer, inner = [], []
-    for z in (cz - h / 2, cz + h / 2):
-        o, i_ = [], []
-        for a in range(segs):
-            ang = 2 * math.pi * a / segs
-            po = Vector((rx * math.cos(ang), y + ry * math.sin(ang), z))
-            pi_ = Vector(((rx - thick) * math.cos(ang), y + (ry - thick) * math.sin(ang), z))
-            o.append(mb.vert(po, W(w, po)))
-            i_.append(mb.vert(pi_, W(w, pi_)))
-        outer.append(o)
-        inner.append(i_)
-    for a in range(segs):
-        b = (a + 1) % segs
-        mb.face([outer[0][a], outer[0][b], outer[1][b], outer[1][a]], mat)
-        mb.face([inner[0][a], inner[1][a], inner[1][b], inner[0][b]], mat)
-        mb.face([outer[1][a], outer[1][b], inner[1][b], inner[1][a]], mat)
-        mb.face([outer[0][a], inner[0][a], inner[0][b], outer[0][b]], mat)
-
-
-band(body, 0.975, 0.045, 0.172, 0.128, 0.02, 'Leather', {'Hips': 1.0}, y=0.004)
-box(body, (0, -0.128, 0.975), (0.062, 0.02, 0.052), 'Gold', {'Hips': 1.0})
-box(body, (-0.158, -0.035, 0.935), (0.05, 0.075, 0.07), 'Leather', {'Hips': 1.0},
-    rot=Matrix.Rotation(math.radians(-25), 3, 'Z'))
-# Diagonal chest strap (left shoulder to right hip), follows the spine weights
-strap_pts = []
-for i in range(24):
-    a = 2 * math.pi * i / 24
-    # ellipse around the torso tilted from the left shoulder down to the right hip
-    x = 0.168 * math.cos(a)
-    y = 0.118 * math.sin(a)
-    z = 1.17 + 0.17 * math.cos(a)
-    strap_pts.append((x * (1.0 + 0.05 * math.cos(a)), y + (-0.004 if y < 0 else 0.004), z))
-loop_tube(body, strap_pts, 0.022, 0.007, 'Leather', spine_w, segs=4, ref=(0, 0, 1))
-
-# Neck, scarf
-tube(body, [((0, 0.0, 1.36), 0.05, 0.048, {'UpperChest': 0.5, 'Neck': 0.5}),
-            ((0, -0.002, 1.43), 0.048, 0.046, {'Neck': 1.0}),
-            ((0, -0.004, 1.50), 0.046, 0.044, {'Neck': 0.3, 'Head': 0.7})], 'Skin', segs=10, ref=(1, 0, 0))
-scarf_ring = [(0.088 * math.cos(2 * math.pi * i / 16), 0.004 + 0.08 * math.sin(2 * math.pi * i / 16),
-               1.405 - 0.012 * math.sin(2 * math.pi * i / 16)) for i in range(16)]
-loop_tube(body, scarf_ring, 0.034, 0.03, 'Scarf', {'UpperChest': 0.55, 'Neck': 0.45}, segs=8)
-tube(body, [((0.01, 0.10, 1.40), 0.05, 0.012, {'UpperChest': 0.5, 'Scarf1': 0.5}),
-            ((0.012, 0.135, 1.29), 0.055, 0.012, {'Scarf1': 0.5, 'Scarf2': 0.5}),
-            ((0.022, 0.155, 1.18), 0.055, 0.012, {'Scarf2': 0.5, 'Scarf3': 0.5}),
-            ((0.032, 0.165, 1.07), 0.048, 0.012, {'Scarf3': 1.0})], 'Scarf', segs=6, ref=(1, 0, 0))
-tube(body, [((-0.035, 0.098, 1.40), 0.045, 0.011, {'UpperChest': 0.5, 'Scarf1': 0.5}),
-            ((-0.05, 0.13, 1.30), 0.05, 0.011, {'Scarf1': 0.6, 'Scarf2': 0.4}),
-            ((-0.06, 0.145, 1.20), 0.042, 0.011, {'Scarf2': 1.0})], 'Scarf', segs=6, ref=(1, 0, 0))
-
-# Head
-HEAD_C = Vector((0, -0.012, 1.585))
-
-
-def head_w(p):
-    if p.z < 1.47:
-        t = smoothstep(1.44, 1.47, p.z)
-        return {'Neck': 1 - t, 'Head': t}
-    return {'Head': 1.0}
-
-
-def chin(p):
-    # narrow the jaw a little and push the chin forward for a friendlier face
-    rel = p - HEAD_C
-    if rel.z < 0:
-        k = min(1.0, -rel.z / 0.135)
-        p = Vector((p.x * (1 - 0.22 * k), p.y - 0.012 * k * max(0.0, -rel.y) / 0.125, p.z))
+def hem(p, a, i):
+    # Shorter over the knees, pointed in front and longer behind.
+    k = max(0, 1 - max(0, i - 4) * .5)
+    p.z += k * (.031 * abs(math.sin(2 * a)) - .059 * max(0, -math.cos(a)) ** 3
+                - .045 * max(0, math.cos(a)) ** 8)
+    p.y += .009 * math.sin(6 * a) * k
     return p
 
 
-ellipsoid(body, HEAD_C, (0.118, 0.125, 0.135), 'Skin', head_w, segs=18, rings=12, post=chin)
-HW = {'Head': 1.0}
-for sx in (1, -1):
-    ellipsoid(body, (0.046 * sx, -0.121, 1.582), (0.021, 0.012, 0.03), 'Eye', HW, segs=10, rings=6)
-    ellipsoid(body, (0.052 * sx, -0.131, 1.594), (0.0065, 0.004, 0.0075), 'EyeWhite', HW, segs=6, rings=4)
-    box(body, (0.047 * sx, -0.122, 1.627), (0.04, 0.012, 0.009), 'Hair', HW,
-        rot=Matrix.Rotation(math.radians(-8 * sx), 3, 'Y'))
-    ellipsoid(body, (0.117 * sx, 0.0, 1.575), (0.016, 0.026, 0.036), 'Skin', HW, segs=8, rings=6)
-ellipsoid(body, (0, -0.136, 1.556), (0.011, 0.012, 0.016), 'Skin', HW, segs=8, rings=5)
-box(body, (0, -0.122, 1.518), (0.026, 0.008, 0.005), 'Eye', HW)
+loft(body, [(.785, .217, .181), (.8, .216, .179), (.81, .214, .177), (.834, .21, .173),
+            (.842, .21, .172), (.912, .193, .15), (.984, .164, .123)],
+     ['Teal', 'Gold', 'Teal', 'Lining', 'Tunic', 'Tunic'], skirt_w, 32, shape=hem, caps=False)
+# Deep inner facing visible during jumps.
+loft(body, [(.938, .166, .121), (.85, .192, .157), (.786, .216, .18)],
+     'Teal', skirt_w, 32, shape=lambda p, a, i: hem(p, a, 6 - i * 2), caps=False)
 
-# Hair: shell over the scalp plus spiky bangs
-HAIR_C = Vector((0, -0.004, 1.598))
+# Wide sash, flared leather belt and framed buckle.
+loft(body, [(.939, .177, .14), (.963, .181, .143), (1.011, .161, .12),
+            (1.029, .161, .121)], 'Garnet', HIP)
+loft(body, [(.945, .183, .146), (.951, .187, .149), (.998, .178, .139), (1.006, .174, .133)],
+     ['Boots', 'Leather', 'Hide'], HIP)
+for depth, width, height, mat in [(.15, .099, .069, 'Brass'), (.155, .091, .063, 'Gold'),
+                                  (.161, .069, .04, 'Boots')]:
+    box(body, (0, -depth, .977), (width, .01, height), mat, HIP)
+box(body, (.023, -.168, .977), (.049, .01, .01), 'Gold', HIP)
+for sx in (-1, 1):
+    box(body, (.09 * sx, -.124, .977), (.023, .02, .069), 'Boots', HIP,
+        rot=Matrix.Rotation(.48 * sx, 3, 'Z'))
+    # Rounded, gusseted pouches on the back of the belt.
+    c = Vector((.119 * sx, .116, .948))
+    r = Matrix.Rotation(-sx * .58, 3, 'Z')
+    def pouch(p, angle, i):
+        return r @ Vector((p.x, p.y, p.z - .12 * sx * p.x))
+    loft(body, [(-.067, .049, .025), (-.054, .064, .04), (.035, .063, .04),
+                (.05, .05, .032)], ['Boots', 'Leather', 'Boots'], HIP, 12, c, pouch)
+    loft(body, [(-.009, .06, .045), (-.004, .067, .047), (.036, .067, .047),
+                (.058, .056, .032)], ['Brass', 'Hide', 'Leather'], HIP, 12, c, pouch)
+    box(body, c + r @ Vector((0, .044, -.009)), (.022, .014, .065), 'Boots', HIP, r)
+    cabochon(body, c + r @ Vector((0, .053, -.015)), r @ Vector((0, 1, 0)), .011, HIP, 'Gold')
+
+# A fitted baldric follows the same cross sections and spine weights as the cloth.
+for sign in (-1, 1):
+    path = []
+    for z, rx, ry, *dy in torso[1:-1]:
+        x = .68 * (z - 1.18)
+        y = (dy[0] if dy else 0) + sign * (ry * math.sqrt(1 - (x/rx)**2) + .008)
+        path.append(((x, y, z), .029, .011, spine_w))
+    tube(body, path, 'Leather', 8, ref=(1, 0, -.68))
+    for (x, y, z), *_ in path[4:6]:
+        box(body, (x, y + .009 * sign, z), (.06, .016, .013), 'Gold', spine_w,
+            Matrix.Rotation(.59, 3, 'Y'))
+
+# Scarf folds cross at the front, with a rosette on the sword side.
+loft(body, [(1.35, .062, .06), (1.43, .062, .061), (1.51, .064, .063)], 'Skin', spine_w, 16)
+collar_w = {'UpperChest': .68, 'Neck': .32}
+for layer in range(3):
+    def fold(p, a, i):
+        p.z -= (.067 - .021 * layer) * max(0, math.cos(a)) ** 3
+        p.z += (.018 if layer % 2 == 0 else -.02) * math.sin(a)
+        return p
+    z, r = 1.362 + layer * .033, .154 - layer * .014
+    loft(body, [(z - .032, r - .034, r - .028), (z - .009, r, r), (z + .014, r, r + .003),
+                (z + .024, r - .016, r - .012), (z + .032, .065, .066)],
+         ['Garnet', 'Scarf', 'Coral' if layer == 2 else 'Scarf', 'Garnet'], collar_w, shape=fold)
+cabochon(body, (-.098, -.106, 1.352), (-.57, -.82, 0), .038, collar_w)
+ellipsoid(body, (0, .113, 1.391), (.081, .046, .056), 'Garnet', collar_w)
+
+# Two tapered, bias-cut tails with narrow woven stripes. Each transition spans
+# several rings so the cloth stays curved as the spring chain bends.
+for sx, length in ((1, .442), (-1, .304)):
+    rows = []
+    for t in (0, .19, .38, .57, .75, .81, .84, .88, .92, 1):
+        z = 1.408 - length * t
+        w = chain_weights(z, [('Scarf3', 1.11), ('Scarf2', 1.235), ('Scarf1', 1.346), ('UpperChest', 1.41)])
+        x = sx * (.024 + .081 * t + .022 * math.sin(t * 4))
+        half = (.052 if sx == 1 else .039) * (.8 + .25 * math.sin(t * 3))
+        rows.append(((x, .135 + .072 * math.sin(t * 1.64) + sx * .014, z), half, .011, w))
+    rings = tube(body, rows, ['Scarf', 'Scarf', 'Scarf', 'Scarf', 'Garnet', 'Gold', 'Garnet', 'Coral', 'Scarf'],
+                 segs=8, ref=(1, 0, 0))
+    for ring in rings[-6:]:
+        for v in ring:
+            body.v[v].z -= sx * .62 * (body.v[v].x - rows[-1][0][0])
+
+# Head
+# ----------------------------------------------------------------------------
+# Jaw, cheek, brow and temple profiles. Flatten the front slightly for the eyes.
+def face_shape(p, a, i):
+    if math.cos(a) > 0:
+        p.y -= .016 * math.sin(a) ** 2 * math.cos(a)
+    return p
 
 
-def hair_keep(d):
-    fwd = -d.y
-    return d.z > -0.22 + 0.5 * max(0.0, fwd) - 0.55 * max(0.0, -fwd)
+loft(body, [(1.447, .023, .039, -.054), (1.46, .054, .073, -.037),
+            (1.485, .086, .096, -.027), (1.524, .113, .118, -.016),
+            (1.555, .125, .127, -.013), (1.591, .13, .13, -.011),
+            (1.625, .129, .131, -.01), (1.666, .118, .116, -.006),
+            (1.703, .093, .086), (1.724, .041, .047)], 'Skin', HW, 32, shape=face_shape)
+for sx in (-1, 1):
+    ellipsoid(body, (sx * .125, -.001, 1.552), (.024, .029, .04), 'Skin', HW)
+    ellipsoid(body, (sx * .134, -.021, 1.552), (.013, .011, .023), 'Blush', HW, 10, 6)
+    if sx == 1:
+        loop_tube(body, [(.14 + .014 * math.cos(TAU * i / 12), -.013, 1.506 + .02 * math.sin(TAU * i / 12))
+                         for i in range(12)], .004, .004, 'Gold', HW, 6, (0, 1, 0))
+
+    eye = Vector((sx * .053, -.131, 1.564))
+    rot = Matrix.Rotation(sx * .36, 3, 'Z')
+    def feature(dx, depth, dz, radii, mat):
+        ellipsoid(body, eye + rot @ Vector((dx * sx, -depth, dz)), radii, mat, {'Eyes': 1}, 16, 10, rot=rot)
+    feature(0, 0, 0, (.035, .009, .024), 'EyeWhite')
+    feature(-.003, .006, .001, (.018, .006, .024), 'Ink')
+    feature(-.003, .009, -.003, (.015, .005, .019), 'Iris')
+    feature(-.003, .012, .002, (.009, .004, .016), 'Ink')
+    feature(-.003 - sx * .006, .016, .01, (.0056, .002, .006), 'EyeWhite')
+    feature(.003, .014, -.013, (.0028, .0015, .0025), 'EyeWhite')
+    for curve, mat in [
+        ([(-.034, .007, .007, .001), (-.018, .011, .019, .004), (0, .013, .023, .005),
+          (.019, .009, .022, .005), (.038, .004, .013, .001)], 'Ink'),
+        ([(-.032, .006, .039, .004), (-.013, .005, .045, .007), (.014, .005, .05, .006),
+          (.038, .002, .043, .001)], 'Chestnut')]:
+        weights = {'Lashes': 1} if mat == 'Ink' else HW
+        tube(body, [(eye + rot @ Vector((sx * x, -d, z)), r, r * .7, weights) for x, d, z, r in curve], mat, 7)
+    for x, y, z in ((.063, -.12, 1.531), (.074, -.113, 1.535), (.081, -.107, 1.528)):
+        ellipsoid(body, (sx * x, y, z), (.003, .0025, .0025), 'Blush', HW, 6, 4)
+
+loft(body, [(1.523, .009, .008, -.133), (1.531, .013, .012, -.137),
+            (1.54, .009, .009, -.138), (1.566, .006, .006, -.134)], 'Skin', HW, 10)
+tube(body, [((x, y, z), r, r, HW) for x, y, z, r in
+            [(-.026, -.124, 1.499, .001), (-.009, -.128, 1.495, .0024),
+             (.009, -.128, 1.495, .0024), (.026, -.125, 1.501, .001)]], 'Ink', 7)
+
+# Radial hairline and swept, overlapping locks. The roots merge into the cap,
+# while the silhouette breaks up over the temples, crown and nape.
+def hairline(p, a, i):
+    p.z += (.096 * math.cos(a) + .018 * math.sin(3 * a)) * max(0, 1 - i / 3)
+    return p
 
 
-ellipsoid(body, HAIR_C, (0.13, 0.137, 0.142), 'Hair', HW, segs=18, rings=12, keep=hair_keep)
-for (x, z, tx, tz, ty) in ((-0.07, 1.665, -0.085, 1.60, -0.13), (-0.03, 1.675, -0.035, 1.605, -0.14),
-                           (0.012, 1.678, 0.01, 1.61, -0.142), (0.05, 1.672, 0.06, 1.608, -0.138),
-                           (0.085, 1.66, 0.098, 1.598, -0.12)):
-    pyramid(body, (x, -0.115, z), (0.022, 0, 0), (0, 0.025, 0.012), (tx, ty, tz), 'Hair', HW)
-for (bx, by, bz, tx, ty, tz) in ((0.11, 0.02, 1.64, 0.15, 0.03, 1.57), (-0.11, 0.02, 1.64, -0.15, 0.03, 1.57),
-                                 (0.06, 0.11, 1.66, 0.08, 0.17, 1.58), (-0.05, 0.115, 1.66, -0.07, 0.175, 1.58),
-                                 (0.0, 0.12, 1.62, 0.0, 0.18, 1.52)):
-    pyramid(body, (bx, by, bz), (0.0, 0.02, 0.0) if abs(bx) > 0.08 else (0.022, 0, 0),
-            (0, 0, 0.022), (tx, ty, tz), 'Hair', HW)
+loft(body, [(1.553, .13, .137), (1.597, .149, .155), (1.652, .15, .163),
+            (1.704, .126, .136), (1.74, .081, .094), (1.755, .031, .04)],
+     ['Chestnut', 'Chestnut', 'Hair', 'Hair', 'Hair'], HW, 32, shape=hairline)
 
-# Arms
+
+def lock(root, arch, end, width, thick, ref=(1, 0, 0), colour='Hair'):
+    a, b, c = map(Vector, (root, arch, end))
+    rings = []
+    for t, k in ((0, .55), (.29, 1), (.56, .89), (.81, .45)):
+        p = a * (1-t)**2 + b * (2*t*(1-t)) + c * t*t
+        rings.append((p, width*k, thick*k, HW))
+    tube(body, rings, colour, 7, ref=ref, tip=(c, HW))
+
+
+for j in range(15):
+    a = (j - 7) * TAU / 15 + .08
+    def radial(r, z, bend=0):
+        return (r * math.sin(a + bend), -r * math.cos(a + bend), z)
+    z = 1.528 + .096 * math.cos(a) + .018 * math.sin(j * 9)
+    lock(radial(.064, 1.731, -.36), radial(.179, 1.714), radial(.158 + .012 * (j%3), z, .23),
+         .049, .029, (math.cos(a), math.sin(a), 0), 'Hair' if j%4 else 'Copper')
+    if math.cos(a) < .25:
+        lock(radial(.119, 1.644), radial(.157, 1.549), radial(.137 + .016 * (j%2), z - .027, .33),
+             .044, .022, (math.cos(a), math.sin(a), 0), 'Chestnut' if j%3 else 'Hair')
+for sx in (-1, 1):
+    lock((sx*.08, -.066, 1.688), (sx*.142, -.11, 1.607), (sx*.103, -.093, 1.52),
+         .035, .022, (0, 1, 0), 'Chestnut')
+lock((-.072, -.067, 1.705), (-.049, -.191, 1.701), (.066, -.161, 1.596), .062, .031)
+lock((-.088, -.063, 1.701), (-.13, -.151, 1.642), (-.075, -.138, 1.581), .039, .024)
+lock((-.063, -.083, 1.703), (-.037, -.181, 1.675), (-.003, -.157, 1.587), .034, .023)
+lock((-.06, .033, 1.72), (.001, -.009, 1.805), (.098, .005, 1.769), .042, .028, (0, 1, 0))
+lock((-.047, .043, 1.718), (-.054, .061, 1.784), (-.116, .067, 1.763), .032, .023, (0, 1, 0))
+
+# Sleeves, pauldron, vambraces and gloves
+# ----------------------------------------------------------------------------
 for side, sx in (('Left', 1), ('Right', -1)):
-    UA, LA, HN, SH = f'{side}UpperArm', f'{side}LowerArm', f'{side}Hand', f'{side}Shoulder'
-    y, z = 0.005, 1.345
-    rings = [(0.115, 0.058, {SH: 0.35, UA: 0.65}), (0.20, 0.058, {UA: 1}), (0.29, 0.054, {UA: 1}),
-             (0.295, 0.047, {UA: 1}), (0.385, 0.045, {UA: 0.85, LA: 0.15}), (0.415, 0.043, {UA: 0.5, LA: 0.5}),
-             (0.445, 0.043, {UA: 0.15, LA: 0.85}), (0.51, 0.042, {LA: 1}), (0.515, 0.047, {LA: 1}),
-             (0.61, 0.04, {LA: 1}), (0.645, 0.036, {LA: 0.7, HN: 0.3})]
-    mats = ['Tunic', 'Tunic', 'TunicTrim', 'Skin', 'Skin', 'Skin', 'Skin', 'Leather', 'Leather', 'Leather']
-    tube(body, [((sx * x, y, z), r, r * 0.95, w) for x, r, w in rings], mats, segs=10, ref=(0, 0, 1))
-    ellipsoid(body, (sx * 0.165, y, z), (0.066, 0.064, 0.064), 'Tunic', {UA: 0.8, SH: 0.2}, segs=10, rings=6)
-    # fist + thumb
-    ellipsoid(body, (sx * 0.692, y - 0.002, z - 0.004), (0.054, 0.046, 0.047), 'Leather', {HN: 1}, segs=10, rings=6)
-    ellipsoid(body, (sx * 0.668, y - 0.044, z + 0.012), (0.028, 0.018, 0.02), 'Leather', {HN: 1}, segs=6, rings=4)
-# Leather pauldron on the shield shoulder
-ellipsoid(body, (0.175, 0.005, 1.375), (0.09, 0.085, 0.06), 'Leather', {'LeftUpperArm': 0.75, 'LeftShoulder': 0.25},
-          segs=12, rings=8, keep=lambda d: d.z > -0.15)
+    ua, la, hand, shoulder = (side + part for part in ('UpperArm', 'LowerArm', 'Hand', 'Shoulder'))
+    y, z = .005, 1.345
 
-# Legs
+    def arm_w(p):
+        x = abs(p.x)
+        if x < .22:
+            t = smoothstep(.115, .22, x)
+            return {shoulder: .55 * (1-t), ua: .45 + .55 * t}
+        t = smoothstep(.365, .463, x)
+        return {ua: 1-t, la: t}
+
+    def sleeve(rows, mats, weight=arm_w):
+        tube(body, [((sx*x, y, z), r, r*.97, weight) for x, r in rows], mats, 16)
+
+    sleeve([(.112, .052), (.156, .076), (.211, .08), (.26, .069), (.294, .072),
+            (.302, .073), (.326, .069), (.332, .067)],
+           ['Tunic', 'Tunic', 'Tunic', 'Tunic', 'Gold', 'Teal', 'Lining'])
+    sleeve([(.31, .055), (.357, .057), (.397, .049), (.415, .05), (.434, .049), (.47, .056),
+            (.537, .052), (.601, .045), (.655, .04)], 'Skin')
+    # One articulated spaulder and an armband on the opposite sleeve.
+    if sx == 1:
+        sleeve([(.129, .065), (.154, .088), (.18, .095), (.227, .092), (.238, .093),
+                (.246, .086), (.263, .083), (.269, .083), (.277, .077)],
+               ['Boots', 'Brass', 'Enamel', 'Gold', 'Brass', 'Teal', 'Gold', 'Boots'])
+        cabochon(body, (.195, -.086, z), (0, -1, 0), .023, arm_w)
+        cabochon(body, (.195, .096, z), (0, 1, 0), .023, arm_w)
+    else:
+        sleeve([(.211, .081), (.22, .082), (.242, .079), (.249, .075)], ['Garnet', 'Scarf', 'Gold'])
+
+    sleeve([(.455, .055), (.466, .064), (.48, .064), (.486, .062), (.562, .055),
+            (.571, .057), (.59, .054), (.606, .052), (.625, .055), (.642, .053), (.655, .046)],
+           ['Boots', 'Hide', 'Brass', 'Leather', 'Boots', 'Hide', 'Leather', 'Boots', 'Gold', 'Boots'], {la: 1})
+    for x in (.506, .548):
+        cabochon(body, (sx*x, y, z+.056), (0, 0, 1), .009, {la: 1}, 'Gold')
+
+    # Four curled fingers, palm and opposing thumb wrap around the grip axis.
+    glove = {hand: 1}
+    ellipsoid(body, (sx*.677, y, z+.012), (.053, .05, .046), 'Boots', glove, 14, 8)
+    for j in range(4):
+        fy = y + (j - 1.5)*.022
+        length = .738 - .004*abs(j-1)
+        tube(body, [((sx*x, fy, z+h), r, .012, glove) for x, h, r in
+                    [(.695, .023, .019), (length-.01, .013, .02), (length, -.014, .017),
+                     (length-.014, -.033, .016), (.698, -.031, .012)]],
+             ['Leather', 'Leather', 'Boots', 'Boots'], 8, ref=(0, 0, 1))
+    tube(body, [((sx*x, y+d, z+h), r, r*.85, glove) for x, d, h, r in
+                [(.655, -.022, 0, .024), (.679, -.041, -.017, .022), (.697, -.026, -.04, .019),
+                 (.704, -.004, -.042, .014)]], 'Leather', 10)
+
+
+# Breeches, turned-down boots and articulated soles
+# ----------------------------------------------------------------------------
 for side, sx in (('Left', 1), ('Right', -1)):
-    UL, LL, FT, TO = f'{side}UpperLeg', f'{side}LowerLeg', f'{side}Foot', f'{side}Toes'
-    x = 0.092 * sx
+    ul, ll, foot, toes = (side + part for part in ('UpperLeg', 'LowerLeg', 'Foot', 'Toes'))
+    center = (.092 * sx, 0, 0)
 
-    def leg_y(z):  # follow the slight forward knee offset of the bones
-        return -0.01 * (1 - abs(z - 0.49) / 0.42) if z > 0.085 else 0.0
+    def leg_w(p):
+        t = smoothstep(.427, .547, p.z)
+        return {ul: t, ll: 1-t}
 
-    rings = [(0.955, 0.078, {UL: 0.75, 'Hips': 0.25}), (0.86, 0.082, {UL: 1}), (0.70, 0.074, {UL: 1}),
-             (0.565, 0.062, {UL: 0.9, LL: 0.1}), (0.49, 0.058, {UL: 0.5, LL: 0.5}), (0.435, 0.059, {UL: 0.12, LL: 0.88}),
-             (0.37, 0.062, {LL: 1}), (0.365, 0.068, {LL: 1}), (0.30, 0.062, {LL: 1}), (0.18, 0.052, {LL: 1}),
-             (0.085, 0.05, {LL: 0.5, FT: 0.5})]
-    mats = ['Pants', 'Pants', 'Pants', 'Pants', 'Pants', 'Pants', 'Boots', 'Boots', 'Boots', 'Boots']
-    tube(body, [((x, leg_y(z), z), r, r * 0.95, w) for z, r, w in rings], mats, segs=10, ref=(1, 0, 0))
+    def foot_w(p):
+        t = smoothstep(-.085, -.13, p.y)
+        return {foot: 1-t, toes: t}
 
-    def foot_w(p, FT=FT, TO=TO):
-        t = smoothstep(-0.085, -0.125, p.y)
-        return {FT: 1 - t, TO: t}
-
-    ellipsoid(body, (x, -0.045, 0.052), (0.052, 0.118, 0.056), 'Boots', foot_w, segs=12, rings=8,
-              post=lambda p: Vector((p.x, p.y, max(p.z, 0.004))))
-    # boot cuff
-    tube(body, [((x, 0.0, 0.33), 0.07, 0.068, {LL: 1}), ((x, 0.0, 0.375), 0.071, 0.069, {LL: 1})],
-         'Leather', segs=10, ref=(1, 0, 0))
+    loft(body, [(.358, .067, .065), (.412, .066, .068), (.446, .074, .072, -.005),
+                (.466, .068, .066, -.007), (.49, .065, .072, -.01), (.52, .069, .071, -.01),
+                (.55, .074, .077, -.008), (.568, .071, .076, -.006), (.664, .081, .091),
+                (.766, .088, .104), (.873, .089, .105), (.936, .079, .096)], 'Pants', leg_w, 16, center)
+    loft(body, [(.087, .054, .065, .006), (.145, .059, .066, .007), (.18, .058, .062, .008),
+                (.224, .055, .058, .011), (.31, .071, .073, .01), (.376, .076, .074),
+                (.42, .074, .071)], 'Boots', {ll: 1}, 16, center)
+    loft(body, [(.34, .077, .08, .007), (.351, .081, .083, .006), (.397, .083, .082),
+                (.412, .086, .084), (.423, .08, .078)], ['Brass', 'Leather', 'Hide', 'Linen'],
+         {ll: 1}, 16, center, shape=lambda p, a, i: p + Vector((0, 0, .025*math.cos(a))))
+    for z, r in ((.152, .068), (.308, .078)):
+        loft(body, [(z-.014, r, r, .009), (z+.008, r, r, .009), (z+.014, r-.002, r, .009)],
+             ['Leather', 'Hide'], {ll: 1}, 16, center)
+        box(body, (sx*(.092+r), .01, z), (.01, .035, .029), 'Gold', {ll: 1})
+    loft(body, [(.004, .064, .124, -.05), (.014, .071, .128, -.05), (.034, .071, .128, -.05),
+                (.04, .07, .127, -.05), (.067, .067, .123, -.05), (.087, .063, .11, -.043),
+                (.096, .061, .084, -.023), (.124, .058, .063, .002), (.151, .056, .058, .007)],
+         ['Ink', 'Boots', 'Hide', 'Leather', 'Leather', 'Boots', 'Boots', 'Boots'], foot_w, 20, center)
+    loft(body, [(.041, .061, .052, -.13), (.068, .059, .052, -.13), (.085, .049, .04, -.126),
+                (.092, .033, .024, -.121)], ['Boots', 'Leather', 'Hide'], foot_w, 16, center)
 
 # ----------------------------------------------------------------------------
-# Sword (right hand) and shield (left forearm)
+# Sword and shield
 # ----------------------------------------------------------------------------
-sword = MeshBuilder('HeroSword')
-SW = {'WeaponR': 1.0}
-G = Vector((-0.695, 0.005, 1.345))  # grip center; blade points -Y in rest pose
-ellipsoid(sword, G + Vector((0, 0.085, 0)), (0.022, 0.022, 0.022), 'Gold', SW, segs=8, rings=6)
-tube(sword, [(G + Vector((0, 0.07, 0)), 0.016, 0.016, SW), (G + Vector((0, -0.06, 0)), 0.017, 0.017, SW)],
-     'Leather', segs=8, ref=(0, 0, 1))
-box(sword, G + Vector((0, -0.07, 0)), (0.034, 0.024, 0.17), 'Gold', SW)
-tube(sword, [(G + Vector((0, -0.08, 0)), 0.03, 0.007, SW), (G + Vector((0, -0.56, 0)), 0.026, 0.006, SW),
-             (G + Vector((0, -0.67, 0)), 0.02, 0.005, SW)], 'Steel', segs=4, ref=(0, 0, 1),
-     tip=(G + Vector((0, -0.76, 0)), SW))
+blade = MeshBuilder('HeroSword')
+SW = {'WeaponR': 1}
+G = Vector((-.695, .005, 1.345))
+
+
+def hilt(profile, mats, sides=12):
+    tube(blade, [(G + Vector((0, -d, 0)), r, r, SW) for d, r in profile], mats, sides)
+
+
+hilt([(-.17, .012), (-.153, .033), (-.136, .039), (-.117, .024), (-.104, .022),
+      (-.096, .018), (.068, .018), (.076, .024), (.085, .026)],
+     ['Gold', 'Brass', 'Gold', 'Enamel', 'Gold', 'Boots', 'Brass', 'Gold'], 8)
+for i in range(8):
+    d = -.091 + i*.02
+    hilt([(d, .018), (d+.005, .02), (d+.011, .019)], ['Leather', 'Hide'])
+
+# A double bevel, recessed blue fuller and a raised central inlay. The blade
+# broadens immediately beyond the guard, then narrows into the point.
+sections = [(.099, .043, .014), (.174, .058, .014), (.213, .046, .013),
+            (.62, .036, .01), (.739, .028, .008), (.832, .001, .001)]
+for sx in (-1, 1):
+    prev = None
+    for d, width, depth in sections:
+        ring = [blade.vert(G + Vector((sx*depth*x, -d, width*z)), SW) for z, x in
+                [(-1, 0), (-.72, .64), (-.28, 1), (-.07, .87), (.07, .87), (.28, 1), (.72, .64), (1, 0)]]
+        if prev:
+            for j, mat in enumerate(['Edge', 'Steel', 'Fuller', 'Crystal', 'Fuller', 'Steel', 'Edge']):
+                quad = [prev[j], prev[j+1], ring[j+1], ring[j]]
+                blade.face(quad if sx > 0 else quad[::-1], mat)
+        prev = ring
+    cabochon(blade, G + Vector((sx*.033, .14, 0)), (sx, 0, 0), .016, SW)
+    # Upswept quillons and a short gilded socket.
+    tube(blade, [(G + Vector((0, -d, sx*z)), thick, width, SW) for z, d, thick, width in
+                 [(.017, .095, .021, .031), (.069, .101, .019, .023),
+                  (.102, .118, .017, .024), (.118, .134, .014, .018),
+                  (.133, .156, .004, .003)]], ['Brass', 'Gold', 'Brass', 'Gold'], 6, ref=(1, 0, 0))
+    for sign in (-1, 1):
+        pyramid(blade, G + Vector((sx*.017, -.10, sign*.028)), (.009, 0, 0),
+                (0, .019, .017 * sign), G + Vector((sx*.01, -.181, sign*.033)), 'Gold', SW)
+    cabochon(blade, G + Vector((sx*.022, -.102, 0)), (sx, 0, 0), .044, SW)
+    for d, size in ((.205, .013), (.244, .008), (.273, .004)):
+        box(blade, G + Vector((sx*.012, -d, 0)), (.004, size*1.6, size*1.6), 'Gold', SW,
+            Matrix.Rotation(math.pi/4, 3, 'X'))
+hilt([(.072, .025), (.104, .047), (.131, .038), (.165, .016)], ['Gold', 'Enamel', 'Brass'], 8)
 
 shield = MeshBuilder('HeroShield')
-SHW = {'ShieldL': 1.0}
-S = Vector((0.53, 0.005, 1.40))  # shield center; faces +Z in rest pose (back of the forearm)
-tube(shield, [(S + Vector((0, 0, -0.012)), 0.2, 0.2, SHW), (S + Vector((0, 0, 0.012)), 0.2, 0.2, SHW)],
-     'Wood', segs=20, ref=(1, 0, 0))
-loop_tube(shield, [S + Vector((0.2 * math.cos(2 * math.pi * i / 20), 0.2 * math.sin(2 * math.pi * i / 20), 0))
-                   for i in range(20)], 0.02, 0.018, 'Steel', SHW, segs=6, ref=(0, 0, 1))
-ellipsoid(shield, S + Vector((0, 0, 0.012)), (0.055, 0.055, 0.035), 'Steel', SHW, segs=10, rings=6,
-          keep=lambda d: d.z > -0.05)
-for ang in (0, 90):  # four-point star emblem
-    rot = Matrix.Rotation(math.radians(ang), 3, 'Z')
-    pts = []
-    for zz in (0.012, 0.018):
-        for p in ((0, -0.165), (0.03, 0), (0, 0.165), (-0.03, 0)):
-            pts.append(S + rot @ Vector((p[0], p[1], zz)))
-    cuboid(shield, [pts[0], pts[1], pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]], 'Emblem', SHW)
+SHW = {'ShieldL': 1}
+S = Vector((.53, .005, 1.40))
+
+
+def shield_part(profile, mats, sides=40):
+    loft(shield, [(h, r, r) for r, h in profile], mats, SHW, sides, S)
+
+
+# Dished buckler with a rolled rim and leather straps across its back.
+shield_part([(.204, .023), (.231, .015), (.25, .016), (.262, .026), (.262, .051),
+             (.253, .063), (.239, .067), (.228, .059), (.214, .06), (.203, .065),
+             (.156, .074), (.096, .081), (.052, .084)],
+            ['Leather', 'Brass', 'Gold', 'Enamel', 'Gold', 'Gold', 'Brass', 'Teal', 'Gold',
+             'Enamel', 'Enamel', 'Enamel'])
+for dx in (-.066, .066):
+    box(shield, S + Vector((dx, 0, .017)), (.039, .306, .022), 'Boots', SHW)
+    for sign in (-1, 1):
+        cabochon(shield, S + Vector((dx, sign*.129, .004)), (0, 0, -1), .013, SHW, 'Gold')
+
+# Compass rose. The halves have different colours to suggest folded metal
+# even when the shield falls entirely into shadow.
+for j in range(16):
+    a = j * TAU / 16
+    rot = Matrix.Rotation(a, 3, 'Z')
+    def compass(x, y, z):
+        return S + rot @ Vector((x, y, z))
+    cabochon(shield, compass(0, .223, .061), (0, 0, 1), .009, SHW, 'Gold')
+    if j % 2:
+        box(shield, compass(0, .166, .073), (.023, .023, .008), 'Gold', SHW,
+            Matrix.Rotation(a+math.pi/4, 3, 'Z'))
+        continue
+    major = j % 4 == 0
+    length, width = (.203, .041) if major else (.143, .027)
+    center = shield.vert(compass(0, .055, .106), SHW)
+    tip = shield.vert(compass(0, length, .069 if major else .08), SHW)
+    for sign, mat in ((-1, 'Linen' if major else 'Gold'), (1, 'Gold' if major else 'Brass')):
+        side = shield.vert(compass(sign*width, .058, .086), SHW)
+        shield.face([center, tip, side] if sign == -1 else [center, side, tip], mat)
+        bottom = shield.vert(compass(sign*width, .056, .078), SHW)
+        shield.face([side, tip, bottom] if sign == -1 else [side, bottom, tip], 'Brass')
+shield_part([(.079, .083), (.076, .1), (.066, .111), (.054, .111)], ['Brass', 'Gold', 'Enamel'], 16)
+cabochon(shield, S + Vector((0, 0, .113)), (0, 0, 1), .05, SHW)
 
 
 def finalize(mb):
@@ -588,7 +792,7 @@ def finalize(mb):
 
 
 print('Building meshes')
-MESH_OBJECTS = [finalize(body), finalize(sword), finalize(shield)]
+MESH_OBJECTS = [finalize(body), finalize(blade), finalize(shield)]
 
 # ----------------------------------------------------------------------------
 # Pose system
@@ -603,10 +807,12 @@ DEFAULTS = {'legL.lock': 1.0, 'legR.lock': 1.0}
 # Contact points used for automatic grounding: (bone, rest point, radius)
 FOOT_POINTS = []
 for _s, _x in (('Left', 0.092), ('Right', -0.092)):
-    FOOT_POINTS += [(f'{_s}Foot', Vector((_x, 0.065, 0.004)), 0.0), (f'{_s}Foot', Vector((_x, -0.10, 0.004)), 0.0),
-                    (f'{_s}Toes', Vector((_x, -0.158, 0.006)), 0.0)]
-BODY_POINTS = [('Head', Vector((0, -0.012, 1.585)), 0.14), ('UpperChest', Vector((0, 0, 1.31)), 0.13),
+    FOOT_POINTS += [(f'{_s}Foot', Vector((_x, .074, .004)), 0.0), (f'{_s}Foot', Vector((_x, -.10, .004)), 0.0),
+                    (f'{_s}Toes', Vector((_x, -.174, .004)), 0.0)]
+BODY_POINTS = [('Head', Vector((0, -0.012, 1.60)), .17), ('UpperChest', Vector((0, 0, 1.31)), .14),
                ('Chest', Vector((0, 0, 1.2)), 0.13), ('Hips', Vector((0, 0, 0.93)), 0.14)]
+BODY_POINTS.extend(('ShieldL', S + Vector((.25*math.cos(a), .25*math.sin(a), .04)), .022)
+                   for a in (i * TAU/16 for i in range(16)))
 for _s, _x in (('Left', 1), ('Right', -1)):
     BODY_POINTS += [(f'{_s}LowerLeg', Vector((0.092 * _x, -0.01, 0.49)), 0.065),
                     (f'{_s}UpperArm', Vector((0.155 * _x, 0.005, 1.345)), 0.07),
@@ -677,6 +883,54 @@ def g(p, k):
     return p.get(k, DEFAULTS.get(k, 0.0))
 
 
+def plant(p, s, x, forward, height=0, pitch=0, turn=0):
+    """Ankle targets in metres. Positive pitch rolls up onto the ball of the boot."""
+    p.update({f'foot{s}.x': x, f'foot{s}.forward': forward, f'foot{s}.height': height,
+              f'foot{s}.pitch': pitch, f'foot{s}.turn': turn})
+    return p
+
+
+def solve_feet(p, q, loc, D, H):
+    """Bake a two-link IK solve in armature space. Keep the sole pivots planted
+    under pelvis sway and twist, and lower the hips if the stride needs it.
+    """
+    targets = []
+    start_z = loc.z
+    for s, side in (('L', 'Left'), ('R', 'Right')):
+        key = f'foot{s}.'
+        upper, lower, foot = [side + name for name in ('UpperLeg', 'LowerLeg', 'Foot')]
+        thigh = REST_HEAD[lower] - REST_HEAD[upper]
+        shin = REST_HEAD[foot] - REST_HEAD[lower]
+        yaw = Quaternion(AXES['Z'], math.radians(p[key+'turn']))
+        pitch = math.radians(p[key+'pitch'])
+        tilt = Quaternion(AXES['X'], pitch)
+        lift = max(0, p[key+'height'])
+        pivot = Vector((0, -.12, -.06)) if pitch >= 0 else Vector((0, .064, -.081))
+        goal = Vector((p[key+'x'], -p[key+'forward'], .081 + lift)) + yaw @ (pivot - tilt @ pivot)
+        v = goal - H[upper]
+        reach = thigh.length + shin.length - .001
+        loc.z = min(loc.z, start_z + v.z + math.sqrt(max(0, reach**2 - v.x**2 - v.y**2)))
+        targets.append((side, upper, lower, foot, thigh, shin, goal, yaw, tilt, pitch, lift))
+    _, hips = fk(q, loc)
+    for side, upper, lower, foot, thigh, shin, goal, yaw, tilt, pitch, lift in targets:
+        delta = goal - hips[upper]
+        axis = delta.normalized()
+        hinge = axis.cross(yaw @ Vector((0, -1, 0))).normalized()
+        bend = hinge.cross(axis)
+        along = (thigh.length_squared + delta.length_squared - shin.length_squared) / (2 * delta.length)
+        knee = axis * along + bend * math.sqrt(max(0, thigh.length_squared - along**2))
+
+        def align(rest, posed):
+            src = frame_rot(rest.normalized(), Vector((-1, 0, 0)))
+            return (frame_rot(posed.normalized(), hinge) @ src.transposed()).to_quaternion()
+
+        thigh_q, shin_q = align(thigh, knee), align(shin, delta - knee)
+        q[upper] = D['Hips'].inverted() @ thigh_q
+        q[lower] = thigh_q.inverted() @ shin_q
+        q[foot] = shin_q.inverted() @ yaw @ tilt
+        q[side+'Toes'] = Quaternion(AXES['X'], -max(0, pitch) * (1-smoothstep(.01, .15, lift)))
+
+
 def to_bones(p):
     """Semantic pose -> {bone: armature-aligned quaternion}, hips offset.
 
@@ -719,6 +973,8 @@ def to_bones(p):
     q = {b: ops_to_q(b, ops) for b, ops in out.items()}
     loc = Vector((g(p, 'hips.x'), g(p, 'hips.y'), g(p, 'hips.z')))
     D, H = fk(q, loc)
+    if 'footL.x' in p:
+        solve_feet(p, q, loc, D, H)
     aim = g(p, 'armR.aim')
     if aim > 1e-4:
         b, e = blade_axes(g(p, 'armR.byaw'), g(p, 'armR.bpitch'), g(p, 'armR.broll'))
@@ -730,7 +986,7 @@ def to_bones(p):
             q_aim.negate()
         q['RightHand'] = q_free.slerp(q_aim, min(1.0, aim))
     ground = g(p, 'hips.ground')
-    if ground > 1e-4:
+    if ground > 1e-4 and 'footL.x' not in p:
         low = lowest(D, H, FOOT_POINTS)
         body_w = max(0.0, min(1.0, g(p, 'hips.body')))
         if body_w > 1e-4:
@@ -755,25 +1011,6 @@ def add(p, d):
         p[k] = g(p, k) + v
     return p
 
-
-def mix(a, b, t):
-    return {k: g(a, k) + (g(b, k) - g(a, k)) * t for k in set(a) | set(b)}
-
-
-_NEG = ('hips.x', 'hips.yaw', 'hips.side')
-
-
-def mirror(p, arms=False):
-    """Swap left/right of a pose (legs, hips, spine). Arms stay unless arms=True."""
-    out = {}
-    for k, v in p.items():
-        if k.startswith(('armL', 'armR', 'shL', 'shR')) and not arms:
-            out[k] = v
-            continue
-        nk = k.replace('L.', '#').replace('R.', 'L.').replace('#', 'R.')
-        neg = k in _NEG or k.endswith(('.yaw', '.side')) and not k.startswith(('arm', 'leg', 'sh'))
-        out[nk] = -v if neg else v
-    return out
 
 
 EASE = {
@@ -816,10 +1053,6 @@ def sample(keys, f, loop=False, length=None):
     return out
 
 
-def cycle(half, length):
-    """Keys for a symmetric cycle: the second half mirrors the first."""
-    return list(half) + [(f + length / 2, mirror(p), *rest) for f, p, *rest in half]
-
 
 ACTIONS = []
 
@@ -831,8 +1064,6 @@ def action(name, frames, loop=False):
     return deco
 
 
-TAU = 2 * math.pi
-
 # ----------------------------------------------------------------------------
 # Base poses
 # ----------------------------------------------------------------------------
@@ -840,357 +1071,461 @@ def sword(yaw, pitch, roll=0.0, aim=1.0):
     return {'armR.aim': aim, 'armR.byaw': yaw, 'armR.bpitch': pitch, 'armR.broll': roll}
 
 
-# Relaxed but ready: sword low and forward, shield at the side.
+# A light stagger, sword to the outside, weight mostly over the back leg.
 STAND = P({
-    'hips.ground': 1, 'hips.z': 0.0,
-    'spine.pitch': 3, 'chest.pitch': 2, 'neck.pitch': -2, 'head.pitch': -3,
-    'armL.twist': 15, 'armL.down': 77, 'armL.fwd': 4, 'armL.elbow': 22,
-    'armR.twist': -5, 'armR.down': 74, 'armR.fwd': 14, 'armR.elbow': 30,
-    'legL.out': 4, 'legL.fwd': 5, 'legL.knee': 7, 'legL.turn': 8,
-    'legR.out': 4, 'legR.fwd': -5, 'legR.knee': 9, 'legR.turn': 12,
-}, sword(-22, -42))
-# Arms for locomotion
-LOCO_ARMS = P({'armL.twist': 12, 'armL.down': 78, 'armL.fwd': 0, 'armL.elbow': 25,
-               'armR.twist': -5, 'armR.down': 76, 'armR.fwd': 6, 'armR.elbow': 30}, sword(-18, -38))
-# Sword fighting stance: side-on, knees bent, blade angled up at the enemy
+    'hips.ground': 1, 'hips.yaw': -9, 'spine.yaw': 5, 'chest.yaw': 11,
+    'spine.pitch': 4, 'chest.pitch': -2, 'neck.pitch': -3, 'head.yaw': -7,
+    'spine.side': 3, 'head.side': -3, 'shL.fwd': 4, 'shR.fwd': -5,
+    'armL.twist': 23, 'armL.down': 69, 'armL.fwd': -4, 'armL.elbow': 38, 'armL.fa': 15,
+    'armR.twist': -7, 'armR.down': 68, 'armR.fwd': 1, 'armR.elbow': 32,
+    'legL.out': 6, 'legL.fwd': 15, 'legL.knee': 19, 'legL.turn': 6,
+    'legR.out': 7, 'legR.fwd': -2, 'legR.knee': 13, 'legR.turn': 21,
+}, sword(-50, -37, 34))
+
 GUARD = P(STAND, {
-    'hips.yaw': -12, 'hips.z': 0.0, 'spine.yaw': 6, 'chest.yaw': 6, 'spine.pitch': 6,
-    'legL.fwd': 20, 'legL.out': 8, 'legL.knee': 22, 'legL.turn': 8,
-    'legR.fwd': -16, 'legR.out': 8, 'legR.knee': 18, 'legR.turn': 30,
-    'armR.down': 72, 'armR.fwd': 38, 'armR.elbow': 52, 'armR.twist': -10,
-    'armL.down': 72, 'armL.fwd': 20, 'armL.elbow': 50, 'armL.twist': 50,
-}, sword(-4, 28))
-# Shield raised in front of the chest, sword ready underneath
+    'hips.yaw': -16, 'spine.yaw': 6, 'chest.yaw': 6, 'head.yaw': 4,
+    'spine.pitch': 8, 'chest.pitch': 1, 'head.pitch': -5, 'spine.side': -3,
+    'armR.down': 65, 'armR.fwd': 19, 'armR.elbow': 58, 'armR.twist': 10, 'shR.fwd': 4,
+    'armL.down': 64, 'armL.fwd': 18, 'armL.elbow': 63, 'armL.twist': 42, 'armL.fa': 9,
+}, sword(-19, 18, 15))
+
 BLOCK = P(GUARD, {
-    'hips.yaw': -6, 'spine.yaw': 2, 'chest.yaw': 2, 'spine.pitch': 9, 'chest.pitch': 4,
-    'neck.pitch': -4, 'head.pitch': -6,
-    'shL.fwd': 10, 'armL.twist': 88, 'armL.down': 70, 'armL.fwd': 60, 'armL.sweep': -24, 'armL.elbow': 100,
-    'armR.down': 72, 'armR.fwd': 8, 'armR.elbow': 45, 'armR.sweep': 10,
-}, sword(-12, -6))
-
-# ----------------------------------------------------------------------------
-# Locomotion
-# ----------------------------------------------------------------------------
+    'hips.yaw': -13, 'spine.yaw': 3, 'chest.yaw': 3, 'neck.yaw': 6, 'head.yaw': 2,
+    'spine.pitch': 12, 'chest.pitch': 4, 'neck.pitch': -7, 'head.pitch': -6,
+    'shL.fwd': 15, 'armL.twist': 85, 'armL.down': 73, 'armL.fwd': 61,
+    'armL.sweep': -5, 'armL.elbow': 86, 'armL.fa': -37,
+    'armR.down': 64, 'armR.fwd': 1, 'armR.elbow': 56, 'armR.sweep': 5,
+}, sword(-28, 11, 20))
 
 
-@action('Idle', 60, loop=True)
+def stance(p, drop, shift, advance, left, right):
+    p.update({'hips.z': -drop, 'hips.x': shift, 'hips.y': -advance})
+    plant(p, 'L', *left)
+    return plant(p, 'R', *right)
+
+
+REST_L, REST_R = (.165, .135, 0, 0, 7), (-.176, -.165, 0, 0, -25)
+BRACE_L, BRACE_R = (.174, .245, 0, 0, 7), (-.22, -.252, 0, 0, -29)
+
+
+@action('Idle', 90, loop=True)
 def idle(f):
-    ph = TAU * f / 60
-    b = math.sin(ph)
-    p = P(STAND)
+    ph = TAU * f / 90
+    breath = math.sin(ph) + .16 * math.sin(2*ph - .3)
+    lag = math.sin(ph - .72)
+    sway = math.cos(ph - .25)
+    p = stance(P(STAND), .046 - .006 * breath, -.026 + .012*sway, -.018, REST_L, REST_R)
     return add(p, {
-        'chest.pitch': -1.4 * b, 'uchest.pitch': -0.8 * b, 'shL.up': 1.6 * b, 'shR.up': 1.6 * b,
-        'armL.down': -1.2 * b, 'armR.down': -1.2 * b, 'armR.elbow': 2 * b, 'armR.bpitch': 2 * b, 'hips.z': 0.003 * b,
-        'hips.side': 0.8 * math.sin(ph + 1.0), 'spine.side': -0.6 * math.sin(ph + 1.0),
-        'head.yaw': 3 * math.sin(ph + 0.5), 'head.pitch': 1.0 * math.sin(2 * ph),
+        'spine.side': -1.6*sway, 'chest.pitch': -1.8*breath, 'uchest.pitch': -.9*lag,
+        'shR.up': 2.7*breath, 'shL.up': 2.1*lag, 'armL.elbow': 2.5*lag,
+        'armR.elbow': 3*lag, 'armR.bpitch': 3.5*math.sin(ph - 1.2), 'armR.byaw': 2*sway,
+        'head.yaw': 5*math.sin(ph+.8), 'head.pitch': 1.4*lag, 'chest.yaw': 2*lag,
     })
 
 
-WALK_HALF = [
-    (0, P(STAND, {'hips.z': 0.0, 'hips.yaw': -5, 'spine.yaw': 2, 'chest.yaw': 4, 'spine.pitch': 4,
-                  'legL.fwd': 22, 'legL.knee': 2, 'legL.ankle': -12, 'legL.turn': 4, 'legL.out': 2,
-                  'legR.fwd': -18, 'legR.knee': 8, 'legR.ankle': 14, 'legR.toe': -12, 'legR.turn': 4, 'legR.out': 2})),
-    (4, P(STAND, {'hips.z': -0.012, 'hips.yaw': -4, 'spine.yaw': 2, 'chest.yaw': 3, 'spine.pitch': 4,
-                  'legL.fwd': 17, 'legL.knee': 14, 'legL.ankle': -1, 'legL.turn': 4, 'legL.out': 2,
-                  'legR.fwd': -22, 'legR.knee': 32, 'legR.ankle': 26, 'legR.toe': -15, 'legR.turn': 4, 'legR.out': 2})),
-    (8, P(STAND, {'hips.z': 0.004, 'hips.yaw': 0, 'hips.side': 2, 'spine.side': -1.5, 'spine.pitch': 4,
-                  'legL.fwd': 1, 'legL.knee': 5, 'legL.turn': 4, 'legL.out': 2,
-                  'legR.fwd': 8, 'legR.knee': 46, 'legR.ankle': 10, 'legR.lock': 0.5, 'legR.turn': 4, 'legR.out': 2})),
-    (12, P(STAND, {'hips.z': 0.0, 'hips.yaw': 3, 'spine.yaw': -2, 'chest.yaw': -3, 'spine.pitch': 4,
-                   'legL.fwd': -11, 'legL.knee': 4, 'legL.ankle': 7, 'legL.turn': 4, 'legL.out': 2,
-                   'legR.fwd': 22, 'legR.knee': 16, 'legR.ankle': -10, 'legR.turn': 4, 'legR.out': 2})),
-]
-WALK_KEYS = cycle(WALK_HALF, 32)
+# Foot paths use the same reference speeds as PlayerController. During support
+# the boot moves exactly opposite the capsule. Only the swing phase is splined.
+# (cycle frames, m/s, landing distance, support frames, heel, push-off,
+#  swing keys as fractions of recovery time, forward position, lift, pitch)
+GAITS = {
+    'Walk': (32, 1.35, .328, 18, -11, 36, [
+        (.18, -.474, .083, 49), (.46, -.143, .129, 32), (.69, .208, .079, 5), (.89, .366, .029, -14)]),
+    'Run': (20, 4.4, .326, 5.5, -6, 49, [
+        (.15, -.709, .306, 64), (.36, -.588, .455, 69), (.58, -.053, .351, 46),
+        (.77, .395, .187, 9), (.9, .452, .078, -8)]),
+    'Sprint': (16, 6.8, .362, 3.85, 2, 54, [
+        (.15, -.791, .376, 65), (.36, -.633, .544, 76), (.56, -.068, .432, 55),
+        (.75, .441, .28, 18), (.89, .485, .12, -5)]),
+    'BlockWalk': (32, 1.35, .335, 18, -5, 30, [
+        (.2, -.48, .071, 38), (.47, -.133, .093, 26), (.76, .27, .062, 2), (.9, .356, .031, -6)]),
+}
 
 
-def walk_pose(f, length=32, keys=None, arms=True):
-    p = sample(keys or WALK_KEYS, f, loop=True, length=length)
-    if arms:
-        c = math.cos(TAU * f / length)
-        p.update(LOCO_ARMS)
-        add(p, {'armR.fwd': 20 * c, 'armR.elbow': 8 * c, 'armL.fwd': -14 * c, 'armL.elbow': -4 * c,
-                'armR.bpitch': 6 * c, 'chest.yaw': 0, 'head.yaw': 0})
+def stride(p, gait, f):
+    length, speed, contact, support, heel, push, recovery = GAITS[gait]
+    def step(t, forward, lift, pitch):
+        return (t, {'forward': forward, 'lift': lift, 'pitch': pitch})
+    keys = [step(0, contact, 0, heel), step(.22*support, contact-.22*support*speed/FPS, 0, 0),
+            step(.62*support, contact-.62*support*speed/FPS, 0, 0),
+            step(support, contact-support*speed/FPS, 0, push)]
+    keys.extend(step(support + (length-support)*t, *v) for t, *v in recovery)
+    for s, sign in (('L', 1), ('R', -1)):
+        t = (f + (0 if s == 'L' else length/2)) % length
+        foot = sample(keys, t, loop=True, length=length)
+        if t <= support:
+            foot['forward'] = contact-t*speed/FPS
+            foot['lift'] = 0
+            foot['pitch'] = heel*(1-smoothstep(0, .22*support, t)) + push*smoothstep(.62*support, support, t)
+        wide = gait == 'BlockWalk'
+        width = .162 if wide else (.103 if gait == 'Walk' else .083)
+        plant(p, s, width*sign, foot['forward'], foot['lift'], foot['pitch'], (9 if wide else 4)*sign)
     return p
 
 
 @action('Walk', 32, loop=True)
 def walk(f):
-    return walk_pose(f)
+    a = TAU*f/32
+    c, lift = math.cos(a-.19), math.sin(a)
+    p = P(STAND, {'hips.x': .036*lift, 'hips.z': -.059-.021*math.sin(2*a+.45),
+                  'hips.yaw': -7*math.cos(a), 'spine.yaw': 7*c, 'chest.yaw': 8*c, 'head.yaw': -7*c,
+                  'spine.pitch': 5, 'spine.side': -2.2*lift, 'head.side': 2*lift, 'head.pitch': -1.4,
+                  'armR.fwd': 19*c, 'armR.elbow': 31+7*c, 'armL.fwd': -17*c,
+                  'armL.elbow': 34-6*c, 'shR.fwd': 5*c, 'shL.fwd': -4*c},
+          sword(-49-7*lift, -37+8*math.cos(a-.6), 32))
+    return stride(p, 'Walk', f)
 
 
-RUN_BASE = P(STAND, {'spine.pitch': 10, 'chest.pitch': 4, 'neck.pitch': -6, 'head.pitch': -8,
-                     'legL.turn': 3, 'legR.turn': 3, 'legL.out': 1, 'legR.out': 1})
-RUN_HALF = [
-    (0, P(RUN_BASE, {'hips.z': 0.0, 'hips.yaw': -8, 'chest.yaw': 9,
-                     'legL.fwd': 32, 'legL.knee': 12, 'legL.ankle': -8,
-                     'legR.fwd': -26, 'legR.knee': 32, 'legR.ankle': 22, 'legR.lock': 0.8})),
-    (3, P(RUN_BASE, {'hips.z': -0.025, 'hips.yaw': -5, 'chest.yaw': 6,
-                     'legL.fwd': 16, 'legL.knee': 36, 'legL.ankle': 0,
-                     'legR.fwd': -12, 'legR.knee': 78, 'legR.ankle': 20, 'legR.lock': 0.4})),
-    (5, P(RUN_BASE, {'hips.z': 0.01, 'hips.yaw': 0, 'chest.yaw': 0,
-                     'legL.fwd': -10, 'legL.knee': 22, 'legL.ankle': 12,
-                     'legR.fwd': 34, 'legR.knee': 105, 'legR.ankle': 5, 'legR.lock': 0.25})),
-    (7, P(RUN_BASE, {'hips.z': 0.06, 'hips.yaw': 4, 'chest.yaw': -4,
-                     'legL.fwd': -30, 'legL.knee': 38, 'legL.ankle': 30, 'legL.lock': 0.6,
-                     'legR.fwd': 48, 'legR.knee': 62, 'legR.ankle': -6, 'legR.lock': 0.6})),
-]
-RUN_KEYS = cycle(RUN_HALF, 20)
+def running(f, fast):
+    gait = 'Sprint' if fast else 'Run'
+    a = TAU*f/GAITS[gait][0]
+    c, s = math.cos(a-.24), math.sin(a)
+    compress = math.cos(2*a-1.25)
+    lean = 26 if fast else 15
+    p = P(STAND, {
+        'hips.x': .021*s, 'hips.z': -.067 - (.067 if fast else .053)*compress,
+        'hips.yaw': -11*math.cos(a), 'spine.yaw': 12*c, 'chest.yaw': (13 if fast else 10)*c,
+        'spine.pitch': lean*.7 + 2*compress, 'chest.pitch': lean*.3 + 2*math.sin(2*a-1.2),
+        'neck.pitch': -.52*lean, 'head.pitch': -.43*lean-2*compress, 'head.yaw': -10*c,
+        'spine.side': -3.5*s, 'head.side': 3*s,
+        'armL.twist': 20, 'armL.down': 63, 'armL.fwd': -14-(43 if fast else 32)*c,
+        'armL.elbow': 78-17*math.cos(a-.54), 'armL.fa': 2, 'shL.fwd': -8*c,
+        # Share the reverse grip with the forearm. A wrist near 180 degrees
+        # can otherwise flip during the engine's rest-relative gait blend.
+        'armR.twist': -4, 'armR.fa': -92, 'armR.down': 65, 'armR.fwd': (-24 if fast else -10)+27*c,
+        'armR.elbow': (37 if fast else 49)+14*math.cos(a-.56), 'shR.fwd': 7*c,
+    }, sword(-138+8*s, (-39 if fast else -43) + 7*math.cos(a-.8), 77-8*c))
+    return stride(p, gait, f)
 
 
 @action('Run', 20, loop=True)
 def run(f):
-    p = sample(RUN_KEYS, f, loop=True, length=20)
-    c = math.cos(TAU * f / 20)
-    p.update({'armL.twist': 20, 'armL.down': 72, 'armL.fwd': 0, 'armL.elbow': 80,
-              'armR.twist': 0, 'armR.down': 72, 'armR.fwd': 0, 'armR.elbow': 55})
-    p.update(sword(-150, -38))
-    return add(p, {'armR.fwd': 34 * c, 'armR.elbow': 12 * c, 'armL.fwd': -34 * c, 'armL.elbow': -8 * c,
-                   'shR.fwd': 4 * c, 'shL.fwd': -4 * c, 'armR.bpitch': 6 * c})
-
-
-SPRINT_BASE = P(RUN_BASE, {'spine.pitch': 16, 'chest.pitch': 7, 'neck.pitch': -10, 'head.pitch': -10})
-
-
-def scale_legs(p, k):
-    for s in 'LR':
-        for q in ('fwd', 'knee'):
-            key = f'leg{s}.{q}'
-            if key in p:
-                p[key] *= k
-    return p
-
-
-SPRINT_KEYS = cycle([(f * 16 / 20, scale_legs(P(SPRINT_BASE, {k: v for k, v in pose.items() if k.startswith(('leg', 'hips'))}), 1.15))
-                     for f, pose in RUN_HALF], 16)
+    return running(f, False)
 
 
 @action('Sprint', 16, loop=True)
 def sprint(f):
-    p = sample(SPRINT_KEYS, f, loop=True, length=16)
-    c = math.cos(TAU * f / 16)
-    p.update({'armL.twist': 20, 'armL.down': 70, 'armL.fwd': -10, 'armL.elbow': 85,
-              'armR.twist': 0, 'armR.down': 70, 'armR.fwd': -15, 'armR.elbow': 35})
-    p.update(sword(-160, -28))
-    return add(p, {'armR.fwd': 28 * c, 'armL.fwd': -42 * c, 'armL.elbow': -10 * c})
+    return running(f, True)
 
 
-CROUCH = P(STAND, {'hips.z': 0.0, 'spine.pitch': 14, 'chest.pitch': 6, 'neck.pitch': -8, 'head.pitch': -6,
-                   'legL.fwd': 38, 'legL.knee': 70, 'legR.fwd': 10, 'legR.knee': 60,
-                   'armL.fwd': 25, 'armR.fwd': 30, 'armR.elbow': 45, 'armL.elbow': 45})
-TUCK = P({'hips.ground': 1, 'hips.body': 1, 'spine.pitch': 40, 'chest.pitch': 30, 'uchest.pitch': 15,
-          'neck.pitch': 25, 'head.pitch': 20,
-          'legL.fwd': 95, 'legL.knee': 135, 'legL.lock': 0, 'legL.ankle': 20,
-          'legR.fwd': 85, 'legR.knee': 130, 'legR.lock': 0, 'legR.ankle': 20,
-          'armL.twist': 60, 'armL.down': 80, 'armL.fwd': 60, 'armL.elbow': 110,
-          'armR.twist': -10, 'armR.down': 60, 'armR.fwd': 40, 'armR.elbow': 60}, sword(-95, -25))
+# Roll, jump and landing
+# ----------------------------------------------------------------------------
+CROUCH = P(STAND, {
+    'hips.yaw': -5, 'spine.pitch': 21, 'chest.pitch': 10, 'neck.pitch': -9, 'head.pitch': -8,
+    'legL.fwd': 50, 'legL.knee': 78, 'legR.fwd': 30, 'legR.knee': 84, 'legR.ankle': 30, 'legR.toe': -27,
+    'armL.down': 56, 'armL.fwd': 23, 'armL.elbow': 44, 'armR.fwd': 11, 'armR.elbow': 45,
+}, sword(-62, -15, 41))
 
 
 @action('Roll', 24)
 def roll(f):
-    keys = [
-        (0, P(STAND, {'spine.pitch': 10}), 'out'),
-        (3, P(CROUCH, {'hips.body': 1, 'hips.z': 0.08, 'hips.pitch': 25, 'spine.pitch': 28, 'chest.pitch': 18,
-                       'legL.fwd': 10, 'legL.knee': 50, 'legR.fwd': -30, 'legR.knee': 30, 'legR.ankle': 25,
-                       'armL.fwd': 60, 'armR.fwd': 60}), 'linear'),
-        (6, P(STAND, TUCK, **{'hips.z': 0.03, 'hips.pitch': 95}), 'linear'),
-        (10, P(STAND, TUCK, **{'hips.pitch': 190}), 'linear'),
-        (14, P(STAND, TUCK, **{'hips.pitch': 285}), 'out'),
-        (18, P(CROUCH, {'hips.body': 1, 'hips.pitch': 360, 'legL.fwd': 75, 'legL.knee': 115,
-                        'legR.fwd': 40, 'legR.knee': 120, 'spine.pitch': 30}), 'smooth'),
-        (24, P(STAND, {'hips.pitch': 360, 'spine.pitch': 5})),
-    ]
-    return sample(keys, f)
+    # Lead with the shoulder, draw the knees in at different times, then open
+    # the leading leg before the feet take over from the rounded back.
+    tuck = P(CROUCH, {
+        'hips.body': 1, 'hips.yaw': -7, 'hips.side': 9, 'spine.pitch': 38, 'chest.pitch': 27,
+        'uchest.pitch': 11, 'spine.yaw': -6, 'chest.yaw': 8, 'neck.pitch': 26, 'head.pitch': 24,
+        'legL.fwd': 104, 'legL.knee': 136, 'legL.lock': 0, 'legL.ankle': 14,
+        'legR.fwd': 89, 'legR.knee': 131, 'legR.lock': 0, 'legR.ankle': 18, 'legR.toe': 0,
+        'armL.twist': 21, 'armL.down': 69, 'armL.fwd': 42, 'armL.elbow': 95, 'armL.fa': -17,
+        'armR.twist': -8, 'armR.down': 51, 'armR.fwd': 37, 'armR.elbow': 84,
+    }, sword(-89, -3, 75))
+    dive = P(tuck, {'hips.pitch': 52, 'hips.z': .045, 'spine.pitch': 23, 'chest.pitch': 14,
+                    'legL.fwd': 46, 'legL.knee': 67, 'legR.fwd': 5, 'legR.knee': 44,
+                    'armL.fwd': 72, 'armR.fwd': 64, 'armR.elbow': 38})
+    catch = P(CROUCH, {'hips.pitch': 360, 'hips.body': 1, 'legL.fwd': 72, 'legL.knee': 103,
+                       'legR.fwd': 49, 'legR.knee': 114, 'legR.ankle': 42, 'legR.toe': -38,
+                       'spine.pitch': 31, 'head.pitch': 5, 'armR.down': 47, 'armL.fwd': 47},
+              sword(-82, -6, 60))
+    return sample([(0, STAND, 'out'), (2, CROUCH), (4, dive), (7, P(tuck, hips__pitch=122)),
+                   (10, P(tuck, hips__pitch=202, hips__side=6)), (13, P(tuck, hips__pitch=282)),
+                   (16, P(catch, hips__pitch=342)), (18, catch), (21, P(CROUCH, hips__pitch=360)),
+                   (24, P(STAND, hips__pitch=360))], f)
 
 
-# ----------------------------------------------------------------------------
-# Air
-# ----------------------------------------------------------------------------
-AIR = P(STAND, {'hips.ground': 0, 'hips.z': 0.0, 'spine.pitch': -2, 'chest.pitch': -2, 'head.pitch': -2,
-                'legL.fwd': 40, 'legL.knee': 62, 'legL.lock': 0, 'legL.ankle': 18,
-                'legR.fwd': -6, 'legR.knee': 38, 'legR.lock': 0, 'legR.ankle': 25,
-                'armL.down': 55, 'armL.fwd': 20, 'armL.elbow': 40,
-                'armR.down': 52, 'armR.fwd': 25, 'armR.elbow': 40}, sword(-35, -20))
-FALL = P(AIR, {'spine.pitch': 6, 'head.pitch': 6, 'legL.fwd': 18, 'legL.knee': 30, 'legR.fwd': -8, 'legR.knee': 42,
-               'armL.down': 30, 'armL.fwd': 10, 'armL.elbow': 30, 'armR.down': 28, 'armR.fwd': 15, 'armR.elbow': 35,
-               'armL.twist': -10, 'armR.twist': -20}, sword(-70, 5))
+AIR = P(STAND, {
+    'hips.ground': 0, 'hips.yaw': -12, 'spine.pitch': 8, 'chest.pitch': -5, 'chest.yaw': 16,
+    'head.pitch': -6, 'head.yaw': -9, 'legL.fwd': 63, 'legL.knee': 81, 'legL.lock': 0,
+    'legL.ankle': 21, 'legR.fwd': -18, 'legR.knee': 58, 'legR.lock': 0, 'legR.ankle': 20,
+    'armL.down': 54, 'armL.fwd': -23, 'armL.elbow': 54, 'armR.down': 48,
+    'armR.fwd': 49, 'armR.elbow': 44, 'shR.fwd': 9, 'shR.up': 8,
+}, sword(-32, 19, 23))
+FALL = P(AIR, {
+    'hips.yaw': -4, 'spine.pitch': 9, 'chest.pitch': 1, 'head.pitch': 8, 'head.yaw': -4,
+    'legL.fwd': 24, 'legL.knee': 34, 'legR.fwd': -11, 'legR.knee': 43,
+    'armL.down': 21, 'armL.fwd': -18, 'armL.elbow': 32, 'armL.twist': -6, 'armL.fa': -16,
+    'armR.down': 24, 'armR.fwd': 24, 'armR.elbow': 26, 'shR.up': 1,
+}, sword(-73, -6, 53))
 
 
 @action('JumpStart', 8)
 def jump_start(f):
-    keys = [
-        (0, P(CROUCH, {'legL.fwd': 30, 'legL.knee': 55, 'legR.fwd': 20, 'legR.knee': 55, 'armL.fwd': -25, 'armR.fwd': -20}), 'out'),
-        (3, P(STAND, {'hips.ground': 0, 'hips.z': 0.02, 'spine.pitch': -4, 'legL.fwd': 8, 'legL.knee': 4,
-                      'legR.fwd': -12, 'legR.knee': 6, 'legL.lock': 0, 'legR.lock': 0, 'legL.ankle': 30, 'legR.ankle': 35,
-                      'armL.down': 60, 'armL.fwd': 45, 'armR.down': 58, 'armR.fwd': 50, 'armR.elbow': 30}), 'smooth'),
-        (8, AIR),
-    ]
-    return sample(keys, f)
+    push = P(AIR, {'legL.fwd': 21, 'legL.knee': 29, 'legR.fwd': -24, 'legR.knee': 7,
+                   'legR.ankle': 36, 'spine.pitch': -1, 'armR.fwd': 25, 'armR.elbow': 33,
+                   'armL.fwd': -36}, sword(-50, -19, 41))
+    return sample([(0, P(CROUCH, armL__fwd=-22, armR__fwd=-15), 'out'),
+                   (2, push), (5, P(AIR, legL__fwd=72, armR__fwd=59, armR__bpitch=28)), (8, AIR)], f)
 
 
 @action('JumpAir', 24, loop=True)
 def jump_air(f):
-    s = math.sin(TAU * f / 24)
-    return add(P(AIR), {'legL.fwd': 5 * s, 'legL.knee': 6 * s, 'legR.fwd': -4 * s, 'armL.down': 3 * s, 'armR.down': 3 * s,
-                        'chest.pitch': 1.0 * s})
+    a = TAU*f/24
+    s, c = math.sin(a), math.sin(a-.72)
+    return add(P(AIR), {'legL.fwd': 8*s, 'legL.knee': 8*c, 'legR.knee': 9*s, 'legR.fwd': -7*c,
+                        'armL.down': -6*s, 'armR.fwd': 6*c, 'armR.bpitch': 9*s, 'chest.pitch': 3*c})
 
 
 @action('Fall', 20, loop=True)
 def fall(f):
-    s, c = math.sin(TAU * f / 20), math.cos(TAU * f / 20)
-    return add(P(FALL), {'legL.fwd': 10 * s, 'legL.knee': 8 * c, 'legR.fwd': -10 * s, 'legR.knee': -8 * c,
-                         'armL.down': 6 * s, 'armR.down': -6 * s, 'armL.fwd': 5 * c, 'armR.fwd': -5 * c})
+    a = TAU*f/20
+    s, c = math.sin(a), math.cos(a)
+    return add(P(FALL), {'legL.fwd': 8*s, 'legL.knee': 6*c, 'legR.fwd': -11*s, 'legR.knee': -8*c,
+                         'armL.down': 7*c, 'armR.down': -8*s, 'armR.bpitch': 8*c,
+                         'chest.yaw': 4*c, 'head.yaw': -3*c, 'spine.side': 4*s})
 
 
 @action('Land', 14)
 def land(f):
-    keys = [
-        (0, P(FALL, {'hips.ground': 1}), 'out'),
-        (2, P(CROUCH, {'spine.pitch': 20, 'chest.pitch': 10, 'legL.fwd': 45, 'legL.knee': 80,
-                       'legR.fwd': 25, 'legR.knee': 75, 'armL.down': 60, 'armR.down': 58}), 'smooth'),
-        (5, P(CROUCH, {'spine.pitch': 16}), 'smooth'),
-        (14, P(STAND)),
-    ]
-    return sample(keys, f)
+    # Catch on the forefoot, absorb through knees and spine, then lift the head first.
+    contact = stance(P(FALL, armL__down=43, armR__down=44), .057, .01, .012, REST_L, (-.176,-.165,.03,27,-25))
+    low = stance(P(CROUCH, spine__pitch=26, chest__pitch=16, armR__down=43, armL__down=42,
+                   armR__byaw=-83, armR__bpitch=-10), .29, .018, -.048, REST_L, REST_R)
+    settle = P(low, head__pitch=9, chest__pitch=20, hips__z=-.267, armL__fwd=8, armR__fwd=-15)
+    return sample([(0, contact, 'out'), (3, low), (5, settle), (9, stance(P(GUARD, head__pitch=-12),
+                   .116, -.01, -.028, REST_L, REST_R)), (14, idle(0))], f)
 
 
 # ----------------------------------------------------------------------------
 # Combat
 # ----------------------------------------------------------------------------
-def lunge(p, lead=1.0):
-    """Step the left foot forward into a lunge."""
-    return P(p, {'legL.fwd': 30 * lead, 'legL.knee': 38 * lead + 10, 'legR.fwd': -24 * lead, 'legR.knee': 14,
-                 'legR.ankle': 10 * lead, 'legR.toe': -10 * lead})
+# The hands trail the shoulder turn. Keep an explicit contact key in each
+# swing so interpolation cannot skip across the target at the peak of the arc.
+LEFT_STEP = (.15, .342, 0, 0, 13)
+RIGHT_TRAIL = (-.19, -.356, 0, 26, -17)
+RIGHT_STEP = (-.16, .314, 0, 0, -12)
+LEFT_TRAIL = (.2, -.324, 0, 24, 16)
+
+
+def slash(yaw, sweep, down, elbow, blade_yaw, pitch, roll):
+    return P(GUARD, {
+        'hips.yaw': yaw*.4, 'spine.yaw': yaw*.34, 'chest.yaw': yaw*.26,
+        'neck.yaw': -yaw*.38, 'head.yaw': -yaw*.48, 'spine.pitch': 10, 'chest.pitch': 3,
+        'armR.twist': 0, 'armR.down': down, 'armR.fwd': 0, 'armR.sweep': sweep,
+        'armR.elbow': elbow, 'shR.fwd': 9, 'armL.fwd': -22, 'armL.sweep': 18,
+        'armL.down': 57, 'armL.elbow': 52, 'armL.twist': 12,
+    }, sword(blade_yaw, pitch, roll))
+
+
+CROSS = stance(slash(47, -122, 15, 23, 83, -24, 62), .158, .047, .066, LEFT_STEP, RIGHT_TRAIL)
+OPEN = stance(slash(-39, 6, 14, 22, -88, 27, 63), .137, -.06, .04, LEFT_TRAIL, RIGHT_STEP)
 
 
 @action('Attack1', 22)
 def attack1(f):
-    """Forehand horizontal slash, right to left."""
-    wind = P(GUARD, {'hips.yaw': -26, 'spine.yaw': -10, 'chest.yaw': -12, 'head.yaw': 18, 'spine.pitch': 4,
-                     'armR.twist': 0, 'armR.down': 35, 'armR.fwd': 0, 'armR.sweep': 25, 'armR.elbow': 75,
-                     'armL.fwd': 35, 'armL.sweep': -20}, sword(-150, 12, 90))
-    strike = lunge(P(GUARD, {'hips.yaw': 8, 'spine.yaw': 12, 'chest.yaw': 14, 'head.yaw': -14, 'spine.pitch': 10,
-                             'armR.twist': 0, 'armR.down': 12, 'armR.fwd': 0, 'armR.sweep': -120, 'armR.elbow': 8,
-                             'armL.fwd': -10, 'armL.sweep': 15, 'armL.down': 60}, sword(70, -4, 90)))
-    follow = P(strike, {'hips.yaw': 14, 'chest.yaw': 18, 'armR.sweep': -145, 'armR.elbow': 25, 'armR.down': 24},
-               sword(118, -18, 90))
-    keys = [(0, GUARD, 'smooth'), (5, wind, 'in'), (9, strike, 'out'), (13, follow, 'smooth'), (22, GUARD)]
-    return sample(keys, f)
+    wind = P(slash(-44, 15, 22, 46, -107, 31, 70), armL__fwd=35, armL__sweep=-6,
+             shR__fwd=-9, spine__pitch=5, spine__side=-7)
+    contact = slash(8, -63, 13, 9, -10, 13, 63)
+    return sample([
+        (0, idle(0), 'out'),
+        (4, stance(wind, .131, -.067, -.034, (.148, .136, .094, 22, 4), (-.17, -.268, 0, 0, -23))),
+        (6, stance(slash(-26, -14, 14, 19, -68, 22, 68), .12, -.019, .02,
+                   (.14, .4, .054, -8, 7), (-.187, -.38, 0, 16, -18))),
+        (8, stance(contact, .138, .014, .065, (.15, .38, 0, 0, 11), RIGHT_TRAIL)),
+        (10, stance(slash(33, -106, 14, 9, 59, -14, 64), .164, .044, .074, LEFT_STEP, RIGHT_TRAIL)),
+        (12, CROSS),
+        (15, P(CROSS, spine__pitch=14, armR__elbow=43, armR__bpitch=-36, hips__z=-.144)),
+        (19, stance(P(GUARD, armR__byaw=14, armR__bpitch=5), .088, 0, 0, BRACE_L, (-.195,-.237,.057,19,-21))),
+        (22, stance(P(GUARD), .079, 0, 0, BRACE_L, BRACE_R)),
+    ], f)
 
 
 @action('Attack2', 22)
 def attack2(f):
-    """Backhand slash, left to right."""
-    wind = lunge(P(GUARD, {'hips.yaw': 14, 'spine.yaw': 12, 'chest.yaw': 14, 'head.yaw': -16,
-                           'armR.twist': 10, 'armR.down': 28, 'armR.fwd': 0, 'armR.sweep': -150, 'armR.elbow': 85,
-                           'armL.fwd': -10, 'armL.down': 62}, sword(150, 14, -90)), 0.6)
-    strike = lunge(P(GUARD, {'hips.yaw': -24, 'spine.yaw': -10, 'chest.yaw': -14, 'head.yaw': 16, 'spine.pitch': 8,
-                             'armR.twist': 0, 'armR.down': 10, 'armR.fwd': 0, 'armR.sweep': 10, 'armR.elbow': 6,
-                             'armL.fwd': 30, 'armL.sweep': -15}, sword(-75, -4, -90)))
-    follow = P(strike, {'hips.yaw': -30, 'chest.yaw': -18, 'armR.sweep': 30, 'armR.elbow': 20, 'armR.down': 25},
-               sword(-118, -18, -90))
-    keys = [(0, GUARD, 'smooth'), (6, wind, 'in'), (10, strike, 'out'), (14, follow, 'smooth'), (22, GUARD)]
-    return sample(keys, f)
+    # Start in the previous follow-through and drive the other foot through.
+    wind = slash(54, -123, 25, 49, 94, -26, 111)
+    contact = slash(5, -66, 16, 9, -4, 9, 116)
+    return sample([
+        (0, CROSS),
+        (4, stance(wind, .195, .071, .04, (.156, .29, 0, 0, 16), (-.173, -.218, .133, 38, -8))),
+        (7, stance(slash(33, -107, 25, 22, 50, -9, 118), .144, .025, .012,
+                   (.159, .03, 0, 0, 8), (-.159, .251, .085, 6, -6))),
+        (9, stance(contact, .105, -.024, .022, (.18, -.19, 0, 6, 12), (-.16, .361, 0, -4, -12))),
+        (11, stance(slash(-27, -12, 15, 8, -63, 27, 100), .121, -.05, .051, LEFT_TRAIL, RIGHT_STEP)),
+        (14, OPEN),
+        (17, P(OPEN, armR__elbow=41, armR__bpitch=16, chest__yaw=-6)),
+        (20, stance(P(GUARD, armR__byaw=-53), .092, -.021, 0, (.178, -.026, .09, 16, 10), (-.165,.169,0,0,-14))),
+        (22, idle(0)),
+    ], f)
+
+
+def overhead(p):
+    return P(p, {
+        'hips.yaw': -12, 'spine.yaw': -7, 'chest.yaw': -6, 'head.yaw': 21,
+        'spine.pitch': -8, 'chest.pitch': -9, 'head.pitch': 13, 'neck.pitch': 6,
+        'armR.twist': -7, 'armR.down': 77, 'armR.fwd': 147, 'armR.sweep': -8, 'armR.elbow': 59,
+        'shR.up': 17, 'shR.fwd': 4, 'armL.down': 68, 'armL.fwd': 50, 'armL.elbow': 55,
+    }, sword(9, 136, 9))
+
+
+def chop(p, lean, reach, pitch):
+    return P(p, {
+        'hips.yaw': 6, 'spine.yaw': 4, 'chest.yaw': 4, 'head.yaw': -11, 'head.pitch': -lean*.46,
+        'spine.pitch': lean*.65, 'chest.pitch': lean*.35, 'armR.twist': -3, 'armR.down': 82,
+        'armR.fwd': reach, 'armR.elbow': 9, 'armR.sweep': -4, 'shR.fwd': 13, 'shR.up': 6,
+        'armL.down': 53, 'armL.fwd': -26, 'armL.elbow': 33, 'armL.twist': 16,
+    }, sword(-11, pitch, 4))
 
 
 @action('Attack3', 30)
 def attack3(f):
-    """Overhead finisher chop."""
-    wind = P(GUARD, {'hips.yaw': -6, 'spine.yaw': 4, 'chest.yaw': 4, 'spine.pitch': -6, 'chest.pitch': -6,
-                     'head.pitch': -6, 'armR.twist': -10, 'armR.down': 88, 'armR.fwd': 165, 'armR.sweep': 0,
-                     'armR.elbow': 70, 'armL.down': 70, 'armL.fwd': 60, 'armL.elbow': 40,
-                     'legL.fwd': 8, 'legL.knee': 10, 'legR.fwd': -10, 'legR.knee': 10}, sword(-4, 150))
-    strike = lunge(P(GUARD, {'hips.yaw': -4, 'spine.yaw': 2, 'chest.yaw': 2, 'spine.pitch': 24, 'chest.pitch': 12,
-                             'head.pitch': -14, 'armR.twist': -10, 'armR.down': 88, 'armR.fwd': 45, 'armR.sweep': -8,
-                             'armR.elbow': 6, 'armL.down': 72, 'armL.fwd': -15, 'armL.elbow': 30}, sword(-4, -12)), 1.25)
-    keys = [(0, GUARD, 'smooth'), (9, wind, 'in3'), (13, strike, 'out'), (20, strike, 'smooth'), (30, GUARD)]
-    return sample(keys, f)
+    peak = stance(overhead(GUARD), .056, -.043, -.002, (.16, .173, .165, 28, 5), (-.16, .01, 0, 0, -8))
+    drive = stance(chop(GUARD, 23, 96, 34), .136, .013, .069, (.14,.412,0,0,8), (-.18,-.36,0,28,-9))
+    impact = stance(chop(GUARD, 31, 69, -4), .197, .034, .101, LEFT_STEP, (-.19,-.46,0,39,-10))
+    return sample([
+        (0, OPEN),
+        (4, stance(P(overhead(GUARD), armR__fwd=95, armR__bpitch=83, armR__byaw=-46),
+                   .12, -.067, .035, (.19,-.286,.07,38,14), RIGHT_STEP)),
+        (8, peak), (10, P(peak, armR__bpitch=127, armR__fwd=141, hips__z=-.075,
+                         footL__forward=.395, footL__height=.081, footR__forward=-.186)),
+        (12, drive), (14, impact),
+        (17, P(impact, armR__bpitch=-8, armR__fwd=64, head__pitch=-4, hips__z=-.206)),
+        (21, P(impact, armR__elbow=22, armR__bpitch=-4, hips__z=-.168, head__pitch=-19)),
+        (25, stance(P(GUARD, armR__bpitch=-16), .116, .01, .019, BRACE_L, (-.185,-.262,.06,22,-16))),
+        (30, idle(0)),
+    ], f)
 
 
-CHARGE = P(GUARD, {'hips.yaw': -40, 'spine.yaw': -8, 'chest.yaw': -10, 'head.yaw': 35,
-                   'spine.pitch': 12, 'legL.fwd': 26, 'legL.knee': 40, 'legL.out': 14, 'legR.fwd': -22,
-                   'legR.knee': 30, 'legR.out': 14, 'armR.twist': 0, 'armR.down': 50, 'armR.fwd': 0,
-                   'armR.sweep': 45, 'armR.elbow': 25, 'armL.down': 65, 'armL.fwd': 50,
-                   'armL.sweep': -25, 'armL.elbow': 55}, sword(-150, -12, 90))
+CHARGE = stance(P(slash(-58, 27, 39, 38, -122, -8, 77), spine__pitch=16, armL__fwd=42,
+                  armL__elbow=74, armL__sweep=-8, shR__fwd=-12), .173, -.064, -.02, BRACE_L, BRACE_R)
 
 
 @action('ChargeLoop', 30, loop=True)
 def charge_loop(f):
-    s = math.sin(TAU * f / 30)
-    j = math.sin(TAU * f * 3 / 30)
-    return add(P(CHARGE), {'chest.pitch': 1.5 * s, 'armR.sweep': 2 * j, 'armR.down': 1.5 * j, 'hips.z': 0.004 * s,
-                           'head.yaw': 1.5 * j, 'armR.byaw': 2 * j})
+    a = TAU*f/30
+    tension = math.sin(a*3)
+    return add(P(CHARGE), {'spine.yaw': -3*math.sin(a), 'chest.pitch': 2*math.cos(a),
+                           'shR.up': 1.8*tension, 'hips.z': .011*math.cos(a), 'armR.bpitch': 3*tension,
+                           'armR.elbow': 3*math.sin(a-.6), 'head.yaw': 3*math.sin(a)})
 
 
 @action('SpinAttack', 34)
 def spin_attack(f):
-    spin = P(GUARD, {'spine.pitch': 14, 'spine.yaw': 0, 'chest.yaw': 0, 'head.yaw': -10,
-                     'legL.fwd': 18, 'legL.knee': 35, 'legL.out': 18, 'legR.fwd': -14, 'legR.knee': 35, 'legR.out': 18,
-                     'armR.twist': 0, 'armR.down': 12, 'armR.fwd': 0, 'armR.sweep': -15, 'armR.elbow': 5,
-                     'armL.down': 45, 'armL.fwd': 30, 'armL.sweep': 20, 'armL.elbow': 40}, sword(-95, -2, 90))
-    keys = [
-        (0, P(CHARGE), 'in'),
-        (3, P(spin, {'hips.yaw': -20}), 'linear'),
-        (9, P(spin, {'hips.yaw': 110}), 'linear'),
-        (15, P(spin, {'hips.yaw': 240}), 'out'),
-        (20, P(spin, {'hips.yaw': 340, 'armR.sweep': -40, 'armR.elbow': 20}, sword(-60, -15, 90)), 'smooth'),
-        (34, P(GUARD, {'hips.yaw': 360 - 12})),
-    ]
-    return sample(keys, f)
+    # Carry the hips through 360 degrees. Use local leg rotations here so the
+    # free foot can tuck behind the support leg and travel around the pivot.
+    coil = {k: v for k, v in CHARGE.items() if not k.startswith('foot')}
+    coil.update({'hips.z': 0, 'legL.fwd': 42, 'legL.knee': 51, 'legL.out': 10,
+                 'legR.fwd': 9, 'legR.knee': 65, 'legR.ankle': 23, 'legR.out': 10})
+    spin = P(GUARD, {
+        'armR.twist': 0, 'armR.down': 9, 'armR.fwd': 0, 'armR.sweep': -10,
+        'armR.elbow': 7, 'armL.down': 71, 'armL.fwd': 34, 'armL.twist': 53, 'armL.elbow': 92,
+        'spine.pitch': 7, 'spine.side': 4, 'spine.yaw': 9, 'chest.yaw': 12, 'head.yaw': 26,
+        'legL.fwd': 24, 'legL.knee': 51, 'legL.ankle': 14, 'legL.toe': -14,
+        'legR.fwd': -18, 'legR.knee': 64, 'legR.ankle': 20, 'legR.out': 14,
+    }, sword(-93, 6, 83))
+    sweep = P(spin, hips__yaw=174, armR__bpitch=0, legR__knee=85, legL__knee=38)
+    stop = P(spin, hips__yaw=351, armR__sweep=-63, armR__bpitch=-14, armR__byaw=-22,
+             legR__fwd=27, legR__knee=62, legR__ankle=0, legL__knee=67, head__yaw=-7)
+    return sample([(0, coil), (3, P(spin, hips__yaw=-16, armR__sweep=11, legR__knee=43)),
+                   (7, P(spin, hips__yaw=61)), (11, sweep),
+                   (16, P(sweep, hips__yaw=292, armR__bpitch=-8, head__yaw=12, legR__knee=47)),
+                   (20, stop), (23, P(stop, hips__yaw=367, armR__sweep=-96, armR__byaw=18, spine__pitch=17)),
+                   (28, P(GUARD, hips__yaw=357, armR__bpitch=-19)), (34, P(STAND, hips__yaw=351))], f)
 
 
 @action('JumpAttack', 24)
 def jump_attack(f):
-    air = P(AIR, {'legL.fwd': 55, 'legL.knee': 85, 'legR.fwd': 15, 'legR.knee': 70})
-    raise_ = P(air, {'spine.pitch': -10, 'chest.pitch': -8, 'head.pitch': -6,
-                     'armR.twist': -10, 'armR.down': 88, 'armR.fwd': 170, 'armR.sweep': 0, 'armR.elbow': 75,
-                     'armL.down': 60, 'armL.fwd': 70, 'armL.elbow': 40}, sword(-4, 150))
-    chop = P(air, {'spine.pitch': 30, 'chest.pitch': 15, 'head.pitch': -12, 'legL.fwd': 35, 'legL.knee': 60,
-                   'legR.fwd': -15, 'legR.knee': 50,
-                   'armR.twist': -10, 'armR.down': 88, 'armR.fwd': 30, 'armR.sweep': -5, 'armR.elbow': 5,
-                   'armL.down': 70, 'armL.fwd': -20, 'armL.elbow': 30}, sword(-4, -35))
-    keys = [(0, AIR, 'out'), (6, raise_, 'in3'), (10, chop, 'out'), (24, P(chop, {'spine.pitch': 26}))]
-    return sample(keys, f)
+    raise_blade = P(overhead(AIR), legL__fwd=69, legL__knee=96, legR__fwd=18, legR__knee=88)
+    fall_through = P(chop(AIR, 39, 59, -23), legL__fwd=44, legL__knee=67, legR__fwd=-14, legR__knee=47)
+    return sample([(0, AIR, 'out'), (4, raise_blade), (6, P(raise_blade, armR__bpitch=113)),
+                   (8, chop(AIR, 18, 98, 35)), (10, fall_through),
+                   (14, P(fall_through, armR__bpitch=-32, head__pitch=-6)),
+                   (24, P(fall_through, spine__pitch=17, armR__bpitch=-11, legL__fwd=30, legL__knee=45))], f)
 
 
 @action('BlockIdle', 40, loop=True)
 def block_idle(f):
-    s = math.sin(TAU * f / 40)
-    return add(P(BLOCK), {'chest.pitch': -1.0 * s, 'shL.up': 1.2 * s, 'shR.up': 1.2 * s, 'hips.z': 0.003 * s,
-                          'armR.down': -1.5 * s})
-
-
-BLOCK_WALK_KEYS = cycle([(f, P(p, {k: v for k, v in BLOCK.items() if not k.startswith(('leg', 'hips.z', 'hips.ground'))}))
-                         for f, p in WALK_HALF], 32)
+    a = TAU*f/40
+    s, c = math.sin(a), math.cos(a)
+    p = stance(P(BLOCK), .114-.007*s, .019+.01*c, .033, BRACE_L, BRACE_R)
+    return add(p, {'chest.pitch': -1.7*s, 'shL.up': 1.8*s, 'armL.fa': -1.7*c, 'armL.elbow': 2*c,
+                   'armR.elbow': 3*s, 'armR.bpitch': 4*math.sin(a-.7), 'head.yaw': -2*c})
 
 
 @action('BlockWalk', 32, loop=True)
 def block_walk(f):
-    p = walk_pose(f, keys=BLOCK_WALK_KEYS, arms=False)
+    a = TAU*f/32
+    p = P(BLOCK, {'hips.x': .034*math.sin(a), 'hips.z': -.128-.013*math.sin(2*a),
+                  'hips.yaw': -8-5*math.cos(a), 'spine.yaw': 5*math.cos(a),
+                  'shL.up': 2*math.sin(2*a), 'armR.fwd': 6*math.cos(a)})
+    return stride(p, 'BlockWalk', f)
+
+
+@action('BlockBack', 32, loop=True)
+def block_back(f):
+    p = block_walk(f)
     for s in 'LR':
-        p[f'leg{s}.knee'] = g(p, f'leg{s}.knee') + 12
+        p[f'foot{s}.forward'] *= -1
+        p[f'foot{s}.pitch'] *= -.45
+    return add(p, {'spine.pitch': -3, 'armR.elbow': 9, 'armR.bpitch': 12})
+
+
+def sidestep(f, direction):
+    # A shorter, staggered step keeps the boots apart when the back foot
+    # comes in. The shield and gaze stay forward throughout the shuffle.
+    a = TAU*f/24
+    p = P(BLOCK, hips__x=.032*math.sin(a), hips__z=-.148-.014*math.sin(2*a),
+          spine__side=direction*4, head__side=-direction*4, armR__bpitch=15+4*math.sin(a))
+    for s, sign in (('L', 1), ('R', -1)):
+        t = (f + (0 if s == 'L' else 12)) % 24
+        u = max(0, t-13)/11
+        offset = .03*(6.5-t) + .72*smoothstep(0, 1, u)
+        plant(p, s, .246*sign + direction*offset, .139*sign, .087*math.sin(math.pi*u)**2, 0, 13*sign)
     return p
+
+
+@action('BlockLeft', 24, loop=True)
+def block_left(f):
+    return sidestep(f, 1)
+
+
+@action('BlockRight', 24, loop=True)
+def block_right(f):
+    return sidestep(f, -1)
 
 
 @action('BlockImpact', 12)
 def block_impact(f):
-    hit = P(BLOCK, {'hips.y': 0.05, 'spine.pitch': 0, 'chest.pitch': -4, 'head.pitch': 4, 'armL.fwd': 50,
-                    'armL.elbow': 110, 'legL.knee': 30, 'legR.knee': 26, 'shL.fwd': -4})
-    return sample([(0, BLOCK, 'out'), (2, hit, 'smooth'), (12, BLOCK)], f)
+    absorb = P(BLOCK, {'spine.pitch': -3, 'chest.pitch': -6, 'head.pitch': 8, 'head.yaw': 9,
+                       'armL.elbow': 100, 'armL.fwd': 57, 'armL.fa': -57, 'shL.fwd': 12, 'armR.fwd': -13},
+               sword(-55, -9, 35))
+    push = P(BLOCK, {'armL.fwd': 70, 'armL.elbow': 83, 'armR.elbow': 49, 'head.pitch': -2})
+    return sample([(0, block_idle(0), 'out'), (2, stance(absorb, .162, -.04, -.073, BRACE_L, BRACE_R)),
+                   (5, stance(P(absorb, {'chest.pitch': 3}), .19, -.02, -.045, BRACE_L, BRACE_R)),
+                   (9, stance(push, .106, .035, .055, BRACE_L, BRACE_R)), (12, block_idle(0))], f)
 
 
 @action('Hit', 18)
 def hit(f):
-    recoil = P(STAND, {'hips.y': 0.06, 'spine.pitch': -14, 'chest.pitch': -10, 'neck.pitch': -6,
-                       'head.pitch': -14, 'head.yaw': 10, 'legL.fwd': 10, 'legL.knee': 25, 'legR.fwd': -18, 'legR.knee': 22,
-                       'armL.down': 50, 'armL.fwd': 20, 'armR.down': 45, 'armR.fwd': 25, 'armR.elbow': 45},
-               sword(-50, -30))
-    return sample([(0, STAND, 'out'), (3, recoil, 'smooth'), (7, P(recoil, {'spine.pitch': -8}), 'smooth'), (18, STAND)], f)
+    recoil = P(STAND, {'spine.pitch': -17, 'chest.pitch': -11, 'neck.pitch': 1, 'head.pitch': -8,
+                      'head.yaw': 18, 'chest.yaw': -16, 'armL.down': 46, 'armL.fwd': 28,
+                      'armR.down': 42, 'armR.fwd': 30, 'armR.elbow': 44}, sword(-73, -11, 40))
+    stagger = P(STAND, {'spine.pitch': 19, 'chest.pitch': 8, 'head.pitch': 15, 'head.yaw': 12,
+                        'chest.yaw': -9, 'armL.fwd': 19, 'armR.down': 49}, sword(-68, -31, 26))
+    return sample([(0, idle(0), 'out'), (2, stance(recoil, .06, -.02, -.08, REST_L, (-.2, -.24, .092, 19, -15))),
+                   (5, stance(P(recoil, {'head.pitch': -15}), .13, -.09, -.14, (.15,.11,.025,18,8), (-.2,-.38,0,0,-18))),
+                   (9, stance(stagger, .2, -.04, -.07, REST_L, (-.2, -.38, 0, 0, -18))),
+                   (13, stance(P(GUARD), .098, .02, -.012, REST_L, (-.18, -.27, .056, 14, -20))),
+                   (18, idle(0))], f)
 
 
 # ----------------------------------------------------------------------------
 # Bake actions
 # ----------------------------------------------------------------------------
-ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', 'Scarf1', 'Scarf2', 'Scarf3')]
+ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', 'Scarf1', 'Scarf2', 'Scarf3',
+                                                'Eyes', 'Lashes')]
+
+# Blink start, closure, release and end. The upper lash travels over the
+# compressed eye, keeping a dark curved line at full closure.
+BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1, 6, 10),
+          'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6)}
 
 
 def bake(name, frames, fn):
@@ -1201,6 +1536,12 @@ def bake(name, frames, fn):
     for f in range(frames + 1):
         p = fn(f)
         bones, loc = to_bones(p)
+        if f == 0:
+            start, origin = bones, loc
+        elif f == frames and name in LOOPING:
+            assert (loc-origin).length < 1e-5, f'{name}: pelvis jumps at the seam'
+            for bone_name in ANIMATED:
+                assert abs(start[bone_name].dot(bones[bone_name])) > .99999, f'{name}: {bone_name} loop seam'
         for bname in ANIMATED:
             pb = arm_obj.pose.bones[bname]
             q = local_q(bname, bones[bname])
@@ -1212,6 +1553,17 @@ def bake(name, frames, fn):
         hips = arm_obj.pose.bones['Hips']
         hips.location = REST['Hips'][0].inverted() @ loc
         hips.keyframe_insert('location', frame=f, group='Hips')
+        closed = 0
+        if name in BLINKS:
+            a, b, c, d = BLINKS[name]
+            closed = smoothstep(a, b, f) * (1 - smoothstep(c, d, f))
+        eyes, lashes = arm_obj.pose.bones['Eyes'], arm_obj.pose.bones['Lashes']
+        eyes.scale.y = 1 - .98 * closed
+        lashes.scale.y = 1 - .57 * closed
+        lashes.location = REST['Lashes'][0].inverted() @ Vector((0, -.011*closed, -.011*closed))
+        eyes.keyframe_insert('scale', frame=f, group='Eyes')
+        lashes.keyframe_insert('scale', frame=f, group='Lashes')
+        lashes.keyframe_insert('location', frame=f, group='Lashes')
     act.use_frame_range = True
     act.frame_range = (0, frames)
     return act
@@ -1222,6 +1574,7 @@ arm_obj.animation_data_create()
 for pb in arm_obj.pose.bones:
     pb.rotation_mode = 'QUATERNION'
 BAKED = {}
+LOOPING = {name for name, _, loop, _ in ACTIONS if loop}
 for name, frames, loop, fn in ACTIONS:
     BAKED[name] = bake(name, frames, fn)
     print(f'  {name}: {frames} frames{" (loop)" if loop else ""}')
@@ -1229,7 +1582,7 @@ arm_obj.animation_data.action = None
 for pb in arm_obj.pose.bones:
     pb.rotation_quaternion = Quaternion()
     pb.location = Vector()
-scene.frame_start, scene.frame_end = 0, 60
+scene.frame_start, scene.frame_end = 0, 90
 
 # Rest-pose idle as the default shown when opening the blend
 arm_obj.animation_data.action = BAKED['Idle']
@@ -1283,11 +1636,12 @@ def render_previews():
     world = bpy.data.worlds.new('Preview')
     world.color = (0.55, 0.62, 0.7)
     scene.world = world
-    W_, H_ = 260, 340
+    W_, H_ = 360, 320
     scene.render.resolution_x, scene.render.resolution_y = W_, H_
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'PNG'
     scene.render.film_transparent = False
+    scene.view_settings.exposure = .9
     try:
         scene.view_settings.view_transform = 'Standard'
     except Exception:
@@ -1316,8 +1670,10 @@ def render_previews():
         co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
         return co
 
-    cams = [cam('Cam34', (-2.6, -3.6, 1.45), (0, 0, 0.82)), cam('CamSide', (-4, 0, 0.9), (0, 0, 0.9), ortho=2.4)]
-    tmp = Path(tempfile.mkdtemp())
+    cams = [cam('Cam34', (2.45, -3.6, 1.48), (0, 0, .9), ortho=2.42),
+            cam('CamSide', (-4, 0, 1.11), (0, 0, .9), ortho=2.42)]
+    cache = tempfile.TemporaryDirectory()
+    tmp = Path(cache.name)
 
     def shot(camobj, frame):
         scene.camera = camobj
@@ -1356,6 +1712,11 @@ def render_previews():
     for name, frames, loop, fn in ACTIONS:
         if ONLY and name not in ONLY:
             continue
+        high = name in ('JumpAttack', 'Attack3')
+        wide = high or name in ('Attack1', 'Attack2', 'SpinAttack', 'Fall', 'ChargeLoop')
+        for camera, z in zip(cams, (1.48, 1.11)):
+            camera.data.ortho_scale = 3.26 if wide else 2.75 if name in ('JumpStart', 'JumpAir', 'Roll') else 2.42
+            camera.location.z = z + (.36 if high else 0)
         act = BAKED[name]
         arm_obj.animation_data.action = act
         if arm_obj.animation_data.action_slot is None and len(act.slots):
@@ -1365,6 +1726,7 @@ def render_previews():
         rows = [[shot(c, fr) for fr in picks] for c in cams]
         save_sheet(rows, PREVIEW_DIR / f'{name}.png')
         print(f'  preview {name}: frames {picks}')
+    cache.cleanup()
     arm_obj.animation_data.action = BAKED['Idle']
 
 

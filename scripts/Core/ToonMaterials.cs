@@ -8,7 +8,46 @@ namespace HeroQuest.Core;
 /// </summary>
 public static class ToonMaterials
 {
-    private static readonly string[] NoOutline = { "Eye", "EyeWhite", "Emblem" };
+    /// <summary>Share palette materials across the hero's three skinned meshes.</summary>
+    public static void ApplyHero(Node model)
+    {
+        var shader = GD.Load<Shader>("res://shaders/hero.gdshader");
+        var ink = new Color("23192b");
+        var silhouette = CreateOutline(0.0045f, ink);
+        var fine = CreateOutline(0.002f, ink);
+        var palette = new System.Collections.Generic.Dictionary<string, ShaderMaterial>();
+        foreach (MeshInstance3D mesh in model.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            if (mesh.Mesh == null)
+                continue;
+            for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mesh.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D source)
+                    continue;
+                string name = source.ResourceName;
+                if (!palette.TryGetValue(name, out var paint))
+                {
+                    paint = new ShaderMaterial { Shader = shader };
+                    paint.SetShaderParameter("pigment", source.AlbedoColor);
+                    paint.SetShaderParameter("polish", source.Metallic * 1.65f);
+                    paint.SetShaderParameter("softness", name is "Skin" or "Blush" ? 1f : 0f);
+                    paint.SetShaderParameter("glow", name switch
+                    {
+                        "Crystal" => 1.5f, "Edge" => 0.65f, "EyeWhite" or "Iris" => 0.42f, _ => 0f,
+                    });
+                    // Thin inlays and the small facial features must stay free of hulls.
+                    paint.NextPass = name switch
+                    {
+                        "Pants" or "Tunic" or "Teal" or "Boots" or "Hair" or "Scarf" => silhouette,
+                        "Skin" or "Leather" or "Chestnut" or "Copper" or "Enamel" or "Garnet" or "Edge" => fine,
+                        _ => null,
+                    };
+                    palette.Add(name, paint);
+                }
+                mesh.SetSurfaceOverrideMaterial(i, paint);
+            }
+        }
+    }
 
     public static StandardMaterial3D CreateOutline(float width, Color color) => new()
     {
@@ -40,8 +79,7 @@ public static class ToonMaterials
                 m.RimTint = 0.75f;
                 if (m.Metallic < 0.5f)
                     m.Roughness = Mathf.Max(m.Roughness, 0.7f);
-                if (System.Array.IndexOf(NoOutline, src.ResourceName) < 0)
-                    m.NextPass = outline;
+                m.NextPass = outline;
                 mi.SetSurfaceOverrideMaterial(i, m);
             }
         }

@@ -56,6 +56,7 @@ public partial class PlayerController : CharacterBody3D
     [Export] public float RunAnimSpeed = 4.4f;
     [Export] public float SprintAnimSpeed = 6.8f;
     [Export] public float BlockWalkAnimSpeed = 1.35f;
+    [Export] public float BlockSideAnimSpeed = 0.9f;
 
     /// <summary>Timings in seconds from the start of the clip.</summary>
     public record AttackDef(string Clip, float HitStart, float HitEnd, float ComboOpen, float ChainAt, float Recover,
@@ -64,12 +65,12 @@ public partial class PlayerController : CharacterBody3D
 
     public static readonly AttackDef[] Combo =
     {
-        new("Attack1", 0.15f, 0.42f, 0.18f, 0.40f, 0.60f, 0.06f, 0.30f, 3.2f, 1, 1.0f, 1.25f, 1.0f, 160f, 2.5f),
-        new("Attack2", 0.18f, 0.46f, 0.22f, 0.45f, 0.62f, 0.10f, 0.34f, 3.0f, 1, 1.0f, 1.25f, 1.0f, 160f, 2.5f),
-        new("Attack3", 0.28f, 0.52f, 0f, 0f, 0.85f, 0.18f, 0.44f, 4.4f, 2, 1.15f, 1.2f, 0.9f, 110f, 6f),
+        new("Attack1", 0.23f, 0.42f, 0.18f, 0.40f, 0.60f, 0.06f, 0.30f, 3.2f, 1, 1.0f, 1.25f, 1.0f, 160f, 2.5f),
+        new("Attack2", 0.26f, 0.46f, 0.22f, 0.45f, 0.62f, 0.10f, 0.34f, 3.0f, 1, 1.0f, 1.25f, 1.0f, 160f, 2.5f),
+        new("Attack3", 0.38f, 0.52f, 0f, 0f, 0.85f, 0.18f, 0.44f, 4.4f, 2, 1.15f, 1.2f, 0.9f, 110f, 6f),
     };
     public static readonly AttackDef SpinAttack = new("SpinAttack", 0.08f, 0.66f, 0, 0, 0.95f, 0, 0, 0, 2, 0f, 2.3f, 1.0f, 360f, 7f);
-    public static readonly AttackDef JumpAttack = new("JumpAttack", 0.16f, 0.42f, 0, 0, 0, 0, 0, 0, 2, 0.9f, 1.35f, 0.5f, 140f, 5f);
+    public static readonly AttackDef JumpAttack = new("JumpAttack", 0.26f, 0.42f, 0, 0, 0, 0, 0, 0, 2, 0.9f, 1.35f, 0.5f, 140f, 5f);
 
     // ---- runtime state -------------------------------------------------------------------
     public State Current { get; private set; } = State.Move;
@@ -213,7 +214,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void SetState(State next)
     {
-        if (Current is State.Attack or State.Spin or State.JumpAttack)
+        if (Current is State.Attack or State.Spin or State.JumpAttack or State.Viewer)
             _trail.Emitting = false;
         Current = next;
         _stateTime = 0f;
@@ -514,10 +515,19 @@ public partial class PlayerController : CharacterBody3D
         MoveBody(dt, true);
         if (_blockImpactTimer > 0f)
             return;
-        if (HorizontalSpeed > 0.3f)
-            _animator.PlayLoco("BlockWalk", HorizontalSpeed / BlockWalkAnimSpeed);
-        else
+        if (HorizontalSpeed <= 0.3f)
+        {
             _animator.PlayLoco("BlockIdle", 1f, 0.15f);
+            return;
+        }
+        float forward = Velocity.Dot(Facing);
+        float side = Velocity.Dot(Facing.Cross(Vector3.Up));
+        // A small dead band stops diagonal stick noise switching clips every frame.
+        bool strafing = _animator.Current is "BlockLeft" or "BlockRight";
+        if (Mathf.Abs(side) > Mathf.Abs(forward) * (strafing ? 0.9f : 1.1f))
+            _animator.PlayLoco(side > 0 ? "BlockRight" : "BlockLeft", HorizontalSpeed / BlockSideAnimSpeed, 0.12f);
+        else
+            _animator.PlayLoco(forward > 0 ? "BlockWalk" : "BlockBack", HorizontalSpeed / BlockWalkAnimSpeed, 0.12f);
     }
 
     private void TickHit(float dt)
@@ -567,10 +577,13 @@ public partial class PlayerController : CharacterBody3D
         _animator.HitStop(0.08f);
     }
 
+    private static bool ShowTrail(AttackDef a, float t) =>
+        a != null && t >= a.HitStart - 0.04f && t <= a.HitEnd + 0.04f;
+
     private void SwingWindow(AttackDef a, float t)
     {
         bool active = t >= a.HitStart && t <= a.HitEnd;
-        _trail.Emitting = t >= a.HitStart - 0.04f && t <= a.HitEnd + 0.04f;
+        _trail.Emitting = ShowTrail(a, _animator.Position);
         if (active)
             HitQuery(a);
     }
@@ -662,6 +675,12 @@ public partial class PlayerController : CharacterBody3D
 
     private void TickViewer(float dt)
     {
+        var preview = ViewerClip switch
+        {
+            "Attack1" => Combo[0], "Attack2" => Combo[1], "Attack3" => Combo[2],
+            "SpinAttack" => SpinAttack, "JumpAttack" => JumpAttack, _ => null,
+        };
+        _trail.Emitting = ShowTrail(preview, _animator.Position);
         Velocity = new Vector3(0, Velocity.Y, 0);
         ApplyGravity(dt);
         MoveBody(dt, false);
