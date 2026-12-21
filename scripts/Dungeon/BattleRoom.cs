@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Player;
@@ -81,6 +82,7 @@ public partial class BattleRoom : Node3D
         enemy.ResetPhysicsInterpolation();
         _alive.Add(enemy);
         Fx.Dust(this, enemy.GlobalPosition + Vector3.Up * .05f, 1.4f);
+        Sfx.Play("orb_burst", enemy.GlobalPosition + Vector3.Up * .5f, 1f, .7f);
         VaultKit.Shatter(this, enemy.GlobalPosition + Vector3.Up * .5f, VaultKit.Breath, 12, 4f, true);
         var visual = enemy.GetNode<Node3D>("Visual");
         visual.Scale = Vector3.One * .05f;

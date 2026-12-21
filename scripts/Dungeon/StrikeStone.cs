@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 
 namespace HeroQuest.Dungeon;
@@ -23,6 +24,7 @@ public partial class StrikeStone : StaticBody3D, IHittable
         var tween = CreateTween();
         tween.TweenProperty(_mesh, "scale", new Vector3(1.15f, .8f, 1.15f), .06f);
         tween.TweenProperty(_mesh, "scale", Vector3.One, .35f).SetTrans(Tween.TransitionType.Elastic).SetEase(Tween.EaseType.Out);
+        Sfx.Play("switch_strike", GlobalPosition + Vector3.Up);
         Struck?.Invoke();
         return true;
     }

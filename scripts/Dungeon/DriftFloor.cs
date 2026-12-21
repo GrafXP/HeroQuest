@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -91,6 +92,7 @@ public partial class DriftFloor : Node3D
         if (Solved || !Settled || !Plates.All(p => _stones.Any(s => s.Cell == (Vector2I)p))) return;
         Solved = true;
         foreach (var stone in _stones) stone.Lock();
+        Music.Sting("solved");
         VaultDirector.Rumble(this, .1f, 40f);
         GetNodeOrNull<Gate>(Gate)?.Open();
     }

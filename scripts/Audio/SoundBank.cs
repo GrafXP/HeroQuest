@@ -1,0 +1,70 @@
+using System.Collections.Generic;
+
+namespace HeroQuest.Audio;
+
+/// <summary>
+/// How loud and how far each sound carries. The files in assets/audio/sfx all have the same
+/// loudness (see art/audio/build_sfx.py), so the balance of the game is this table.
+/// </summary>
+public static class SoundBank
+{
+    /// <param name="Takes">Number of recordings: name.wav, or name_1.wav, name_2.wav, ...</param>
+    /// <param name="Db">Level at full loudness. 0 is a slam next to the hero.</param>
+    /// <param name="Near">Metres within which it keeps that level. It halves with every doubling beyond.</param>
+    /// <param name="Vary">Random pitch change per play, as a share.</param>
+    public readonly record struct Sound(int Takes, float Db, float Near = 7f, float Vary = .04f);
+
+    public static readonly Dictionary<string, Sound> All = new()
+    {
+        // The hero on foot
+        ["step_grass"] = new(5, -15, Vary: .07f), ["step_earth"] = new(5, -15, Vary: .07f), ["step_stone"] = new(5, -14, Vary: .06f),
+        ["jump"] = new(2, -13), ["land"] = new(3, -12), ["land_hard"] = new(2, -6), ["roll"] = new(3, -11),
+        ["climb_grab"] = new(4, -15, Vary: .08f), ["climb_leap"] = new(1, -11), ["mantle"] = new(1, -11),
+        ["hurt"] = new(3, -4), ["heartbeat"] = new(1, -10, Vary: 0), ["exhausted"] = new(1, -11), ["fall"] = new(1, -8, Vary: 0),
+        ["glide_open"] = new(1, -8), ["glide_close"] = new(1, -11), ["glide_wind"] = new(1, -13, Vary: 0),
+
+        // Weapons
+        ["swing_light"] = new(4, -11, Vary: .07f), ["swing_heavy"] = new(4, -8, Vary: .06f), ["swing_thrust"] = new(3, -11, Vary: .07f), ["swing_spin"] = new(2, -7),
+        ["plunge"] = new(1, -8), ["slam"] = new(2, -1, 9), ["charge"] = new(1, -13, Vary: 0), ["charge_ready"] = new(1, -11, Vary: 0),
+        ["hit_light"] = new(4, -4), ["hit_heavy"] = new(4, -1), ["hit_critical"] = new(1, -4, 14, 0), ["clang"] = new(3, -5), ["block"] = new(3, -2),
+        ["draw_blade"] = new(2, -12), ["sheathe_blade"] = new(2, -13), ["draw_haft"] = new(2, -13), ["sheathe_haft"] = new(2, -13),
+        ["throw_whirl"] = new(1, -9, 6, 0), ["throw_stick"] = new(2, -5, 10), ["throw_recall"] = new(1, -11), ["catch"] = new(1, -9),
+        ["bow_draw"] = new(2, -14, Vary: .02f), ["bow_shoot"] = new(3, -8), ["arrow_stone"] = new(3, -9, 10), ["arrow_flesh"] = new(3, -5, 12),
+
+        // Interface
+        ["heart"] = new(1, -11, Vary: 0), ["arrows"] = new(1, -12), ["lock_on"] = new(1, -17, Vary: 0), ["lock_off"] = new(1, -19, Vary: 0),
+        ["portal"] = new(1, -9, Vary: 0), ["tablet"] = new(1, -17, Vary: 0),
+
+        // Gnarl
+        ["gnarl_roar"] = new(2, -2, 10, .05f), ["gnarl_swing"] = new(2, -7), ["gnarl_club"] = new(2, 0, 8), ["gnarl_hurt"] = new(3, -6, 7, .06f),
+        ["gnarl_death"] = new(1, -3, 9), ["gnarl_step"] = new(4, -12, 5, .06f),
+
+        // Clinker
+        ["clinker_step"] = new(5, -21, 4, .12f), ["clinker_coil"] = new(2, -9, 7, .06f), ["clinker_leap"] = new(2, -8, 7, .06f),
+        ["clinker_flip"] = new(1, -6), ["clinker_hurt"] = new(3, -7, 7, .06f), ["clinker_death"] = new(2, -4, 8),
+
+        // Whistler
+        ["whistler_call"] = new(4, -13, 8, .05f), ["whistler_inhale"] = new(1, -8, 9), ["whistler_shoot"] = new(2, -6, 9),
+        ["whistler_hurt"] = new(2, -7), ["whistler_death"] = new(1, -4, 9),
+        ["orb_hum"] = new(1, -13, 4, 0), ["orb_return"] = new(1, -4, 9), ["orb_burst"] = new(2, -7, 8),
+
+        // Borrun
+        ["borrun_roar"] = new(1, 0, 16, 0), ["borrun_step"] = new(4, -7, 9), ["borrun_stomp"] = new(1, 0, 14), ["borrun_rake"] = new(2, -5, 12),
+        ["borrun_charge"] = new(1, -3, 11, 0), ["borrun_crash"] = new(1, 0, 16), ["borrun_shell"] = new(1, -5, 11), ["borrun_inhale"] = new(1, -4, 12, 0),
+        ["borrun_spit"] = new(2, -3, 12), ["borrun_hurt"] = new(3, -3, 11), ["borrun_death"] = new(1, 0, 18, 0),
+
+        // Stonework and wind
+        ["stone_slide"] = new(1, -6, 8, 0), ["stone_stop"] = new(2, -3, 9), ["stone_knock"] = new(2, -7), ["stone_lock"] = new(1, -5, 10), ["stone_return"] = new(1, -8, 8),
+        ["vane_turn"] = new(2, -7, 8), ["wheel_spin"] = new(1, -17, 5, 0), ["gate_open"] = new(1, -3, 10), ["gate_close"] = new(1, -1, 11),
+        ["iris_open"] = new(1, 0, 24, 0), ["vent_wake"] = new(2, -9, 6), ["updraft"] = new(1, -13, 4, 0),
+        ["urn_break"] = new(3, -5), ["seed_hum"] = new(1, -16, 4, 0), ["seed_reveal"] = new(1, -6, 14, 0), ["switch_strike"] = new(1, -6),
+        ["straw_hit"] = new(3, -5, 8), ["dummy_fall"] = new(1, -7), ["bullseye"] = new(1, -8, 60, 0),
+
+        // Places
+        ["wind_highland"] = new(1, -11, Vary: 0), ["vault_air"] = new(1, -15, Vary: 0), ["fire"] = new(1, -14, 2.5f, 0),
+        ["bird"] = new(7, -14, 10, .06f), ["drip"] = new(5, -15, 5, .12f),
+    };
+
+    public static string File(string name, int take) =>
+        All[name].Takes == 1 ? $"res://assets/audio/sfx/{name}.wav" : $"res://assets/audio/sfx/{name}_{take + 1}.wav";
+}

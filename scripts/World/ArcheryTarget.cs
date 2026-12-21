@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 
 namespace HeroQuest.World;
@@ -55,9 +56,11 @@ public partial class ArcheryTarget : AnimatableBody3D, IHittable
     public bool TakeHit(in HitInfo hit)
     {
         _sway = 1f;
+        Sfx.Play("straw_hit", _face.GlobalPosition, 2f);
         if (!hit.Ranged) return true;   // a sword just knocks on the straw
         var at = _face.ToLocal(hit.Point);
         int score = Mathf.Clamp(10 - (int)(new Vector2(at.X, at.Y).Length() / Radius * 9.5f), 1, 10);
+        if (score == 10) Sfx.Ui("bullseye");
         var label = new Label3D
         {
             Text = score == 10 ? "Bullseye! 10" : score.ToString(), FontSize = score == 10 ? 96 : 72, PixelSize = .006f, NoDepthTest = true, OutlineSize = 16,

@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 
 namespace HeroQuest.Dungeon;
@@ -17,7 +18,11 @@ public partial class Tablet : Node3D
         AddChild(body);
         VaultKit.Box(body, new Vector3(1f, 1.45f, .55f), Vector3.Up * .72f);
         var area = VaultKit.Trigger(this, new CylinderShape3D { Radius = Range, Height = 3f }, Vector3.Up * 1.5f);
-        area.BodyEntered += _ => VaultDirector.Hud(this)?.Read(this, Text);
+        area.BodyEntered += _ =>
+        {
+            VaultDirector.Hud(this)?.Read(this, Text);
+            Sfx.Ui("tablet");
+        };
         area.BodyExited += _ => VaultDirector.Hud(this)?.Read(this, null);
     }
 }

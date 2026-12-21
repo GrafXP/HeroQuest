@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.World;
 
 namespace HeroQuest.Dungeon;
@@ -42,6 +43,7 @@ public partial class PulseVent : Node3D
         _time += (float)delta;
         _breathLeft = Mathf.Max(0f, _breathLeft - (float)delta);
         bool on = Asleep ? _breathLeft > 0f : IsOn();
+        if (on && !_draft.Active) Sfx.Play("vent_wake", GlobalPosition + Vector3.Up * .5f);
         _draft.SetActive(on);
         // The rim brightens in the last second before the next breath.
         float cycle = OnTime + OffTime;

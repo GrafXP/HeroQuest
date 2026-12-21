@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using System.Collections.Generic;
 using static Godot.Mathf;
@@ -57,6 +58,7 @@ public partial class Valley : Node3D
 
     public override void _Ready()
     {
+        AddToGroup("highland");
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
         Skyline();
         Flush("Divide", false);
@@ -477,6 +479,7 @@ public partial class Valley : Node3D
             InitialVelocityMin = .62f,
             InitialVelocityMax = 1.32f
         });
+        SoundLoop.On(this, "fire", 1.4f, center);
         AddChild(new OmniLight3D { Position = center + Up(.51f), LightColor = new Color("ff883b"), LightEnergy = 3, OmniRange = 3 });
     }
 }

@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -110,6 +111,7 @@ public partial class Arrow : Node3D
         if (hit.Target == null)
         {
             Fx.Dust(GetParent(), hit.Point, .35f);
+            Sfx.Play("arrow_stone", hit.Point);
             Stick(null, velocity);
             _spare = true;
             return;
@@ -125,6 +127,12 @@ public partial class Arrow : Node3D
         });
         if (IsInstanceValid(_archer)) _archer.ArrowLanded(hit.Target, landed, critical);
         Fx.Sparks(GetParent(), hit.Point, critical && landed);
+        if (landed && hit.Target is IHasHealth)
+        {
+            Sfx.Play("arrow_flesh", hit.Point);
+            if (critical) Sfx.Play("hit_critical", hit.Point);
+        }
+        else if (hit.Target is not Dungeon.WindOrb) Sfx.Play("arrow_stone", hit.Point, -2f);
         // Armour and orbs shed it, bodies and wood hold it.
         if (!landed || hit.Target is not Node3D body || !IsInstanceValid(body) || body.IsQueuedForDeletion()) { QueueFree(); return; }
         Stick(body, velocity);
@@ -145,6 +153,9 @@ public partial class Arrow : Node3D
         _mesh.Rotation = new Vector3(.05f * _quiver * _quiver * Mathf.Sin(_rest * 70f), 0, 0);
         if (_rest > (_spare ? 40f : 9f)) { QueueFree(); return; }
         if (_spare && _rest > .5f && IsInstanceValid(_archer) && _archer.GlobalPosition.DistanceTo(GlobalPosition) < 1.5f && _archer.TakeArrows(1))
+        {
+            Sfx.Ui("arrows", -5f, 1.1f);
             QueueFree();
+        }
     }
 }

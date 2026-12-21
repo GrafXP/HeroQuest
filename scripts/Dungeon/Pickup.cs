@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -53,13 +54,16 @@ public partial class Pickup : Node3D
         _taken = true;
         if (Id != "") GameState.Done.Add(Id);
         var hud = VaultDirector.Hud(this);
+        if (!Small) Music.Sting("treasure");
         switch (Kind)
         {
             case Treasure.Heart:
                 player.Heal(1);
+                Sfx.Ui("heart");
                 break;
             case Treasure.Arrows:
                 player.TakeArrows(8);
+                Sfx.Ui("arrows");
                 break;
             case Treasure.HeartVessel:
                 GameState.BonusHearts++;

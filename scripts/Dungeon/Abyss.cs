@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Player;
 
 namespace HeroQuest.Dungeon;
@@ -13,6 +14,7 @@ public partial class Abyss : Node3D
         {
             if (body is not PlayerController player || player.Current == PlayerController.State.Dead) return;
             VaultDirector.Hud(this)?.Blink();
+            Sfx.Ui("fall");
             // Moving a body out of an area from its own signal is only safe after the physics step.
             Callable.From(() => player.FallBack(1)).CallDeferred();
         };

@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Player;
@@ -20,6 +21,7 @@ public abstract partial class Creature : CharacterBody3D, IHittable, ILockable, 
     public int Health { get; protected set; }
     public bool Fallen => Health <= 0;
     public virtual bool CanLock => !Fallen;
+    public abstract bool Hostile { get; }
     public abstract Vector3 LockPoint { get; }
     public abstract Vector3 HealthBarPoint { get; }
     public Vector3 Facing => new(-Mathf.Sin(Yaw), 0, -Mathf.Cos(Yaw));
@@ -69,6 +71,10 @@ public abstract partial class Creature : CharacterBody3D, IHittable, ILockable, 
     protected abstract void Think(float dt);
     public abstract void Provoke();
     public abstract bool TakeHit(in HitInfo hit);
+
+    protected void Say(string sound, float db = 0f, float pitch = 1f) => Sfx.Play(sound, LockPoint, db, pitch);
+    /// <summary>0..1 through the current clip.</summary>
+    protected float ClipPhase => (float)(_anim.CurrentAnimationPosition / _anim.CurrentAnimationLength);
 
     /// <summary>Health, flash and number for a blow that lands. Returns true when it was the last one.</summary>
     protected bool Hurt(int damage, bool heavy, float height)

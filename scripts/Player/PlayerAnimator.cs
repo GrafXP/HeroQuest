@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 
 namespace HeroQuest.Player;
@@ -55,6 +56,10 @@ public partial class PlayerAnimator : Node
     private WeaponDef _weapon = Arsenal.All[0];
     private bool _drawn = true, _away, _stowed, _acting;
     private UpperBody _upper;
+    private Footfall _gait;
+
+    /// <summary>A boot meets the ground in a walking cycle, or a hand the rock in a climbing one.</summary>
+    public event System.Action Stepped;
 
     public Skeleton3D Skeleton { get; private set; }
     public Node3D Model { get; private set; }
@@ -429,6 +434,7 @@ public partial class PlayerAnimator : Node
         if (_player == null)
             return;
         Carry();
+        if (_gait.Lands(Current, Normalized) && PhaseLockedClips.Contains(Current)) Stepped?.Invoke();
         if (_glider is { Visible: true } && _port != null && _starboard != null)
         {
             _air += (float)delta;

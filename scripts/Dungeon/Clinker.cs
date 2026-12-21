@@ -20,6 +20,7 @@ public partial class Clinker : Creature
     private const float SkitterSpeed = 2.6f, CoilLength = 18f / 30f, LandLength = 12f / 30f, RightenLength = 16f / 30f, HitLength = 12f / 30f;
 
     public Mode Current { get; private set; } = Mode.Idle;
+    public override bool Hostile => !Fallen && Current != Mode.Idle;
     public override Vector3 LockPoint => GlobalPosition + Vector3.Up * .45f;
     public override Vector3 HealthBarPoint => GlobalPosition + Vector3.Up * 1.05f;
     protected override string[] LoopingClips => Loops;
@@ -27,6 +28,7 @@ public partial class Clinker : Creature
     private static readonly string[] Loops = { "Idle", "Skitter", "Flipped" };
     private float _cooldown = 1f, _circle = 1f;
     private bool _bitten;
+    private float _patter;
     /// <summary>Physics frame of the last leap by any Clinker, so a pack attacks one after another.</summary>
     private static ulong _lastLeap;
 
@@ -101,13 +103,21 @@ public partial class Clinker : Creature
         var way = dist > 4.4f ? to.Normalized() : dist < 2.8f ? -to.Normalized() + side : side + to.Normalized() * .15f;
         Steer(way, Speed, dt);
         Face(to, dt);
-        Play("Skitter", .12f, false, Mathf.Clamp(Flat(Velocity).Length() / SkitterSpeed, .3f, 1.9f));
+        float pace = Mathf.Clamp(Flat(Velocity).Length() / SkitterSpeed, .3f, 1.9f);
+        Play("Skitter", .12f, false, pace);
+        // Six stone feet: a patter rather than steps.
+        if ((_patter += pace * dt) > .075f)
+        {
+            _patter = 0f;
+            Say("clinker_step");
+        }
         ulong now = Engine.GetPhysicsFrames();
         bool turn = now > _lastLeap + 34 || now < _lastLeap;
         if (_cooldown <= 0f && turn && dist < 5.2f && Mathf.Abs(Hero.GlobalPosition.Y - GlobalPosition.Y) < 1.6f && Sees(6f, 1f))
         {
             _lastLeap = now;
             Enter(Mode.Coil);
+            Say("clinker_coil");
         }
     }
 
@@ -115,6 +125,7 @@ public partial class Clinker : Creature
     {
         Enter(Mode.Leap);
         Play("Leap", .04f, true);
+        Say("clinker_leap");
         _bitten = false;
         // Aim at where the hero stands now. Moving aside or rolling through both work.
         var hop = Facing * Mathf.Clamp(ToHero.Length() + .5f, 1.6f, 5.6f) / LeapTime;
@@ -136,6 +147,7 @@ public partial class Clinker : Creature
                 _cooldown = 1.2f;
                 Enter(Mode.Flipped);
                 Play("Flipped", .08f, true);
+                Say("clinker_flip");
                 return;
             }
             if (!dodged) Velocity = -Facing * 2f + Vector3.Up * 2.5f;
@@ -144,6 +156,7 @@ public partial class Clinker : Creature
         {
             _cooldown = Rng.RandfRange(1.3f, 2.4f);
             Fx.Dust(GetParent(), GlobalPosition + Vector3.Up * .03f, .6f);
+            Say("clinker_step", 10f, .7f);
             Enter(Mode.Land);
         }
     }
@@ -158,9 +171,11 @@ public partial class Clinker : Creature
         {
             Enter(Mode.Dead);
             Play("Death", .05f, true);
+            Say("clinker_death");
             VaultKit.Shatter(GetParent(), GlobalPosition + Vector3.Up * .4f, new Color("ff9440"), 12, 3.5f, true);
             return true;
         }
+        Say("clinker_hurt");
         if (prone) return true;
         Enter(Mode.Stagger);
         _cooldown = Mathf.Max(_cooldown, .7f);

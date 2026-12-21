@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Player;
 
 namespace HeroQuest.Dungeon;
@@ -55,6 +56,7 @@ public partial class VaultDirector : Node3D
     public void SeedTaken()
     {
         Seeds++;
+        Music.Sting("breath_taken");
         _hud.Seeds = Seeds;
         _wakeTarget = Seeds * .3f;
         _hud.Announce("A Stolen Breath", Seeds == 1 ? "One more is missing. The well stirs." : "Both are yours. Return to the well.");
@@ -63,7 +65,11 @@ public partial class VaultDirector : Node3D
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
-        if (_titleIn > 0f && (_titleIn -= dt) <= 0f) _hud.Announce(Title, Subtitle);
+        if (_titleIn > 0f && (_titleIn -= dt) <= 0f)
+        {
+            _hud.Announce(Title, Subtitle);
+            Music.Sting("vault_entered");
+        }
         if (!Mathf.IsEqualApprox(_wake, _wakeTarget)) SetWake(Mathf.MoveToward(_wake, _wakeTarget, dt * .5f));
         if (Awake || Seeds < 2 || Hero(this) is not { } hero || GetNodeOrNull<WellIris>(Iris) is not { } iris) return;
         var d = hero.GlobalPosition - iris.GlobalPosition;

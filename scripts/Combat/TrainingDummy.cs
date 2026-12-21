@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 
 namespace HeroQuest.Combat;
@@ -69,8 +70,10 @@ public partial class TrainingDummy : StaticBody3D, IHittable, ILockable, IHasHea
         _straw.Restart();
         _straw.Emitting = true;
         Fx.DamageNumber(this, hit.Damage, hit.Heavy);
+        Sfx.Play("straw_hit", LockPoint, hit.Heavy ? 0f : -3f);
         if (_health <= 0)
         {
+            Sfx.Play("dummy_fall", GlobalPosition, skip: .28f);   // the recording starts with the creak of the post
             _fallAxis = axis;
             _downTimer = RespawnDelay;
         }

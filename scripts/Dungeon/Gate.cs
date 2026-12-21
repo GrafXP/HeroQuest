@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -32,6 +33,7 @@ public partial class Gate : Node3D
     {
         if (IsOpen == open) return;
         IsOpen = open;
+        Sfx.Play(open ? "gate_open" : "gate_close", GlobalPosition + Vector3.Up * 2f);
         _move?.Kill();
         _move = CreateTween();
         _move.SetProcessMode(Tween.TweenProcessMode.Physics);

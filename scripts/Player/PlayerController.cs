@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -242,6 +243,7 @@ public partial class PlayerController : CharacterBody3D
         AddChild(_trail);
         CallDeferred(MethodName.InitTrail);
         InitArms();
+        InitSound();
 
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--demo"))
@@ -270,6 +272,7 @@ public partial class PlayerController : CharacterBody3D
         float dt = (float)delta;
         ReadInput(dt);
         TickArms(dt);
+        TickSound(dt);
         if (Current is not (State.Aim or State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
             UpdateLock(dt);
         _stateTime += dt;
@@ -371,9 +374,16 @@ public partial class PlayerController : CharacterBody3D
         MotionMode = next is State.Climb or State.ClimbJump ? MotionModeEnum.Floating : MotionModeEnum.Grounded;
         _animator.SetGearStowed(handsBusy);
         if (next == State.Glide && Current != State.Glide)
+        {
             _animator.OpenGlider();
+            Say("glide_open");
+        }
         else if (next != State.Glide && Current is State.Glide or State.Viewer)
+        {
             _animator.CloseGlider();
+            if (Current == State.Glide) Say("glide_close");
+        }
+        if (Current == State.Charge) Sfx.Hush("charge");
         Current = next;
         _stateTime = 0f;
     }
@@ -506,6 +516,7 @@ public partial class PlayerController : CharacterBody3D
         var v = Velocity;
         v.Y = JumpVelocity;
         Velocity = v;
+        Say("jump");
         EnterAir(true);
     }
 
@@ -558,6 +569,7 @@ public partial class PlayerController : CharacterBody3D
             StartRoll(carry: true);
             return;
         }
+        Say(_peakFallSpeed > HardLandingSpeed ? "land_hard" : _peakFallSpeed > 5f ? "land" : Ground());
         if (_peakFallSpeed > HardLandingSpeed)
         {
             SetState(State.Land);
@@ -602,6 +614,7 @@ public partial class PlayerController : CharacterBody3D
         _invulnerable = Mathf.Max(_invulnerable, RollInvulnerability);
         SetCapsule(CrouchHeight);  // a rolling body fits under low ceilings
         SetState(State.Roll);
+        Say("roll");
         if (chained)
         {
             // Alternate clips so the chained roll can crossfade, and skip the standing anticipation.
@@ -683,7 +696,7 @@ public partial class PlayerController : CharacterBody3D
         _queuedCombo = false;
         ComboIndex = index;
         _attack = Weapon.Combo[index];
-        _quaked = false;
+        _quaked = _swung = false;
         _hitTargets.Clear();
         _attackHeldSinceStart = Input.IsActionPressed(GameInput.Attack);
         var aim = HasLock ? DirToLock() : _moveAmount > 0.2f ? _moveDir : SoftTarget() ?? Facing;
@@ -748,12 +761,14 @@ public partial class PlayerController : CharacterBody3D
     private void StartCharge()
     {
         SetState(State.Charge);
+        Say("charge");
         ChargeAmount = 0f;
         _animator.Play("ChargeStart", Weapon.Id == WeaponId.Sword ? .055f : .16f);
     }
 
     private void TickCharge(float dt)
     {
+        if (ChargeAmount < 1f && ChargeAmount + dt / .6f >= 1f) Say("charge_ready");
         ChargeAmount = Mathf.Min(1f, ChargeAmount + dt / 0.6f);
         if (_animator.Current == "ChargeStart" && _animator.IsDone)
             _animator.Play("ChargeLoop", .04f);
@@ -777,6 +792,7 @@ public partial class PlayerController : CharacterBody3D
         Stamina = Mathf.Max(0f, Stamina - SpinStaminaCost);
         _regenDelay = StaminaRegenDelay;
         _attack = Weapon.Spin;
+        _swung = false;
         _hitTargets.Clear();
         SetState(State.Spin);
         _animator.Play(_attack.Clip, 0.05f, 1f, true);
@@ -801,6 +817,7 @@ public partial class PlayerController : CharacterBody3D
         _slamLanded = false;
         _slamDone = false;
         _attack = Weapon.Plunge;
+        _swung = false;
         _hitTargets.Clear();
         _turnFrom = _facingYaw;
         _turnTo = HasLock ? YawOf(DirToLock()) : _facingYaw;
@@ -872,6 +889,7 @@ public partial class PlayerController : CharacterBody3D
         var tip = _animator.BladeTip != null ? _animator.BladeTip.GlobalPosition : GlobalPosition + Facing;
         Fx.Dust(GetParent(), new Vector3(tip.X, GlobalPosition.Y + 0.03f, tip.Z), 1.2f);
         Fx.Sparks(GetParent(), new Vector3(tip.X, GlobalPosition.Y + .11f, tip.Z), true);
+        Sfx.Play("slam", tip, force > .2f ? 0f : -2.5f, force > .2f ? .92f : 1f);
         _camera.Shake(force);
         _animator.HitStop(0.06f);
     }
@@ -981,6 +999,7 @@ public partial class PlayerController : CharacterBody3D
         Sprinting = false;
         Velocity = Vector3.Zero;
         SetState(State.Climb);
+        Say("climb_grab", 3f);
         _facingYaw = YawOf(-FlatNormal);
         _animator.Play("ClimbIdle", 0.18f);
         return true;
@@ -1127,6 +1146,7 @@ public partial class PlayerController : CharacterBody3D
         Drain(ClimbJumpStamina);
         _climbJumpDir = input.LengthSquared() > 0.04f ? (right * input.X + up * input.Y).Normalized() : up;
         SetState(State.ClimbJump);
+        Say("climb_leap");
         _animator.Play("ClimbJump", 0.08f, 1f, true);
     }
 
@@ -1148,6 +1168,7 @@ public partial class PlayerController : CharacterBody3D
         if (wall)
         {
             SetState(State.Climb);
+            Say("climb_grab", 3f);
             _animator.Play("ClimbIdle", 0.2f);
         }
         else if (!TryMantle(-FlatNormal))
@@ -1185,6 +1206,7 @@ public partial class PlayerController : CharacterBody3D
             _mantleTravel = travel;
             Velocity = Vector3.Zero;
             SetState(State.Mantle);
+            Say("mantle");
             _animator.Play("ClimbTop", .1f, .8f / MantleTime, true);
             return true;
         }
@@ -1417,6 +1439,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void SetLock(Node3D target)
     {
+        if (target != _lock) Sfx.Ui(target != null ? "lock_on" : "lock_off");
         _lock = target;
         _lockHidden = 0f;
         _camera.SetLock(target);
@@ -1485,6 +1508,7 @@ public partial class PlayerController : CharacterBody3D
         {
             _blockImpactTimer = 0.38f;
             _animator.Play("BlockImpact", 0.04f, 1f, true);
+            Say("block", hit.Heavy ? 0f : -2.5f, hit.Heavy ? .94f : 1f);
             Velocity = -toSource * hit.Knockback * 0.5f;
             _camera.Shake(0.07f);
             Fx.Sparks(GetParent(), GlobalPosition + Vector3.Up * 1.17f + Facing * .56f, true);
@@ -1493,6 +1517,7 @@ public partial class PlayerController : CharacterBody3D
         }
 
         Hearts = Mathf.Max(0, Hearts - hit.Damage);
+        Say("hurt", hit.Heavy ? 1.5f : 0f);
         _invulnerable = 1.0f;
         _turnFrom = _facingYaw;
         _turnTo = YawOf(toSource);
@@ -1565,6 +1590,7 @@ public partial class PlayerController : CharacterBody3D
     {
         bool active = t >= a.HitStart && t <= a.HitEnd;
         _trail.Emitting = ShowTrail(a, _animator.Position);
+        SwingSound(a, t);
         if (active)
             HitQuery(a);
     }
@@ -1620,6 +1646,7 @@ public partial class PlayerController : CharacterBody3D
             if (target.TakeHit(info))
             {
                 HitsLanded++;
+                StruckSound(node, a.Damage);
                 Fx.Sparks(GetParent(), node.GlobalPosition + Vector3.Up * .96f - info.Direction * .28f, info.Heavy);
                 _animator.HitStop(a.Damage > 2 ? 0.12f : a.Damage > 1 ? 0.09f : 0.055f);
                 _camera.Shake(a.Damage > 2 ? 0.18f : a.Damage > 1 ? 0.13f : 0.07f);
@@ -1725,6 +1752,7 @@ public partial class PlayerController : CharacterBody3D
             return;
         Teleport(_spawnPosition, _spawnYaw);
         Hearts = Mathf.Max(0, Hearts - damage);
+        Say("hurt");
         _invulnerable = 1.5f;
         if (Hearts == 0)
         {

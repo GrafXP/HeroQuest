@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -40,6 +41,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
     private const float AttackHitEnd = 23f / 30f;
     private const float AttackImpact = 22f / 30f;       // club head hits the ground
     private const float AttackLength = 42f / 30f;
+    private const float SwingSoundAt = 13f / 30f;       // its loudest moment falls on the smash
     private const float HitLength = 16f / 30f;
     private const float WalkAnimSpeed = 1.2f;
     private const float RunAnimSpeed = 3.4f;
@@ -48,6 +50,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
     public int Health { get; private set; }
     public Vector3 LockPoint => GlobalPosition + Vector3.Up * 1.05f;
     public bool CanLock => Current != Mode.Dead;
+    public bool Hostile => Current is Mode.Alert or Mode.Chase or Mode.Attack or Mode.Recover or Mode.Stagger;
     public Vector3 HealthBarPoint => GlobalPosition + Vector3.Up * 1.95f;
     public Vector3 Facing => new(-Mathf.Sin(_yaw), 0, -Mathf.Cos(_yaw));
 
@@ -63,6 +66,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
     private bool _hitPlayer, _impactDone;
     private Vector3 _wanderTarget;
     private uint _layer, _mask;
+    private Footfall _gait;
     private readonly RandomNumberGenerator _rng = new();
 
     /// <summary>Only one Gnarl swings at a time; the others circle and wait their turn.</summary>
@@ -119,6 +123,8 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
         Velocity = v;
         MoveAndSlide();
         _visual.Rotation = new Vector3(0, _yaw, 0);
+        if (_gait.Lands(_clip, (float)(_anim.CurrentAnimationPosition / _anim.CurrentAnimationLength)) && _clip is "Walk" or "Run")
+            Sfx.Play("gnarl_step", GlobalPosition, _clip == "Run" ? 0f : -6f);
     }
 
     // ---- modes ---------------------------------------------------------------------------
@@ -151,6 +157,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
     {
         SetMode(Mode.Alert);
         Play("Alert", 0.15f, true);
+        Sfx.Play("gnarl_roar", LockPoint);
     }
 
     private void TickAlert(float dt)
@@ -217,10 +224,12 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
                 });
             }
         }
+        if (t >= SwingSoundAt && t - dt < SwingSoundAt) Sfx.Play("gnarl_swing", LockPoint);
         if (!_impactDone && t >= AttackImpact)
         {
             _impactDone = true;
             var head = GlobalPosition + Facing * 1.35f;
+            Sfx.Play("gnarl_club", head);
             Fx.Dust(GetParent(), new Vector3(head.X, GlobalPosition.Y + 0.03f, head.Z), 1.1f);
             if (_player != null)
             {
@@ -311,6 +320,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
             Die();
             return true;
         }
+        Sfx.Play("gnarl_hurt", LockPoint);
         // The committed smash shrugs off light hits.
         bool armored = Current == Mode.Attack && _modeTime >= AttackTrackUntil - .02f && _modeTime < AttackImpact + 0.05f;
         if (!armored || hit.Heavy)
@@ -329,6 +339,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
         CollisionLayer = 0;
         CollisionMask = Layers.World;
         Play("Death", 0.08f, true);
+        Sfx.Play("gnarl_death", LockPoint);
     }
 
     private void Respawn()

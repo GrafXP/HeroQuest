@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -154,6 +155,7 @@ public partial class PlayerController
         _loosed = false;
         _animator.PlayUpper(clip, 1f, blend);
         ShowWeapon();
+        if (what == Handling.Draw) Say(Bladed ? "draw_blade" : "draw_haft");
     }
 
     /// <summary>Stop where it stands. The weapon stays wherever the hand-over left it.</summary>
@@ -183,6 +185,9 @@ public partial class PlayerController
 
     private void TickHandling(float dt)
     {
+        // The scrape ends as the guard meets the scabbard, a little after the hand-over.
+        float put = Arsenal.SheatheAt - (Bladed ? .24f : .1f);
+        if (_handling == Handling.Sheathe && _handlingTime < put && _handlingTime + dt >= put) Say(Bladed ? "sheathe_blade" : "sheathe_haft");
         _handlingTime += dt;
         float t = _handlingTime;
         switch (_handling)
@@ -244,6 +249,7 @@ public partial class PlayerController
             _thrown = ThrownWeapon.Launch(this, Weapon, _animator.CloneWeapon(), _animator.Fist, ThrowTarget());
             ShowWeapon();
             _camera.Shake(.07f);
+            Say(Weapon.Id == WeaponId.Spear ? "swing_thrust" : "swing_heavy");
         }
         if (_handlingTime >= style.Release + .4f) EndHandling();
     }
@@ -268,6 +274,7 @@ public partial class PlayerController
         if (weapon != _thrown) return;
         _thrown = null;
         _drawn = true;
+        Say("catch");
         Fx.Sparks(GetParent(), _animator.Fist, false);
         _camera.Shake(.06f);
         if (HandsFree && _handling == Handling.None && Current != State.Aim)
@@ -346,6 +353,7 @@ public partial class PlayerController
 
     private void StopAim()
     {
+        Sfx.Hush("bow_draw");
         DrawAmount = 0f;
         _camera.SetFirstPerson(false);
         _camera.SetTension(0f);
@@ -375,6 +383,7 @@ public partial class PlayerController
 
         if (ready && (pull || _snapShot))
         {
+            if (DrawAmount <= 0f) Say("bow_draw");
             DrawAmount = Mathf.Min(1f, DrawAmount + dt / BowDrawTime);
             if (_snapShot && DrawAmount >= .22f) Loose();
         }
@@ -409,6 +418,8 @@ public partial class PlayerController
         _camera.Shake(.05f + .05f * DrawAmount);
         _camera.View.Loose();
         _animator.Bow.Twang();
+        Sfx.Hush("bow_draw");
+        Say("bow_shoot", -5f * (1f - DrawAmount), Mathf.Lerp(.92f, 1.04f, DrawAmount));
         _animator.PlayUpper("BowShoot", 1f, .03f);
         _animator.PinUpper(null);
         DrawAmount = 0f;

@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -33,6 +34,7 @@ public partial class Borrun : Creature
     public Mode Current { get; private set; } = Mode.Asleep;
     public bool Exposed => Current is Mode.Crash or Mode.Stunned;
     public bool Enraged => Health <= MaxHealth / 2;
+    public override bool Hostile => !Fallen && Current != Mode.Asleep;
     public override bool CanLock => !Fallen && Current != Mode.Asleep;
     public override Vector3 LockPoint => GlobalPosition + Facing * 1.3f + Vector3.Up * (Exposed ? 1f : 1.35f);
     public override Vector3 HealthBarPoint => GlobalPosition + Vector3.Up * 3.2f;
@@ -42,6 +44,8 @@ public partial class Borrun : Creature
     private static readonly string[] Loops = { "Idle", "Walk", "Charge", "Stunned", "Inhale" };
     private CollisionShape3D _shape;
     private CpuParticles3D _gale;
+    private SoundLoop _gallop, _breath;
+    private Footfall _gait;
     private Vector3 _chargeDir;
     private float _rest, _flinchUntil;
     private int _turn, _orbs;
@@ -55,6 +59,8 @@ public partial class Borrun : Creature
         _shape.Rotation = new Vector3(0, Yaw, 0);
         Play("Roar", 0f, true, 0f);   // curled up on the first frame
         BuildGale();
+        _gallop = SoundLoop.On(this, "borrun_charge", 0f, Vector3.Up, .15f);
+        _breath = SoundLoop.On(this, "borrun_inhale", 0f, Vector3.Up * 1.3f, .3f);
     }
 
     /// <summary>Streaks of air rushing into the maw.</summary>
@@ -85,6 +91,8 @@ public partial class Borrun : Creature
         StateTime = 0f;
         _done = false;
         _gale.Emitting = mode == Mode.Inhale;
+        _breath.Level = mode == Mode.Inhale ? 1f : 0f;
+        _gallop.Level = mode == Mode.Charge ? 1f : 0f;
     }
 
     public override void Provoke()
@@ -92,11 +100,13 @@ public partial class Borrun : Creature
         if (Current != Mode.Asleep) return;
         Enter(Mode.Roar);
         Play("Roar", 0f, true);
+        Say("borrun_roar");
     }
 
     protected override void Think(float dt)
     {
         _shape.Rotation = new Vector3(0, Yaw, 0);
+        if (_gait.Lands(Clip, ClipPhase) && Clip == "Walk") Sfx.Play("borrun_step", GlobalPosition);
         switch (Current)
         {
             case Mode.Asleep: Velocity = Vector3.Zero; break;
@@ -171,6 +181,7 @@ public partial class Borrun : Creature
         {
             Enter(Mode.Rake);
             Play("Rake", .15f, true);
+            Say("borrun_rake", 0f, Enraged ? 1.2f : 1f);
         }
         else
         {
@@ -191,6 +202,7 @@ public partial class Borrun : Creature
             GetParent().AddChild(wave);
             wave.GlobalPosition = GlobalPosition + Facing * .9f + Vector3.Up * .02f;
             Fx.Dust(GetParent(), wave.GlobalPosition, 2.2f);
+            Sfx.Play("borrun_stomp", wave.GlobalPosition);
             Hero?.Rumble(.26f);
             WakeVents(VentTime);
         }
@@ -229,6 +241,7 @@ public partial class Borrun : Creature
             var hit = GetSlideCollision(i);
             if (hit.GetCollider() is Player.PlayerController || hit.GetNormal().Y > .5f || hit.GetNormal().Dot(_chargeDir) > -.45f) continue;
             Fx.Dust(GetParent(), hit.GetPosition(), 1.8f);
+            Sfx.Play("borrun_crash", hit.GetPosition());
             VaultKit.Shatter(GetParent(), hit.GetPosition(), new Color("8d9696"), 26, 6f);
             Hero?.Rumble(.34f);
             Velocity = -_chargeDir * 3f;
@@ -272,6 +285,7 @@ public partial class Borrun : Creature
         {
             _done = true;
             _orbs--;
+            Say("borrun_spit");
             WindOrb.Fire(this, GlobalPosition + Facing * 2.3f + Vector3.Up * 1.2f, Hero.GlobalPosition + Vector3.Up * 1.05f, Enraged ? 11f : 9.5f);
         }
         if (StateTime < SpitLength) return;
@@ -284,12 +298,14 @@ public partial class Borrun : Creature
     {
         Enter(Mode.Crash);
         Play("Crash", .06f, true);
+        Say("borrun_shell");
     }
 
     private void GetUp()
     {
         Enter(Mode.Recover);
         Play("Recover", .12f, true);
+        Say("borrun_shell", -3f, .85f);
         // Shake off a hero who is still standing on the shell.
         var off = Hero == null ? Vector3.Zero : Hero.GlobalPosition - GlobalPosition;
         if (Hero != null && Flat(off).Length() < 2.2f && off.Y > 1f)
@@ -321,6 +337,7 @@ public partial class Borrun : Creature
             else if (Current == Mode.Stunned)
             {
                 _flinchUntil = StateTime + HurtLength;
+                Say("borrun_hurt");
                 Play("Hurt", .05f, true);
             }
             return true;
@@ -334,11 +351,16 @@ public partial class Borrun : Creature
             var burst = GlobalPosition + (fromAbove ? Vector3.Up * 2.4f : Vector3.Up * 1.3f + Facing * 2f);
             VaultKit.Shatter(GetParent(), burst, VaultKit.Breath, 34, 7f, true);
             if (last) Die();
-            else Open();
+            else
+            {
+                Say("borrun_hurt");
+                Open();
+            }
             return true;
         }
         // Sparks and a hint, no damage.
         Fx.Sparks(GetParent(), hit.Origin + hit.Direction * 1.1f + Vector3.Up, false);
+        Sfx.Play("clang", hit.Origin + hit.Direction * 1.1f + Vector3.Up);
         if (!_hinted)
         {
             _hinted = true;
@@ -351,6 +373,7 @@ public partial class Borrun : Creature
     {
         Enter(Mode.Dead);
         Play("Death", .1f, true);
+        Say("borrun_death");
         foreach (var orb in GetTree().GetNodesInGroup("orbs")) orb.QueueFree();
         var tween = CreateTween();
         tween.TweenInterval(40f / 30f);

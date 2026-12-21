@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Player;
 
 namespace HeroQuest.Dungeon;
@@ -13,6 +14,7 @@ public partial class GaleSeed : Node3D
     private MeshInstance3D _mesh;
     private OmniLight3D _light;
     private float _time;
+    private SoundLoop _hum;
 
     public override void _Ready()
     {
@@ -25,6 +27,7 @@ public partial class GaleSeed : Node3D
         _mesh.Scale = Vector3.One * .01f;
         _mesh.Visible = false;
         _light = VaultKit.Light(this, Vector3.Up * 2f, VaultKit.Breath, 9f, 0f);
+        _hum = SoundLoop.On(this, "seed_hum", 0f, Vector3.Up * 1.75f, .9f);
         VaultKit.Trigger(this, new CylinderShape3D { Radius = 1.7f, Height = 3f }, Vector3.Up * 1.5f).BodyEntered += body => TryTake(body);
     }
 
@@ -32,6 +35,8 @@ public partial class GaleSeed : Node3D
     {
         if (Revealed) return;
         Revealed = true;
+        _hum.Level = 1f;
+        Sfx.Play("seed_reveal", GlobalPosition + Vector3.Up * 1.75f);
         _mesh.Visible = true;
         var tween = CreateTween().SetParallel();
         tween.TweenProperty(_mesh, "scale", Vector3.One * 1.25f, .9f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
@@ -53,6 +58,7 @@ public partial class GaleSeed : Node3D
     {
         if (!Revealed || Taken || body is not PlayerController player || player.Hearts <= 0) return;
         Taken = true;
+        _hum.Level = 0f;
         player.Heal(player.MaxHearts);
         GetNodeOrNull<Gate>(ExitGate)?.Open();
         VaultDirector.Of(this)?.SeedTaken();

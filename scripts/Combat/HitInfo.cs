@@ -25,6 +25,8 @@ public struct HitInfo
 /// <summary>Enemies a battle room can set on the hero straight away.</summary>
 public interface IProvokable
 {
+    /// <summary>Is after the hero right now. Calls for battle music.</summary>
+    bool Hostile { get; }
     void Provoke();
 }
 

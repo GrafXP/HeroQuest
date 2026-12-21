@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 
 namespace HeroQuest.Dungeon;
@@ -53,6 +54,7 @@ public partial class VaultProp : Node3D
     {
         SetProcess(true);
         _time = GD.Randf() * 10f;
+        SoundLoop.On(this, "fire", 1f, Vector3.Up * 1.2f).Pitch = .94f + .12f * GD.Randf();
         _light = VaultKit.Light(this, Vector3.Up * 1.75f, VaultKit.Flame, LightRange, LightEnergy);
         var heat = new Gradient();
         heat.SetColor(0, new Color("ffd34a"));

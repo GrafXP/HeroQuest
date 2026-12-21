@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -13,6 +14,7 @@ public partial class WindOrb : Node3D, IHittable
     private float _life = 5f;
     private Area3D _area;
     private MeshInstance3D _core, _ring;
+    private SoundLoop _hum;
 
     public static WindOrb Fire(Node3D owner, Vector3 from, Vector3 at, float speed)
     {
@@ -57,6 +59,7 @@ public partial class WindOrb : Node3D, IHittable
             Mesh = new SphereMesh { Radius = .07f, Height = .14f, RadialSegments = 6, Rings = 3, Material = puff },
         });
         VaultKit.Light(this, Vector3.Zero, VaultKit.Breath, 4.5f, 1.3f);
+        _hum = SoundLoop.On(this, "orb_hum", fade: .08f);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -132,12 +135,15 @@ public partial class WindOrb : Node3D, IHittable
         _life = 5f;
         Velocity = -Velocity * 1.7f;
         _area.CollisionLayer = 0;
+        _hum.Pitch = 1.35f;
+        Sfx.Play("orb_return", GlobalPosition);
         CreateTween().TweenProperty(_core, "scale", Vector3.One * 1.35f, .12f);
         Fx.Sparks(GetParent(), GlobalPosition, true);
     }
 
     private void Burst()
     {
+        Sfx.Play("orb_burst", GlobalPosition);
         VaultKit.Shatter(GetParent(), GlobalPosition, VaultKit.Breath, 14, 4f, true);
         QueueFree();
     }

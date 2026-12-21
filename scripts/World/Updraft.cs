@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Player;
 
@@ -20,6 +21,7 @@ public partial class Updraft : Area3D
 
     private PlayerController _rider;
     private CpuParticles3D _streaks;
+    private SoundLoop _roar;
 
     public override void _Ready()
     {
@@ -107,6 +109,8 @@ public partial class Updraft : Area3D
         AddChild(_air);
         _air.Transparency = Active ? 0f : 1f;
         _air.Visible = Active;
+        _roar = SoundLoop.On(this, "updraft", Active ? 1f : 0f, fade: .5f);
+        _roar.Column = Height;
     }
 
     /// <summary>Start or stop the rising air, with a short fade.</summary>
@@ -114,6 +118,7 @@ public partial class Updraft : Area3D
     {
         if (active == Active) return;
         Active = active;
+        _roar.Level = active ? 1f : 0f;
         _rider?.SetUpdraft(active ? Speed : 0f);
         _streaks.Emitting = active;
         _air.Visible = true;

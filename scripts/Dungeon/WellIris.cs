@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.World;
 
 namespace HeroQuest.Dungeon;
@@ -37,6 +38,7 @@ public partial class WellIris : Node3D
     {
         if (IsOpen) return;
         IsOpen = true;
+        Sfx.Play("iris_open", GlobalPosition + Vector3.Up);
         VaultDirector.Rumble(this, .3f, 60f);
         var tween = CreateTween().SetParallel();
         for (int i = 0; i < 8; i++)

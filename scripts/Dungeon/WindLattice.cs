@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 
@@ -32,6 +33,7 @@ public partial class WindLattice : Node3D
         public MeshInstance3D Rotor;
         public ShaderMaterial Glow;
         public float Spin, At;
+        public SoundLoop Whirr;
     }
 
     public bool Solved { get; private set; }
@@ -65,7 +67,7 @@ public partial class WindLattice : Node3D
             var head = new Node3D { Position = Vector3.Up * 1.62f };
             post.AddChild(head);
             var rotor = VaultKit.Make("WheelRotor", head, Vector3.Back * .14f);
-            _wheels.Add(new Wheel { Cell = (Vector2I)cell, Head = head, Rotor = rotor, Glow = VaultKit.OwnGlow(rotor, "Core") });
+            _wheels.Add(new Wheel { Cell = (Vector2I)cell, Head = head, Rotor = rotor, Glow = VaultKit.OwnGlow(rotor, "Core"), Whirr = SoundLoop.On(head, "wheel_spin", 0f) });
         }
         foreach (var cell in Blocks)
             AddChild(new VaultProp { Prop = "Column", Height = 4f, Position = Center((Vector2I)cell) with { Y = 0 } });
@@ -176,12 +178,15 @@ public partial class WindLattice : Node3D
             wheel.Spin = Mathf.MoveToward(wheel.Spin, driven ? 11f : 0f, dt * (driven ? 14f : 5f));
             wheel.Rotor.RotateObjectLocal(Vector3.Back, wheel.Spin * dt);
             wheel.Glow?.SetShaderParameter("glow", .1f + wheel.Spin * .3f);
+            wheel.Whirr.Level = wheel.Spin / 11f;
+            wheel.Whirr.Pitch = .5f + .5f * wheel.Spin / 11f;
         }
         _held = Turning == _wheels.Count ? _held + dt : 0f;
         if (!Solved && _held > .8f)
         {
             Solved = true;
             foreach (var vane in _vanes) vane.Lock();
+            Music.Sting("solved");
             VaultDirector.Rumble(this, .1f, 40f);
             GetNodeOrNull<Gate>(Gate)?.Open();
         }

@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 
 namespace HeroQuest.Dungeon;
@@ -33,6 +34,7 @@ public partial class WindVane : StaticBody3D, IHittable
         if (_locked || Engine.GetPhysicsFrames() < _readyAt) return false;
         _readyAt = Engine.GetPhysicsFrames() + 16;
         Lean = 1 - Lean;
+        Sfx.Play("vane_turn", GlobalPosition + Vector3.Up);
         _yaw += Mathf.Pi / 2f;
         CreateTween().TweenProperty(_sail, "rotation:y", _yaw, .4f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
         Turned?.Invoke();

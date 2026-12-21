@@ -22,6 +22,7 @@ public partial class Whistler : Creature
     private const float AimLength = 1f, ShotAt = 3f / 30f, ShootLength = 18f / 30f, HitLength = 14f / 30f;
 
     public Mode Current { get; private set; } = Mode.Idle;
+    public override bool Hostile => !Fallen && Current != Mode.Idle;
     public override Vector3 LockPoint => GlobalPosition + Vector3.Up * _hover;
     public override Vector3 HealthBarPoint => GlobalPosition + Vector3.Up * (_hover + .75f);
     protected override string[] LoopingClips => Loops;
@@ -29,6 +30,7 @@ public partial class Whistler : Creature
     private static readonly string[] Loops = { "Idle", "Dazed" };
     private float _hover, _cooldown = 1f, _circle = 1f, _circleLeft;
     private bool _shot;
+    private float _song = 1.5f;
     private CollisionShape3D _shape;
     /// <summary>Physics frame of the last shot by any Whistler, so volleys stay readable.</summary>
     private static ulong _lastShot;
@@ -75,6 +77,11 @@ public partial class Whistler : Creature
             return;
         }
         bool down = Current == Mode.Dazed;
+        if (Current is Mode.Idle or Mode.Drift && (_song -= dt) <= 0f)
+        {
+            _song = Rng.RandfRange(3.5f, 7.5f);
+            Say("whistler_call");
+        }
         _hover = Mathf.MoveToward(_hover, down ? .42f : HoverHeight, dt * (down ? 5f : 2.2f));
         Settle();
         switch (Current)
@@ -102,6 +109,7 @@ public partial class Whistler : Creature
                 if (!_shot && StateTime >= ShotAt)
                 {
                     _shot = true;
+                    Say("whistler_shoot");
                     WindOrb.Fire(this, LockPoint + Facing * .7f + Vector3.Down * .1f, Hero.GlobalPosition + Vector3.Up * 1.05f, OrbSpeed);
                 }
                 if (StateTime > ShootLength)
@@ -150,6 +158,7 @@ public partial class Whistler : Creature
         {
             _lastShot = now;
             Enter(Mode.Aim);
+            Say("whistler_inhale");
         }
     }
 
@@ -162,9 +171,11 @@ public partial class Whistler : Creature
         {
             Enter(Mode.Dead);
             Play("Death", .05f, true);
+            Say("whistler_death");
             VaultKit.Shatter(GetParent(), LockPoint, VaultKit.Breath, 20, 4f, true);
             return true;
         }
+        Say("whistler_hurt");
         if (hit.Reflected || hit.Heavy) Enter(Mode.Dazed);
         else if (Current != Mode.Dazed)
         {

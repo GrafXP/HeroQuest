@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Combat;
 
 namespace HeroQuest.Dungeon;
@@ -23,6 +24,7 @@ public partial class Urn : StaticBody3D, IHittable
         if (CollisionLayer == 0) return false;
         CollisionLayer = 0;
         RemoveFromGroup("hittable");
+        Sfx.Play("urn_break", GlobalPosition + Vector3.Up * .4f);
         VaultKit.Shatter(GetParent(), GlobalPosition + Vector3.Up * .4f, new Color("b86a42"));
         var player = VaultDirector.Hero(this);
         if (Heart || player != null && player.Hearts < player.MaxHearts && GD.Randf() < Chance)

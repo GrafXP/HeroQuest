@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Player;
 
 namespace HeroQuest.Combat;
@@ -18,6 +19,7 @@ public partial class SwingingHazard : Node3D
 
     private Node3D _arm;
     private Area3D _area;
+    private float _turned;
     private readonly Dictionary<ulong, float> _cooldowns = new();
 
     public override void _Ready()
@@ -31,6 +33,12 @@ public partial class SwingingHazard : Node3D
     {
         float dt = (float)delta;
         _arm.RotateY(Mathf.DegToRad(DegreesPerSecond) * dt);
+        _turned += Mathf.Abs(DegreesPerSecond) * dt;
+        if (_turned >= 180f)
+        {
+            _turned -= 180f;
+            Sfx.Play("swing_heavy", _area.GlobalPosition, -5f, .55f);
+        }
 
         foreach (var id in new List<ulong>(_cooldowns.Keys))
         {

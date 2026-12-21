@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -29,6 +30,7 @@ public partial class ThrownWeapon : Node3D
     private Vector3 _hostOffset;
     private readonly HashSet<ulong> _struck = new();
     private CpuParticles3D _wind;
+    private SoundLoop _whirl;
     private SphereShape3D _ball;
     private PhysicsShapeQueryParameters3D _query;
 
@@ -65,6 +67,8 @@ public partial class ThrownWeapon : Node3D
             _ => WeaponKit.Frame(Vector3.Up, way),
         };
         Basis = _pose;
+        _whirl = SoundLoop.On(this, "throw_whirl", Weapon.Id == WeaponId.Spear ? .35f : 1f, fade: .06f);
+        _whirl.PitchScale = _whirl.Pitch = Weapon.Id == WeaponId.Greatsword ? .72f : Weapon.Id == WeaponId.Axe ? .9f : 1.1f;
         var fade = new Gradient();
         fade.SetColor(0, new Color(.4f, 1f, .92f, .55f));
         fade.SetColor(1, new Color(.2f, .8f, .9f, 0f));
@@ -97,6 +101,8 @@ public partial class ThrownWeapon : Node3D
         if (_mode == Mode.Returning) return;
         if (_mode == Mode.Stuck) Fx.Dust(GetParent(), GlobalPosition, .5f);
         _mode = Mode.Returning;
+        _whirl.Level = 1f;
+        Sfx.Play("throw_recall", _hero.GlobalPosition + Vector3.Up * 1.3f);
         _speed = 6f;
         // Everyone can be hit again on the way back, except whoever it was stuck in.
         _struck.Clear();
@@ -173,6 +179,7 @@ public partial class ThrownWeapon : Node3D
             Knockback = 5f, Heavy = true, Ranged = true, Point = GlobalPosition, Critical = critical,
         });
         if (landed) Fx.Sparks(GetParent(), GlobalPosition, true);
+        if (landed && target is IHasHealth) Sfx.Play(critical ? "hit_critical" : "hit_heavy", GlobalPosition);
         _hero.WeaponLanded(landed);
         if (home || Weapon.Throw.Pierces && landed) return false;
         // It bites, hangs for a moment and comes home by itself.
@@ -186,6 +193,7 @@ public partial class ThrownWeapon : Node3D
         _wobble = 1f;
         _time = 0f;
         _wind.Emitting = false;
+        _whirl.Level = 0f;
         GlobalPosition = point;
         _host = host;
         if (host != null) { _hostOffset = point - host.GlobalPosition; return; }
@@ -195,6 +203,7 @@ public partial class ThrownWeapon : Node3D
         Basis = _pose;
         GlobalPosition = point - into * Weapon.BladeTo * (Weapon.Id == WeaponId.Spear ? .62f : .25f);
         Fx.Dust(GetParent(), point, .7f);
+        Sfx.Play("throw_stick", point);
         _hero.Rumble(.08f);
     }
 

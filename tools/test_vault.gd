@@ -107,7 +107,12 @@ func at(path: String) -> Node:
     return vault.get_node(path)
 
 func foes() -> Array:
-    return get_nodes_in_group("enemies").filter(func(e): return e.get("Health") > 0 and e.global_position.distance_to(player.global_position) < 20 and not e.is_in_group("boss"))
+    return get_nodes_in_group("enemies").filter(is_near)
+
+func is_near(foe: Node3D) -> bool:
+    var d := foe.global_position - player.global_position
+    # Not those on the floor below, they cannot be reached.
+    return foe.get("Health") > 0 and d.length() < 20 and absf(d.y) < 4 and not foe.is_in_group("boss")
 
 ## Fight whatever is near: raise the shield against leaps and orbs, step in and slash.
 func brawl(limit: int) -> bool:

@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -28,6 +29,7 @@ public partial class Portal : Node3D
     {
         if (_leaving) return;
         _leaving = true;
+        Sfx.Ui("portal");
         var layer = new CanvasLayer { Layer = 20 };
         AddChild(layer);
         _curtain = new ColorRect { Color = new Color(.02f, .05f, .07f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };

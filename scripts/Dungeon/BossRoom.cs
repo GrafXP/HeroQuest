@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.Player;
 
@@ -69,6 +70,7 @@ public partial class BossRoom : Node3D
         GetNodeOrNull<Gate>(Entrance)?.Open();
         GetNodeOrNull<Gate>(Exit)?.Open();
         VaultDirector.Hud(this)?.ShowBoss(null, "");
+        Music.Sting("boss_won");
         VaultDirector.Hud(this)?.Announce("The Wind Returns", "Borrun sleeps with an empty shell.");
     }
 
