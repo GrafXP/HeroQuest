@@ -31,10 +31,14 @@ public partial class Hud : Control
         "                    late in a fall = landing roll)",
         "C / L3              Crouch (sneak, fits 1.3 m gaps)",
         "E / Tab / MMB / R3  Lock on  (flick mouse/stick: switch)",
-        "LMB / F / X         Attack (tap x3 = combo)",
+        "LMB / F / X / RT    Attack (tap x3 = combo)",
         "  hold LMB          Charge -> release = Spin",
         "  LMB in air        Jump attack (slams the ground)",
-        "RMB / Q / LB        Shield block",
+        "RMB / Q / LB        Shield block (bow: aim in first person)",
+        "1-5, T / D-pad      Choose a weapon",
+        "V / D-pad down      Sheathe or draw",
+        "G / D-pad up        Throw (hold to aim), again: call back",
+        "Bow: hold LMB / RT  Draw, release to shoot (wheel: zoom)",
         "Walk into steep rock  Climb  (Space: climb jump,",
         "                    Space + back: kick off, Ctrl/B: let go)",
         "Space in the air    Open / close the glider",
@@ -49,6 +53,7 @@ public partial class Hud : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(new ArmsHud { Name = "ArmsHud" });
     }
 
     public override void _Process(double delta)

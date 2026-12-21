@@ -34,7 +34,9 @@ public partial class PlayerAnimator : Node
     };
 
     public static readonly string[] LoopingClips = PhaseLockedClips.Concat(new[] {
-        "Idle", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "LockIdle", "CrouchIdle", "ClimbIdle", "Glide"
+        "Idle", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "LockIdle", "CrouchIdle", "ClimbIdle", "Glide",
+        "GreatReady", "GreatCarry", "GreatGuard", "SpearReady", "SpearCarry", "SpearTrail", "SpearGuard", "AxeReady",
+        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun",
     }).ToArray();
 
     private AnimationPlayer _player;
@@ -48,11 +50,21 @@ public partial class PlayerAnimator : Node
     private Node3D _port, _starboard;
     private float _spread, _air;
     private MeshInstance3D[] _gear = System.Array.Empty<MeshInstance3D>();
+    private readonly Node3D[] _inHand = new Node3D[Arsenal.All.Length], _onBack = new Node3D[Arsenal.All.Length];
+    private Node3D _shieldInHand, _shieldOnBack, _quiver;
+    private WeaponDef _weapon = Arsenal.All[0];
+    private bool _drawn = true, _away, _stowed, _acting;
+    private UpperBody _upper;
 
     public Skeleton3D Skeleton { get; private set; }
     public Node3D Model { get; private set; }
     public Node3D BladeBase { get; private set; }
     public Node3D BladeTip { get; private set; }
+    /// <summary>The bow in the left hand.</summary>
+    public BowModel Bow { get; private set; }
+    /// <summary>Middle of the right fist in the world.</summary>
+    public Vector3 Fist => _socket.GlobalPosition;
+    private BoneAttachment3D _socket;
     public string Current { get; private set; } = "";
     public string[] Clips { get; private set; } = System.Array.Empty<string>();
     public float Position => _player == null ? 0f : (float)_player.CurrentAnimationPosition;
@@ -90,6 +102,11 @@ public partial class PlayerAnimator : Node
         _gear = Model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
             .Where(m => m.Name.ToString().Contains("Sword") || m.Name.ToString().Contains("Shield")).ToArray();
         SetupPack();
+        SetupArsenal();
+        _upper = new UpperBody { Name = "UpperBody", Source = _player };
+        Skeleton.AddChild(_upper);
+        Skeleton.MoveChild(_upper, 0);   // before the climbing IK and the scarf
+        ShowGear();
         Play("Idle", 0f);
     }
 
@@ -120,12 +137,12 @@ public partial class PlayerAnimator : Node
             return;
         bool stepping = PhaseLockedClips.Contains(clip) && !clip.StartsWith("Climb");
         bool rolling = Current is "Roll" or "RollChain";
-        bool recovering = Current.Contains("Attack") || Current is "Hit" or "BlockImpact";
+        bool recovering = Current.Contains("Attack") || Current is "Hit" or "BlockImpact" || Arsenal.FindAttack(Current) != null;
         bool keepPhase = PhaseLockedClips.Contains(Current) && PhaseLockedClips.Contains(clip)
             && Current.StartsWith("Climb") == clip.StartsWith("Climb");
         // The roll catches on the left boot. The second cut finishes right
         // foot forward. Start the matching support phase before the hips rise.
-        float phase = keepPhase ? Normalized : Current == "Attack2" ? .5f : 0f;
+        float phase = keepPhase ? Normalized : Current is "Attack2" or "Great2" or "Axe2" ? .5f : 0f;
         if (stepping && (rolling || recovering))
             blend = rolling ? .135f : .16f;
         Current = clip;
@@ -144,7 +161,7 @@ public partial class PlayerAnimator : Node
     // model bind space to the back socket so both hands can release their gear.
     private void SetupPack()
     {
-        _pack = new BoneAttachment3D { Name = "Pack", BoneName = "Chest", Visible = false };
+        _pack = new BoneAttachment3D { Name = "Pack", BoneName = "Chest" };
         Skeleton.AddChild(_pack);
         var rest = Skeleton.GetBoneGlobalRest(Skeleton.FindBone("Chest")).AffineInverse();
         foreach (var mesh in _gear)
@@ -164,13 +181,158 @@ public partial class PlayerAnimator : Node
             for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
                 packed.SetSurfaceOverrideMaterial(i, mesh.GetSurfaceOverrideMaterial(i));
             _pack.AddChild(packed);
+            if (sword) (_inHand[0], _onBack[0]) = (mesh, packed);
+            else (_shieldInHand, _shieldOnBack) = (mesh, packed);
         }
     }
 
+    /// <summary>Mount the other weapons in the fists and on the back. Resting places match stow() in build_hero.py.</summary>
+    private void SetupArsenal()
+    {
+        var chest = Skeleton.GetBoneGlobalRest(Skeleton.FindBone("Chest")).AffineInverse();
+        var fist = new Transform3D(Skeleton.GetBoneGlobalRest(Skeleton.FindBone("WeaponR")).Basis.Inverse(), Vector3.Zero);
+        void Mount(WeaponId id, string part, Vector3 at, Vector3 haft, Vector3 fingers)
+        {
+            var held = WeaponKit.Make(part, _socket);
+            held.Transform = fist;
+            var worn = WeaponKit.Make(part, _pack);
+            worn.Transform = chest * new Transform3D(WeaponKit.Frame(haft, fingers), at);
+            (_inHand[(int)id], _onBack[(int)id]) = (held, worn);
+        }
+        Mount(WeaponId.Greatsword, "Greatsword", new(-.25f, 1.52f, -.2f), new(.588f, -.809f, 0), new(-.8f, -.588f, .25f));
+        Mount(WeaponId.Spear, "Spear", new(-.2f, 1.42f, -.2f), new(-.309f, .951f, 0), Vector3.Left);
+        Mount(WeaponId.Axe, "Axe", new(-.25f, 1.475f, -.18f), new(.629f, -.777f, 0), new(-.777f, -.629f, 0));
+
+        var left = new BoneAttachment3D { Name = "BowSocket", BoneName = "LeftHand" };
+        Skeleton.AddChild(left);
+        Bow = new BowModel { Transform = Skeleton.GetBoneGlobalRest(Skeleton.FindBone("LeftHand")).AffineInverse() * new Transform3D(Basis.Identity, new Vector3(.695f, 1.345f, -.005f)) };
+        left.AddChild(Bow);
+        var slung = new BowModel { Transform = chest * new Transform3D(new Basis(Vector3.Back, new Vector3(-.866f, -.5f, 0), new Vector3(-.5f, .866f, 0)), new Vector3(.09f, 1.3f, -.2f)) };
+        _pack.AddChild(slung);
+        (_inHand[(int)WeaponId.Bow], _onBack[(int)WeaponId.Bow]) = (Bow, slung);
+        _quiver = WeaponKit.Make("Quiver", _pack);
+        _quiver.Transform = chest * new Transform3D(WeaponKit.Frame(new(.36f, -.93f, 0), new(-.9f, -.3f, .3f)), new Vector3(-.15f, 1.47f, -.17f));
+    }
+
+    /// <summary>Which weapon the hero uses and where it is: in hand, on the back, or away after a throw.</summary>
+    public void SetWeapon(WeaponDef weapon, bool drawn, bool away)
+    {
+        (_weapon, _drawn, _away) = (weapon, drawn, away);
+        if (weapon.BladeTo > 0f)
+        {
+            BladeBase.Position = Vector3.Up * weapon.BladeFrom;
+            BladeTip.Position = Vector3.Up * weapon.BladeTo;
+        }
+        ShowGear();
+    }
+
+    private void ShowGear()
+    {
+        bool inHand = _drawn && !_away && !_stowed;
+        for (int i = 0; i < _inHand.Length; i++)
+        {
+            bool used = i == (int)_weapon.Id;
+            _inHand[i].Visible = used && inHand;
+            _onBack[i].Visible = used && !_away && !inHand;
+        }
+        _shieldInHand.Visible = _weapon.Shield && _drawn && !_stowed;
+        _shieldOnBack.Visible = !_shieldInHand.Visible;
+        _quiver.Visible = _weapon.Id == WeaponId.Bow;
+    }
+
+    /// <summary>Climbing and gliding need both hands: everything goes on the back meanwhile.</summary>
     public void SetGearStowed(bool stowed)
     {
-        foreach (var mesh in _gear) mesh.Visible = !stowed;
-        if (_pack != null) _pack.Visible = stowed;
+        _stowed = stowed;
+        ShowGear();
+    }
+
+    /// <summary>A loose copy of the weapon in hand, for throwing.</summary>
+    public Node3D CloneWeapon()
+    {
+        if (_weapon.Id != WeaponId.Sword) return WeaponKit.Make(_inHand[(int)_weapon.Id].Name, null);
+        // The sword is modelled in the hero's bind pose: move its grip to the origin.
+        var holder = new Node3D();
+        var copy = WeaponKit.Copy((MeshInstance3D)_inHand[0]);
+        copy.Skeleton = new NodePath("");
+        copy.Position = new Vector3(.695f, -1.345f, .005f);
+        holder.AddChild(copy);
+        // Its edges lie across the fingers, the other weapons' along them.
+        copy.Transform = new Transform3D(new Basis(Vector3.Back, Mathf.Pi / 2f), Vector3.Zero) * copy.Transform;
+        return holder;
+    }
+
+    /// <summary>Hide the body in first person. It keeps its shadow.</summary>
+    public void SetBodyVisible(bool visible)
+    {
+        var mode = visible ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+        foreach (var node in Model.FindChildren("*", "MeshInstance3D", true, false))
+            ((MeshInstance3D)node).CastShadow = mode;
+    }
+
+    // ---- upper body layer ------------------------------------------------------------------
+    /// <summary>A one-off action of the arms and torso (sheathe, throw, draw the bow) over the current gait.</summary>
+    public void PlayUpper(string clip, float speed = 1f, float blend = .1f, bool restart = true)
+    {
+        _acting = true;
+        _upper.Play(clip, UpperBody.Mask.Torso, blend, speed, restart);
+    }
+
+    /// <summary>Freeze the action at a clip time, or let it run on with null.</summary>
+    public void PinUpper(float? time)
+    {
+        _upper.Pinned = time != null;
+        if (time != null) _upper.Time = time.Value;
+    }
+
+    /// <summary>Jump ahead in the running action.</summary>
+    public void SkipUpper(float time) => _upper.Time = time;
+
+    public void EndUpper() => _acting = false;
+
+    /// <summary>Choose how the arms carry the current weapon through the current full-body clip.</summary>
+    private void Carry()
+    {
+        if (_acting) return;
+        bool standing = Current is "Idle", walking = Current is "Walk", running = Current is "Run" or "Sprint";
+        bool sneaking = Current.StartsWith("Crouch") && Current != "CrouchAttack", airborne = Current is "JumpStart" or "JumpAir" or "Fall" or "Land";
+        bool dueling = Current == "LockIdle" || Current.StartsWith("Strafe"), guarding = Current.StartsWith("Block") && Current != "BlockImpact";
+        bool roaming = standing || walking || running;
+        if (_stowed || !(roaming || sneaking || airborne || dueling || guarding)) { _upper.Release(); return; }
+        if (!_drawn || _away && !_weapon.Shield)
+        {
+            // Empty hands swing with the stride. The guard clips already look right with bare fists.
+            if (roaming)
+            {
+                _upper.Play(standing ? "FreeIdle" : walking ? "FreeWalk" : "FreeRun", UpperBody.Mask.Arms, .2f);
+                if (!standing) _upper.Time = Normalized * (walking ? 32f : 20f) / 30f;
+            }
+            else _upper.Release(.2f);
+            return;
+        }
+        var arms = UpperBody.Mask.Arms;
+        var right = UpperBody.Mask.RightArm;
+        switch (_weapon.Id)
+        {
+            case WeaponId.Greatsword:
+                if (guarding) _upper.Play("GreatGuard", arms);
+                else if (dueling) _upper.Play("GreatReady", arms, .2f);
+                else _upper.Play("GreatCarry", right, .24f);
+                break;
+            case WeaponId.Spear:
+                if (guarding) _upper.Play("SpearGuard", arms);
+                else if (dueling) _upper.Play("SpearReady", arms, .2f);
+                else _upper.Play(standing || walking ? "SpearCarry" : "SpearTrail", right, .24f);
+                break;
+            case WeaponId.Axe:
+                if (dueling) _upper.Play("AxeReady", right, .2f);
+                else _upper.Release();
+                break;
+            case WeaponId.Bow:
+                _upper.Play("BowCarry", running || dueling ? UpperBody.Mask.LeftArm : arms, .2f);
+                break;
+            default: _upper.Release(); break;
+        }
     }
 
     public void OpenGlider()
@@ -266,6 +428,7 @@ public partial class PlayerAnimator : Node
     {
         if (_player == null)
             return;
+        Carry();
         if (_glider is { Visible: true } && _port != null && _starboard != null)
         {
             _air += (float)delta;
@@ -306,7 +469,7 @@ public partial class PlayerAnimator : Node
         if (Skeleton.FindBone("WeaponR") < 0)
             return;
         // Bone +Y runs along the blade (Blender bone axis), from the grip toward the tip.
-        var attach = new BoneAttachment3D { Name = "WeaponSocket", BoneName = "WeaponR" };
+        var attach = _socket = new BoneAttachment3D { Name = "WeaponSocket", BoneName = "WeaponR" };
         Skeleton.AddChild(attach);
         BladeBase = new Node3D { Name = "BladeBase", Position = new Vector3(0, 0.16f, 0) };
         BladeTip = new Node3D { Name = "BladeTip", Position = new Vector3(0, 0.832f, 0) };

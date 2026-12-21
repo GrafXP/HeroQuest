@@ -3,7 +3,7 @@ using HeroQuest.Combat;
 
 namespace HeroQuest.Dungeon;
 
-/// <summary>One hit breaks it. It gives up a heart when the hero needs one (or always, with Heart set).</summary>
+/// <summary>One hit breaks it. It gives up a heart or arrows when the hero needs some (always a heart, with Heart set).</summary>
 public partial class Urn : StaticBody3D, IHittable
 {
     [Export] public bool Heart;
@@ -27,6 +27,8 @@ public partial class Urn : StaticBody3D, IHittable
         var player = VaultDirector.Hero(this);
         if (Heart || player != null && player.Hearts < player.MaxHearts && GD.Randf() < Chance)
             Pickup.Drop(GetParent(), GlobalPosition);
+        else if (player is { Arrows: < 15 } && GD.Randf() < .5f)
+            Pickup.Drop(GetParent(), GlobalPosition, Pickup.Treasure.Arrows);
         QueueFree();
         return true;
     }

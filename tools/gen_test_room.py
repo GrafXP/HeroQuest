@@ -17,6 +17,7 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   near spawn  crouch tunnel (1.3 m clearance)
   far south   Gnarl camp: two enemies to fight and lock on to
   north-west  gate of the Breathless Vault, the first dungeon (tools/gen_vault.py)
+  north-east  archery range: targets at 10, 18, 28 and 40 m, one of them moving
   far east    climbing hill (art/blender/build_props.py): west cliff, south ramp, summit to glide from, updraft
 """
 import math
@@ -39,6 +40,7 @@ MOVER = ext_res('Script', 'res://scripts/World/MovingPlatform.cs')
 SKY = ext_res('Shader', 'res://shaders/highland_sky.gdshader')
 VALLEY = ext_res('Script', 'res://scripts/World/Valley.cs')
 VAULT = {n: ext_res('Script', f'res://scripts/Dungeon/{n}.cs') for n in ('VaultProp', 'Portal', 'ArrivalPoint')}
+TARGET = ext_res('Script', 'res://scripts/World/ArcheryTarget.cs')
 
 
 def surface(rid, rgb, kind=1):
@@ -242,6 +244,14 @@ label(C2, 'CLIMB & GLIDE HILL', (34, 6.5, -1), 80, (1, .9, .55))
 label(C2, 'cliff: climb | south ramp: walk up | summit: jump + Space to glide', (34, 5.3, -1), 40)
 node('Updraft', 'Area3D', C2, position=vec3(30, 0, -8), script=f'ExtResource("{UPDRAFT}")', Speed=7.0)
 label(C2, 'UPDRAFT', (30, 3.2, -8), 56, (.8, .95, 1))
+
+# --- north-east: archery range (shoot from the mat north of the stair landing)
+Q = node('ArcheryRange', 'Node3D', position=vec3(19.5, 0, -13.5))
+label(Q, 'ARCHERY RANGE', (0, 3.4, -2), 72, (1, .9, .55))
+box('Mat', Q, (0, .02, 0), (4, .04, 1.6), M_SAND, collide=False)
+for i, (x, zz, slide) in enumerate(((-2.4, -10, 0), (2.2, -18, 0), (-1, -28, 3.2), (2, -40, 0))):
+    node(f'Target{i + 1}', 'AnimatableBody3D', Q, position=vec3(x, 0, zz), script=f'ExtResource("{TARGET}")', **({'Slide': slide} if slide else {}))
+    label(Q, f'{-zz} m', (x, 3.1, zz), 48)
 
 # --- north-west: gate of the Breathless Vault
 D = node('VaultEntrance', 'Node3D', position=vec3(-22, 0, -34), rotation_degrees=vec3(0, 33, 0))

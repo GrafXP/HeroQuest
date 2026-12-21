@@ -9,7 +9,7 @@ namespace HeroQuest.Dungeon;
 /// The Wind-Eater. His hide turns the blade while the shell is shut. Three ways to open it, one
 /// from each lesson of the vault:
 ///   - dodge his charge so he runs into the stonework,
-///   - send a wind orb back into his maw,
+///   - send a wind orb back into his maw, or shoot into it while he inhales,
 ///   - ride a vent that his stomp has cracked open and plunge onto the core on his back.
 /// Timings come from art/blender/build_vault_creatures.py.
 /// </summary>
@@ -311,7 +311,7 @@ public partial class Borrun : Creature
     public override bool TakeHit(in HitInfo hit)
     {
         if (Fallen || Current is Mode.Asleep or Mode.Roar) return false;
-        bool fromAbove = hit.Origin.Y > GlobalPosition.Y + ShellHeight && hit.Heavy && !hit.Reflected;
+        bool fromAbove = hit.Origin.Y > GlobalPosition.Y + ShellHeight && hit.Heavy && !hit.Reflected && !hit.Ranged;
         if (Exposed)
         {
             if (Hurt(fromAbove ? hit.Damage + 1 : hit.Damage, hit.Heavy, 3f))
@@ -325,7 +325,9 @@ public partial class Borrun : Creature
             }
             return true;
         }
-        if (hit.Reflected || fromAbove && Current != Mode.Recover)
+        // An arrow or a thrown weapon down the gaping throat chokes him too.
+        bool swallowed = hit.Ranged && Current is Mode.Inhale or Mode.Spit && Facing.Dot(-hit.Direction) > .6f;
+        if (hit.Reflected || swallowed || fromAbove && Current != Mode.Recover)
         {
             bool last = Hurt(fromAbove ? 6 : 3, true, 3f);
             Hero?.Rumble(.3f);

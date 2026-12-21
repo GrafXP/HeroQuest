@@ -14,6 +14,7 @@ Run from the project root:
   blender --background --factory-startup --python art/blender/build_hero.py
   blender --background --factory-startup --python art/blender/build_hero.py -- --previews
   blender --background --factory-startup --python art/blender/build_hero.py -- --previews --only Attack1,Roll
+  ... -- --draft --only Great1,Axe2   preview clips quickly without exporting
   ... -- --write-blend      also overwrite art/blender/hero.blend (kept by default to protect hand edits)
 
 Conventions (Blender space): Z up, character faces -Y, character's LEFT is +X.
@@ -37,9 +38,13 @@ from pathlib import Path
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import arsenal  # noqa: E402  weapon meshes, for the previews
+
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 DO_PREVIEWS = '--previews' in ARGS
 ONLY = set(ARGS[ARGS.index('--only') + 1].split(',')) if '--only' in ARGS else None
+DRAFT = '--draft' in ARGS   # bake and preview only the --only clips, export nothing
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / 'assets' / 'characters' / 'hero' / 'hero.glb'
@@ -997,6 +1002,105 @@ def solve_hands(p, q, loc):
             q[b_name] = q[b_name].slerp(ik, weight)
 
 
+FIST = {'L': Vector((.05, 0, 0)), 'R': Vector((-.05, 0, 0))}   # wrist to the middle of the fist, rest pose
+GRIP_ERROR = {}   # clip: worst distance between a fist and the haft it should hold
+CLIP = ''
+
+
+def haft_axes(yaw, pitch, edge):
+    """Direction of a weapon and of its leading edge in world axes (see held())."""
+    y, p, r = map(math.radians, (yaw, pitch, edge))
+    b = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
+    up = Vector((-math.sin(y) * math.sin(p), math.cos(y) * math.sin(p), math.cos(p)))
+    return b, up.cross(b) * math.cos(r) + up * math.sin(r)
+
+
+def fist_rot(s, along, fingers):
+    """Hand rotation with the haft running `along` through the fist and the fingers pointing `fingers`."""
+    rest = frame_rot(Vector((0, -1, 0)), Vector((1 if s == 'L' else -1, 0, 0)))
+    return frame_rot(along, fingers) @ rest.transposed()
+
+
+def natural_fingers(along, forearm):
+    """For round hafts: turn the fist so the wrist bends least."""
+    ref = forearm + Vector((0, 0, -.45))
+    f = ref - along * ref.dot(along)
+    return f.normalized() if f.length > 1e-4 else along.orthogonal().normalized()
+
+
+def reach_fist(p, q, D, H, s, fist, along, fingers, weight, share, over):
+    """Bend one arm so its fist closes around a haft at `fist`."""
+    side, sx = ('Left', 1) if s == 'L' else ('Right', -1)
+    ua, la, hand = side + 'UpperArm', side + 'LowerArm', side + 'Hand'
+    a, b = (REST_HEAD[la] - REST_HEAD[ua]).length, (REST_HEAD[hand] - REST_HEAD[la]).length
+    shoulder, chest = H[ua], D['UpperChest']
+    if fingers is None:
+        fingers = natural_fingers(along, (fist - shoulder).normalized())
+    R = fist_rot(s, along, fingers)
+    delta = fist - R @ FIST[s] - shoulder
+    d = max(.09, min(delta.length, a + b - 1e-3))
+    axis = delta.normalized()
+    key = f'arm{s}.'
+    low = Vector((sx * p.get(key + 'out', 1.0), p.get(key + 'back', .3), -.8))
+    high = Vector((sx * .8, -.75, .55))        # reaching over the shoulder
+    pole = chest @ low.lerp(high, over)
+    bend = pole - axis * pole.dot(axis)
+    bend = (bend if bend.length > 1e-5 else axis.orthogonal()).normalized()
+    along_ = (a * a + d * d - b * b) / (2 * d)
+    elbow = axis * along_ + bend * math.sqrt(max(0.0, a * a - along_ * along_))
+    hinge = bend.cross(axis).normalized()
+    rest_dir = Vector((sx, 0, 0))
+    rest = frame_rot(rest_dir, rest_dir.cross(Vector((0, -1, 0))).normalized()).transposed()
+    d_ua = (frame_rot(elbow.normalized(), hinge) @ rest).to_quaternion()
+    d_la = (frame_rot((axis * d - elbow).normalized(), hinge) @ rest).to_quaternion()
+    wrist = d_la.inverted() @ R.to_quaternion()
+    # Give the forearm part of the wrist's twist so the cuff does not wring.
+    if wrist.w < 0:
+        wrist.negate()
+    twist = 2 * math.atan2(wrist.x, wrist.w)
+    roll = Quaternion(AXES['X'], twist * share)
+    ik = {ua: D[side + 'Shoulder'].inverted() @ d_ua, la: d_ua.inverted() @ d_la @ roll, hand: roll.inverted() @ wrist}
+    for name, turn in ik.items():
+        if q[name].dot(turn) < 0:
+            turn.negate()
+        q[name] = q[name].slerp(turn, weight)
+    if weight > .99:
+        error = (shoulder + axis * d + R @ FIST[s] - fist).length
+        if error > GRIP_ERROR.get(CLIP, (0,))[0]:
+            GRIP_ERROR[CLIP] = (error, s)
+
+
+def solve_weapon(p, q, loc):
+    """Both arms for the wpn.* and bow.* poses: fists placed from the upper chest, weapon aimed in the world."""
+    D, H = fk(q, loc)
+    chest, origin = D['UpperChest'], H['UpperChest']
+    weight = min(1.0, max(0.0, g(p, 'wpn.w')))
+    if weight > 1e-4:
+        fist = origin + chest @ Vector((p['wpn.x'], -p['wpn.fwd'], p['wpn.up']))
+        pitch = p['wpn.pitch']
+        tip = min(1.0, max(0.0, g(p, 'wpn.tip')))
+        if tip > 1e-4:   # drive the point (or the axe head) down to a height above the floor
+            drop = max(-1.0, min(1.0, (g(p, 'wpn.tipz') - fist.z) / max(.2, g(p, 'wpn.len'))))
+            pitch += (math.degrees(math.asin(drop)) - pitch) * tip
+        along, edge = haft_axes(p['wpn.yaw'], pitch, p['wpn.edge'])
+        round_ = g(p, 'wpn.auto') > .5
+        reach_fist(p, q, D, H, 'R', fist, along, None if round_ else edge, weight, p.get('wpn.share', .6), g(p, 'wpn.elbow'))
+        left = min(1.0, max(0.0, g(p, 'wpn.lw')))
+        if left > 1e-4:
+            reach_fist(p, q, D, H, 'L', fist + along * p['wpn.left'], along, None, left * weight, .6, 0)
+    weight = min(1.0, max(0.0, g(p, 'bow.w')))
+    if weight > 1e-4:
+        fist = origin + chest @ Vector((p['bow.x'], -p['bow.fwd'], p['bow.up']))
+        forward, side_ = haft_axes(p['bow.yaw'], p['bow.pitch'], 0)
+        limb = side_.cross(forward) * -1
+        limb = Quaternion(forward, math.radians(p['bow.cant'])) @ limb
+        reach_fist(p, q, D, H, 'L', fist, limb, forward, weight, .6, g(p, 'bow.elbow'))
+        right = min(1.0, max(0.0, g(p, 'bow.rw')))
+        if right > 1e-4:
+            nock = fist - forward * (.12 + .43 * g(p, 'bow.draw'))
+            reach_fist(p, q, D, H, 'R', nock, limb, forward, right * weight, .6, 0)
+
+
 def to_bones(p):
     """Semantic pose -> {bone: armature-aligned quaternion}, hips offset.
 
@@ -1014,6 +1118,7 @@ def to_bones(p):
              .htwist/.flex/.dev  wrist twist, flex (palm side), deviation (- = toward pinky)
     legL/legR.turn (toes out) .out .fwd .knee .ankle (+ toes down) .lock (keep sole level) .toe .roll
     armR.aim      weight: solve the right wrist so the sword blade points along
+    wpn.*, bow.*  weapons other than the sword, see held(), bow() and solve_weapon()
     armR.byaw/bpitch/broll   blade direction in the upper-chest frame (yaw + = left,
                   pitch + = up, roll 0 = edge vertical, 90 = blade flat)
     """
@@ -1063,6 +1168,8 @@ def to_bones(p):
         loc.z -= ground * low
     if g(p, 'armR.tip') > 1e-4:
         reach_ground(q, loc, g(p, 'armR.tip'), g(p, 'armR.tipz'))
+    if g(p, 'wpn.w') > 1e-4 or g(p, 'bow.w') > 1e-4:
+        solve_weapon(p, q, loc)
     return q, loc
 
 
@@ -2090,6 +2197,508 @@ def death(f):
 
 
 # ----------------------------------------------------------------------------
+# Arsenal: greatsword, spear, axe and bow
+# ----------------------------------------------------------------------------
+# Weapon poses give the right fist a place in front of the chest and the weapon a direction in
+# the world; solve_weapon() bends both arms to match. Attack timings are mirrored in Arsenal.cs.
+def held(x, fwd, up, yaw, pitch, edge=0, left=None, **kw):
+    """Fist at (x left, fwd, up) from the upper chest. yaw + = left, pitch + = up, past 90 = over
+    the head. edge: where the leading edge faces, 0 = left, 90 = up, -90 = down, 180 = right."""
+    p = {'wpn.x': x, 'wpn.fwd': fwd, 'wpn.up': up, 'wpn.yaw': yaw, 'wpn.pitch': pitch, 'wpn.edge': edge, 'wpn.w': 1, 'armR.aim': 0}
+    if left is not None:
+        p.update({'wpn.left': left, 'wpn.lw': 1})
+    return P(p, **kw)
+
+
+def torso(hips, turn, lean, bank=0, look=0):
+    """Pelvis and shoulder line turn separately while the eyes stay on the target."""
+    return {'hips.yaw': hips, 'spine.yaw': (turn-hips)*.55, 'chest.yaw': (turn-hips)*.45, 'neck.yaw': -turn*.39, 'head.yaw': -turn*.52+look,
+            'spine.pitch': lean*.65, 'chest.pitch': lean*.35, 'neck.pitch': -lean*.38, 'head.pitch': 2-lean*.41,
+            'spine.side': bank, 'head.side': -bank*.68, 'shR.fwd': 8, 'shL.fwd': 8}
+
+
+GL, SL = arsenal.GREAT_LEFT, arsenal.SPEAR_LEFT
+WIDE_L, WIDE_R = (.19, .26, 0, 0, 10), (-.235, -.27, 0, 4, -34)
+
+
+def great(body, arms, drop, shift, advance, left, right, **kw):
+    return stance(P(STAND, body, arms, **kw), drop, shift, advance, left, right)
+
+
+# ---- greatsword --------------------------------------------------------------------------
+GREAT_READY = great(torso(-20, -16, 11, -2), held(-.03, .345, -.12, 9, 33, 0, GL), .13, .0, .02, WIDE_L, WIDE_R)
+# Ends of the two sweeps: also the first keys of the swings that follow them.
+GREAT_OVER = great(torso(26, 56, 17, 6), held(.1, .3, -.02, 128, 14, 0, GL), .2, .07, .1, LEFT_STEP, RIGHT_TRAIL)
+GREAT_BACK = great(torso(-24, -58, 8, -7), held(-.13, .28, .06, -126, 38, 0, GL), .13, -.06, .07, LEFT_TRAIL, RIGHT_STEP)
+
+
+@action('GreatReady', 48, loop=True)
+def great_ready(f):
+    # Layered over LockIdle and the strafes (arms only), so the chest faces the way it does there.
+    a = TAU*f/48
+    s, c = math.sin(a), math.cos(a)
+    return add(P(GREAT_READY, torso(-16, -4, 9, -3)), {'hips.z': .012*s, 'hips.x': .02*c, 'chest.pitch': -2*s, 'wpn.pitch': 3*math.sin(a-.8), 'wpn.up': .012*math.sin(a-.5),
+                                'wpn.yaw': 3*c, 'head.yaw': 2*c, 'shL.up': 2*s, 'shR.up': 2*s})
+
+
+@action('GreatCarry', 48, loop=True)
+def great_carry(f):
+    # Over the right shoulder, one-handed. Only the right arm is used, on top of the gait.
+    a = TAU*f/48
+    return P(STAND, held(-.205, .225, -.035+.006*math.sin(a), 181, 39+2*math.sin(a-.6), 48), armR__out=.75, armR__back=.35, shR__up=5, shR__fwd=6)
+
+
+@action('GreatGuard', 40, loop=True)
+def great_guard(f):
+    a = TAU*f/40
+    p = great(torso(-14, -8, 14), held(-.2, .33, .1+.008*math.sin(a), 74, 14+2*math.sin(a), 90, GL), .17, .01, .02, BRACE_L, BRACE_R)
+    return P(p, {'wpn.left': .47})   # the off hand braces the flat of the blade
+
+
+@action('Great1', 36)
+def great1(f):
+    # Reaping sweep: coil over the back leg, step, and let the hips drag the blade around.
+    wind = great(torso(-34, -68, 14, -9), held(-.14, .25, .03, -148, 24, 0, GL), .19, -.09, -.05, (.15, .15, .1, 20, 6), (-.19, -.25, 0, 0, -28))
+    load = P(wind, hips__z=-.225, wpn__yaw=-156, wpn__pitch=17, spine__pitch=13, footL__height=.13, footL__forward=.2)
+    launch = great(torso(-4, -40, 18, -4), held(-.09, .33, -.09, -98, 6, 0, GL), .19, -.02, .03, LEFT_STEP, (-.2, -.4, 0, 20, -18))
+    contact = great(torso(16, 2, 21, 3), held(.0, .37, -.11, -18, -1, 0, GL), .21, .04, .09, LEFT_STEP, (-.205, -.45, .02, 36, -12))
+    after = great(torso(24, 38, 22, 6), held(.07, .34, -.09, 66, 0, 0, GL), .23, .07, .12, LEFT_STEP, (-.2, -.4, .02, 34, -12))
+    p = sample([(0, GREAT_READY), (7, wind), (11, load, 'in'), (14, launch, 'linear'), (16, contact, 'linear'), (18, after, 'out'), (22, GREAT_OVER),
+                (25, P(GREAT_OVER, hips__z=-.215, wpn__yaw=133, wpn__up=.0)),
+                (31, great(torso(4, 14, 14), held(.04, .33, -.08, 48, 26, 0, GL), .15, .03, .05, LEFT_STEP, (-.22, -.27, .07, 18, -26))),
+                (36, P(GREAT_READY, footL__x=.164, footL__forward=.33, footR__x=-.22, footR__forward=-.252))], f)
+    travel = .6*smoothstep(9, 18, f)
+    if f <= 13:
+        p['footR.forward'] = -.27 - travel
+        p['footR.pitch'] = max(4, 34*smoothstep(10, 15, f))
+    if f >= 14:
+        plant(p, 'L', .164, .33+.6-travel, 0, -5*(1-smoothstep(14, 15, f)), 12)
+    return p
+
+
+@action('Great2', 36)
+def great2(f):
+    # The return sweep starts low on the left and climbs through the target.
+    wind = great(torso(34, 70, 25, 9), held(.11, .27, -.12, 148, -12, 0, GL), .27, .1, .06, LEFT_STEP, (-.17, -.18, .12, 34, -8))
+    launch = great(torso(6, 44, 22, 5), held(.1, .33, -.16, 98, -10, 0, GL), .2, .04, .03, LEFT_STEP, (-.16, .27, .06, 6, -8))
+    contact = great(torso(-14, 6, 14, 0), held(.02, .37, -.09, 14, 7, 0, GL), .15, -.03, .07, LEFT_STEP, RIGHT_STEP)
+    after = great(torso(-22, -32, 9, -5), held(-.07, .34, -.0, -66, 24, 0, GL), .13, -.06, .09, LEFT_TRAIL, RIGHT_STEP)
+    p = sample([(0, GREAT_OVER), (6, wind), (9, P(wind, wpn__yaw=154, hips__z=-.285), 'in'), (12, launch, 'linear'), (14, contact, 'linear'), (16, after, 'out'),
+                (20, GREAT_BACK), (24, P(GREAT_BACK, wpn__yaw=-131, hips__z=-.145)),
+                (31, great(torso(-18, -26, 11), held(-.07, .33, -.05, -36, 36, 0, GL), .13, -.03, .04, (.18, -.1, .08, 18, 11), RIGHT_STEP)),
+                (36, P(GREAT_READY, footL__x=.18, footL__forward=-.16, footL__turn=14, footR__x=-.17, footR__forward=.307, footR__turn=-10, footR__pitch=0))], f)
+    travel = .6*smoothstep(5, 15, f)
+    if f <= 18:
+        plant(p, 'L', .164, .33-travel, 0, 24*smoothstep(9, 15, f), 12)
+    if f >= 13:
+        plant(p, 'R', -.17, .307+.6-travel, 0, -5*(1-smoothstep(13, 14, f)), -10)
+    return p
+
+
+@action('Great3', 50)
+def great3(f):
+    # Falling star. The angles continue past the vertical, so the first key repeats GREAT_BACK as seen from there.
+    start = P(GREAT_BACK, wpn__yaw=54, wpn__pitch=142, wpn__edge=180)
+    gather = great(torso(-14, -22, 4, -4), held(-.08, .23, .2, 26, 150, 236, GL), .22, -.05, .02, (.17, -.17, .08, 34, 12), RIGHT_STEP)
+    peak = great(torso(-6, -6, -12), held(-.02, .15, .4, 4, 146, 270, GL), .015, .0, .02, (.165, .16, .27, 34, 8), (-.17, .2, .09, 30, -8), head__pitch=10)
+    hang = P(peak, wpn__pitch=152, hips__z=.03, spine__pitch=-13, footR__height=.13)
+    fall_ = great(torso(2, 0, 16), held(.0, .36, .28, 0, 84, 270, GL), .12, .01, .09, (.165, .35, .06, -6, 10), (-.19, -.2, .06, 30, -10))
+    impact = great(torso(4, 4, 47), held(.01, .4, -.2, 0, -14, 270, GL), .37, .02, .13, LEFT_STEP, (-.2, -.42, 0, 36, -12), head__pitch=-14)
+    impact.update({'wpn.tip': 1, 'wpn.tipz': .03, 'wpn.len': arsenal.GREAT_TIP})
+    settle = P(impact, hips__z=-.4, spine__pitch=33, head__pitch=-20)
+    heave = great(torso(-8, -10, 30, -3), held(-.05, .33, -.2, 4, 2, 270, GL), .25, -.02, .03, LEFT_STEP, (-.2, -.36, .02, 26, -16))
+    p = sample([(0, start), (8, gather), (15, peak), (18, hang, 'in'), (21, fall_, 'linear'), (23, impact, 'out'), (27, settle), (33, impact),
+                (40, heave), (50, P(GREAT_READY, wpn__edge=360, footL__x=.164, footL__forward=.33, footR__x=-.22, footR__forward=-.252))], f)
+    travel = .8*smoothstep(10, 23, f)
+    if f <= 11:
+        plant(p, 'R', -.17, .307-travel, 0, 30*smoothstep(8, 13, f), -10)
+    if f >= 23:
+        plant(p, 'L', .164, .33, 0, -5*(1-smoothstep(23, 24, f)), 12)
+    return p
+
+
+# ---- spear -------------------------------------------------------------------------------
+SPEAR_READY = great(torso(-34, -50, 10, -2), dict(held(-.2, .1, -.17, 2, 5, 0, SL), **{'wpn.auto': 1}), .15, -.01, .01, WIDE_L, (-.235, -.3, 0, 4, -48))
+SPEAR_OUT = great(torso(-4, -14, 22), dict(held(-.05, .35, -.07, 0, 1, 0, .1), **{'wpn.auto': 1}), .23, .03, .13, LEFT_STEP, (-.2, -.45, .01, 36, -20))
+SPEAR_LOW = great(torso(24, 50, 27, 6), dict(held(.06, .32, -.2, 98, -9, 0, -.2), **{'wpn.auto': 1}), .3, .06, .06, LEFT_STEP, (-.21, -.34, 0, 24, -20))
+
+
+@action('SpearReady', 44, loop=True)
+def spear_ready(f):
+    a = TAU*f/44
+    s, c = math.sin(a), math.cos(a)
+    level = P(SPEAR_READY, torso(-16, -4, 9, -3), held(-.1, .11, -.2, 14, 6, 0, .24), {'wpn.auto': 1})   # arms only, see GreatReady
+    return add(level, {'hips.z': .013*s, 'hips.x': .016*c, 'chest.pitch': -2*s, 'wpn.pitch': 2*math.sin(a-.8), 'wpn.fwd': .012*c, 'wpn.yaw': 1.5*s,
+                                'head.yaw': 2*c, 'shL.up': 2*s})
+
+
+@action('SpearCarry', 48, loop=True)
+def spear_carry(f):   # upright at the side while standing and walking (right arm only)
+    a = TAU*f/48
+    return P(STAND, held(-.33, .19, -.2+.005*math.sin(a), -30, 84+1.5*math.sin(a-.5), 0), {'wpn.auto': 1}, armR__out=1, armR__back=.8, shR__fwd=2)
+
+
+@action('SpearTrail', 40, loop=True)
+def spear_trail(f):   # level at the hip while running (right arm only)
+    a = TAU*f/40
+    # Tilted up here because the running chest leans forward.
+    return P(STAND, held(-.29, .06+.02*math.sin(a), -.36, 5, 15+2*math.sin(a), 0), {'wpn.auto': 1}, armR__out=.8, armR__back=1)
+
+
+@action('SpearGuard', 40, loop=True)
+def spear_guard(f):
+    a = TAU*f/40
+    return great(torso(-14, -6, 13), dict(held(-.24, .34, -.05+.008*math.sin(a), 66, 24+2*math.sin(a), 0, .5), **{'wpn.auto': 1}), .17, .01, .02, BRACE_L, BRACE_R)
+
+
+@action('Spear1', 22)
+def spear1(f):
+    # A straight jab. The front hand is a sliding guide, the back leg does the work.
+    coil = P(SPEAR_READY, torso(-40, -62, 7, -5), wpn__x=-.24, wpn__fwd=.0, wpn__up=-.13, wpn__pitch=3, hips__z=-.18, hips__y=.045, footL__height=.05, footL__forward=.3)
+    p = sample([(0, SPEAR_READY), (4, coil, 'in'), (6, P(SPEAR_OUT, torso(-14, -30, 18), wpn__fwd=.26, wpn__left=.24, hips__z=-.2), 'linear'), (8, SPEAR_OUT, 'out'),
+                (10, P(SPEAR_OUT, wpn__fwd=.345, hips__z=-.24)), (15, P(SPEAR_READY, torso(-26, -40, 14), wpn__fwd=.16, footL__forward=.33, footL__x=.164)),
+                (22, P(SPEAR_READY, footL__x=.164, footL__forward=.33))], f)
+    travel = .5*smoothstep(3, 8, f)
+    lag = max(-.46, -.3-travel)      # the trailing boot is dragged along at full stretch
+    plant(p, 'R', -.235+.035*smoothstep(4, 8, f), lag+(-.3-lag)*smoothstep(11, 20, f), .05*math.sin(math.pi*smoothstep(11, 20, f)),
+          34*smoothstep(4, 8, f)*(1-smoothstep(12, 19, f))+4, -48+24*smoothstep(4, 8, f)-20*smoothstep(12, 20, f))
+    if f >= 5:
+        plant(p, 'L', .164, .33+.5-travel, 0, 0, 12)
+    return p
+
+
+@action('Spear2', 26)
+def spear2(f):
+    # Low reaping circle at the shins, hands close together at the butt end.
+    wind = great(torso(-36, -70, 22, -7), dict(held(-.16, .27, -.13, -132, -4, 0, -.2), **{'wpn.auto': 1}), .27, -.08, -.02, LEFT_STEP, (-.21, -.3, 0, 10, -36))
+    launch = great(torso(-6, -36, 28, -2), dict(held(-.09, .33, -.2, -78, -14, 0, -.2), **{'wpn.auto': 1}), .33, -.01, .03, LEFT_STEP, (-.21, -.34, 0, 18, -26))
+    contact = great(torso(14, 6, 32, 3), dict(held(.0, .38, -.2, -4, -17, 0, -.2), **{'wpn.auto': 1}), .36, .03, .07, LEFT_STEP, (-.21, -.36, 0, 24, -20))
+    p = sample([(0, SPEAR_OUT), (6, wind, 'in'), (9, launch, 'linear'), (11, contact, 'linear'), (13, P(contact, torso(22, 36, 30, 5), wpn__yaw=62, wpn__x=.05), 'out'),
+                (17, SPEAR_LOW), (20, P(SPEAR_LOW, wpn__yaw=103)), (26, P(SPEAR_READY, footL__x=.164, footL__forward=.33, footR__x=-.21, footR__forward=-.34))], f)
+    travel = .2*smoothstep(6, 13, f)
+    # The left hand lets go to change ends, and again on the way back to guard.
+    p['wpn.lw'] = 1 - math.sin(math.pi*smoothstep(0, 6, f)) - math.sin(math.pi*smoothstep(19, 26, f))
+    if f <= 13:
+        plant(p, 'L', .164, .33-travel+.2*smoothstep(4, 9, f), .06*math.sin(math.pi*smoothstep(4, 9, f)), 0, 12)
+    return p
+
+
+@action('Spear3', 42)
+def spear3(f):
+    # A one-handed whirl over the head, then the whole body behind one long thrust.
+    whirl_ = great(torso(0, 6, 2, 3), dict(held(-.12, .1, .38, 190, 3, 0), **{'wpn.auto': 1, 'wpn.share': 0, 'wpn.left': .24, 'wpn.lw': 0}), .1, .02, .02,
+                   (.17, .3, 0, 0, 10), (-.18, -.05, .2, 40, -16), armL__down=20, armL__fwd=30, armL__elbow=70, armL__twist=40)
+    coil = great(torso(-44, -72, 2, -6), dict(held(-.22, .03, .02, 358, -2, 0, .33), **{'wpn.auto': 1}), .2, -.1, -.09, (.17, .3, .12, 10, 8), (-.22, -.3, 0, 0, -46))
+    lunge = P(SPEAR_OUT, torso(2, -6, 33), wpn__yaw=360, wpn__pitch=-3, wpn__fwd=.37, wpn__up=-.03, hips__z=-.36, hips__y=-.2)
+    p = sample([(0, SPEAR_LOW), (6, P(whirl_, wpn__yaw=150, wpn__up=.33, footR__height=.1), 'linear'), (10, P(whirl_, wpn__yaw=262)), (14, P(whirl_, wpn__yaw=340, wpn__fwd=.06)),
+                (18, coil), (21, P(coil, wpn__fwd=.0, hips__z=-.23), 'in'), (24, P(lunge, torso(-12, -26, 26), wpn__fwd=.27, wpn__left=.24), 'linear'), (26, lunge, 'out'),
+                (30, P(lunge, wpn__fwd=.365, hips__z=-.375)), (36, P(SPEAR_READY, torso(-24, -36, 18), wpn__yaw=361, footL__x=.164, footL__forward=.33, footR__forward=-.34)),
+                (42, P(SPEAR_READY, wpn__yaw=362, footL__x=.164, footL__forward=.33))], f)
+    travel = 1.15*smoothstep(19, 26, f)
+    if 18 <= f <= 32:
+        plant(p, 'R', -.22, max(-.52, -.3-travel), 0, 40*smoothstep(20, 25, f)*(1-smoothstep(30, 35, f)), -46+26*smoothstep(20, 26, f))
+    if f >= 25:
+        plant(p, 'L', .164, .33+1.15-travel, 0, -5*(1-smoothstep(25, 26, f)), 12)
+    return p
+
+
+# ---- axe and shield ----------------------------------------------------------------------
+def hack(body, arms, off=0.0):
+    """Shield arm: off 0 = tucked in front, 1 = flung back as ballast."""
+    tuck = {'armL.fwd': 34, 'armL.sweep': -4, 'armL.down': 58, 'armL.elbow': 72, 'armL.twist': 52, 'shL.fwd': 11}
+    back = {'armL.fwd': -40, 'armL.sweep': 18, 'armL.down': 52, 'armL.elbow': 50, 'armL.twist': 14, 'shL.fwd': -9}
+    return P(body, arms, {k: tuck[k] + (back[k]-tuck[k])*off for k in tuck}, shR__fwd=9)
+
+
+AXE_READY = great(hack(torso(-16, -10, 9, -3), held(-.21, .26, -.08, -8, 58, -90), .0), {}, .11, .01, .02, BRACE_L, BRACE_R)
+AXE_DOWN = great(hack(torso(22, 48, 32, 5), held(.13, .28, -.25, 58, -42, -90), 1), {}, .27, .06, .11, LEFT_STEP, RIGHT_TRAIL)
+AXE_WIDE = great(hack(torso(-22, -52, 9, -8), held(-.33, .2, .03, -100, 26, -180), .4), {}, .13, -.07, .07, LEFT_TRAIL, RIGHT_STEP)
+
+
+@action('Axe1', 28)
+def axe1(f):
+    # Hew from the shoulder: the arm folds behind the ear, the head falls first and pulls the body after it.
+    wind = great(hack(torso(-28, -58, -2, -9), held(-.27, .03, .24, -14, 148, -90), 0), {}, .1, -.08, -.04, (.15, .16, .12, 24, 6), (-.2, -.25, 0, 0, -28))
+    drop = great(hack(torso(0, -20, 18, -2), held(-.18, .3, .24, -8, 88, -90), .5), {}, .14, .01, .05, LEFT_STEP, (-.2, -.38, .02, 28, -16))
+    contact = great(hack(torso(14, 18, 29, 3), held(-.04, .43, .02, 6, 12, -90), .8), {}, .22, .05, .11, LEFT_STEP, (-.2, -.42, .02, 36, -12))
+    p = sample([(0, AXE_READY), (6, wind), (8, P(wind, wpn__pitch=156, hips__z=-.12), 'in'), (10, drop, 'linear'), (12, contact, 'linear'), (14, P(AXE_DOWN, wpn__yaw=34, wpn__pitch=-28), 'out'),
+                (17, AXE_DOWN), (20, P(AXE_DOWN, wpn__pitch=-46, hips__z=-.255)),
+                (28, P(AXE_READY, footL__x=.164, footL__forward=.33, footR__x=-.22, footR__forward=-.252))], f)
+    travel = .5*smoothstep(4, 12, f)
+    if f <= 9:
+        p['footR.forward'] = -.252-travel
+    if f >= 10:
+        plant(p, 'L', .164, .33+.5-travel, 0, -5*(1-smoothstep(10, 11, f)), 12)
+    return p
+
+
+@action('Axe2', 28)
+def axe2(f):
+    # Backhand. The wrist turns over so the edge leads on the way out.
+    wind = great(hack(torso(28, 64, 24, 8), held(.15, .25, -.14, 118, -8, -180), 1), {}, .25, .09, .05, LEFT_STEP, (-.17, -.2, .12, 34, -8))
+    launch = great(hack(torso(2, 34, 19, 4), held(.1, .36, -.1, 74, 2, -180), .8), {}, .17, .03, .04, LEFT_STEP, (-.16, .26, .06, 6, -8))
+    contact = great(hack(torso(-14, -4, 13, 0), held(-.08, .45, -.03, 8, 8, -180), .6), {}, .14, -.03, .07, LEFT_STEP, RIGHT_STEP)
+    after = P(AXE_WIDE, torso(-18, -32, 10, -5), wpn__x=-.24, wpn__fwd=.34, wpn__yaw=-52, wpn__pitch=16)
+    p = sample([(0, AXE_DOWN), (6, wind), (8, P(wind, wpn__yaw=123), 'in'), (10, launch, 'linear'), (12, contact, 'linear'), (14, after, 'out'), (17, AXE_WIDE),
+                (20, P(AXE_WIDE, wpn__yaw=-106)), (28, P(AXE_READY, wpn__edge=-90, footL__x=.18, footL__forward=-.16, footL__turn=14, footR__x=-.17, footR__forward=.307,
+                                                          footR__turn=-10, footR__pitch=0))], f)
+    travel = .5*smoothstep(4, 13, f)
+    if f <= 14:
+        plant(p, 'L', .164, .33-travel*.95, 0, 24*smoothstep(8, 13, f), 12)
+    if f >= 11:
+        plant(p, 'R', -.17, .307+.5-travel, 0, -5*(1-smoothstep(11, 12, f)), -10)
+    return p
+
+
+def whirl(p, deg):
+    """Turn a whole pose, feet included, around the vertical."""
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    p['hips.yaw'] += deg
+    p['wpn.yaw'] += deg
+    x, y = p['hips.x'], p['hips.y']
+    p['hips.x'], p['hips.y'] = x*c-y*s, x*s+y*c
+    for side in 'LR':
+        x, y = p[f'foot{side}.x'], -p[f'foot{side}.forward']
+        p[f'foot{side}.x'], p[f'foot{side}.forward'] = x*c-y*s, -(x*s+y*c)
+        p[f'foot{side}.turn'] += deg
+    return p
+
+
+@action('Axe3', 44)
+def axe3(f):
+    # Leaping whirl. The backhand's momentum carries on around, then everything comes down at once.
+    start = P(AXE_WIDE, wpn__yaw=80, wpn__pitch=154, wpn__edge=0)     # AXE_WIDE, measured over the top
+    crouch = great(hack(torso(-20, -40, 18, -5), held(-.26, .16, .1, 60, 158, -8), .2), {}, .27, -.04, .04, (.17, -.12, 0, 26, 12), (-.17, .23, 0, 0, -10))
+    leap = great(hack(torso(-4, -12, 2, 0), held(-.2, .08, .32, 14, 146, -84), .1), {}, -.12, .0, .0, (.15, .1, .34, 34, 8), (-.15, -.06, .42, 52, -8))
+    hang = great(hack(torso(-6, -10, -8), held(-.17, .1, .38, 2, 146, -90), .2), {}, -.1, .0, .02, (.16, .22, .26, 20, 8), (-.17, -.22, .3, 46, -8))
+    fall_ = great(hack(torso(4, 0, 20), held(-.12, .36, .22, 0, 76, -90), .7), {}, .12, .02, .09, (.165, .35, .04, -4, 10), (-.19, -.28, .05, 30, -10))
+    impact = great(hack(torso(8, 14, 44, 3), held(-.03, .4, -.22, 3, -40, -90), 1), {}, .37, .05, .14, LEFT_STEP, (-.2, -.42, 0, 38, -10), head__pitch=-13)
+    impact.update({'wpn.tip': 1, 'wpn.tipz': .16, 'wpn.len': .55})
+    p = sample([(0, start), (6, crouch), (12, leap), (17, hang, 'in'), (20, fall_, 'linear'), (22, impact, 'out'), (26, P(impact, hips__z=-.395, head__pitch=-19)),
+                (32, impact), (44, P(AXE_READY, footL__x=.164, footL__forward=.33, footR__x=-.22, footR__forward=-.252))], f)
+    return whirl(p, -360*smoothstep(5, 17, f)) if 5 < f < 17 else p
+
+
+@action('AxeReady', 40, loop=True)
+def axe_ready(f):
+    a = TAU*f/40
+    return add(P(AXE_READY), {'wpn.pitch': 5*math.sin(a-.7), 'wpn.up': .012*math.sin(a), 'wpn.yaw': 3*math.cos(a), 'hips.z': .012*math.sin(a), 'chest.pitch': -2*math.sin(a)})
+
+
+# ---- plunging strikes --------------------------------------------------------------------
+def plunge(f, raise_, swing_, brace_, strike_, ready):
+    """The aerial attack with another weapon. Same frames as JumpAttack: hold on JUMP_HOLD, impact on JUMP_IMPACT."""
+    def air(arms, pitch, drop, left, right, **kw):
+        return airborne(P(AIR, torso(-4, -6, pitch), arms, legL__lock=1, legR__lock=1, **kw), left, right, drop)
+    up = air(raise_, -10, .02, (.17, .31, .52, 40, 6), (-.16, -.27, .29, 50, -8), head__pitch=10)
+    sw = air(swing_, 14, 0, (.15, .34, .34, 30, 6), (-.16, -.27, .23, 34, -8))
+    br = air(brace_, 24, -.056, (.15, .34, .068, 8, 6), (-.17, -.29, .158, 37, -8), head__pitch=-9)
+    hit_ = stance(P(STAND, torso(4, 4, 43), strike_, head__pitch=-16), .35, .03, .085, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 30, -10))
+    return sample([(0, air(raise_, 2, 0, (.15, .22, .32, 35, 6), (-.16, -.2, .24, 45, -8), wpn__up=raise_['wpn.up']-.12)), (5, up), (7, P(up, wpn__pitch=raise_['wpn.pitch']+5), 'in'),
+                   (JUMP_HOLD, br if raise_ is strike_ else sample([(0, sw), (1, br)], .72)), (JUMP_IMPACT, hit_, 'out'), (17, P(hit_, hips__z=-.39, head__pitch=-20)), (23, hit_),
+                   (30, stance(P(STAND, torso(-6, -6, 22), ready, wpn__up=ready['wpn.up']-.05), .16, .05, .07, (.15, .37, 0, 0, 8), (-.185, -.262, .092, 22, -16))),
+                   (38, P(STAND, ready, footL__x=.164, footL__forward=.33, footR__x=-.22, footR__forward=-.252))], f)
+
+
+def ground(arms, length, z=.02):
+    return P(arms, {'wpn.tip': 1, 'wpn.tipz': z, 'wpn.len': length})
+
+
+@action('GreatPlunge', 38)
+def great_plunge(f):
+    return plunge(f, held(-.02, .15, .4, 3, 146, 270, GL), held(.0, .36, .26, 0, 80, 270, GL), held(.0, .39, .06, 0, 24, 270, GL),
+                  ground(held(.01, .4, -.2, 0, -14, 270, GL), arsenal.GREAT_TIP), P(GREAT_READY, wpn__edge=360))
+
+
+@action('SpearPlunge', 38)
+def spear_plunge(f):
+    # Point first: both hands drive the shaft straight down.
+    auto = {'wpn.auto': 1}
+    return plunge(f, P(held(-.1, .2, .34, 8, -34, 0, -.2), auto), P(held(-.05, .3, .26, 0, -52, 0, -.2), auto), P(held(-.03, .34, .2, 0, -62, 0, -.2), auto),
+                  P(ground(held(-.02, .34, .27, 0, -62, 0, -.2), arsenal.SPEAR_TIP, -.2), auto), P(SPEAR_READY))
+
+
+@action('AxePlunge', 38)
+def axe_plunge(f):
+    left = {k: v for k, v in hack({}, {}, .4).items()}
+    return plunge(f, P(held(-.17, .1, .38, 2, 146, -90), left), P(held(-.12, .36, .24, 0, 80, -90), left), P(held(-.08, .42, .05, 0, 26, -90), left),
+                  P(ground(held(-.03, .4, -.22, 3, -40, -90), .55, .16), hack({}, {}, 1)), P(AXE_READY))
+
+
+# ---- empty hands -------------------------------------------------------------------------
+def empty_handed(pose, half):
+    """The sword arm copies the shield arm half a cycle later. Only the arms of these clips are used."""
+    p = P(pose, {'armR.aim': 0})
+    for k in ('twist', 'down', 'fwd', 'sweep', 'elbow', 'fa', 'htwist', 'flex', 'dev'):
+        p['armR.'+k] = g(half, 'armL.'+k)
+        p['armL.'+k] = g(pose, 'armL.'+k)
+    p['shR.fwd'], p['shR.up'] = g(half, 'shL.fwd'), g(half, 'shL.up')
+    return p
+
+
+RELAX = {'armL.twist': 26, 'armL.down': 74, 'armL.fwd': 2, 'armL.elbow': 24, 'armL.fa': 22, 'armL.sweep': 0}
+
+
+@action('FreeIdle', 90, loop=True)
+def free_idle(f):
+    a = TAU*f/90
+    p = P(idle(f), RELAX, armL__elbow=24+3*math.sin(a-.7), armL__fwd=2+2*math.sin(a-.4))
+    return empty_handed(p, P(p, armL__fwd=-3+2*math.sin(a-.2), armL__elbow=29+3*math.sin(a-.9)))
+
+
+@action('FreeWalk', 32, loop=True)
+def free_walk(f):
+    return empty_handed(walk(f), walk(f+16))
+
+
+@action('FreeRun', 20, loop=True)
+def free_run(f):
+    return empty_handed(run(f), run(f+10))
+
+
+# ---- sheathing and drawing (upper body only, on top of any gait) ---------------------------
+# Hand-over frames and the resting places on the back are shared with Arsenal.cs and WeaponRig.cs.
+CALM = P(STAND, {'hips.yaw': 0, 'spine.yaw': 0, 'chest.yaw': 0, 'head.yaw': 0, 'neck.yaw': 0, 'spine.side': 0, 'head.side': 0}, RELAX)
+
+
+def over_shoulder(p, **kw):
+    """Elbow high and forward so the hand can reach behind the neck."""
+    return P(p, {'wpn.elbow': 1}, **kw)
+
+
+def stow(f, start, lift, over, home, end_left=None):
+    """0 weapon in hand, 16 it rests on the back and the fist opens, 26 empty hands."""
+    rest = P(empty_handed(CALM, CALM), {k: 0 for k in ('wpn.w', 'wpn.lw')})
+    home_, over_ = P(CALM, over_shoulder(home), torso(0, 16, -3, -4, 8)), P(CALM, over_shoulder(over), torso(0, 10, -5, -5, 4))
+    lift_ = P(CALM, lift, torso(0, -10, -2, -2))
+    keys = [(0, P(CALM, start)), (6, lift_), (11, over_), (16, home_, 'smooth'), (18, P(home_, wpn__up=home['wpn.up']+.03), 'smooth'),
+            (22, P(home_, torso(0, 0, 0), {'wpn.w': .3, 'wpn.fwd': .16, 'wpn.up': .06, 'wpn.x': -.34})), (26, rest)]
+    p = sample(keys, f)
+    p['wpn.lw'] = g(start, 'wpn.lw') * (1-smoothstep(1, 5, f))
+    return p
+
+
+def drawn(f, frames, clip):
+    """The same path backwards: a quick reach (hand-over on frame 6), then the weapon swings out."""
+    return clip(sample([(0, {'t': 26}, 'out'), (6, {'t': 16}, 'smooth'), (frames, {'t': 0})], f)['t'])
+
+
+SHOULDER = held(-.253, -.176, .215, -90, 231, 90)      # sword and axe: hilt up, point down to the left
+
+
+def sheathe(f):
+    return stow(f, held(-.24, .27, -.14, -12, 24, 0), held(-.3, .25, .2, -20, 92, 30), held(-.27, -.02, .4, -62, 168, 70), SHOULDER)
+
+
+def sheathe_great(f):
+    return stow(f, {k: v for k, v in GREAT_READY.items() if k.startswith(('wpn', 'armR.aim'))}, held(-.22, .26, .22, -14, 90, 30, GL),
+                held(-.27, .02, .43, -58, 165, 70), held(-.26, -.185, .27, -90, 234, 90))
+
+
+def sheathe_spear(f):
+    auto = {'wpn.auto': 1}
+    return stow(f, P(held(-.22, .16, -.17, 2, 12, 0, .2), auto), P(held(-.32, .22, .1, -40, 72, 0, .2), auto),
+                P(held(-.33, .02, .3, -70, 92, 0), auto), P(held(-.2, -.185, .16, -90, 72, 0), auto))
+
+
+for _name, _clip in (('Sheathe', sheathe), ('SheatheGreat', sheathe_great), ('SheatheSpear', sheathe_spear)):
+    action(_name, 26)(_clip)
+    action(_name.replace('Sheathe', 'Draw'), 18)(lambda f, c=_clip: drawn(f, 18, c))
+
+
+# ---- throwing (upper body only). Wind-up held on the first number, release on the second ----
+@action('ThrowSpin', 28)      # sword and axe: 9, 13
+def throw_spin(f):
+    left = {'armL.down': 62, 'armL.fwd': 58, 'armL.elbow': 34, 'armL.twist': 40}
+    back = P(CALM, torso(0, -52, -8, -7), held(-.33, -.06, .27, -10, 152, -90), left)
+    fling = P(CALM, torso(0, 18, 20, 4), held(-.13, .44, .19, 0, 72, -90), armL__fwd=-22, armL__elbow=54)
+    after = P(CALM, torso(0, 40, 27, 6), held(.1, .34, -.22, 30, -40, -90), armL__fwd=-30, armL__elbow=58)
+    return sample([(0, P(CALM, held(-.24, .27, -.14, -12, 24, -90))), (5, P(CALM, torso(0, -28, -2, -4), held(-.32, .16, .12, -16, 104, -90), left)), (9, back, 'in'),
+                   (13, fling, 'out'), (18, after), (28, P(empty_handed(CALM, CALM), {'wpn.w': 0}))], f)
+
+
+@action('ThrowSpear', 30)     # javelin: 10, 14
+def throw_spear(f):
+    auto = {'wpn.auto': 1}
+    left = {'armL.down': 78, 'armL.fwd': 88, 'armL.elbow': 12, 'armL.twist': 30}
+    back = P(CALM, torso(0, -64, -9, -8), held(-.36, -.14, .2, 2, 9, 0), auto, left)
+    fling = P(CALM, torso(0, 16, 24, 4), held(-.1, .42, .22, 0, 4, 0), auto, armL__fwd=-20, armL__elbow=52)
+    after = P(CALM, torso(0, 42, 34, 6), held(.12, .32, -.25, 24, -40, 0), auto, armL__fwd=-34, armL__elbow=50)
+    return sample([(0, P(CALM, held(-.3, .12, -.1, 0, 30, 0), auto)), (5, P(CALM, torso(0, -30, -2, -4), held(-.36, .06, .16, 0, 24, 0), auto, left)), (10, back, 'in'),
+                   (14, fling, 'out'), (19, after), (30, P(empty_handed(CALM, CALM), {'wpn.w': 0}))], f)
+
+
+@action('ThrowGreat', 36)     # two-handed hammer throw: 12, 17
+def throw_great(f):
+    back = P(CALM, torso(0, -72, 14, -8), held(-.13, .27, -.06, -152, 12, 0, GL))
+    fling = P(CALM, torso(0, 14, 16, 3), held(.0, .38, .0, 4, 12, 0, GL))
+    after = P(CALM, torso(0, 52, 14, 6), held(.12, .3, .06, 96, 26, 0, GL))
+    return sample([(0, P(CALM, held(-.03, .345, -.12, 9, 33, 0, GL))), (6, P(CALM, torso(0, -36, 10, -4), held(-.1, .31, -.08, -84, 24, 0, GL))), (12, back, 'in'),
+                   (17, fling, 'out'), (22, after), (36, P(empty_handed(CALM, CALM), {'wpn.w': 0, 'wpn.lw': 0}))], f)
+
+
+@action('Catch', 16)
+def catch_(f):
+    # The hand goes up open; the weapon slaps into it on frame 5 and drives the arm back.
+    reach = P(CALM, torso(0, 10, -3, -2), held(-.2, .4, .24, -6, 74, -90))
+    absorb = P(CALM, torso(0, -26, -4, -5), held(-.3, .14, .2, -20, 106, -90))
+    return sample([(0, P(CALM, held(-.27, .2, -.05, -10, 40, -90), {'wpn.w': .4}), 'out'), (5, reach, 'out'), (8, absorb), (16, P(CALM, held(-.24, .27, -.14, -12, 24, -90)))], f)
+
+
+# ---- bow ---------------------------------------------------------------------------------
+def bow(x, fwd, up, yaw, pitch, cant=0, draw=None, **kw):
+    """Left fist from the upper chest; yaw and pitch of the arrow; cant tips the upper limb to the right.
+    draw 0..1 puts the right hand on the string."""
+    p = {'bow.x': x, 'bow.fwd': fwd, 'bow.up': up, 'bow.yaw': yaw, 'bow.pitch': pitch, 'bow.cant': cant, 'bow.w': 1}
+    if draw is not None:
+        p.update({'bow.draw': draw, 'bow.rw': 1})
+    return P(p, **kw)
+
+
+@action('BowCarry', 48, loop=True)
+def bow_carry(f):   # low at the left side, limbs level (left arm only)
+    a = TAU*f/48
+    return P(empty_handed(CALM, CALM), bow(.27, .12+.008*math.sin(a), -.35, -14, -62+2*math.sin(a-.4), 62))
+
+
+SIDE_ON = P(CALM, torso(-22, -58, 1, 0), {'neck.yaw': 20, 'head.yaw': 33, 'neck.pitch': 0, 'head.pitch': 0, 'shL.fwd': 0, 'shR.fwd': -6})
+
+
+def archer(arms, **kw):
+    return stance(P(SIDE_ON, arms, **kw), .09, 0, .01, (.19, .2, 0, 0, -6), (-.2, -.2, 0, 0, -62))
+
+
+@action('BowDraw', 26)
+def bow_draw(f):
+    # Up and nocked by frame 10; the string comes back to the cheek between 10 and 26.
+    low = P(CALM, bow(.3, .22, -.2, -8, -34, 34), {'bow.draw': 0, 'bow.rw': 0})
+    nocked = archer(bow(.5, .3, .07, 0, 0, 8, 0))
+    full = archer(bow(.53, .3, .09, 0, 0, 6, 1), chest__pitch=-3)
+    return sample([(0, low, 'smooth'), (10, nocked, 'smooth'), (26, full)], f)
+
+
+@action('BowShoot', 16)
+def bow_shoot(f):
+    full = bow_draw(26)
+    loose = P(full, {'bow.draw': 1.1, 'bow.pitch': 7, 'bow.cant': 16, 'bow.up': .1}, chest__yaw=full['chest.yaw']-7)
+    return sample([(0, full, 'out'), (3, loose, 'smooth'), (16, bow_draw(8))], f)
+
+
+def stow_bow(f):
+    """Left hand over the left shoulder. 16 it hangs on the back, 26 empty hands."""
+    high = P(CALM, bow(.42, .22, .2, 0, 6, 20), torso(0, 6, -2))
+    over = P(CALM, bow(.4, -.04, .36, 0, 10, 24), torso(0, -8, -4), {'bow.elbow': 1})
+    home = P(CALM, bow(.2, -.19, .13, 0, 0, 30), torso(0, -16, -3), {'bow.elbow': 1})
+    return sample([(0, P(CALM, bow(.27, .12, -.35, -14, -62, 62))), (6, high), (11, over), (16, home, 'smooth'), (18, home, 'smooth'),
+                   (22, P(home, torso(0, 0, 0), {'bow.w': .3, 'bow.x': .34, 'bow.fwd': .16, 'bow.up': .06})), (26, P(empty_handed(CALM, CALM), {'bow.w': 0}))], f)
+
+
+action('SheatheBow', 26)(stow_bow)
+action('DrawBow', 18)(lambda f: drawn(f, 18, stow_bow))
+
+
+# ----------------------------------------------------------------------------
 # Bake actions
 # ----------------------------------------------------------------------------
 ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', 'Scarf1', 'Scarf2', 'Scarf3',
@@ -2104,6 +2713,8 @@ BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1,
 
 
 def bake(name, frames, fn):
+    global CLIP
+    CLIP = name
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
     arm_obj.animation_data.action = act
@@ -2148,11 +2759,16 @@ print('Baking actions')
 arm_obj.animation_data_create()
 for pb in arm_obj.pose.bones:
     pb.rotation_mode = 'QUATERNION'
+if DRAFT:
+    ACTIONS = [a for a in ACTIONS if a[0] in ONLY]
 BAKED = {}
 LOOPING = {name for name, _, loop, _ in ACTIONS if loop}
 for name, frames, loop, fn in ACTIONS:
     BAKED[name] = bake(name, frames, fn)
     print(f'  {name}: {frames} frames{" (loop)" if loop else ""}')
+for name, (error, s) in GRIP_ERROR.items():
+    if error > .02:
+        print(f'  GRIP {name}: {"left" if s == "L" else "right"} fist misses the haft by {error * 100:.1f} cm')
 arm_obj.animation_data.action = None
 for pb in arm_obj.pose.bones:
     pb.rotation_quaternion = Quaternion()
@@ -2160,7 +2776,7 @@ for pb in arm_obj.pose.bones:
 scene.frame_start, scene.frame_end = 0, 90
 
 # Rest-pose idle as the default shown when opening the blend
-arm_obj.animation_data.action = BAKED['Idle']
+arm_obj.animation_data.action = BAKED.get('Idle')
 
 # ----------------------------------------------------------------------------
 # Export
@@ -2181,13 +2797,16 @@ def export_glb(path):
     if dropped:
         print('  (exporter ignores: ' + ', '.join(dropped) + ')')
     bpy.ops.export_scene.gltf(**{k: v for k, v in opts.items() if k in valid})
-    arm_obj.animation_data.action = BAKED['Idle']
+    arm_obj.animation_data.action = BAKED.get('Idle')
 
 
-print('Exporting', OUT_GLB)
-export_glb(OUT_GLB)
+if not DRAFT:
+    print('Exporting', OUT_GLB)
+    export_glb(OUT_GLB)
 OUT_BLEND.parent.mkdir(parents=True, exist_ok=True)
-if OUT_BLEND.exists() and '--write-blend' not in ARGS:
+if DRAFT:
+    print('Draft: nothing exported')
+elif OUT_BLEND.exists() and '--write-blend' not in ARGS:
     # Never clobber hand edits in the .blend; the GLB above is always regenerated.
     print(f'Kept existing {OUT_BLEND.name} (pass --write-blend to overwrite it)')
 else:
@@ -2272,6 +2891,17 @@ def render_previews():
         im.save()
         bpy.data.images.remove(im)
 
+    # Weapons other than the sword, for the clips that use them.
+    fist_r, fist_l = G, Vector((.695, .005, 1.345))
+    root = Vector((0, -arsenal.LIMB_ROOT, 0))
+    held_parts = {'Great': [('Greatsword', 'WeaponR', fist_r)], 'Spear': [('Spear', 'WeaponR', fist_r)], 'Axe': [('Axe', 'WeaponR', fist_r)],
+                  'Bow': [('BowRiser', 'LeftHand', fist_l), ('BowUpper', 'LeftHand', fist_l + root), ('BowLower', 'LeftHand', fist_l - root)]}
+    held = {kind: [arsenal.hold(part, bone_, grip).finalize(MATERIALS, arm_obj, col) for part, bone_, grip in parts] for kind, parts in held_parts.items()}
+
+    for parts in held.values():
+        for prop in parts:
+            prop.hide_render = True
+
     # Rest pose turnaround
     arm_obj.animation_data.action = None
     for pb in arm_obj.pose.bones:
@@ -2282,17 +2912,22 @@ def render_previews():
         arm_obj.rotation_euler = (0, 0, math.radians(ang))
         turn.append(shot(cams[0], 0))
     arm_obj.rotation_euler = (0, 0, 0)
-    save_sheet([turn], PREVIEW_DIR / '_TPose.png')
+    if not DRAFT:
+        save_sheet([turn], PREVIEW_DIR / '_TPose.png')
 
     for name, frames, loop, fn in ACTIONS:
         if ONLY and name not in ONLY:
             continue
+        kind = next((k for k in held if k in name), 'Axe' if name in ('ThrowSpin', 'Catch') else None)
         for prop in MESH_OBJECTS[1:]:
-            prop.hide_render = name.startswith(('Glide','Climb'))
-        high = name in ('JumpAttack', 'Attack3')
-        wide = 'Attack' in name or name in ('Fall', 'ChargeStart', 'ChargeLoop')
+            prop.hide_render = name.startswith(('Glide','Climb','Free')) or kind is not None and not (kind == 'Axe' and prop is MESH_OBJECTS[2])
+        for k, parts in held.items():
+            for prop in parts:
+                prop.hide_render = k != kind
+        high = name in ('JumpAttack', 'Attack3', 'Great3', 'Axe3') or 'Plunge' in name
+        wide = 'Attack' in name or kind is not None or name in ('Fall', 'ChargeStart', 'ChargeLoop')
         for camera, z in zip(cams, (1.48, 1.11)):
-            camera.data.ortho_scale = 3.26 if wide else 2.75 if name in ('JumpStart', 'JumpAir', 'Roll') else 2.42
+            camera.data.ortho_scale = 4.3 if kind in ('Great', 'Spear') else 3.26 if wide else 2.75 if name in ('JumpStart', 'JumpAir', 'Roll') else 2.42
             camera.location.z = z + (.36 if high else 0)
         act = BAKED[name]
         arm_obj.animation_data.action = act
@@ -2304,7 +2939,7 @@ def render_previews():
         save_sheet(rows, PREVIEW_DIR / f'{name}.png')
         print(f'  preview {name}: frames {picks}')
     cache.cleanup()
-    arm_obj.animation_data.action = BAKED['Idle']
+    arm_obj.animation_data.action = BAKED.get('Idle')
 
 
 if DO_PREVIEWS:

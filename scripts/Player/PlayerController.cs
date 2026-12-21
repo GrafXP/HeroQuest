@@ -15,7 +15,7 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
-    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead }
+    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim }
 
     [ExportGroup("Speeds")]
     [Export] public float WalkSpeed = 1.8f;
@@ -113,7 +113,10 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Timings in seconds from the start of the clip.</summary>
     public record AttackDef(string Clip, float HitStart, float HitEnd, float ComboOpen, float ChainAt, float Recover,
         float LungeStart, float LungeEnd, float LungeDistance, int Damage, float Reach, float Radius, float Height,
-        float ArcDegrees, float Knockback);
+        float ArcDegrees, float Knockback,
+        // Length > 0: a thrust, a capsule of this length and Radius straight ahead.
+        // Quake > 0: the moment the weapon strikes the floor and shakes it.
+        float Length = 0f, float Quake = 0f);
 
     public static readonly AttackDef[] Combo =
     {
@@ -202,6 +205,8 @@ public partial class PlayerController : CharacterBody3D
     private float _viewerPause;
     private readonly HashSet<IHittable> _hitTargets = new();
     private readonly SphereShape3D _queryShape = new();
+    private readonly CapsuleShape3D _thrustShape = new();
+    private bool _quaked;
     private PhysicsShapeQueryParameters3D _query;
 
     public override void _Ready()
@@ -236,6 +241,7 @@ public partial class PlayerController : CharacterBody3D
         _trail = new SwordTrail { Name = "SwordTrail" };
         AddChild(_trail);
         CallDeferred(MethodName.InitTrail);
+        InitArms();
 
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--demo"))
@@ -250,6 +256,7 @@ public partial class PlayerController : CharacterBody3D
         {
             _query?.Dispose();
             _queryShape.Dispose();
+            _thrustShape.Dispose();
             _capsule?.Dispose();
         }
         base.Dispose(disposing);
@@ -262,7 +269,8 @@ public partial class PlayerController : CharacterBody3D
     {
         float dt = (float)delta;
         ReadInput(dt);
-        if (Current is not (State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
+        TickArms(dt);
+        if (Current is not (State.Aim or State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
             UpdateLock(dt);
         _stateTime += dt;
         _invulnerable = Mathf.Max(0f, _invulnerable - dt);
@@ -286,6 +294,7 @@ public partial class PlayerController : CharacterBody3D
             case State.Mantle: TickMantle(dt); break;
             case State.Glide: TickGlide(dt); break;
             case State.Dead: TickDead(dt); break;
+            case State.Aim: TickAim(dt); break;
         }
 
         // Hands and boots follow the real rock while climbing.
@@ -354,6 +363,9 @@ public partial class PlayerController : CharacterBody3D
             _trail.Emitting = false;
         if (Current == State.Roll && next != State.Roll)
             RestoreCapsuleAfterRoll();
+        if (Current == State.Aim && next != State.Aim)
+            StopAim();
+        InterruptHandling(next);
         bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide;
         // Floating motion slides evenly over bumpy rock in any direction; walking needs floor logic.
         MotionMode = next is State.Climb or State.ClimbJump ? MotionModeEnum.Floating : MotionModeEnum.Grounded;
@@ -388,16 +400,25 @@ public partial class PlayerController : CharacterBody3D
             SetCrouched(!_crouched);
         if (_jumpBuffer > 0f && (grounded || _coyote > 0f) && StandUp()) { DoJump(); return; }
         if (_rollBuffer > 0f && grounded) { StartRoll(); TickRoll(dt); return; }
+        if (HasBow && Armed && grounded && (_attackBuffer > 0f || Input.IsActionPressed(GameInput.Block))) { StartAim(); return; }
         if (_attackBuffer > 0f && CanStand()) { StartAttack(0); TickAttack(dt); return; }
-        if (Input.IsActionPressed(GameInput.Block) && grounded && StandUp()) { SetState(State.Block); TickBlock(dt); return; }
+        if (BlockHeld && grounded && StandUp()) { SetState(State.Block); TickBlock(dt); return; }
         if (!_crouched && _moveAmount > 0.3f && TryStartClimb(_moveDir)) return;
 
         float speed = SelectGroundSpeed();
+        bool throwing = _handling == Handling.Throw;
+        if (throwing)
+        {
+            speed = Mathf.Min(speed, 3f);
+            Sprinting = false;
+        }
         UpdateStamina(dt, Sprinting);
 
         float accel = speed > HorizontalSpeed ? GroundAcceleration : GroundDeceleration;
         Accelerate(_moveDir * speed, accel, dt);
-        if (HasLock && !Sprinting)
+        if (throwing)
+            TurnToward((ThrowTarget() - GlobalPosition) with { Y = 0f }, dt, 16f);
+        else if (HasLock && !Sprinting)
             TurnToward(DirToLock(), dt, 16f);
         else
             TurnToward(_moveDir, dt, TurnSharpness);
@@ -418,7 +439,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void PlayGroundMotion(float speed)
     {
-        bool locked = HasLock;
+        bool locked = HasLock || _handling == Handling.Throw;
         float hs = HorizontalSpeed;
         // On push-off, blend straight into the requested cycle. Playback
         // still follows real velocity while the capsule accelerates.
@@ -509,7 +530,7 @@ public partial class PlayerController : CharacterBody3D
         _airRoll = _rollPressed ? AirRollWindow : Mathf.Max(0f, _airRoll - dt);
         if (_jumpBuffer > 0f && _coyote > 0f) { DoJump(); return; }
         if (_jumpBuffer > 0f && _airTime > 0.12f && Stamina > 0f) { StartGlide(); return; }
-        if (_attackBuffer > 0f && !_jumpAttackUsed) { StartJumpAttack(); return; }
+        if (_attackBuffer > 0f && !_jumpAttackUsed && Weapon.Plunge != null) { StartJumpAttack(); return; }
         if (_moveAmount > 0.3f && TryStartClimb(_moveDir)) return;
 
         AirControl(dt, 1f);
@@ -627,7 +648,7 @@ public partial class PlayerController : CharacterBody3D
         {
             if (_attackBuffer > 0f && CanStand()) { StartAttack(0); return; }
             if (_jumpBuffer > 0f && CanStand()) { StandUp(); DoJump(); return; }
-            if (Input.IsActionPressed(GameInput.Block) && CanStand())
+            if (BlockHeld && CanStand())
             {
                 StandUp();
                 SetState(State.Block);
@@ -650,13 +671,19 @@ public partial class PlayerController : CharacterBody3D
 
     private void StartAttack(int index)
     {
+        if (HasBow)
+        {
+            if (IsOnFloor()) StartAim();
+            return;
+        }
         bool low = _crouched || Current == State.Roll;
         bool lateChain = index > 0 && _animator.Position > _attack.ChainAt + .07f;
         if (_crouched) StandUp();
         _attackBuffer = 0f;
         _queuedCombo = false;
         ComboIndex = index;
-        _attack = Combo[index];
+        _attack = Weapon.Combo[index];
+        _quaked = false;
         _hitTargets.Clear();
         _attackHeldSinceStart = Input.IsActionPressed(GameInput.Attack);
         var aim = HasLock ? DirToLock() : _moveAmount > 0.2f ? _moveDir : SoftTarget() ?? Facing;
@@ -669,8 +696,8 @@ public partial class PlayerController : CharacterBody3D
         float fade = lateChain ? .14f : .055f;
         if (index == 0)
         {
-            if (low) clip = "CrouchAttack";
-            else if (running) clip = "RunAttack";
+            if (Weapon.Id == WeaponId.Sword && low) clip = "CrouchAttack";
+            else if (Weapon.Id == WeaponId.Sword && running) clip = "RunAttack";
             fade = low ? .12f : HorizontalSpeed > .25f ? .15f : .095f;
         }
         Sprinting = false;
@@ -694,6 +721,12 @@ public partial class PlayerController : CharacterBody3D
         ApplyGravity(dt);
         MoveBody(dt, true);
         SwingWindow(a, t);
+        if (a.Quake > 0f && t >= a.Quake && !_quaked)
+        {
+            _quaked = true;
+            StrikeFloor(a.Damage > 4 ? .24f : .18f);
+            HitQuery(Weapon.Slam with { Damage = a.Damage - 1 });   // whoever the blade itself missed
+        }
 
         // Holding the button through the first slash turns it into a charge (spin attack).
         if (ComboIndex == 0 && _attackHeldSinceStart && t >= a.ChainAt && !Exhausted) { StartCharge(); return; }
@@ -705,7 +738,7 @@ public partial class PlayerController : CharacterBody3D
         {
             if (_rollBuffer > 0f) { StartRoll(); return; }
             if (_jumpBuffer > 0f && IsOnFloor()) { DoJump(); return; }
-            if (Input.IsActionPressed(GameInput.Block) && t > a.HitEnd + 0.1f) { SetState(State.Block); return; }
+            if (BlockHeld && t > a.HitEnd + 0.1f) { SetState(State.Block); return; }
         }
         if (!IsOnFloor() && t > 0.25f) { EnterAir(false); return; }
         if ((t >= a.Recover && _moveAmount > 0.2f) || _animator.IsDone)
@@ -716,7 +749,7 @@ public partial class PlayerController : CharacterBody3D
     {
         SetState(State.Charge);
         ChargeAmount = 0f;
-        _animator.Play("ChargeStart", .055f);
+        _animator.Play("ChargeStart", Weapon.Id == WeaponId.Sword ? .055f : .16f);
     }
 
     private void TickCharge(float dt)
@@ -743,10 +776,10 @@ public partial class PlayerController : CharacterBody3D
     {
         Stamina = Mathf.Max(0f, Stamina - SpinStaminaCost);
         _regenDelay = StaminaRegenDelay;
-        _attack = SpinAttack;
+        _attack = Weapon.Spin;
         _hitTargets.Clear();
         SetState(State.Spin);
-        _animator.Play(SpinAttack.Clip, 0.05f, 1f, true);
+        _animator.Play(_attack.Clip, 0.05f, 1f, true);
         _camera.Shake(0.06f);
     }
 
@@ -767,7 +800,7 @@ public partial class PlayerController : CharacterBody3D
         _jumpAttackUsed = true;
         _slamLanded = false;
         _slamDone = false;
-        _attack = JumpAttack;
+        _attack = Weapon.Plunge;
         _hitTargets.Clear();
         _turnFrom = _facingYaw;
         _turnTo = HasLock ? YawOf(DirToLock()) : _facingYaw;
@@ -775,7 +808,7 @@ public partial class PlayerController : CharacterBody3D
         v.Y = Mathf.Max(v.Y, 3f);
         Velocity = v;
         SetState(State.JumpAttack);
-        _animator.Play(JumpAttack.Clip, .11f, 1f, true);
+        _animator.Play(_attack.Clip, .11f, 1f, true);
     }
 
     private void TickJumpAttack(float dt)
@@ -794,7 +827,7 @@ public partial class PlayerController : CharacterBody3D
             }
             ApplyGravity(dt);
             MoveBody(dt, false);
-            SwingWindow(JumpAttack, at);
+            SwingWindow(_attack, at);
             if (IsOnFloor() && _stateTime > 0.04f)
             {
                 _slamLanded = true;
@@ -822,25 +855,30 @@ public partial class PlayerController : CharacterBody3D
             if (_jumpBuffer > 0f) { DoJump(); return; }
             if (_attackBuffer > 0f) { StartAttack(0); return; }
         }
-        if ((at >= GroundSlam.Recover && _moveAmount > 0.2f) || _animator.IsDone)
+        if ((at >= Weapon.Slam.Recover && _moveAmount > 0.2f) || _animator.IsDone)
             SetState(State.Move);
     }
 
     /// <summary>The blade hits the floor: dust, shake and a shockwave around the impact.</summary>
     private void Slam()
     {
+        StrikeFloor(.2f);
+        _hitTargets.Clear();
+        HitQuery(Weapon.Slam);
+    }
+
+    private void StrikeFloor(float force)
+    {
         var tip = _animator.BladeTip != null ? _animator.BladeTip.GlobalPosition : GlobalPosition + Facing;
         Fx.Dust(GetParent(), new Vector3(tip.X, GlobalPosition.Y + 0.03f, tip.Z), 1.2f);
         Fx.Sparks(GetParent(), new Vector3(tip.X, GlobalPosition.Y + .11f, tip.Z), true);
-        _camera.Shake(0.2f);
+        _camera.Shake(force);
         _animator.HitStop(0.06f);
-        _hitTargets.Clear();
-        HitQuery(GroundSlam);
     }
 
     private void TickBlock(float dt)
     {
-        if (!Input.IsActionPressed(GameInput.Block) && _blockImpactTimer <= 0f) { SetState(State.Move); return; }
+        if (!BlockHeld && _blockImpactTimer <= 0f) { SetState(State.Move); return; }
         if (_rollBuffer > 0f) { StartRoll(); TickRoll(dt); return; }
         if (_attackBuffer > 0f) { StartAttack(0); TickAttack(dt); return; }
         if (!IsOnFloor()) { EnterAir(false); return; }
@@ -1247,7 +1285,7 @@ public partial class PlayerController : CharacterBody3D
             return;
         }
         // Striking out of a glide drops the canopy and plunges.
-        if (_attackBuffer > 0f)
+        if (_attackBuffer > 0f && Weapon.Plunge != null)
         {
             EnterAir(false);
             StartJumpAttack();
@@ -1534,12 +1572,24 @@ public partial class PlayerController : CharacterBody3D
     private void HitQuery(AttackDef a)
     {
         var center = GlobalPosition + Vector3.Up * a.Height + Facing * a.Reach;
-        _queryShape.Radius = a.Radius;
-        _query.Transform = new Transform3D(Basis.Identity, center);
+        if (a.Length > 0f)
+        {
+            _thrustShape.Radius = a.Radius;
+            _thrustShape.Height = a.Length;
+            center = GlobalPosition + Vector3.Up * a.Height + Facing * (a.Length * .5f + .2f);
+            _query.Shape = _thrustShape;
+            _query.Transform = new Transform3D(new Basis(Facing.Cross(Vector3.Up), Facing, Vector3.Up), center);
+        }
+        else
+        {
+            _queryShape.Radius = a.Radius;
+            _query.Shape = _queryShape;
+            _query.Transform = new Transform3D(Basis.Identity, center);
+        }
         var results = GetWorld3D().DirectSpaceState.IntersectShape(_query, 16);
         foreach (var result in results)
         {
-            var target = FindHittable(result["collider"].AsGodotObject() as Node);
+            var target = Hittables.Find(result["collider"].AsGodotObject());
             if (target is not Node3D node || _hitTargets.Contains(target))
                 continue;
             var dir = node.GlobalPosition - GlobalPosition;
@@ -1551,7 +1601,7 @@ public partial class PlayerController : CharacterBody3D
             }
             // A spin sweeps past each opponent in turn. Don't hit someone
             // behind the player while the sword is still in front.
-            if (a == SpinAttack && _animator.BladeTip != null && dir.LengthSquared() > .04f)
+            if (Current == State.Spin && _animator.BladeTip != null && dir.LengthSquared() > .04f)
             {
                 var blade = _animator.BladeTip.GlobalPosition - GlobalPosition;
                 blade.Y = 0;
@@ -1571,18 +1621,10 @@ public partial class PlayerController : CharacterBody3D
             {
                 HitsLanded++;
                 Fx.Sparks(GetParent(), node.GlobalPosition + Vector3.Up * .96f - info.Direction * .28f, info.Heavy);
-                _animator.HitStop(a.Damage > 1 ? 0.09f : 0.055f);
-                _camera.Shake(a.Damage > 1 ? 0.13f : 0.07f);
+                _animator.HitStop(a.Damage > 2 ? 0.12f : a.Damage > 1 ? 0.09f : 0.055f);
+                _camera.Shake(a.Damage > 2 ? 0.18f : a.Damage > 1 ? 0.13f : 0.07f);
             }
         }
-    }
-
-    private static IHittable FindHittable(Node node)
-    {
-        for (var n = node; n != null; n = n.GetParent())
-            if (n is IHittable h)
-                return h;
-        return null;
     }
 
     /// <summary>Nearest hittable roughly in front of the hero, used to aim attacks without lock-on.</summary>
@@ -1620,6 +1662,7 @@ public partial class PlayerController : CharacterBody3D
         if (Current == State.Viewer)
         {
             SetState(State.Move);
+            ShowWeapon();
             return;
         }
         SetLock(null);
@@ -1632,6 +1675,8 @@ public partial class PlayerController : CharacterBody3D
 
     private void PlayPreview()
     {
+        _animator.EndUpper();
+        _animator.SetWeapon(Arsenal.All[(int)Arsenal.WeaponFor(ViewerClip)], !ViewerClip.StartsWith("Free"), false);
         _animator.SetGearStowed(ViewerClip.StartsWith("Climb") || ViewerClip.StartsWith("Glide"));
         if (ViewerClip.StartsWith("Glide")) _animator.OpenGlider();
         else _animator.CloseGlider();
@@ -1640,15 +1685,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void TickViewer(float dt)
     {
-        var preview = ViewerClip switch
-        {
-            "Attack1" or "RunAttack" or "CrouchAttack" => Combo[0],
-            "Attack2" => Combo[1],
-            "Attack3" => Combo[2],
-            "SpinAttack" => SpinAttack,
-            "JumpAttack" => JumpAttack,
-            _ => null,
-        };
+        var preview = Arsenal.FindAttack(ViewerClip);
         _trail.Emitting = ShowTrail(preview, _animator.Position);
         Velocity = new Vector3(0, Velocity.Y, 0);
         ApplyGravity(dt);
@@ -1706,6 +1743,7 @@ public partial class PlayerController : CharacterBody3D
         Hearts = MaxHearts;
         Stamina = MaxStamina;
         Exhausted = false;
+        TakeArrows(MaxArrows);
         _animator.Play("Idle", 0f, 1f, true);
         Respawned?.Invoke();
     }
@@ -1722,6 +1760,8 @@ public partial class PlayerController : CharacterBody3D
         _releasedInput = _climbOffset = _climbOffsetTarget = Vector3.Zero;
         _animator.SetClimbContact(0, _wallNormal, Vector3.Right);
         SetLock(null);
+        CutHandling();
+        ReclaimWeapon();
         _crouched = false;
         SetCapsule(StandHeight);
         _camera.SetCrouch(false);

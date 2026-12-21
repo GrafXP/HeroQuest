@@ -15,6 +15,11 @@ public struct HitInfo
     public bool Heavy;
     /// <summary>A wind orb thrown back at its owner.</summary>
     public bool Reflected;
+    /// <summary>An arrow or a thrown weapon. Point is where it struck.</summary>
+    public bool Ranged;
+    public Vector3 Point;
+    /// <summary>A shot into a weak spot. The damage already includes the bonus.</summary>
+    public bool Critical;
 }
 
 /// <summary>Enemies a battle room can set on the hero straight away.</summary>
@@ -45,6 +50,22 @@ public interface IHasHealth
     int MaxHealth { get; }
     /// <summary>World point just above the head where the bar is drawn.</summary>
     Vector3 HealthBarPoint { get; }
+}
+
+public static class Hittables
+{
+    /// <summary>The hittable thing a collider belongs to, or null.</summary>
+    public static IHittable Find(GodotObject collider)
+    {
+        for (var n = collider as Node; n != null; n = n.GetParent())
+            if (n is IHittable h)
+                return h;
+        return null;
+    }
+
+    /// <summary>Shots above the chest of a living target count as critical.</summary>
+    public static bool IsWeakSpot(IHittable target, Vector3 point) =>
+        target is ILockable { CanLock: true } body && point.Y > body.LockPoint.Y + .16f;
 }
 
 public static class Layers

@@ -58,6 +58,19 @@ public partial class CameraRig : Node3D
     private float _flickX;
     private int _flick;
     private bool _stickArmed = true;
+
+    [ExportGroup("Bow and throwing")]
+    [Export] public float EyeHeight = 1.58f;
+    [Export] public float AimFov = 56f;
+    [Export] public float ScopeFov = 22f;
+    private bool _firstPerson, _overShoulder;
+    private float _first, _shoulder, _scope, _tension;
+    /// <summary>The arms and the bow in front of the first-person camera.</summary>
+    public BowView View { get; private set; }
+    /// <summary>0 = third person, 1 = looking through the hero's eyes.</summary>
+    public float FirstPerson => _first;
+    public float Scope => _scope;
+    public Vector3 Forward => -_camera.GlobalBasis.Z;
     private readonly RandomNumberGenerator _rng = new();
 
     public float Yaw => _yaw;
@@ -79,6 +92,8 @@ public partial class CameraRig : Node3D
         _arm.SpringLength = Distance;
         _yaw = _target.GlobalRotation.Y;
         bool demo = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a.StartsWith("--demo"));
+        View = new BowView { Name = "BowView" };
+        _camera.AddChild(View);
         if (DisplayServer.GetName() != "headless" && !demo)
             Input.MouseMode = Input.MouseModeEnum.Captured;
     }
@@ -94,6 +109,17 @@ public partial class CameraRig : Node3D
     public void Shake(float amount) => _shake = Mathf.Max(_shake, amount);
     public void SetSprint(bool sprint) => _sprint = sprint;
     public void SetCrouch(bool crouch) => _crouch = crouch;
+    /// <summary>Look through the hero's eyes. The wheel zooms while this is on.</summary>
+    public void SetFirstPerson(bool on)
+    {
+        if (on && !_firstPerson) _scope = 0f;
+        _firstPerson = on;
+    }
+    /// <summary>Move in behind the right shoulder to aim a throw.</summary>
+    public void SetShoulder(bool on) => _overShoulder = on;
+    /// <summary>How far the bow is drawn: tightens the view a little.</summary>
+    public void SetTension(float draw) => _tension = draw;
+    public void SetPitch(float radians) => _pitch = radians;
 
     /// <summary>Target to frame (must implement ILockable), or null to release.</summary>
     public void SetLock(Node3D target)
@@ -136,8 +162,9 @@ public partial class CameraRig : Node3D
             }
             else
             {
-                _yaw -= motion.Relative.X * MouseSensitivity;
-                _pitch -= motion.Relative.Y * MouseSensitivity;
+                float fine = MouseSensitivity * Mathf.Min(1f, _camera.Fov / BaseFov);   // steadier when zoomed in
+                _yaw -= motion.Relative.X * fine;
+                _pitch -= motion.Relative.Y * fine;
                 ClampPitch();
             }
         }
@@ -151,7 +178,12 @@ public partial class CameraRig : Node3D
             GetViewport().SetInputAsHandled();
         }
 
-        if (e.IsActionPressed(GameInput.ZoomIn))
+        if (_firstPerson)
+        {
+            if (e.IsActionPressed(GameInput.ZoomIn)) _scope = Mathf.Min(1f, _scope + .25f);
+            else if (e.IsActionPressed(GameInput.ZoomOut)) _scope = Mathf.Max(0f, _scope - .25f);
+        }
+        else if (e.IsActionPressed(GameInput.ZoomIn))
             _zoom = Mathf.Max(MinDistance, _zoom - 0.5f);
         else if (e.IsActionPressed(GameInput.ZoomOut))
             _zoom = Mathf.Min(MaxDistance, _zoom + 0.5f);
@@ -179,8 +211,9 @@ public partial class CameraRig : Node3D
         }
         else
         {
-            _yaw -= look.X * StickSpeed * dt;
-            _pitch -= look.Y * StickSpeed * 0.6f * dt;
+            float fine = StickSpeed * Mathf.Min(1f, _camera.Fov / BaseFov) * dt;
+            _yaw -= look.X * fine;
+            _pitch -= look.Y * fine * 0.6f;
             ClampPitch();
         }
 
@@ -228,23 +261,35 @@ public partial class CameraRig : Node3D
         }
         _framing = _framing.Lerp(framing, 1f - Mathf.Exp(-6f * dt));
 
-        GlobalPosition = pivot + _framing * _lockBlend;
+        _first = Mathf.MoveToward(_first, _firstPerson ? 1f : 0f, dt * 5.5f);
+        _shoulder = Mathf.MoveToward(_shoulder, _overShoulder ? 1f : 0f, dt * 5f);
+        float inside = Mathf.SmoothStep(0f, 1f, _first), beside = Mathf.SmoothStep(0f, 1f, _shoulder);
+        var eye = target + Vector3.Up * (EyeHeight - _crouchOffset * 1.2f);
+        pivot += (new Basis(Vector3.Up, _yaw) * Vector3.Right * .62f + Vector3.Up * .12f) * beside;
+        GlobalPosition = (pivot + _framing * _lockBlend).Lerp(eye, inside);
         _duelAngle = Mathf.Lerp(_duelAngle, duelAngle, 1f - Mathf.Exp(-6f * dt));
         Rotation = new Vector3(0, _yaw + _duelAngle, 0);
         // Under a low ceiling (crawl spaces) swing the arm level and pull in, instead of letting
         // the spring arm collapse onto the hero's back.
-        _ceiling = Mathf.MoveToward(_ceiling, UnderCeiling(GlobalPosition) ? 1f : 0f, dt * 3f);
+        _ceiling = _first > 0f ? 0f : Mathf.MoveToward(_ceiling, UnderCeiling(GlobalPosition) ? 1f : 0f, dt * 3f);
         _pitchNode.Rotation = new Vector3(Mathf.Lerp(_pitch, Mathf.DegToRad(4f), _ceiling), 0, 0);
         _arm.SpringLength = Mathf.Lerp(_arm.SpringLength, Mathf.Lerp(_zoom, Mathf.Min(_zoom, 3.4f), _ceiling),
             1f - Mathf.Exp(-10f * dt));
+        if (inside > 0f || beside > 0f) _arm.SpringLength = Mathf.Lerp(_zoom * Mathf.Lerp(1f, .56f, beside), 0f, inside);
+        View.Lens = Mathf.Tan(Mathf.DegToRad(_camera.Fov) * .5f) / Mathf.Tan(Mathf.DegToRad(AimFov) * .5f);
+        View.Pose(_firstPerson && _first > .5f ? 1f : 0f, HorizontalSpeed(), Forward, dt);
 
         _shake = Mathf.MoveToward(_shake, 0f, dt * 0.9f);
         float s = _shake * _shake * 2.5f;
         // SpringArm3D owns the camera transform, so shake through the lens offsets.
         _camera.HOffset = _rng.RandfRange(-s, s);
         _camera.VOffset = _rng.RandfRange(-s, s);
-        _camera.Fov = Mathf.Lerp(_camera.Fov, _sprint ? SprintFov : BaseFov, 1f - Mathf.Exp(-4f * dt));
+        float aimed = Mathf.Lerp(AimFov, ScopeFov, _scope) * (1f - .1f * _tension);
+        float fov = _firstPerson ? aimed : _overShoulder ? 50f : _sprint ? SprintFov : BaseFov;
+        _camera.Fov = Mathf.Lerp(_camera.Fov, fov, 1f - Mathf.Exp((_firstPerson || _overShoulder ? -11f : -4f) * dt));
     }
+
+    private float HorizontalSpeed() => _target is CharacterBody3D body ? new Vector2(body.Velocity.X, body.Velocity.Z).Length() : 0f;
 
     private bool UnderCeiling(Vector3 pivot)
     {
@@ -254,5 +299,5 @@ public partial class CameraRig : Node3D
         return GetWorld3D().DirectSpaceState.IntersectRay(ray).Count > 0;
     }
 
-    private void ClampPitch() => _pitch = Mathf.Clamp(_pitch, Mathf.DegToRad(PitchMinDeg), Mathf.DegToRad(PitchMaxDeg));
+    private void ClampPitch() => _pitch = Mathf.Clamp(_pitch, Mathf.DegToRad(_firstPerson ? -80f : PitchMinDeg), Mathf.DegToRad(_firstPerson ? 78f : PitchMaxDeg));
 }

@@ -24,6 +24,12 @@ public partial class GameInput : Node
     public const string Block = "block";
     public const string Crouch = "crouch";
     public const string LockOn = "lock_on";
+    public const string Sheathe = "sheathe";
+    public const string Throw = "throw_weapon";
+    public const string WeaponNext = "weapon_next";
+    public const string WeaponPrev = "weapon_prev";
+    /// <summary>Direct selection: weapon_1 to weapon_5.</summary>
+    public const string WeaponSlot = "weapon_";
     public const string ZoomIn = "zoom_in";
     public const string ZoomOut = "zoom_out";
     public const string ToggleHelp = "debug_help";
@@ -53,6 +59,13 @@ public partial class GameInput : Node
         Keys(Crouch, Key.C); Button(Crouch, JoyButton.LeftStick);
         Keys(LockOn, Key.E, Key.Tab); Mouse(LockOn, MouseButton.Middle); Button(LockOn, JoyButton.RightStick);
         Mouse(Attack, MouseButton.Left); Keys(Attack, Key.F); Button(Attack, JoyButton.X);
+        Axis(Attack, JoyAxis.TriggerRight, 1);
+        Keys(Sheathe, Key.V); Button(Sheathe, JoyButton.DpadDown);
+        Keys(Throw, Key.G); Button(Throw, JoyButton.DpadUp);
+        Keys(WeaponNext, Key.T); Button(WeaponNext, JoyButton.DpadRight);
+        Button(WeaponPrev, JoyButton.DpadLeft);
+        for (int i = 0; i < 5; i++)
+            Keys(WeaponSlot + (i + 1), Key.Key1 + i);
         Mouse(Block, MouseButton.Right); Keys(Block, Key.Q); Button(Block, JoyButton.LeftShoulder);
         Axis(Block, JoyAxis.TriggerLeft, 1);
         Mouse(ZoomIn, MouseButton.WheelUp);
