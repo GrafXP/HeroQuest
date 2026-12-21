@@ -14,7 +14,7 @@ Run from the project root:
 
 Clips (30 fps, in place) and the timings Gnarl.cs relies on:
   Idle 60 loop | Walk 24 loop (1.2 m/s) | Run 16 loop (3.4 m/s)
-  Alert 30     | Attack 42: hold 10-16, smash 17-22, club hits the ground on frame 22
+  Alert 30     | Guard 40 loop | Attack 42: hold 10-16, smash 17-22, ground contact 22
   Hit 16       | Death 48
 """
 import math
@@ -69,9 +69,9 @@ for _s, _x in (('Left', 1), ('Right', -1)):
 
 class GnarlRig(rk.Rig):
     def to_bones(self, p):
-        q, loc = super().to_bones(p)
         if 'stepL' not in p:
-            return q, loc
+            return super().to_bones(p)
+        q, loc = super().to_bones(P(p, armR__tip=0))
         # Two-link solve in world axes. Transfer weight without rotating the planted toes.
         D, H = self.fk(q,loc)
         pairs = []
@@ -101,6 +101,8 @@ class GnarlRig(rk.Rig):
             q[upper] = D['Hips'].inverted()@thigh
             q[lower] = thigh.inverted()@shin
             q[foot] = shin.inverted()@yaw
+        if g(p, 'armR.tip') > 1e-4:
+            self.reach_ground(q, loc, g(p, 'armR.tip'), g(p, 'armR.tipz'))
         return q, loc
 
 
@@ -381,6 +383,22 @@ def alert(f):
                       (22, P(roar, head__yaw=0)), (30, READY)], f)
 
 
+def brace(p, drop, left=.13, right=-.135, lift=0):
+    """Wide stagger. Solve the club contact after grounding the pelvis."""
+    return P(p, hips__ground=0, hips__z=-drop, stepL=(.221, -left, .075+lift),
+             stepR=(-.235, -right, .075))
+
+
+@actions.add('Guard', 40, loop=True)
+def guard(f):
+    a = TAU*f/40
+    s, c = math.sin(a), math.cos(a)
+    p = add(P(READY), {'hips.x': -.024+.034*s, 'spine.side': -4*s, 'chest.yaw': 4*c,
+                        'head.yaw': -3*c, 'shR.up': 4*c, 'shL.up': -3*c, 'armL.elbow': 7*s,
+                        'armR.bpitch': 6*math.cos(a-.7), 'armR.elbow': 4*math.sin(a-.4)})
+    return brace(p, .085-.012*c)
+
+
 @actions.add('Attack', 42)
 def attack(f):
     # Big readable telegraph: club high behind the head, a held beat, then a smash
@@ -393,21 +411,49 @@ def attack(f):
                       'armR.twist': -6, 'armR.down': 85, 'armR.fwd': 100, 'armR.elbow': 25, 'shR.up': 8,
                       'armL.down': 62, 'armL.fwd': 10, 'armL.elbow': 40,
                       'legL.fwd': 32, 'legL.knee': 44, 'legR.fwd': -22, 'legR.knee': 26}, weapon(-6, 30, 0))
-    smash = P(swing, {'spine.pitch': 36, 'chest.pitch': 16, 'head.pitch': -6, 'armR.fwd': 52, 'armR.elbow': 6,
-                      'legL.knee': 58, 'legR.knee': 40, 'armR.tip': 1, 'armR.tipz': .175}, weapon(-6, 12, 0))
+    smash = P(swing, {'spine.pitch': 34, 'chest.pitch': 13, 'head.pitch': -6, 'armR.fwd': 72,
+                      'armR.elbow': 12, 'shR.fwd': 14}, weapon(-9, 34, 0))
     coil = P(READY, hips__x=-.056, chest__yaw=-24, legR__knee=54, legL__knee=43,
              spine__pitch=22, armR__down=34, armR__bpitch=8, armL__fwd=49)
-    crest = P(wind, armR__fwd=168, spine__pitch=-16, chest__yaw=-11, hips__x=-.064,
+    crest = P(wind, armR__fwd=158, spine__pitch=-10, chest__yaw=-11, hips__x=-.064,
               armR__bpitch=163, head__pitch=19, head__yaw=18)
-    release = P(crest, hips__yaw=6, spine__pitch=0, legL__knee=42, hips__x=.025, armR__fwd=151)
+    release = P(crest, hips__yaw=6, spine__pitch=4, hips__x=.018, armR__fwd=151,
+                armR__bpitch=137, armL__fwd=25, shL__fwd=-3)
     heave = P(READY, armR__fwd=33, armR__elbow=24, armR__bpitch=-16, chest__yaw=-15,
               head__pitch=-24, legL__knee=49, spine__pitch=26)
-    return rk.sample([(0, READY), (4, coil), (9, wind), (12, crest, 'smooth'),
-                      (16, P(crest, armR__bpitch=173, shR__up=22), 'in'),
-                      (18, release, 'in'), (20, swing), (22, smash, 'out'),
-                      (24, P(smash, spine__pitch=41, head__pitch=8, shL__up=14)),
-                      (29, P(smash, spine__pitch=34, head__pitch=-23), 'in'),
-                      (35, heave), (39, P(READY, spine__pitch=10, armR__bpitch=44)), (42, READY)], f)
+    # Haul the maul up with the legs, load the rear boot, then stamp the
+    # front foot as the shoulders catch up. The off arm swings back as ballast.
+    p = rk.sample([(0, P(READY, hips__z=-.073)),
+                   (5, P(coil, hips__z=-.131, spine__side=-8, shL__up=8)),
+                   (10, P(wind, hips__z=-.048, armL__fwd=71, hips__x=-.056)),
+                   (14, P(crest, hips__z=-.038, armR__bpitch=148, shR__up=22)),
+                   (16, P(crest, hips__z=-.062, hips__yaw=-6, chest__yaw=-17, armR__bpitch=155)),
+                   (18, P(release, hips__z=-.083)),
+                   (20, P(swing, hips__z=-.115, hips__x=.038, hips__y=-.058,
+                          armR__bpitch=57, shR__fwd=12, armL__fwd=-9)),
+                   (21, P(swing, hips__z=-.15, hips__x=.042, hips__y=-.078, armR__fwd=79,
+                          armR__bpitch=42, armL__fwd=-31, shR__fwd=15, spine__pitch=31)),
+                   (22, P(smash, hips__z=-.176, hips__x=.052, hips__y=-.082,
+                          armL__fwd=-41, shL__up=7, armR__bpitch=49), 'out'),
+                   (24, P(smash, spine__pitch=39, head__pitch=8, shL__up=14, armL__fwd=-53,
+                          hips__z=-.196, hips__x=.071, hips__y=-.088, chest__yaw=8, armR__elbow=21)),
+                   (29, P(smash, spine__pitch=34, head__pitch=-23, hips__z=-.163, armL__fwd=-17,
+                          hips__x=.026, hips__y=-.072)),
+                   (35, P(heave, hips__z=-.125, hips__x=-.052, armR__bpitch=1)),
+                   (39, P(READY, spine__pitch=10, armR__bpitch=44, hips__z=-.069)),
+                   (42, P(READY, hips__z=-.073))], f)
+    travel = .39*smoothstep(14, 22, f)
+    step = smoothstep(10, 20, f)
+    reset = smoothstep(30, 40, f)
+    left = .13+.51*step-travel-.12*reset
+    right = -.135-travel+.29*smoothstep(16, 22, f)+.10*smoothstep(34, 41, f)
+    lift = .205*math.sin(math.pi*step)+.074*math.sin(math.pi*reset)
+    p = brace(p, -p['hips.z'], left, right, lift)
+    heel = .082*math.sin(math.pi*smoothstep(16, 22, f))+.063*math.sin(math.pi*smoothstep(34, 41, f))
+    p['stepR'] = (-.235, -right, .075+heel)
+    p['armR.tip'] = smoothstep(21, 22, f)*(1-smoothstep(34, 37, f))
+    p['armR.tipz'] = .175+.15*smoothstep(29,36,f)
+    return p
 
 
 @actions.add('Hit', 16)
@@ -415,8 +461,17 @@ def hit(f):
     recoil = P(READY, {'spine.pitch': -10, 'chest.pitch': -12, 'head.pitch': -24, 'head.yaw': 16, 'hips.y': .05,
                        'armL.down': 40, 'armL.fwd': 10, 'armR.down': 45, 'armR.fwd': 10, 'legL.knee': 40},
                   weapon(-60, 20, 0))
-    return rk.sample([(0, READY, 'out'), (2, recoil), (5, P(recoil, chest__yaw=19, head__pitch=-12)),
-                      (10, P(READY, spine__pitch=31, armR__bpitch=9, legR__knee=54)), (16, READY)], f)
+    p = rk.sample([(0, P(READY, hips__z=-.073), 'out'),
+                   (2, P(recoil, chest__yaw=11, shL__up=12, hips__z=-.046, head__pitch=-7)),
+                   (5, P(recoil, chest__yaw=21, head__pitch=-24, armR__bpitch=-3, hips__x=-.068, hips__z=-.091)),
+                   (9, P(READY, spine__pitch=33, spine__side=-9, armR__bpitch=31, armR__fwd=44, armL__elbow=65,
+                         hips__z=-.154, hips__x=-.046, head__pitch=6)),
+                   (13, P(READY, hips__z=-.097, head__pitch=-23, armR__bpitch=18)),
+                   (16, P(READY, hips__z=-.073))], f)
+    step = smoothstep(1, 6, f)-smoothstep(10, 16, f)
+    p = brace(p, -p['hips.z'])
+    p['stepR'] = (-.235, .135+.124*step, .075+.105*math.sin(math.pi*step))
+    return p
 
 
 @actions.add('Death', 48)
@@ -449,5 +504,6 @@ else:
     print('Saved', OUT_BLEND)
 if '--previews' in ARGS:
     print('Rendering previews')
-    rk.render_previews(rig, actions, baked, PREVIEWS, only=ONLY, ortho=2.4, center_z=.8)
+    # Leave room for the outstretched maul and the full overhead arc.
+    rk.render_previews(rig, actions, baked, PREVIEWS, only=ONLY, ortho=3.6, center_z=1.08)
 print('Done')

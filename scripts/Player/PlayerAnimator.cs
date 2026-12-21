@@ -100,7 +100,7 @@ public partial class PlayerAnimator : Node
     {
         if (_player == null || !_player.HasAnimation(clip))
             return;
-        _speedScale = speed;
+        SetSpeed(speed);
         if (Current == clip && _player.IsPlaying() && !restart)
             return;
         if (blend < 0f)
@@ -115,19 +115,30 @@ public partial class PlayerAnimator : Node
     /// <summary>Locomotion cycles: keeps the foot phase when switching between walk/run/sprint.</summary>
     public void PlayLoco(string clip, float speed, float blend = 0.2f)
     {
-        _speedScale = Mathf.Clamp(speed, 0.08f, 2.35f);
+        SetSpeed(Mathf.Clamp(speed, 0.08f, 2.35f));
         if (Current == clip && _player.IsPlaying())
             return;
-        float phase = PhaseLockedClips.Contains(Current) ? Normalized : 0f;
+        bool stepping = PhaseLockedClips.Contains(clip) && !clip.StartsWith("Climb");
+        bool rolling = Current is "Roll" or "RollChain";
+        bool recovering = Current.Contains("Attack") || Current is "Hit" or "BlockImpact";
         bool keepPhase = PhaseLockedClips.Contains(Current) && PhaseLockedClips.Contains(clip)
             && Current.StartsWith("Climb") == clip.StartsWith("Climb");
+        // The roll catches on the left boot. The second cut finishes right
+        // foot forward. Start the matching support phase before the hips rise.
+        float phase = keepPhase ? Normalized : Current == "Attack2" ? .5f : 0f;
+        if (stepping && (rolling || recovering))
+            blend = rolling ? .135f : .16f;
         Current = clip;
         _player.Play(clip, blend, 1f);
-        if (keepPhase)
+        if (keepPhase || (stepping && phase > 0f))
             _player.Seek(phase * _player.GetAnimation(clip).Length, true);
     }
 
-    public void SetSpeed(float speed) => _speedScale = speed;
+    public void SetSpeed(float speed)
+    {
+        _speedScale = speed;
+        if (_hitStop <= 0f) _player.SpeedScale = speed;
+    }
 
     // Rigid copies use the original mesh surfaces and palette. Transform from
     // model bind space to the back socket so both hands can release their gear.
@@ -245,7 +256,11 @@ public partial class PlayerAnimator : Node
     public void Seek(float seconds) => _player?.Seek(seconds, true);
 
     /// <summary>Freeze the pose for a moment to sell an impact.</summary>
-    public void HitStop(float seconds) => _hitStop = Mathf.Max(_hitStop, seconds);
+    public void HitStop(float seconds)
+    {
+        _hitStop = Mathf.Max(_hitStop, seconds);
+        _player.SpeedScale = 0.03f;
+    }
 
     public override void _Process(double delta)
     {
@@ -262,11 +277,7 @@ public partial class PlayerAnimator : Node
         if (_hitStop > 0f)
         {
             _hitStop -= (float)delta / (float)Mathf.Max(Engine.TimeScale, 0.01);
-            _player.SpeedScale = 0.03f;
-        }
-        else
-        {
-            _player.SpeedScale = _speedScale;
+            if (_hitStop <= 0f) _player.SpeedScale = _speedScale;
         }
     }
 

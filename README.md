@@ -74,16 +74,17 @@ Additional bones handle facial motion, equipment and cloth.
 
 ### Animations
 
-The 67 hero clips are authored in place at 30 fps. The controller moves the capsule and preserves step phase when changing between directional cycles. Close lock-on shifts the camera to separate the combatants while the controls stay aligned to the target.
+The 70 hero clips are authored in place at 30 fps. The controller moves the capsule and preserves step phase when changing between directional cycles. Close lock-on shifts the camera to separate the combatants while the controls stay aligned to the target.
 
 | Clip | Frames | Loop | Used for |
 |---|---|---|---|
 | Idle | 90 | yes | Breathing, head turns, weight shift and blink |
 | Walk / Run / Sprint | 32 / 20 / 16 | yes | Locomotion. Playback speed scales with ground speed. All three start on the left foot contact, so switching keeps the step. |
-| Roll, RollChain | 24, 22 | | Dodge roll (invulnerable for the first 0.45 s). Chained rolls start low and alternate the leading shoulder. |
+| Roll, RollChain | 24, 22 | | Dodge roll (invulnerable for the first 0.45 s). Hold movement to flow into the next stride as the left boot lands. Chained rolls start low and alternate the leading shoulder. |
 | JumpStart, JumpAir, Fall, Land | 8, 24, 20, 14 | air loops | Jump, rise, fall and landing (a soft landing plays it ×1.5 and can be cancelled) |
-| Attack1, Attack2, Attack3 | 22, 22, 30 | | Combo: forehand slash, backhand slash, overhead finisher |
-| ChargeLoop, SpinAttack | 30, 34 | charge | Hold attack, then release for a 360° spin (costs 25 stamina) |
+| Attack1, Attack2, Attack3 | 22, 22, 30 | | Stepping diagonal cut, rising backhand and overhead finisher. The hits cross the target around frames 8, 9 and 12. |
+| RunAttack, CrouchAttack | 22 each | | Opening cuts from a forward run or sprint and from a crouch or roll. Each joins the same follow-through on frame 12. The low cut needs headroom to stand. |
+| ChargeStart, ChargeLoop, SpinAttack | 10, 30, 34 | ChargeLoop | Hold attack through the first cut to draw the blade back, then release at full charge for a 360° spin (costs 25 stamina). |
 | JumpAttack | 36 | | Aerial wind-up and swing. The game holds frame 10 while plunging, and the blade point strikes the floor on frame 13. |
 | LockIdle and eight Strafe directions | 40, 24, 18 | yes | Guard stance, forward, back and diagonal steps at 2.0 m/s, side shuffles at 1.6 m/s |
 | Eight StrafeRun directions | 20 | yes | The pelvis turns into the stride while the torso faces the target. Authored at 4.4 m/s. |
@@ -96,7 +97,9 @@ The 67 hero clips are authored in place at 30 fps. The controller moves the caps
 | ClimbJump, ClimbTop | 16, 24 | | The pull-up follows the authored reach and rise. The collision capsule clears the lip before moving onto the landing. |
 | GlideOpen, Glide | 10, 60 | Glide | The yoke extends and the sails pivot on separate hinges. The sword and shield attach to the back in both glide and climb states. |
 
-After `dotnet build`, run `godot --headless --path . --fixed-fps 60 --script tools/test_traversal.gd` with the .NET build of Godot. It drives the player through climbs, jumps, releases, low ceilings, wall seams and ledges, then tests the tower, pillars and beams in the actual test room. Append `-- --sweep` to run 66 hill approaches, including angled runs and a jump on the demo route. A failed check returns exit code 1.
+After `dotnet build`, run `godot --headless --path . --fixed-fps 60 --script tools/test_combat.gd` with the .NET build of Godot. It checks roll exits, moving and crouched attacks, hit-stop, combo travel, shield reactions, a Gnarl duel and the jump slam. Append `-- --trace` to log the clip, playback time, position, speed, hip height and wrist rotation at each physics step.
+
+Run `godot --headless --path . --fixed-fps 60 --script tools/test_traversal.gd` to drive the player through climbs, jumps, releases, low ceilings, wall seams and ledges, then test the tower, pillars and beams in the actual test room. Append `-- --sweep` to run 66 hill approaches, including angled runs and a jump on the demo route. A failed check returns exit code 1.
 
 To check knee direction on the actual cliff, build the C# project and run `godot --path . --fixed-fps 30 --script tools/test_climb.gd -- --shots=movie/side`. The test captures side views and checks the final pose after IK for both legs. It exits with a failure if the knee bends behind the hip-to-ankle line or a traversal direction is missing. Omit the arguments after `test_climb.gd` for a check without screenshots.
 
@@ -110,7 +113,8 @@ The Gnarl has a carved owl mask, amber eyes, forked antlers, a fern collar and a
 |---|---|---|---|
 | Idle, Walk, Run | 60, 24, 16 | yes | Walk is authored at 1.2 m/s, Run at 3.4 m/s |
 | Alert | 30 | | Roar on spotting the hero |
-| Attack | 42 | | Telegraphed overhead smash: club held high on frames 10–16, contact on frames 17–23, the club hits the ground on frame 22 |
+| Guard | 40 | yes | Ready stance between swings and while waiting for another attacker |
+| Attack | 42 | | Overhead smash with a stamping step. The club winds back on frames 10–16, can hit on frames 20–23 and reaches the floor on frame 22. |
 | Hit, Death | 16, 48 | | Stagger and a fall onto its back |
 
 `Gnarl.cs` behaviour:
@@ -164,7 +168,7 @@ The mesh, proportions, poses, timings and room layout can all be edited. Adjust 
 **Keep these stable, or update the code alongside them:**
 
 1. **Clip names.** The controller plays them by name. The list of looping clips is `PlayerAnimator.LoopingClips`.
-2. **Attack timing.** Hit windows, combo windows, lunge timing and recovery are in seconds in `PlayerController.Combo`, `SpinAttack` and `JumpAttack`. If you retime a swing, move its `HitStart`/`HitEnd` to match. The jump attack's hold and impact frames (`JUMP_HOLD`, `JUMP_IMPACT` in `build_hero.py`) must match `PlayerController.JumpHoldTime` and `JumpImpactTime`. The Gnarl's frame timings are constants at the top of `Gnarl.cs`.
+2. **Attack timing.** Hit windows, combo windows, lunge timing and recovery are in clip seconds in `PlayerController.Combo`, `SpinAttack` and `JumpAttack`. Hit-stop slows the whole swing. Match each `LungeDistance` in metres and its start and end frames to the foot travel in `opener`, `attack2` and `attack3` in `build_hero.py`. If you retime a swing, move its `HitStart`/`HitEnd` to match. The jump attack's hold and impact frames (`JUMP_HOLD`, `JUMP_IMPACT`) must match `PlayerController.JumpHoldTime` and `JumpImpactTime`. The Gnarl's frame timings are constants at the top of `Gnarl.cs`.
 3. **Locomotion speed matching.** Keep `WalkAnimSpeed`, `RunAnimSpeed`, `SprintAnimSpeed`, `BlockWalkAnimSpeed`, `BlockSideAnimSpeed`, `StrafeAnimSpeed`, `StrafeSideAnimSpeed` and `CrouchAnimSpeed` in sync with the Blender generator (`GAITS`, `STRAFE_SIDE_SPEED`). Tune them against foot sliding with F3 slow motion.
 4. **Climb and glide geometry.** `WALL`, `CLIMB_SPEED`, `MANTLE_HEIGHT`/`MANTLE_FORWARD` and `GLIDER_BAR` in `build_hero.py` match `ClimbDistance`, `ClimbAnimSpeed`, `MantleTime`/`MantleForward` in `PlayerController` and `GliderMount` in `PlayerAnimator`.
 5. **The `WeaponR` bone axis** (blade along +Y) for the trail markers, or move the markers in `PlayerAnimator.SetupBladeMarkers`.

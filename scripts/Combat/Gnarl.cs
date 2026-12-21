@@ -35,7 +35,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
     // Clip timings (seconds) from build_enemy.py.
     private const float AlertLength = 30f / 30f;
     private const float AttackTrackUntil = 14f / 30f;   // keeps turning to the hero during the wind-up
-    private const float AttackHitStart = 17f / 30f;
+    private const float AttackHitStart = 20f / 30f;
     private const float AttackHitEnd = 23f / 30f;
     private const float AttackImpact = 22f / 30f;       // club head hits the ground
     private const float AttackLength = 42f / 30f;
@@ -72,7 +72,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
         _visual = GetNode<Node3D>("Visual");
         _anim = _visual.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().First();
         foreach (var name in _anim.GetAnimationList())
-            _anim.GetAnimation(name).LoopMode = name == "Idle" || name == "Walk" || name == "Run"
+            _anim.GetAnimation(name).LoopMode = name == "Idle" || name == "Guard" || name == "Walk" || name == "Run"
                 ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
         ToonMaterials.ApplyCreature(_visual, 0.006f, "Glow");
 
@@ -170,11 +170,12 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
         {
             Steer(Vector3.Zero, 0f, dt);
             Face(to, dt, TurnSharpness);
-            Play("Idle", 0.25f);
             bool turnFree = _attacker == null || _attacker == this || !IsInstanceValid(_attacker)
                             || _attacker.Current != Mode.Attack;
             if (_cooldown <= 0f && turnFree && Facing.AngleTo(to.Normalized()) < Mathf.DegToRad(30f))
                 StartAttack();
+            else
+                Play("Guard", .18f);
             return;
         }
         Steer(to, RunSpeed, dt);
@@ -194,9 +195,10 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
     private void TickAttack(float dt)
     {
         float t = _modeTime;
-        // Small step into the smash, otherwise planted.
-        float lunge = t > AttackHitStart - 0.05f && t < AttackImpact ? 2.2f : 0f;
-        Steer(Facing * lunge, lunge, dt, 30f);
+        // Match the .39 m weight transfer under the stamping foot.
+        float lunge = .39f * (Mathf.SmoothStep(AttackTrackUntil, AttackImpact, t)
+                            - Mathf.SmoothStep(AttackTrackUntil, AttackImpact, t - dt)) / dt;
+        Steer(Facing, lunge, dt, 36f);
         if (t < AttackTrackUntil && PlayerAlive())
             Face(ToPlayer(), dt, TurnSharpness * 0.8f);
 
@@ -217,7 +219,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
         if (!_impactDone && t >= AttackImpact)
         {
             _impactDone = true;
-            var head = GlobalPosition + Facing * 1.55f;
+            var head = GlobalPosition + Facing * 1.35f;
             Fx.Dust(GetParent(), new Vector3(head.X, GlobalPosition.Y + 0.03f, head.Z), 1.1f);
             if (_player != null)
             {
@@ -236,7 +238,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
     private void TickRecover(float dt)
     {
         Steer(Vector3.Zero, 0f, dt);
-        Play("Idle", 0.3f);
+        Play("Guard", .15f);
         if (PlayerAlive())
             Face(ToPlayer(), dt, TurnSharpness * 0.5f);
         if (_modeTime > 0.45f)
@@ -246,6 +248,8 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
     private void TickStagger(float dt)
     {
         Steer(Vector3.Zero, 0f, dt, 8f);
+        if (_modeTime > .12f && PlayerAlive())
+            Face(ToPlayer(), dt, TurnSharpness);
         if (_modeTime > HitLength + 0.08f)
             SetMode(Mode.Chase);
     }
@@ -297,15 +301,13 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
             Die();
             return true;
         }
-        if (hit.Source is Node3D source)
-            Face(Flat(source.GlobalPosition - GlobalPosition), 1f, 1000f);
         // The committed smash shrugs off light hits.
-        bool armored = Current == Mode.Attack && _modeTime >= AttackHitStart - 0.12f && _modeTime < AttackImpact + 0.05f;
+        bool armored = Current == Mode.Attack && _modeTime >= AttackTrackUntil - .02f && _modeTime < AttackImpact + 0.05f;
         if (!armored || hit.Heavy)
         {
             SetMode(Mode.Stagger);
             Velocity = hit.Direction * hit.Knockback * 0.6f;
-            Play("Hit", 0.05f, true);
+            Play("Hit", .075f, true);
         }
         return true;
     }

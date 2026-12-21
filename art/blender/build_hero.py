@@ -1330,12 +1330,16 @@ def roll(f):
                     'armL.fwd': 72, 'armR.fwd': 64, 'armR.elbow': 38})
     catch = P(CROUCH, {'hips.pitch': 360, 'hips.body': 1, 'legL.fwd': 72, 'legL.knee': 103,
                        'legR.fwd': 49, 'legR.knee': 114, 'legR.ankle': 42, 'legR.toe': -38,
-                       'spine.pitch': 31, 'head.pitch': 5, 'armR.down': 47, 'armL.fwd': 47},
+                       'spine.pitch': 31, 'head.pitch': -11, 'armR.down': 47, 'armL.fwd': 42,
+                       'armR.fa': -46, 'hips.side': 5, 'hips.x': .042, 'shL.up': 6},
               sword(-82, -6, 60))
+    push = P(CROUCH, hips__pitch=360, hips__x=.041, legL__fwd=53, legL__knee=78,
+             legR__fwd=17, legR__knee=74, spine__pitch=23, neck__pitch=-16,
+             armR__fa=-37, armR__fwd=-5, armR__byaw=-93, armL__fwd=33)
     return sample([(0, STAND, 'linear'), (2, CROUCH), (4, dive), (7, P(tuck, hips__pitch=122)),
                    (10, P(tuck, hips__pitch=209, hips__side=6)), (12, P(tuck, hips__pitch=277, legL__fwd=98, legR__fwd=82)),
                    (14, P(tuck, hips__pitch=312, legL__fwd=91, legR__fwd=75)),
-                   (16, P(catch, hips__pitch=339)), (18, catch), (21, P(CROUCH, hips__pitch=360)),
+                   (16, P(catch, hips__pitch=339)), (18, catch), (21, push),
                    (24, P(STAND, hips__pitch=360))], f)
 
 
@@ -1394,138 +1398,262 @@ def land(f):
 # ----------------------------------------------------------------------------
 # Combat
 # ----------------------------------------------------------------------------
-# The hands trail the shoulder turn. Keep an explicit contact key in each
-# swing so interpolation cannot skip across the target at the peak of the arc.
-LEFT_STEP = (.15, .342, 0, 0, 13)
-RIGHT_TRAIL = (-.19, -.356, 0, 26, -17)
-RIGHT_STEP = (-.16, .314, 0, 0, -12)
-LEFT_TRAIL = (.2, -.324, 0, 24, 16)
+# The controller moves the capsule by the same smoothstep distances. Subtract
+# that travel during support so the foot stays on the ground as the hips pass it.
+LEFT_STEP = (.164, .33, 0, 0, 12)
+RIGHT_TRAIL = (-.197, -.344, 0, 26, -13)
+RIGHT_STEP = (-.17, .307, 0, 0, -10)
+LEFT_TRAIL = (.164, -.25, 0, 24, 12)
 
 
-def slash(yaw, sweep, down, elbow, blade_yaw, pitch, roll):
+def slash(hips, torso, lean, bank, sweep, down, elbow, blade_yaw, pitch, roll):
+    """Separate the pelvis, shoulder line and edge. Keep the eyes on the opponent."""
     return P(GUARD, {
-        'hips.yaw': yaw*.4, 'spine.yaw': yaw*.34, 'chest.yaw': yaw*.26,
-        'neck.yaw': -yaw*.38, 'head.yaw': -yaw*.48, 'spine.pitch': 10, 'chest.pitch': 3,
+        'hips.yaw': hips, 'spine.yaw': (torso-hips)*.55, 'chest.yaw': (torso-hips)*.45,
+        'neck.yaw': -torso*.39, 'head.yaw': -torso*.52, 'head.side': -bank*.68,
+        'spine.pitch': lean*.65, 'chest.pitch': lean*.35, 'spine.side': bank,
+        'neck.pitch': -lean*.38, 'head.pitch': 3-lean*.41,
         'armR.twist': 0, 'armR.down': down, 'armR.fwd': 0, 'armR.sweep': sweep,
-        'armR.elbow': elbow, 'shR.fwd': 9, 'armL.fwd': -22, 'armL.sweep': 18,
-        'armL.down': 57, 'armL.elbow': 52, 'armL.twist': 12,
+        'armR.elbow': elbow, 'armR.fa': -62, 'shR.fwd': 11, 'shR.up': 4,
+        'armL.fwd': -26, 'armL.sweep': 20, 'armL.down': 54, 'armL.elbow': 55,
+        'armL.twist': 18, 'shL.fwd': -9,
     }, sword(blade_yaw, pitch, roll))
 
 
-CROSS = stance(slash(47, -122, 15, 23, 83, -24, 62), .158, .047, .066, LEFT_STEP, RIGHT_TRAIL)
-OPEN = stance(slash(-39, 6, 14, 22, -88, 27, 63), .137, -.06, .04, LEFT_TRAIL, RIGHT_STEP)
+# These are also the exact first keys of the next swings. The rear heel
+# stays raised so the next step starts with a push off the ball of the boot.
+CROSS = stance(P(slash(24, 55, 23, 7, -111, 19, 24, 61, -23, 60),
+                 armR__fa=-38, armL__fwd=-38, armL__elbow=71, shR__up=-4),
+               .202, .075, .104, LEFT_STEP, RIGHT_TRAIL)
+OPEN = stance(P(slash(-16, -42, 9, -8, -2, 5, 26, -74, 43, 80),
+                shR__fwd=-7, shR__up=9, armL__fwd=31, armL__twist=49, armL__sweep=0, shL__fwd=9),
+              .133, -.066, .074, LEFT_TRAIL, RIGHT_STEP)
+
+
+def opener(f, entry):
+    # The moving cut starts with the running reverse carry. The low cut
+    # scoops up from below the guard. Both arrive at CROSS on frame 12.
+    low, run_in = entry == 'low', entry == 'run'
+    start = crouch_idle(0) if low else run(10) if run_in else idle(0)
+    wind = P(slash(-24, -56, 8, -10, 7, 10, 57, -104, 46, 52),
+             armL__fwd=42, armL__sweep=-7, armL__twist=54, shL__fwd=11,
+             shR__fwd=-13, shR__up=9, armR__fa=-74)
+    launch = P(slash(3, -24, 14, -8, -23, 6, 27, -74, 35, 58),
+               armL__fwd=18, armL__twist=36, armL__sweep=2, shR__up=10)
+    contact = slash(19, 17, 19, 1, -66, 8, 11, -12, 18, 61)
+    follow = P(slash(27, 46, 25, 6, -97, 15, 11, 39, -7, 61), armL__fwd=-37, armR__fa=-46)
+    if low:
+        wind = P(wind, spine__pitch=21, chest__pitch=9, neck__pitch=-12, head__pitch=-11,
+                 armR__down=39, armR__elbow=38, armR__bpitch=-23, armR__byaw=-110, shR__up=-8)
+        launch = P(launch, spine__pitch=16, armR__down=32, armR__bpitch=-8, shR__up=-7)
+        contact = P(contact, armR__down=17, armR__bpitch=27, armR__broll=107, shR__up=-2)
+        follow = P(follow, armR__down=8, armR__bpitch=15, armR__broll=89)
+    elif run_in:
+        wind = P(wind, spine__pitch=15, head__pitch=-7, armR__down=31, armR__elbow=39,
+                 armR__byaw=-119, armR__bpitch=-9, armR__fa=-93, shR__up=-2)
+        launch = P(launch, spine__pitch=15, armR__down=15, armR__bpitch=7, armR__broll=87)
+        contact = P(contact, spine__pitch=17, armR__down=10, armR__bpitch=22, armR__broll=83)
+    p = sample([
+        (0, start),
+        (4, stance(wind, .407 if low else .144, -.077, .013 if run_in else -.056,
+                   (.12, .072, .112, 21, 4), (-.18, -.257, 0, 2, -21))),
+        (6, stance(launch, .315 if low else .118, -.021, .018,
+                   (.154, .368, .063, -5, 8), (-.19, -.42, 0, 26, -17))),
+        (8, stance(contact, .18 if low else .154, .036, .073,
+                   LEFT_STEP, (-.207, -.485, .043, 42, -10))),
+        (10, stance(follow, .214, .071, .122, LEFT_STEP, (-.21, -.396, .047, 38, -10))),
+        (12, CROSS),
+        (14, P(CROSS, armR__elbow=42, armR__bpitch=-35, armR__fa=-36, chest__pitch=10,
+               hips__z=-.19, head__pitch=-15, armL__fwd=-29, shL__up=4)),
+        (18, stance(P(GUARD, armR__sweep=-42, armR__byaw=19, armR__bpitch=-19,
+                      armR__down=43, armR__elbow=42, armR__fa=-8, spine__pitch=11, shR__up=-4),
+                    .112, .039, .058, LEFT_STEP, (-.206, -.274, .071, 20, -22))),
+        (22, stance(P(GUARD), .1, .021, .02, LEFT_STEP, BRACE_R)),
+    ], f)
+    travel = .44*smoothstep(2, 9, f)
+    if f <= 6 and not run_in:
+        p['footR.forward'] = start['footR.forward']-travel
+    if run_in and f <= 6:
+        # Brake on the right leg before reaching with the left.
+        plant(p, 'R', -.116-.012*f, .326 - .55*(1-(1-f/6)**2) - travel,
+              0, -6*(1-smoothstep(0, 2, f))+33*smoothstep(3, 6, f), -4-2*f)
+    if f >= 7:
+        plant(p, 'L', .164, .33+.44-travel, 0, -6*(1-smoothstep(7, 8, f)), 12)
+    return p
 
 
 @action('Attack1', 22)
 def attack1(f):
-    wind = P(slash(-44, 15, 22, 46, -107, 31, 70), armL__fwd=35, armL__sweep=-6,
-             shR__fwd=-9, spine__pitch=5, spine__side=-7)
-    contact = slash(8, -63, 13, 9, -10, 13, 63)
-    return sample([
-        (0, idle(0), 'out'),
-        (4, stance(wind, .131, -.067, -.034, (.148, .136, .094, 22, 4), (-.17, -.268, 0, 0, -23))),
-        (6, stance(slash(-26, -14, 14, 19, -68, 22, 68), .12, -.019, .02,
-                   (.14, .4, .054, -8, 7), (-.187, -.38, 0, 16, -18))),
-        (8, stance(contact, .138, .014, .065, (.15, .38, 0, 0, 11), RIGHT_TRAIL)),
-        (10, stance(slash(33, -106, 14, 9, 59, -14, 64), .164, .044, .074, LEFT_STEP, RIGHT_TRAIL)),
-        (12, CROSS),
-        (15, P(CROSS, spine__pitch=14, armR__elbow=43, armR__bpitch=-36, hips__z=-.144)),
-        (19, stance(P(GUARD, armR__byaw=14, armR__bpitch=5), .088, 0, 0, BRACE_L, (-.195,-.237,.057,19,-21))),
-        (22, stance(P(GUARD), .079, 0, 0, BRACE_L, BRACE_R)),
-    ], f)
+    return opener(f, 'stand')
+
+
+@action('RunAttack', 22)
+def run_attack(f):
+    return opener(f, 'run')
+
+
+@action('CrouchAttack', 22)
+def crouch_attack(f):
+    return opener(f, 'low')
 
 
 @action('Attack2', 22)
 def attack2(f):
-    # Start in the previous follow-through and drive the other foot through.
-    wind = slash(54, -123, 25, 49, 94, -26, 111)
-    contact = slash(5, -66, 16, 9, -4, 9, 116)
-    return sample([
+    # Sink into the first cut, reverse the edge, and lift diagonally through
+    # the target. The pelvis has already turned back when the blade comes out.
+    wind = P(slash(15, 59, 26, 10, -114, 28, 49, 70, -43, 103), armL__fwd=-39, shR__up=-6)
+    release = P(slash(-8, 26, 19, 7, -101, 32, 21, 49, -21, 121), shR__up=-6, armR__fa=-86)
+    contact = P(slash(-19, 2, 12, 1, -64, 17, 11, 7, 16, 118), armL__fwd=2, armR__fa=-87)
+    follow = P(slash(-22, -32, 6, -7, -22, 7, 12, -43, 39, 108),
+               armL__fwd=22, armL__sweep=0, armL__twist=36, shR__up=8, shR__fwd=0, armR__fa=-82)
+    p = sample([
         (0, CROSS),
-        (4, stance(wind, .195, .071, .04, (.156, .29, 0, 0, 16), (-.173, -.218, .133, 38, -8))),
-        (7, stance(slash(33, -107, 25, 22, 50, -9, 118), .144, .025, .012,
-                   (.159, .03, 0, 0, 8), (-.159, .251, .085, 6, -6))),
-        (9, stance(contact, .105, -.024, .022, (.18, -.19, 0, 6, 12), (-.16, .361, 0, -4, -12))),
-        (11, stance(slash(-27, -12, 15, 8, -63, 27, 100), .121, -.05, .051, LEFT_TRAIL, RIGHT_STEP)),
+        (4, stance(wind, .228, .092, .055, LEFT_STEP, (-.18, -.211, .148, 43, -6))),
+        (7, stance(release, .163, .029, .018, LEFT_STEP, (-.158, .252, .102, 14, -7))),
+        (9, stance(contact, .113, -.033, .049, LEFT_STEP, RIGHT_STEP)),
+        (11, stance(follow, .143, -.068, .084, LEFT_TRAIL, RIGHT_STEP)),
         (14, OPEN),
-        (17, P(OPEN, armR__elbow=41, armR__bpitch=16, chest__yaw=-6)),
-        (20, stance(P(GUARD, armR__byaw=-53), .092, -.021, 0, (.178, -.026, .09, 16, 10), (-.165,.169,0,0,-14))),
-        (22, idle(0)),
+        (16, P(OPEN, armR__elbow=43, shR__up=12, armR__bpitch=39, hips__z=-.147, chest__pitch=6)),
+        (20, stance(P(GUARD, armR__byaw=-48, armR__bpitch=21, armR__fa=-19),
+                    .099, -.039, .036, (.176, -.108, .091, 18, 11), RIGHT_STEP)),
+        (22, stance(P(GUARD), .1, -.015, .021, (.179, -.16, 0, 0, 12), RIGHT_STEP)),
     ], f)
+    travel = .58*smoothstep(2, 11, f)
+    if f <= 14:
+        plant(p, 'L', .164, .33-travel, 0, 24*smoothstep(7, 11, f), 12)
+    if f >= 9:
+        plant(p, 'R', -.17, .307+.58-travel, 0, -6*(1-smoothstep(9, 10, f)), -10)
+    return p
 
 
 def overhead(p):
     return P(p, {
-        'hips.yaw': -12, 'spine.yaw': -7, 'chest.yaw': -6, 'head.yaw': 21,
-        'spine.pitch': -8, 'chest.pitch': -9, 'head.pitch': 13, 'neck.pitch': 6,
+        'hips.yaw': -13, 'spine.yaw': -10, 'chest.yaw': -9, 'head.yaw': 19, 'neck.yaw': 10,
+        'spine.pitch': -8, 'chest.pitch': -9, 'head.pitch': 13, 'neck.pitch': 6, 'spine.side': -7,
         'armR.twist': -7, 'armR.down': 77, 'armR.fwd': 147, 'armR.sweep': -8, 'armR.elbow': 59,
-        'shR.up': 17, 'shR.fwd': 4, 'armL.down': 68, 'armL.fwd': 50, 'armL.elbow': 55,
+        'armR.fa': 50, 'shR.up': 17, 'shR.fwd': 4, 'armL.down': 68, 'armL.fwd': 45,
+        'armL.elbow': 60, 'armL.twist': 54, 'shL.fwd': 13,
     }, sword(9, 136, 9))
 
 
 def chop(p, lean, reach, pitch):
     return P(p, {
-        'hips.yaw': 6, 'spine.yaw': 4, 'chest.yaw': 4, 'head.yaw': -11, 'head.pitch': -lean*.46,
-        'spine.pitch': lean*.65, 'chest.pitch': lean*.35, 'armR.twist': -3, 'armR.down': 82,
+        'hips.yaw': 8, 'spine.yaw': 4, 'chest.yaw': 5, 'head.yaw': -9, 'neck.yaw': -5,
+        'head.pitch': -lean*.35, 'neck.pitch': -lean*.3, 'spine.pitch': lean*.65,
+        'chest.pitch': lean*.35, 'armR.twist': -3, 'armR.down': 82, 'armR.fa': 55,
         'armR.fwd': reach, 'armR.elbow': 9, 'armR.sweep': -4, 'shR.fwd': 13, 'shR.up': 6,
         'armL.down': 53, 'armL.fwd': -26, 'armL.elbow': 33, 'armL.twist': 16,
-    }, sword(-11, pitch, 4))
+        'shL.fwd': -7, 'armL.sweep': 9,
+    }, sword(-14, pitch, 4))
 
 
 @action('Attack3', 30)
 def attack3(f):
-    peak = stance(overhead(GUARD), .056, -.043, -.002, (.16, .173, .165, 28, 5), (-.16, .01, 0, 0, -8))
-    drive = stance(chop(GUARD, 23, 96, 34), .136, .013, .069, (.14,.412,0,0,8), (-.18,-.36,0,28,-9))
-    impact = stance(chop(GUARD, 31, 69, -4), .197, .034, .101, LEFT_STEP, (-.19,-.46,0,39,-10))
-    return sample([
+    # Gather the blade over the shoulder, stamp before the cut, then let
+    # the back leg and off arm catch the weight after the edge bottoms out.
+    lift = P(overhead(GUARD), armR__fwd=62, armR__down=37, armR__bpitch=78,
+             armR__byaw=-46, armR__fa=-14, armR__broll=54, spine__pitch=7, chest__pitch=2)
+    peak = stance(overhead(GUARD), .052, -.058, .015, (.16, .143, .208, 37, 5), RIGHT_STEP)
+    drive = P(chop(GUARD, 25, 99, 44), armL__fwd=4, shL__up=9, armR__elbow=17)
+    impact = stance(P(chop(GUARD, 37, 67, 3), spine__side=4, shR__up=-4, armL__fwd=-41),
+                    .256, .067, .13, LEFT_STEP, (-.17, -.413, 0, 38, -10))
+    p = sample([
         (0, OPEN),
-        (4, stance(P(overhead(GUARD), armR__fwd=95, armR__bpitch=83, armR__byaw=-46),
-                   .12, -.067, .035, (.19,-.286,.07,38,14), RIGHT_STEP)),
-        (8, peak), (10, P(peak, armR__bpitch=127, armR__fwd=141, hips__z=-.075,
-                         footL__forward=.395, footL__height=.081, footR__forward=-.186)),
-        (12, drive), (14, impact),
-        (17, P(impact, armR__bpitch=-8, armR__fwd=64, head__pitch=-4, hips__z=-.206)),
-        (21, P(impact, armR__elbow=22, armR__bpitch=-4, hips__z=-.168, head__pitch=-19)),
-        (25, stance(P(GUARD, armR__bpitch=-16), .116, .01, .019, BRACE_L, (-.185,-.262,.06,22,-16))),
-        (30, idle(0)),
+        (4, stance(lift, .161, -.087, .074, (.175,-.208,.093,42,14), RIGHT_STEP)),
+        (8, peak),
+        (10, P(peak, armR__bpitch=145, hips__yaw=5, spine__pitch=2, chest__yaw=-16, shR__up=20,
+               footL__forward=.411, footL__height=.088, footL__pitch=-8, hips__z=-.092)),
+        (11, P(peak, hips__yaw=11, spine__pitch=11, chest__pitch=-2, armR__bpitch=104,
+               armR__fwd=133, armR__elbow=38, armL__fwd=25, hips__z=-.134, head__pitch=-6)),
+        (12, stance(drive, .163, .015, .08, LEFT_STEP, RIGHT_TRAIL)),
+        (14, impact),
+        (16, P(impact, armR__elbow=16, armR__fwd=63, head__pitch=1, hips__z=-.284, chest__pitch=15,
+               chest__yaw=10, armL__fwd=-32, armL__elbow=55, shL__up=8)),
+        (20, P(impact, armR__elbow=24, armR__bpitch=-6, hips__z=-.229, head__pitch=-22, shL__up=-4)),
+        (25, stance(P(GUARD, armR__bpitch=-21, armR__fa=24, spine__pitch=17, head__pitch=-13),
+                    .127, .046, .06, LEFT_STEP, (-.185,-.302,.093,26,-16))),
+        (30, stance(P(GUARD), .1, .021, .02, LEFT_STEP, BRACE_R)),
     ], f)
+    travel = .72*smoothstep(4, 14, f)
+    if f <= 20:
+        plant(p, 'R', -.17, .307-travel, 0, 38*smoothstep(8, 14, f), -10)
+    if f >= 11:
+        plant(p, 'L', .164, .33+.72-travel, 0, -6*(1-smoothstep(11, 12, f)), 12)
+    return p
 
 
-CHARGE = stance(P(slash(-58, 27, 39, 38, -122, -8, 77), spine__pitch=16, armL__fwd=42,
-                  armL__elbow=74, armL__sweep=-8, shR__fwd=-12), .173, -.064, -.02, BRACE_L, BRACE_R)
+CHARGE = stance(P(slash(-28, -64, 22, -9, 19, 31, 44, -108, -7, 77),
+                  armL__fwd=43, armL__twist=65, armL__elbow=77, armL__sweep=-8, shL__fwd=14,
+                  shR__fwd=-13, armR__fa=-81), .214, -.078, -.034, (.093, .149, 0, 0, 7), RIGHT_TRAIL)
+
+
+@action('ChargeStart', 10)
+def charge_start(f):
+    # Trace a low arc back across the front instead of fading through the torso.
+    return sample([
+        (0, CROSS),
+        (3, P(CROSS, armR__elbow=57, armR__sweep=-92, armR__byaw=22,
+              armR__bpitch=-43, hips__yaw=6, spine__pitch=13, armL__fwd=-10)),
+        (6, stance(P(GUARD, armR__byaw=-46, armR__bpitch=-21, armR__fa=-42,
+                     armR__down=57, armR__elbow=39, chest__yaw=-12, head__yaw=16),
+                   .152, -.024, .028, (.131, .25, .072, 9, 7), RIGHT_TRAIL)),
+        (10, charge_loop(0)),
+    ], f)
 
 
 @action('ChargeLoop', 30, loop=True)
 def charge_loop(f):
     a = TAU*f/30
     tension = math.sin(a*3)
-    return add(P(CHARGE), {'spine.yaw': -3*math.sin(a), 'chest.pitch': 2*math.cos(a),
-                           'shR.up': 1.8*tension, 'hips.z': .011*math.cos(a), 'armR.bpitch': 3*tension,
-                           'armR.elbow': 3*math.sin(a-.6), 'head.yaw': 3*math.sin(a)})
+    return add(P(CHARGE), {'spine.yaw': -5*math.sin(a), 'chest.pitch': 2*math.cos(a),
+                           'shR.up': 1.8*tension, 'hips.z': .016*math.cos(a), 'armR.bpitch': 3*tension,
+                           'hips.x': -.019*math.sin(a), 'armL.fwd': 4*math.sin(a-.8),
+                           'armR.elbow': 4*math.sin(a-.6), 'head.yaw': 4*math.sin(a)})
 
 
 @action('SpinAttack', 34)
 def spin_attack(f):
-    # Carry the hips through 360 degrees. Use local leg rotations here so the
-    # free foot can tuck behind the support leg and travel around the pivot.
-    coil = {k: v for k, v in CHARGE.items() if not k.startswith('foot')}
-    coil.update({'hips.z': 0, 'legL.fwd': 42, 'legL.knee': 51, 'legL.out': 10,
-                 'legR.fwd': 9, 'legR.knee': 65, 'legR.ankle': 23, 'legR.out': 10})
-    spin = P(GUARD, {
-        'armR.twist': 0, 'armR.down': 9, 'armR.fwd': 0, 'armR.sweep': -10,
-        'armR.elbow': 7, 'armL.down': 71, 'armL.fwd': 34, 'armL.twist': 53, 'armL.elbow': 92,
-        'spine.pitch': 7, 'spine.side': 4, 'spine.yaw': 9, 'chest.yaw': 12, 'head.yaw': 26,
-        'legL.fwd': 24, 'legL.knee': 51, 'legL.ankle': 14, 'legL.toe': -14,
-        'legR.fwd': -18, 'legR.knee': 64, 'legR.ankle': 20, 'legR.out': 14,
-    }, sword(-93, 6, 83))
-    sweep = P(spin, hips__yaw=174, armR__bpitch=0, legR__knee=85, legL__knee=38)
-    stop = P(spin, hips__yaw=351, armR__sweep=-63, armR__bpitch=-14, armR__byaw=-22,
-             legR__fwd=27, legR__knee=62, legR__ankle=0, legL__knee=67, head__yaw=-7)
-    return sample([(0, coil), (3, P(spin, hips__yaw=-16, armR__sweep=11, legR__knee=43)),
-                   (7, P(spin, hips__yaw=61)), (11, sweep),
-                   (16, P(sweep, hips__yaw=292, armR__bpitch=-8, head__yaw=12, legR__knee=47)),
-                   (20, stop), (23, P(stop, hips__yaw=367, armR__sweep=-96, armR__byaw=18, spine__pitch=17)),
-                   (28, P(GUARD, hips__yaw=357, armR__bpitch=-19)), (34, P(STAND, hips__yaw=351))], f)
+    # Turn on the ball of the left foot. The right boot tucks in to accelerate
+    # the rotation, then reaches out for the brake as the blade overtakes it.
+    spin = P(slash(0, 18, 12, 5, -19, 9, 12, -85, 8, 85), armL__down=68, armL__sweep=-7,
+             armL__fwd=27, armL__twist=48, armL__elbow=86, armR__fa=-83, shR__fwd=3)
+    sweep = P(spin, hips__yaw=172, armR__bpitch=16, spine__side=-5, head__yaw=28)
+    stop = P(spin, hips__yaw=351, armR__sweep=-64, armR__bpitch=1, armR__byaw=-23,
+             armL__fwd=-14, armL__twist=19, armL__sweep=13, spine__pitch=16, head__yaw=-7)
+    p = sample([
+        (0, charge_loop(0)),
+        (3, stance(P(spin, hips__yaw=-4, armR__sweep=9, armR__bpitch=-5, head__yaw=16),
+                   .196, .003, .029, (.09,.115,0,16,0), (-.215,-.31,.073,36,-9))),
+        (7, stance(P(spin, hips__yaw=66, head__yaw=23), .113, .016, .04,
+                   (.09,.11,0,24,0), (-.155,-.26,.213,45,-9))),
+        (11, stance(sweep, .085, .013, .03, (.09,.11,0,28,0), (-.13,-.227,.335,58,-9))),
+        (15, stance(P(sweep, hips__yaw=284, armR__bpitch=1, head__yaw=3),
+                    .118, .012, .011, (.09,.11,0,23,0), (-.194,-.239,.16,37,-11))),
+        (19, stance(stop, .213, -.039, .012, (.09,.11,0,8,0), (-.247,-.211,0,0,-19))),
+        (22, stance(P(stop, hips__yaw=381, armR__sweep=-103, armR__byaw=44, armR__bpitch=-12,
+                      armL__fwd=-36, armR__fa=-51, spine__pitch=20, head__yaw=-32, neck__yaw=-16),
+                    .247, .012, .067, (.12,.196,.078,14,11), (-.247,-.211,0,0,-19))),
+        (25, P(CROSS, hips__yaw=384, armR__elbow=47, footR__forward=-.211, footR__pitch=0, footR__x=-.247)),
+        (30, stance(P(GUARD, hips__yaw=358, armR__bpitch=-21, armR__byaw=5, armR__sweep=-21),
+                    .129, .035, .058, LEFT_STEP, (-.221,-.246,.062,16,-23))),
+        (34, stance(P(GUARD, hips__yaw=344), .1, .021, .02, LEFT_STEP, BRACE_R)),
+    ], f)
+    # The support toe is stationary while the heading and free leg revolve.
+    if f <= 19:
+        yaw = 360*smoothstep(2, 20, f)
+        turn = math.radians(yaw)
+        c, s = math.cos(turn), math.sin(turn)
+        p['footL.turn'] += yaw
+        p['footL.x'] -= .12*s
+        p['footL.forward'] += .12*(1-c)
+        p['hips.x'] += .09*(1-c)-.17*s
+        p['hips.y'] -= .17*(1-c)+.09*s
+        x, y = p['footR.x']-.09, p['footR.forward']-.17
+        p['footR.x'] = .09+x*c+y*s
+        p['footR.forward'] = .17+y*c-x*s
+        p['footR.turn'] += yaw
+    return p
+
 
 
 def airborne(p, left, right, rise=0.0):
@@ -1544,36 +1672,46 @@ def jump_attack(f):
     # Wind up overhead in the air, swing through, then hold the pre-impact pose
     # (the game pauses here while falling). On touchdown the boots plant and
     # the point is driven into the floor before the hero rises back to guard.
-    raise_blade = airborne(P(overhead(AIR), armR__bpitch=128), (.15, .26, .38, 40, 6), (-.16, -.12, .3, 50, -8), .02)
-    swing = airborne(chop(AIR, 18, 98, 35), (.15, .3, .27, 30, 6), (-.16, -.18, .23, 34, -8))
-    brace = airborne(P(chop(AIR, 30, 76, 6), head__pitch=-12), (.15, .3, .11, 18, 6), (-.17, -.22, .13, 26, -8))
+    raise_blade = airborne(P(overhead(AIR), armR__bpitch=128), (.17, .31, .52, 40, 6), (-.16, -.27, .29, 50, -8), .02)
+    swing = airborne(P(chop(AIR, 18, 104, 51), armL__fwd=7, shL__up=10, armR__elbow=18),
+                     (.15, .34, .34, 30, 6), (-.16, -.27, .23, 34, -8))
+    brace = airborne(P(chop(AIR, 28, 82, 23), head__pitch=-7, armL__fwd=-37, armL__sweep=18),
+                     (.15, .34, .068, 8, 6), (-.17, -.29, .158, 37, -8), -.056)
     strike = P(chop(GUARD, 40, 58, -8), {'armR.tip': 1, 'armR.tipz': .015, 'head.pitch': -16, 'spine.side': -3})
     impact = stance(strike, .34, .03, .085, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 30, -10))
     settle = stance(P(strike, chest__pitch=19, head__pitch=-20), .38, .035, .095, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 34, -10))
     hold = stance(P(strike, head__pitch=-8), .31, .02, .08, (.15, .37, 0, 0, 8), (-.19, -.4, 0, 26, -10))
-    rise = stance(P(GUARD, armR__bpitch=-12), .13, .01, .03, BRACE_L, (-.185, -.262, .06, 22, -16))
-    return sample([(0, airborne(P(AIR), (.15, .22, .32, 35, 6), (-.16, -.2, .24, 45, -8)), 'linear'),
-                   (3, P(raise_blade, chest__yaw=-17, hips__side=-9)),
-                   (6, P(raise_blade, armR__bpitch=146, spine__pitch=-14, shR__up=15), 'in'), (8, swing, 'out'),
-                   (JUMP_HOLD, brace, 'linear'), (JUMP_IMPACT, impact, 'out'), (16, P(settle, hips__side=7, chest__yaw=14, shL__up=-9), 'smooth'),
-                   (22, hold, 'smooth'), (28, rise), (36, idle(0))], f)
+    rise = stance(P(GUARD, armR__bpitch=-15, armR__fa=27, spine__pitch=18, head__pitch=-10),
+                  .154, .056, .071, (.15, .37, 0, 0, 8), (-.185, -.262, .092, 22, -16))
+    return sample([(0, airborne(P(AIR), (.15, .22, .32, 35, 6), (-.16, -.2, .24, 45, -8))),
+                   (4, P(raise_blade, chest__yaw=-17, hips__side=-9)),
+                   (6, P(raise_blade, armR__bpitch=143, spine__pitch=-10, shR__up=19, hips__yaw=3)),
+                   (8, swing), (JUMP_HOLD, brace),
+                   (12, P(impact, hips__z=-.233, armR__fwd=73, armR__bpitch=10, armR__tip=0,
+                          spine__pitch=21, footR__height=.047, footR__pitch=37)),
+                   (JUMP_IMPACT, impact, 'out'),
+                   (16, P(settle, hips__side=7, chest__yaw=14, shL__up=-9, armL__elbow=55)),
+                   (22, P(hold, head__pitch=-21, armR__elbow=23, shR__up=3)),
+                   (28, rise), (36, stance(P(GUARD), .1, .021, .02, LEFT_STEP, BRACE_R))], f)
 
 
 @action('BlockIdle', 40, loop=True)
 def block_idle(f):
     a = TAU*f/40
     s, c = math.sin(a), math.cos(a)
-    p = stance(P(BLOCK), .114-.007*s, .019+.01*c, .033, BRACE_L, BRACE_R)
-    return add(p, {'chest.pitch': -1.7*s, 'shL.up': 1.8*s, 'armL.fa': -1.7*c, 'armL.elbow': 2*c,
-                   'armR.elbow': 3*s, 'armR.bpitch': 4*math.sin(a-.7), 'head.yaw': -2*c})
+    p = stance(P(BLOCK), .136-.011*s, .026+.018*c, .046+.015*s, BRACE_L, BRACE_R)
+    return add(p, {'chest.pitch': -2*s, 'shL.up': 2.1*s, 'armL.fa': -2*c, 'armL.elbow': 3*c,
+                   'hips.yaw': -3*c, 'chest.yaw': 2*c, 'spine.side': 2*s, 'head.side': -2*s,
+                   'armR.elbow': 5*s, 'armR.bpitch': 5*math.sin(a-.7), 'head.yaw': -3*c})
 
 
 @action('BlockWalk', 32, loop=True)
 def block_walk(f):
     a = TAU*f/32
-    p = P(BLOCK, {'hips.x': .034*math.sin(a), 'hips.z': -.128-.013*math.sin(2*a),
+    p = P(BLOCK, {'hips.x': .046*math.sin(a+.2), 'hips.z': -.151-.018*math.sin(2*a),
                   'hips.yaw': -8-5*math.cos(a), 'spine.yaw': 5*math.cos(a),
-                  'shL.up': 2*math.sin(2*a), 'armR.fwd': 6*math.cos(a)})
+                  'shL.up': 2*math.sin(2*a), 'armR.fwd': 9*math.cos(a), 'spine.side': -4*math.sin(a),
+                  'armR.bpitch': 11+6*math.cos(a-.7), 'armL.elbow': 86-4*math.cos(a-.5)})
     return stride(p, 'BlockWalk', f)
 
 
@@ -1590,8 +1728,9 @@ def sidestep(f, direction):
     # A shorter, staggered step keeps the boots apart when the back foot
     # comes in. The shield and gaze stay forward throughout the shuffle.
     a = TAU*f/24
-    p = P(BLOCK, hips__x=.032*math.sin(a), hips__z=-.148-.014*math.sin(2*a),
-          spine__side=direction*4, head__side=-direction*4, armR__bpitch=15+4*math.sin(a))
+    p = P(BLOCK, hips__x=.041*math.sin(a+.2)+.022*direction, hips__z=-.162-.018*math.sin(2*a),
+          spine__side=direction*6, head__side=-direction*5, armR__bpitch=15+6*math.sin(a-.6),
+          shL__up=2*math.sin(2*a), armR__sweep=direction*5+5*math.cos(a), armL__elbow=86+4*math.cos(a))
     for s, sign in (('L', 1), ('R', -1)):
         t = (f + (0 if s == 'L' else 12)) % 24
         u = max(0, t-13)/11
@@ -1615,10 +1754,13 @@ def block_impact(f):
     absorb = P(BLOCK, {'spine.pitch': -3, 'chest.pitch': -6, 'head.pitch': 8, 'head.yaw': 9,
                        'armL.elbow': 100, 'armL.fwd': 57, 'armL.fa': -57, 'shL.fwd': 12, 'armR.fwd': -13},
                sword(-55, -9, 35))
-    push = P(BLOCK, {'armL.fwd': 70, 'armL.elbow': 83, 'armR.elbow': 49, 'head.pitch': -2})
-    return sample([(0, block_idle(0), 'out'), (2, stance(absorb, .162, -.04, -.073, BRACE_L, BRACE_R)),
-                   (5, stance(P(absorb, {'chest.pitch': 3}), .19, -.02, -.045, BRACE_L, BRACE_R)),
-                   (9, stance(push, .106, .035, .055, BRACE_L, BRACE_R)), (12, block_idle(0))], f)
+    push = P(BLOCK, armL__fwd=69, armL__elbow=75, armR__elbow=49, head__pitch=-2, shL__fwd=21)
+    return sample([(0, block_idle(0), 'out'),
+                   (2, stance(P(absorb, shL__up=12, chest__yaw=11, head__side=-9),
+                              .159, -.014, -.037, BRACE_L, BRACE_R)),
+                   (5, stance(P(absorb, chest__pitch=7, spine__side=-9, armR__bpitch=-21, shL__up=6),
+                              .22, -.063, -.094, BRACE_L, BRACE_R)),
+                   (9, stance(push, .124, .041, .079, BRACE_L, BRACE_R)), (12, block_idle(0))], f)
 
 
 @action('Hit', 18)
@@ -1628,11 +1770,16 @@ def hit(f):
                       'armR.down': 42, 'armR.fwd': 30, 'armR.elbow': 44}, sword(-73, -11, 40))
     stagger = P(STAND, {'spine.pitch': 19, 'chest.pitch': 8, 'head.pitch': 15, 'head.yaw': 12,
                         'chest.yaw': -9, 'armL.fwd': 19, 'armR.down': 49}, sword(-68, -31, 26))
-    return sample([(0, idle(0), 'out'), (2, stance(recoil, .06, -.02, -.08, REST_L, (-.2, -.24, .092, 19, -15))),
-                   (5, stance(P(recoil, {'head.pitch': -15}), .13, -.09, -.14, (.15,.11,.025,18,8), (-.2,-.38,0,0,-18))),
-                   (9, stance(stagger, .2, -.04, -.07, REST_L, (-.2, -.38, 0, 0, -18))),
-                   (13, stance(P(GUARD), .098, .02, -.012, REST_L, (-.18, -.27, .056, 14, -20))),
-                   (18, idle(0))], f)
+    return sample([(0, lock_idle(0)),
+                   (2, stance(P(recoil, shR__up=12, shL__up=8, head__pitch=4), .071, -.02, -.064,
+                              BRACE_L, (-.2, -.24, .092, 19, -15))),
+                   (5, stance(P(recoil, head__pitch=-16, hips__side=-7, armR__elbow=22, shL__up=7),
+                              .129, -.083, -.137, (.15,.25,.088,18,8), (-.2,-.38,0,0,-18))),
+                   (9, stance(P(stagger, spine__side=-10, armR__bpitch=-24, shL__up=-8),
+                              .232, -.066, -.092, (.17,.07,.042,5,9), (-.2, -.38, 0, 0, -18))),
+                   (13, stance(P(GUARD, head__pitch=3, armR__bpitch=-12, spine__pitch=16),
+                               .16, .021, .018, BRACE_L, (-.2,-.38,0,0,-18))),
+                   (16, P(lock_idle(0), footR__height=.058, footR__pitch=17)), (18, lock_idle(0))], f)
 
 
 # ----------------------------------------------------------------------------
@@ -1649,9 +1796,10 @@ def lock_idle(f):
     # Guard stance facing the target: sword up and forward, weight on the balls of the feet.
     a = TAU*f/40
     s, c = math.sin(a), math.cos(a)
-    p = stance(P(GUARD), .1-.006*s, .015+.008*c, .02, BRACE_L, BRACE_R)
-    return add(p, {'chest.pitch': -1.5*s, 'shR.up': 1.6*s, 'shL.up': 1.2*s, 'armR.elbow': 3*s,
-                   'armR.bpitch': 3*math.sin(a-.7), 'armL.elbow': 2*c, 'head.yaw': -2*c})
+    p = stance(P(GUARD), .119-.013*s, .012+.032*c, .023+.02*math.sin(a+.6), BRACE_L, BRACE_R)
+    return add(p, {'hips.yaw': -4*c, 'chest.yaw': 3*c, 'chest.pitch': -2*s, 'shR.up': 2*s,
+                   'shL.up': 2*c, 'armR.elbow': 5*s, 'armR.byaw': 5*c, 'armL.fwd': 4*math.sin(a-.5),
+                   'armR.bpitch': 6*math.sin(a-.7), 'armL.elbow': 3*c, 'head.yaw': -2*c})
 
 
 def battle_step(f, mx, forward, mode):
@@ -2142,7 +2290,7 @@ def render_previews():
         for prop in MESH_OBJECTS[1:]:
             prop.hide_render = name.startswith(('Glide','Climb'))
         high = name in ('JumpAttack', 'Attack3')
-        wide = high or name in ('Attack1', 'Attack2', 'SpinAttack', 'Fall', 'ChargeLoop')
+        wide = 'Attack' in name or name in ('Fall', 'ChargeStart', 'ChargeLoop')
         for camera, z in zip(cams, (1.48, 1.11)):
             camera.data.ortho_scale = 3.26 if wide else 2.75 if name in ('JumpStart', 'JumpAir', 'Roll') else 2.42
             camera.location.z = z + (.36 if high else 0)
