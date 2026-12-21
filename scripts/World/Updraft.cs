@@ -13,6 +13,13 @@ public partial class Updraft : Area3D
     [Export] public float Speed = 7f;
     [Export] public float Radius = 2.6f;
     [Export] public float Height = 30f;
+    /// <summary>Draws a gliding hero toward the axis: m/s at the rim, fading out near the top so it is easy to leave.</summary>
+    [Export] public float Gather;
+    /// <summary>Whether the air is rising. Change it at runtime with SetActive.</summary>
+    [Export] public bool Active = true;
+
+    private PlayerController _rider;
+    private CpuParticles3D _streaks;
 
     public override void _Ready()
     {
@@ -24,8 +31,18 @@ public partial class Updraft : Area3D
             Shape = new CylinderShape3D { Radius = Radius, Height = Height },
             Position = new Vector3(0, Height / 2, 0),
         });
-        BodyEntered += body => (body as PlayerController)?.SetUpdraft(Speed);
-        BodyExited += body => (body as PlayerController)?.SetUpdraft(0f);
+        BodyEntered += body =>
+        {
+            if (body is not PlayerController player) return;
+            _rider = player;
+            if (Active) player.SetUpdraft(Speed);
+        };
+        BodyExited += body =>
+        {
+            if (body != _rider) return;
+            _rider.SetUpdraft(0f);
+            _rider = null;
+        };
 
         var wind = new StandardMaterial3D
         {
@@ -40,8 +57,9 @@ public partial class Updraft : Area3D
         fade.SetColor(1, new Color(1, 1, 1, 0));
         fade.AddPoint(0.2f, new Color(0.9f, 0.97f, 1f, 0.7f));
         fade.AddPoint(0.8f, new Color(0.9f, 0.97f, 1f, 0.5f));
-        AddChild(new CpuParticles3D
+        AddChild(_streaks = new CpuParticles3D
         {
+            Emitting = Active,
             Amount = 105,
             Lifetime = 3.2f,
             Mesh = streak,
@@ -87,6 +105,30 @@ public partial class Updraft : Area3D
         }
         _air = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_air);
+        _air.Transparency = Active ? 0f : 1f;
+        _air.Visible = Active;
+    }
+
+    /// <summary>Start or stop the rising air, with a short fade.</summary>
+    public void SetActive(bool active)
+    {
+        if (active == Active) return;
+        Active = active;
+        _rider?.SetUpdraft(active ? Speed : 0f);
+        _streaks.Emitting = active;
+        _air.Visible = true;
+        var fade = CreateTween();
+        fade.TweenProperty(_air, "transparency", active ? 0f : 1f, .35f);
+        if (!active) fade.TweenProperty(_air, "visible", false, 0);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Gather <= 0f || !Active || _rider is not { Current: PlayerController.State.Glide }) return;
+        var inward = GlobalPosition - _rider.GlobalPosition;
+        float left = Height + inward.Y - 4.5f;
+        inward.Y = 0f;
+        if (left > 0f) _rider.AddWind(inward / Radius * Gather * Mathf.Min(1f, left));
     }
 
     private MeshInstance3D _air;

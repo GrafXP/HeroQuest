@@ -1,0 +1,19 @@
+using Godot;
+using HeroQuest.Player;
+
+namespace HeroQuest.Dungeon;
+
+/// <summary>The bottom of a pit: costs a heart and returns the hero to the last checkpoint.</summary>
+public partial class Abyss : Node3D
+{
+    [Export] public Vector3 Size = new(20, 2, 20);
+
+    public override void _Ready() =>
+        VaultKit.Trigger(this, new BoxShape3D { Size = Size }, Vector3.Zero).BodyEntered += body =>
+        {
+            if (body is not PlayerController player || player.Current == PlayerController.State.Dead) return;
+            VaultDirector.Hud(this)?.Blink();
+            // Moving a body out of an area from its own signal is only safe after the physics step.
+            Callable.From(() => player.FallBack(1)).CallDeferred();
+        };
+}

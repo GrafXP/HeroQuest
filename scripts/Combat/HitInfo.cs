@@ -13,6 +13,14 @@ public struct HitInfo
     public int Damage;
     public float Knockback;
     public bool Heavy;
+    /// <summary>A wind orb thrown back at its owner.</summary>
+    public bool Reflected;
+}
+
+/// <summary>Enemies a battle room can set on the hero straight away.</summary>
+public interface IProvokable
+{
+    void Provoke();
 }
 
 /// <summary>Implemented by anything the hero's sword (or a hazard) can hit.</summary>

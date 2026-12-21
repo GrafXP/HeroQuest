@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/World/MovingPlatform.cs" id="10_movingplatform"]
 [ext_resource type="Shader" path="res://shaders/highland_sky.gdshader" id="11_highland_sky"]
 [ext_resource type="Script" path="res://scripts/World/Valley.cs" id="12_valley"]
+[ext_resource type="Script" path="res://scripts/Dungeon/VaultProp.cs" id="13_vaultprop"]
+[ext_resource type="Script" path="res://scripts/Dungeon/Portal.cs" id="14_portal"]
+[ext_resource type="Script" path="res://scripts/Dungeon/ArrivalPoint.cs" id="15_arrivalpoint"]
 
 [sub_resource type="ShaderMaterial" id="Mat_grass"]
 shader = ExtResource("1_proto_grid")
@@ -88,6 +91,15 @@ fog_light_color = Color(0.53, 0.76, 1.0, 1.0)
 fog_density = 0.0063
 fog_aerial_perspective = 0.16
 fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+shading_mode = 0
+albedo_color = Color(0.012, 0.04, 0.05, 1.0)
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="Mesh_dark"]
+material = SubResource("Mat_dark")
+size = Vector2(3, 4)
 
 [sub_resource type="BoxMesh" id="Mesh_mover"]
 material = SubResource("Mat_mover")
@@ -1094,6 +1106,122 @@ outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
 outline_size = 14
 font_size = 56
 text = "UPDRAFT"
+
+[node name="VaultEntrance" type="Node3D" parent="."]
+position = Vector3(-22, 0, -34)
+rotation_degrees = Vector3(0, 33, 0)
+
+[node name="Sign35" type="Label3D" parent="VaultEntrance" groups=["course_sign"]]
+visible = false
+position = Vector3(0, 8, 0)
+billboard = 1
+pixel_size = 0.005
+visibility_range_end = 30
+modulate = Color(0.6, 1, 0.92, 1.0)
+outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
+outline_size = 14
+font_size = 80
+text = "THE BREATHLESS VAULT"
+
+[node name="Flank" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(-3.25, 2.9, -2.5)
+use_collision = true
+size = Vector3(3.5, 5.8, 5)
+material = SubResource("Mat_limestone")
+
+[node name="Buttress" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(-5.6, 1.5, -2.2)
+use_collision = true
+size = Vector3(1.6, 3, 3.4)
+material = SubResource("Mat_tower")
+
+[node name="Flank2" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(3.25, 2.9, -2.5)
+use_collision = true
+size = Vector3(3.5, 5.8, 5)
+material = SubResource("Mat_limestone")
+
+[node name="Buttress2" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(5.6, 1.5, -2.2)
+use_collision = true
+size = Vector3(1.6, 3, 3.4)
+material = SubResource("Mat_tower")
+
+[node name="Lintel" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(0, 4.9, -2.5)
+use_collision = true
+size = Vector3(3, 1.8, 5)
+material = SubResource("Mat_limestone")
+
+[node name="Back" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(0, 2, -4.75)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_tower")
+
+[node name="Dark" type="MeshInstance3D" parent="VaultEntrance"]
+position = Vector3(0, 2, -3.1)
+mesh = SubResource("Mesh_dark")
+
+[node name="Crown" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(0, 6.1, -2.4)
+use_collision = true
+size = Vector3(10.8, 0.6, 5.8)
+material = SubResource("Mat_slate")
+
+[node name="Attic" type="CSGBox3D" parent="VaultEntrance"]
+position = Vector3(0, 6.9, -2.6)
+use_collision = true
+size = Vector3(6.4, 1, 4)
+material = SubResource("Mat_limestone")
+
+[node name="VaultArch" type="Node3D" parent="VaultEntrance"]
+position = Vector3(0, 0, -1)
+script = ExtResource("13_vaultprop")
+Prop = "Arch"
+Solid = false
+
+[node name="VaultGuardian" type="Node3D" parent="VaultEntrance"]
+position = Vector3(4.3, 0, 1.5)
+script = ExtResource("13_vaultprop")
+Prop = "Guardian"
+
+[node name="VaultGuardian2" type="Node3D" parent="VaultEntrance"]
+position = Vector3(-4.3, 0, 1.5)
+script = ExtResource("13_vaultprop")
+Prop = "Guardian"
+
+[node name="VaultBrazier" type="Node3D" parent="VaultEntrance"]
+position = Vector3(2.6, 0, 2.4)
+script = ExtResource("13_vaultprop")
+Prop = "Brazier"
+
+[node name="VaultBrazier2" type="Node3D" parent="VaultEntrance"]
+position = Vector3(-2.6, 0, 2.4)
+script = ExtResource("13_vaultprop")
+Prop = "Brazier"
+
+[node name="VaultRubble" type="Node3D" parent="VaultEntrance"]
+position = Vector3(7.4, 0, 0.6)
+script = ExtResource("13_vaultprop")
+Prop = "Rubble"
+
+[node name="GateGlow" type="OmniLight3D" parent="VaultEntrance"]
+position = Vector3(0, 1.4, -2.2)
+light_color = Color(0.36, 1, 0.9, 1.0)
+light_energy = 1.3
+omni_range = 4.5
+
+[node name="WayIn" type="Node3D" parent="VaultEntrance"]
+position = Vector3(0, 0, -3)
+script = ExtResource("14_portal")
+Scene = "res://scenes/BreathlessVault.tscn"
+Size = Vector3(3, 4, 1.4)
+
+[node name="VaultGate" type="Marker3D" parent="VaultEntrance"]
+position = Vector3(0, 0, 3.4)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("15_arrivalpoint")
 
 [node name="Scenery" type="Node3D" parent="."]
 

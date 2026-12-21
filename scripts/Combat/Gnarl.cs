@@ -11,7 +11,7 @@ namespace HeroQuest.Combat;
 /// chases and attacks with a long telegraphed overhead smash (super armor during the swing).
 /// Clip timings come from art/blender/build_enemy.py.
 /// </summary>
-public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
+public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, IProvokable
 {
     public enum Mode { Idle, Wander, Alert, Chase, Attack, Recover, Stagger, Return, Dead }
 
@@ -28,6 +28,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
     [Export] public float Gravity = 24f;
     [Export] public float AttackCooldown = 1.3f;
     [Export] public float WanderRadius = 4f;
+    /// <summary>Seconds until it returns after dying. Zero or less: it stays dead and is removed.</summary>
     [Export] public float RespawnDelay = 8f;
     [Export] public int Damage = 1;
     [Export] public float Knockback = 7f;
@@ -272,8 +273,17 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth
             _visual.Position = new Vector3(0, Mathf.Max(-0.9f, _visual.Position.Y - dt * 0.45f), 0);
         if (_modeTime > 6f)
             _visual.Visible = false;
-        if (_modeTime > RespawnDelay)
+        if (RespawnDelay <= 0f && _modeTime > 6f)
+            QueueFree();
+        else if (RespawnDelay > 0f && _modeTime > RespawnDelay)
             Respawn();
+    }
+
+    /// <summary>Skip noticing the hero: roar and give chase.</summary>
+    public void Provoke()
+    {
+        if (Current is Mode.Idle or Mode.Wander or Mode.Return)
+            BeginAlert();
     }
 
     private void GoIdle()

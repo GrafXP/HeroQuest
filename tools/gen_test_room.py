@@ -16,68 +16,12 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   south-east  elevator to a 4.7 m tower (fall / hard landing test)
   near spawn  crouch tunnel (1.3 m clearance)
   far south   Gnarl camp: two enemies to fight and lock on to
+  north-west  gate of the Breathless Vault, the first dungeon (tools/gen_vault.py)
   far east    climbing hill (art/blender/build_props.py): west cliff, south ramp, summit to glide from, updraft
 """
 import math
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'scenes' / 'TestRoom.tscn'
-
-ext = []      # (type, path, id)
-subs = []     # text blocks
-nodes = []    # text blocks
-_ids = {}
-
-
-def ext_res(kind, path):
-    rid = f'{len(ext) + 1}_{Path(path).stem.lower()}'
-    ext.append((kind, path, rid))
-    return rid
-
-
-def sub(kind, rid, **props):
-    lines = [f'[sub_resource type="{kind}" id="{rid}"]']
-    lines += [f'{k} = {v}' for k, v in props.items()]
-    subs.append('\n'.join(lines))
-    return rid
-
-
-def fmt(v):
-    if isinstance(v, float):
-        return f'{v:.4f}'.rstrip('0').rstrip('.') if abs(v) > 1e-9 else '0'
-    return str(v)
-
-
-def vec3(x, y, z):
-    return f'Vector3({fmt(float(x))}, {fmt(float(y))}, {fmt(float(z))})'
-
-
-def color(r, g, b, a=1.0):
-    return f'Color({r}, {g}, {b}, {a})'
-
-
-def node(name, kind=None, parent='.', instance=None, groups=None, **props):
-    head = f'[node name="{name}"'
-    if kind:
-        head += f' type="{kind}"'
-    if parent is not None:
-        head += f' parent="{parent}"'
-    if instance:
-        head += f' instance=ExtResource("{instance}")'
-    if groups:
-        head += ' groups=[' + ', '.join(f'"{g}"' for g in groups) + ']'
-    head += ']'
-    lines = [head] + [f'{k} = {v}' for k, v in props.items()]
-    nodes.append('\n'.join(lines))
-    return name if parent in ('.', None) else f'{parent}/{name}'
-
-
-def unique(base):
-    n = _ids.get(base, 0) + 1
-    _ids[base] = n
-    return base if n == 1 else f'{base}{n}'
-
+from scenekit import ROOT, color, ext_res, node, sub, unique, vec3, write
 
 # ---------------------------------------------------------------------------- resources
 SHADER = ext_res('Shader', 'res://shaders/proto_grid.gdshader')
@@ -94,6 +38,7 @@ MOVER = ext_res('Script', 'res://scripts/World/MovingPlatform.cs')
 
 SKY = ext_res('Shader', 'res://shaders/highland_sky.gdshader')
 VALLEY = ext_res('Script', 'res://scripts/World/Valley.cs')
+VAULT = {n: ext_res('Script', f'res://scripts/Dungeon/{n}.cs') for n in ('VaultProp', 'Portal', 'ArrivalPoint')}
 
 
 def surface(rid, rgb, kind=1):
@@ -120,6 +65,8 @@ sub('Environment', 'Env', background_mode=2, sky='SubResource("Sky")', ambient_l
     glow_enabled='true', glow_intensity=0.4, glow_bloom=0.009, fog_enabled='true',
     fog_light_color=color(.53, .76, 1.), fog_density=0.0063, fog_aerial_perspective=0.16, fog_sky_affect=0.0)
 
+sub('StandardMaterial3D', 'Mat_dark', shading_mode=0, albedo_color=color(.012, .04, .05), disable_fog='true')
+DARK = sub('QuadMesh', 'Mesh_dark', material='SubResource("Mat_dark")', size='Vector2(3, 4)')
 MOVER_MESH = sub('BoxMesh', 'Mesh_mover', material=f'SubResource("{M_YELLOW}")', size=vec3(3, 0.4, 3))
 MOVER_SHAPE = sub('BoxShape3D', 'Shape_mover', size=vec3(3, 0.4, 3))
 
@@ -296,6 +243,25 @@ label(C2, 'cliff: climb | south ramp: walk up | summit: jump + Space to glide', 
 node('Updraft', 'Area3D', C2, position=vec3(30, 0, -8), script=f'ExtResource("{UPDRAFT}")', Speed=7.0)
 label(C2, 'UPDRAFT', (30, 3.2, -8), 56, (.8, .95, 1))
 
+# --- north-west: gate of the Breathless Vault
+D = node('VaultEntrance', 'Node3D', position=vec3(-22, 0, -34), rotation_degrees=vec3(0, 33, 0))
+label(D, 'THE BREATHLESS VAULT', (0, 8, 0), 80, (.6, 1, .92))
+for side in (-1, 1):
+    box('Flank', D, (3.25 * side, 2.9, -2.5), (3.5, 5.8, 5), M_STONE)
+    box('Buttress', D, (5.6 * side, 1.5, -2.2), (1.6, 3, 3.4), M_PURPLE)
+box('Lintel', D, (0, 4.9, -2.5), (3, 1.8, 5), M_STONE)
+box('Back', D, (0, 2, -4.75), (3, 4, .5), M_PURPLE)
+# A lightless passage: the way in triggers just before the hero reaches it.
+node('Dark', 'MeshInstance3D', D, position=vec3(0, 2, -3.1), mesh=f'SubResource("{DARK}")')
+box('Crown', D, (0, 6.1, -2.4), (10.8, .6, 5.8), M_BLUE)
+box('Attic', D, (0, 6.9, -2.6), (6.4, 1, 4), M_STONE)
+for kind, x, zz in (('Arch', 0, -1), ('Guardian', 4.3, 1.5), ('Guardian', -4.3, 1.5), ('Brazier', 2.6, 2.4), ('Brazier', -2.6, 2.4), ('Rubble', 7.4, .6)):
+    node(unique('Vault' + kind), 'Node3D', D, position=vec3(x, 0, zz), script=f'ExtResource("{VAULT["VaultProp"]}")', Prop=f'"{kind}"',
+         **({'Solid': 'false'} if kind == 'Arch' else {}))
+node('GateGlow', 'OmniLight3D', D, position=vec3(0, 1.4, -2.2), light_color=color(.36, 1, .9), light_energy=1.3, omni_range=4.5)
+node('WayIn', 'Node3D', D, position=vec3(0, 0, -3), script=f'ExtResource("{VAULT["Portal"]}")', Scene='"res://scenes/BreathlessVault.tscn"', Size=vec3(3, 4, 1.4))
+node('VaultGate', 'Marker3D', D, position=vec3(0, 0, 3.4), rotation_degrees=vec3(0, 180, 0), script=f'ExtResource("{VAULT["ArrivalPoint"]}")')
+
 # --- scenery
 N = node('Scenery', 'Node3D')
 trees = [(-34, -30), (-38, -8), (-36, 18), (-28, 34), (-6, 38), (14, 36), (34, 30), (26, -36),
@@ -310,11 +276,4 @@ for x, zz, r in rocks:
 
 node('Valley', 'Node3D', script=f'ExtResource("{VALLEY}")')
 
-# ---------------------------------------------------------------------------- write
-out = ['[gd_scene format=3]', '']
-out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for k, p, i in ext]
-out.append('')
-out += [s + '\n' for s in subs]
-out += [n + '\n' for n in nodes]
-OUT.write_text('\n'.join(out), encoding='utf-8')
-print(f'wrote {OUT} ({len(nodes)} nodes)')
+write(ROOT / 'scenes' / 'TestRoom.tscn')

@@ -38,6 +38,7 @@ public partial class Hud : Control
         "Walk into steep rock  Climb  (Space: climb jump,",
         "                    Space + back: kick off, Ctrl/B: let go)",
         "Space in the air    Open / close the glider",
+        "  LMB while gliding Drop into a plunging strike",
         "H                   Simulate getting hit",
         "F2  Animation viewer (Z / X switch clip)",
         "F3  Slow motion   F4 / R  Respawn",
@@ -198,7 +199,7 @@ public partial class Hud : Control
     {
         foreach (var node in GetTree().GetNodesInGroup("lockable"))
         {
-            if (node is not IHasHealth h || node is not Node3D n || h.Health <= 0)
+            if (node is not IHasHealth h || node is not Node3D n || h.Health <= 0 || n.IsInGroup("boss"))
                 continue;
             bool locked = n == _player.LockTarget;
             if (h.Health >= h.MaxHealth && !locked)
@@ -213,7 +214,7 @@ public partial class Hud : Control
             DrawLine(rect.Position - Vector2.Down * 2, rect.Position + new Vector2(w, -2), new Color(Gold, .83f), 1);
             if (locked) Diamond(c - new Vector2(46, 0), 4, Gold);
             DrawRect(new Rect2(rect.Position, new Vector2(w * h.Health / h.MaxHealth, hgt)),
-                n is Gnarl ? new Color(0.95f, 0.35f, 0.25f) : new Color(0.95f, 0.8f, 0.35f));
+                n.IsInGroup("enemies") ? new Color(0.95f, 0.35f, 0.25f) : new Color(0.95f, 0.8f, 0.35f));
         }
     }
 

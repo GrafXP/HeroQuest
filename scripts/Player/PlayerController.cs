@@ -197,6 +197,7 @@ public partial class PlayerController : CharacterBody3D
     private float _visualYOffset;
     private Vector3 _spawnPosition;
     private float _spawnYaw;
+    private Vector3 _wind;
     private int _viewerIndex = -1;
     private float _viewerPause;
     private readonly HashSet<IHittable> _hitTargets = new();
@@ -218,6 +219,8 @@ public partial class PlayerController : CharacterBody3D
         _camera.SetYaw(_facingYaw);
         _spawnPosition = GlobalPosition;
         _spawnYaw = _facingYaw;
+        MaxHearts += GameState.BonusHearts;
+        MaxStamina += GameState.BonusStamina;
         Stamina = MaxStamina;
         Hearts = MaxHearts;
         AddToGroup("player");
@@ -1243,6 +1246,13 @@ public partial class PlayerController : CharacterBody3D
             EnterAir(false);
             return;
         }
+        // Striking out of a glide drops the canopy and plunges.
+        if (_attackBuffer > 0f)
+        {
+            EnterAir(false);
+            StartJumpAttack();
+            return;
+        }
         Drain(GlideStaminaPerSecond * dt);
         float turn = 0f;
         if (_moveAmount > 0.1f)
@@ -1269,7 +1279,7 @@ public partial class PlayerController : CharacterBody3D
             ? Mathf.MoveToward(v.Y, _updraft, 14f * dt)
             : Mathf.MoveToward(v.Y, -GlideSink, (v.Y > -GlideSink ? Gravity * 0.6f : 25f) * dt);
         Velocity = new Vector3(flat.X, vy, flat.Z);
-        MoveAndSlide();
+        SlideWithWind();
 
         if (_animator.Current == "GlideOpen" && _animator.IsDone)
             _animator.Play("Glide", 0.25f);
@@ -1433,7 +1443,7 @@ public partial class PlayerController : CharacterBody3D
         toSource.Y = 0f;
         toSource = toSource.LengthSquared() > 1e-4f ? toSource.Normalized() : Facing;
 
-        if (Current == State.Block && Facing.Dot(toSource) > 0.25f)
+        if (Guards(hit.Origin))
         {
             _blockImpactTimer = 0.38f;
             _animator.Play("BlockImpact", 0.04f, 1f, true);
@@ -1459,6 +1469,31 @@ public partial class PlayerController : CharacterBody3D
         _camera.Shake(0.16f);
         _animator.HitStop(0.08f);
     }
+
+    /// <summary>True when the raised shield covers an attack coming from this point.</summary>
+    public bool Guards(Vector3 origin)
+    {
+        var to = origin - GlobalPosition;
+        to.Y = 0f;
+        return Current == State.Block && (to.LengthSquared() < 1e-4f || Facing.Dot(to.Normalized()) > 0.25f);
+    }
+
+    /// <summary>Invulnerable right now (mid-roll or just hit).</summary>
+    public bool Evading => _invulnerable > 0f;
+
+    public void Heal(int hearts) => Hearts = Current == State.Dead ? Hearts : Mathf.Min(MaxHearts, Hearts + hearts);
+
+    /// <summary>Throw the hero, for example off a beast's back.</summary>
+    public void Launch(Vector3 velocity)
+    {
+        if (Current is State.Dead or State.Viewer)
+            return;
+        EnterAir(false);
+        Velocity = velocity;
+    }
+
+    /// <summary>Moving air for this physics tick, in m/s. Zones call it every tick they apply.</summary>
+    public void AddWind(Vector3 velocity) => _wind += velocity;
 
     /// <summary>0..1 fade to black at the end of the death sequence (drawn by the HUD).</summary>
     public float DeathFade => Current == State.Dead ? Mathf.Clamp((_stateTime - (DeathTime - 0.9f)) / 0.8f, 0f, 1f) : 0f;
@@ -1636,6 +1671,34 @@ public partial class PlayerController : CharacterBody3D
         }
     }
 
+    /// <summary>Raised after every full respawn, so rooms can reset their fights.</summary>
+    public event System.Action Respawned;
+
+    /// <summary>Where the hero returns after a fall or a defeat.</summary>
+    public void SetCheckpoint(Vector3 position, float yaw)
+    {
+        _spawnPosition = position;
+        _spawnYaw = yaw;
+    }
+
+    /// <summary>Climb out of a pit at the last checkpoint, at the price of some hearts.</summary>
+    public void FallBack(int damage)
+    {
+        if (Current is State.Dead or State.Viewer)
+            return;
+        Teleport(_spawnPosition, _spawnYaw);
+        Hearts = Mathf.Max(0, Hearts - damage);
+        _invulnerable = 1.5f;
+        if (Hearts == 0)
+        {
+            StartDeath(Vector3.Zero);
+            return;
+        }
+        SetState(State.Land);
+        _landLock = 0.32f;
+        _animator.Play("Land", 0f, 1f, true);
+    }
+
     public void Respawn()
     {
         Teleport(_spawnPosition, _spawnYaw);
@@ -1644,6 +1707,7 @@ public partial class PlayerController : CharacterBody3D
         Stamina = MaxStamina;
         Exhausted = false;
         _animator.Play("Idle", 0f, 1f, true);
+        Respawned?.Invoke();
     }
 
     /// <summary>Move instantly (yaw in radians, 0 = facing -Z) and reset camera + state.</summary>
@@ -1699,7 +1763,25 @@ public partial class PlayerController : CharacterBody3D
     {
         if (allowStep)
             TryStepUp(dt);
+        SlideWithWind();
+    }
+
+    /// <summary>Wind carries the body like a conveyor: it moves the hero without becoming momentum.</summary>
+    private void SlideWithWind()
+    {
+        var wind = _wind;
+        _wind = Vector3.Zero;
+        if (wind.IsZeroApprox())
+        {
+            MoveAndSlide();
+            return;
+        }
+        var pushed = Velocity += wind;
         MoveAndSlide();
+        // An obstacle may have absorbed part of the push. Only take back what is left of it.
+        var along = wind.Normalized();
+        float absorbed = Mathf.Clamp((pushed - Velocity).Dot(along), 0f, wind.Length());
+        Velocity -= along * (wind.Length() - absorbed);
     }
 
     /// <summary>Climb small ledges (stairs) instead of being blocked by them.</summary>
