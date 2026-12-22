@@ -126,6 +126,24 @@ func walk(to: Vector3, limit := 400, near := .5, extra := []) -> bool:
     keys([])
     return false
 
+## Walk to a place, but around some circles: [middle, radius].
+func skirt(to: Vector3, circles: Array, limit := 1200) -> bool:
+    for i in limit:
+        if flat(player.global_position, to) < .6: break
+        var way := (to - player.global_position).slide(Vector3.UP).normalized()
+        for circle in circles:
+            var off: Vector3 = (player.global_position - circle[0]).slide(Vector3.UP)
+            if off.length() > circle[1] + 1.: continue
+            var out := off.normalized()
+            if way.dot(out) < 0:
+                way -= out * way.dot(out)
+                way = way.normalized() if way.length() > .1 else out.cross(Vector3.UP)
+            if off.length() < circle[1]: way = (way + out).normalized()
+        look(player.global_position + way * 5)
+        await tick(1, ["move_forward"])
+    keys([])
+    return flat(player.global_position, to) < .7
+
 ## Walk from point to point. Reports the point it could not reach.
 func route(points: Array, what: String, near := .45) -> bool:
     for point in points:
@@ -1211,8 +1229,8 @@ func leg_curfew() -> bool:
     check(room.get("Beaten") and tower.get("Ended"), "the evening ends")
     await tick(60)
     var hearts: int = player.get("MaxHearts")
-    # The way home has opened in the south-east. Do not cross it by chance.
-    if player.global_position.x > 5: await walk(Vector3(4, 32, 5), 400, 1.5)
+    # The shaft in the middle is open now, and in the south-east waits the way home. Around both of them.
+    await skirt(Vector3(0, 32, 12), [[Vector3(0, 32, 0), 7.6], [Vector3(12, 32, 12.5), 3.2]])
     await walk(Vector3(0, 32, 12), 700, .6)
     await tick(20)
     check(player.get("MaxHearts") == hearts + 1, "heart vessel on the roof")
