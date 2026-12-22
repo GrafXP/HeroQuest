@@ -1,0 +1,121 @@
+using Godot;
+using HeroQuest.Audio;
+using HeroQuest.Combat;
+using HeroQuest.Dungeon;
+using HeroQuest.Player;
+
+namespace HeroQuest.World.Island;
+
+/// <summary>
+/// A platform on a rope with a stone as counterweight. The weight of the hero is all it needs: whoever
+/// steps on is carried to the other end. A strike stone at each end calls it back.
+/// </summary>
+public partial class Hoist : Node3D
+{
+    /// <summary>Metres between the lower and the upper stop.</summary>
+    public float Rise = 40f;
+    public float Seconds = 16f;
+    /// <summary>The wheel, above the upper stop.</summary>
+    public float Wheel = 5f;
+    /// <summary>Where the counterweight hangs and where the strike stones stand, from the lower stop.</summary>
+    public Vector3 Weight = new(-3.6f, 0, 0), LowerStone = new(2.6f, 0, 2.6f), UpperStone;
+    public Mesh Deck, Stone;
+    public float Half = 1.5f;
+
+    /// <summary>0 at the bottom, 1 at the top.</summary>
+    public float Place { get; private set; }
+    public bool Moving { get; private set; }
+    private AnimatableBody3D _deck;
+    private Node3D _weight;
+    private MeshInstance3D _rope, _back;
+    private MeshInstance3D _wheel;
+    private SoundLoop _creak;
+    private float _time, _wait, _from;
+    private bool _up, _left = true;
+
+    public override void _Ready()
+    {
+        _deck = new AnimatableBody3D { Name = "Deck", CollisionLayer = Layers.World, CollisionMask = 0, SyncToPhysics = true };
+        _deck.AddToGroup("noclimb");
+        _deck.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(Half * 2f, .3f, Half * 2f) }, Position = Vector3.Down * .15f });
+        _deck.AddChild(new MeshInstance3D { Mesh = Deck });
+        AddChild(_deck);
+        AddChild(_weight = new Node3D { Name = "Weight" });
+        _weight.AddChild(new MeshInstance3D { Mesh = Stone });
+        var hemp = VaultKit.Pigment(new Color("c79a5b"));
+        MeshInstance3D Rope(Vector3 at)
+        {
+            // One metre long: its scale is its length.
+            var rope = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = .06f, BottomRadius = .06f, Height = 1f, RadialSegments = 6, Rings = 1, Material = hemp }, Position = at, PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off };
+            AddChild(rope);
+            return rope;
+        }
+        _rope = Rope(Vector3.Zero);
+        _back = Rope(Weight);
+        _wheel = VaultKit.Make("Cog", this, new Vector3(Weight.X / 2f, Rise + Wheel, Weight.Z / 2f));
+        _wheel.Scale = new Vector3(Mathf.Abs(Weight.X) / 3.4f, Mathf.Abs(Weight.X) / 3.4f, 1f);
+        _creak = SoundLoop.On(this, "clockwork", 0f, Vector3.Up, .5f);
+        foreach (var (at, top) in new[] { (LowerStone, false), (UpperStone, true) })
+        {
+            var stone = new StrikeStone { Name = top ? "UpperStone" : "LowerStone", Position = at };
+            stone.Struck += () => { if (!Moving && (Place > .5f) != top) Go(top); };
+            AddChild(stone);
+        }
+        Settle();
+    }
+
+    private void Go(bool up)
+    {
+        (Moving, _up, _time, _from) = (true, up, 0f, Place);
+        Sfx.Play("vane_turn", _deck.GlobalPosition);
+        _creak.Level = 1f;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        float dt = (float)delta;
+        if (DungeonDirector.Hero(this) is not { } hero) return;
+        var at = _deck.ToLocal(hero.GlobalPosition);
+        bool over = Mathf.Abs(at.X) < Half + .3f && Mathf.Abs(at.Z) < Half + .3f;
+        bool aboard = over && at.Y is > -.2f and < 1.6f && hero.IsOnFloor() && hero.Current != PlayerController.State.Dead;
+        if (!Moving)
+        {
+            // Arriving does not send it straight back: the hero has to step off first.
+            if (!aboard) (_left, _wait) = (true, 0f);
+            else if (_left && (_wait += dt) > .9f)
+            {
+                _left = false;
+                Go(Place < .5f);
+            }
+            return;
+        }
+        // Nobody gets crushed.
+        if (!_up && over && at.Y < -.2f && at.Y > -4f) { _creak.Level = 0f; return; }
+        _creak.Level = 1f;
+        _time += dt;
+        float t = Mathf.Min(1f, _time / Seconds);
+        Place = Mathf.Lerp(_from, _up ? 1f : 0f, t * t * (3f - 2f * t));
+        Settle();
+        if (t < 1f) return;
+        Moving = false;
+        _creak.Level = 0f;
+        Sfx.Play("stone_stop", _deck.GlobalPosition);
+        DungeonDirector.Rumble(this, .06f, 60f);
+    }
+
+    private void Settle()
+    {
+        _deck.Position = Vector3.Up * Rise * Place;
+        _weight.Position = Weight + Vector3.Up * Rise * (1f - Place);
+        _wheel.Rotation = new Vector3(0, 0, Rise * Place / 1.7f);
+        Hang(_rope, Vector3.Zero, _deck.Position.Y + 2.9f);
+        Hang(_back, Weight, _weight.Position.Y + 2f);
+    }
+
+    private void Hang(MeshInstance3D rope, Vector3 at, float low)
+    {
+        float high = Rise + Wheel;
+        rope.Position = new Vector3(at.X, (low + high) / 2f, at.Z);
+        rope.Scale = new Vector3(1f, Mathf.Max(.05f, high - low), 1f);
+    }
+}

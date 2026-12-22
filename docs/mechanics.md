@@ -34,7 +34,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
 | 7 | **Carrying and pushing** | Lift, carry, put down and throw stones, jars and weights; push heavy blocks | Dungeon 1 |
-| 8 | **Weights** | Scales, lifts with counterweights, plates that sink. The hero counts as weight too. | Dungeon 1 |
+| 8 | **Weights** | Scales, lifts with counterweights, plates that sink. The hero counts as weight too. A first lift runs at the Cliff Monastery (`Hoist.cs`). | Dungeon 1 |
 | 9 | **Beams and mirrors** | A beam of light that can be turned with mirrors and opens things it falls on | Dungeons 2 and 4 |
 | 10 | **Changing water** | Water that rises and falls, currents, wheels, things that float | Dungeon 3 and its entrance |
 | 11 | **Roots** | The axe cuts them, light drives them back, in the dark they grow again | Dungeon 4 and its entrance |

@@ -9,7 +9,8 @@ namespace HeroQuest.World.Island;
 public partial class Chime : StaticBody3D, IHittable, INamed
 {
     public IMechanism Target;
-    public float Pitch = 1f, Rope = 1.5f;
+    public float Pitch = 1f, Rope = 1.5f, Size = 1f;
+    public string Voice = "bell_small";
     public bool Rung { get; private set; }
     public string Label => "Chime";
     private Node3D _pivot;
@@ -26,15 +27,15 @@ public partial class Chime : StaticBody3D, IHittable, INamed
         AddChild(_pivot);
         for (float y = .4f; y < Rope; y += .5f) VaultKit.Make("Chain", _pivot, Vector3.Down * (Rope - y - .1f));
         var bell = VaultKit.Make("Bell", _pivot, Vector3.Down * (Rope - .4f));
-        bell.Scale = Vector3.One * .85f;
+        bell.Scale = Vector3.One * .85f * Size;
         _glow = Hours.Paint(bell, Hour.Dawn, .35f);
-        AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = .55f } });
+        AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = .55f * Size } });
     }
 
     public bool TakeHit(in HitInfo hit)
     {
         (_swing, _time) = (1f, 0f);
-        Sfx.Play("bell_small", GlobalPosition, 2f, Pitch);
+        Sfx.Play(Voice, GlobalPosition, 2f, Pitch);
         if (Rung) return true;
         Rung = true;
         Target?.Set(true);

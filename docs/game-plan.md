@@ -54,8 +54,8 @@ Each dungeon first teaches its item in a safe place, then asks for it in puzzles
 
 The map was checked against how the hero moves today: running at 5 m/s, gliding up to 130 m on full stamina, climbing up to 15 m without a rest.
 
-1. **Cliff Monastery.** The way up is the first test of climbing: about 40 m of height from the meadow, in stages of less than 15 m with ledges to rest on. The broken door is the first question of the story.
-2. **Lighthouse.** The monastery's back door leads to a terrace 60 m above the sea, with the lighthouse straight ahead. The gorge is 89 m wide. The glide loses 23 m of height and two thirds of the stamina, and arrives with 15 m to spare. The way back is a 111 m glide from the lamp room. It needs 85 % of the stamina, so it is the bolder of the two. The hero can swim to the rock, but its walls are 22 m of smooth stone without a hold. The only way in is from above.
+1. **Cliff Monastery.** The way up is the first test of climbing: about 40 m of climbing from the meadow, in four stages of 8 to 12 m with a rest after each. (Whoever does not want to climb the first step can walk around it in the south.) The broken door is the first question of the story.
+2. **Lighthouse.** From the crown of the monastery a path leads down the ridge and over a rope bridge to a terrace 66 m above the sea, with the lighthouse straight ahead. The gorge is 89 m wide. The glide loses 23 m of height and two thirds of the stamina, and arrives with 15 m to spare. The way back is a 111 m glide from the lamp room. It needs 85 % of the stamina, so it is the bolder of the two. The hero can swim to the rock, but its walls are 22 m of smooth stone without a hold. The only way in is from above.
 3. **Drowned Mill.** The hero can swim to the mill, but its door lies below the water and there is no diving. The switch is on a pillar in the lake, 56 m from the shore and too smooth to climb. An arrow opens the sluice, the lake falls, and the door comes free.
 4. **Overgrown Crypt.** Roots as thick as an arm cover the door. Every other weapon bounces off, so the player can find it early and remember it.
 5. **Forge in the Snow.** The tunnel is bricked up and firelight shines through the gaps. Only the greatsword breaks the wall.
@@ -140,7 +140,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | Section | State |
 |---|---|
 | 1. Home Meadows | Done: the five stones at the start, Home fire, barrow, old oak, wreck and jetty, two Gnarl dens, field walls, lookout |
-| 2. High Cliffs | Pilgrims' rest and cliff lookout. The monastery climb and buildings still need work |
+| 2. High Cliffs | Done: the climb in four stages, Pilgrims' rest, the monastery with its broken door, the lift to the crown, ridge path, terrace, lighthouse with stairs to the lamp room, three secrets, a pair of Whistlers |
 | 3. The Sink | Edge camp, dead trees and outcrops. The five seals are still missing |
 | 4. Mill Water | Ferry house, walkable landing, moored skiff and reed beds |
 | 5. Rootwood | Woodcutters' camp, watchtower, hunting stones and east lookout |
@@ -160,7 +160,7 @@ The toll house and old farm also stand along the inland routes. Deep water still
 
 **Missing:**
 
-- local encounters outside the Home Meadows and thirteen of the fifteen secrets
+- local encounters outside the first two regions and ten of the fifteen secrets
 - enemies that find their way over longer distances (Gnarls now walk around trees, rocks and tents)
 - everything in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land
@@ -170,7 +170,7 @@ The toll house and old farm also stand along the inland routes. Deep water still
 1. **Story:** should the wardens turn out to be the lock, or be plain villains?
 2. **Chain:** would you change any theme, item or place in the order?
 3. **Old dungeons:** is it right to leave both out of the game?
-4. **What the secrets hold:** for now the barrow gives a heart vessel and the old oak a breath vessel. Is that right?
+4. **What the secrets hold:** for now the barrow, the two lamps and the skerry give a heart vessel, the old oak and the hanging basket a breath vessel. Is that right?
 5. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
 6. **The sea:** how far can the hero swim out? Proposal: a current turns swimmers back about 60 m from the coast.
 7. **Secrets at sea:** the skerry and the sea stack were meant for the glider. They need steep walls now, or a swimmer simply climbs out there.

@@ -1,6 +1,7 @@
 # Takes pictures of the island and measures the frame time at each place. Opens a window:
 #   godot --path . --resolution 1600x900 --disable-vsync --script tools/look_world.gd -- --to=<folder> start fire 474,730,3,180,-5
-# A place is a name from PLACES or x,z,metres above the ground,yaw (0 = north, 90 = west),pitch.
+# A place is a name from PLACES or x,z,metres above the ground,yaw (0 = north, 90 = west),pitch. With a
+# sixth number the third one is the height above the sea.
 extends SceneTree
 
 const PLACES := {
@@ -46,6 +47,7 @@ func run():
         var ground: float = max(hit.position.y if hit else 0., world.call("WaterAt", p[0], p[1]))
         if place in ["chamber", "mural"]: ground = world.call("HeightAt", 474., 706.)
         world.get_node("HomeMeadows/BarrowTreasure").visible = place != "mural"
+        if p.size() > 5: ground = 0.     # a sixth number: the third is the height above the sea
         eye.position = Vector3(p[0], ground + p[2], p[1])
         eye.rotation = Vector3(deg_to_rad(p[4]), deg_to_rad(p[3]), 0)
         eye.make_current()

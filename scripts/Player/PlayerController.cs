@@ -965,7 +965,7 @@ public partial class PlayerController : CharacterBody3D
     private static bool NotClimbable(Godot.Collections.Dictionary hit)
     {
         for (var n = hit["collider"].AsGodotObject() as Node; n != null; n = n.GetParent())
-            if (n.IsInGroup("hittable") || n.IsInGroup("noclimb"))
+            if (n.IsInGroup("hittable") || n.IsInGroup("noclimb") || World.Island.Land.Current is { } land && n.IsInGroup(World.Island.Ground.Group) && land.IsSmooth((Vector3)hit["position"]))
                 return true;
         return false;
     }

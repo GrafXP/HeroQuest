@@ -115,22 +115,56 @@ bank = near(wreck, 13) + near((596, 852), 9)
 high = np.where(coast < 3, np.maximum(high, -.42 - 14 * (1 - smooth(.05, .75, bank))), high)
 
 # ---- paths --------------------------------------------------------------------------------------
-def grade(points, most):
-    """Cuts and fills the ground along a path until it is nowhere steeper than most."""
+def grade(points, most, cut=1.35, fill=.8, reach=45, ends=None):
+    """Cuts and fills the ground along a path until it is nowhere steeper than most, or evenly between two heights."""
     global high
     q = along(points)
     h = at(gaussian_filter(high, 3), q[:, 0], q[:, 1])
     s = np.arange(len(q)) * .5
     fall = most * np.abs(s[:, None] - s[None, :])
     h = gaussian_filter(((h[None, :] + fall).min(1) + (h[None, :] - fall).max(1)) / 2, 6, mode='nearest')
+    if ends: h = np.linspace(*ends, len(q))
     d, k = nearest(q)
     off = np.maximum(0, d - 1.9 - .8 * fbm(9, 2, 56))
     level_ = gaussian_filter(h[k], 1.)
-    high = np.where(d < 45, np.clip(high, level_ - off * .8, level_ + off * 1.35), high)
+    high = np.where(d < reach, np.clip(high, level_ - off * fill, level_ + off * cut), high)
 
 
 grade(plan.PATHS[3], .46)       # through the rock step of the moor
+
+
+# The high cliffs: the way up in stages, the monastery's places, the terrace and the lighthouse.
+def shelf(x, y, half_x, half_y, height, cut=6., fill=3., reach=26, corner=1.6):
+    """A level place in a wall. What stands higher is cut away steeply, what lies lower is filled up."""
+    global high
+    a, b = np.abs(X - x) - half_x + corner, np.abs(Y - y) - half_y + corner
+    d = np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - corner
+    off = np.maximum(0, d + np.clip(d, 0, 3) * .28 * fbm(9, 2, 57))
+    high = np.where(d < reach, np.clip(high, height - off * fill, height + off * cut), high)
+
+
+LEDGES = [(358.5, 701, 2.2, 5, 30.5), (267, 654, 2.6, 6, 43.5)]                    # rests on the two climbs
+shelf(224, 627, 12, 12, 113, 2.5, 3, 7, 7)                                         # crown, with the chapel
+for ledge in LEDGES: shelf(*ledge)
+shelf(258, 655, 4, 4.5, 55)                                                        # where the second climb ends
+shelf(253, 636, 9, 16, 55)                                                         # forecourt
+shelf(256, 612.5, 3.5, 2.5, 106, 4, 9, 9)                                          # upper landing of the lift
+CROWN = [(256, 612.5), (248, 612.5), (240, 617), (234, 621)]
+RIDGE = plan.ROUTE[1][2][:8]
+grade(CROWN, .5, 3, 5, 7, (106, 113))
+grade(RIDGE, .55, 2.6, 4, 11, (113, 70))
+shelf(256, 612.5, 3.5, 2.5, 106, 4, 9, 9)
+shelf(204, 540, 2.5, 2.5, 70, 2, 4, 8)
+shelf(188, 505, 7, 8, 66, 2, 9, 12, 5)                                                  # terrace
+sx, sy = plan.SPIRE
+shelf(sx, sy, 15.5, 15.5, 22, 9, 9, 26, 15.5)
+rock = np.hypot(X - sx, Y - sy)
+high = np.where((rock > 18.6) & (rock < 46), np.minimum(high, -7), high)            # deep water right at its foot
+shelf(112, 706, 6, 6, 14, 4, 5, 12, 6)                                             # skerry
+
 LEGS = [p for a, _, p in plan.ROUTE if a != '1'] + plan.PATHS
+LEGS += [[(338, 686), (326, 672), (300, 657), (282, 652)]]                         # across the wooded step, between the climbs
+LEGS[0] = LEGS[0][:4] + [(367, 703)]                                               # the road ends where the climbing begins
 LEGS[1] = LEGS[1][2:]           # the route from the lighthouse starts where the glider lands
 ways = np.vstack([along(p) for p in LEGS])
 way, _ = nearest(ways)
@@ -138,6 +172,7 @@ even = gaussian_filter(high, 5)
 gy, gx = np.gradient(even)
 calm = 1 - smooth(.55, .95, np.hypot(gx, gy))
 high = mix(high, even, (1 - smooth(1.3, 5.5, way)) * calm * (coast > 4) * (lake < -4))
+way = np.minimum(way, nearest(np.vstack([along(CROWN), along(RIDGE)]))[0])
 path = (1 - smooth(.75, 1.7, way + .8 * fbm(6, 2, 53))) * calm * (coast > 5) * (lake < -2)
 
 # ---- rivers -------------------------------------------------------------------------------------
@@ -195,6 +230,9 @@ for points in LEGS:
             ends.append([float(p[0]), float(at(high, *p)), float(p[1])])
         bridges.append(dict(x=float(a[i][0]), z=float(a[i][1]), a=ends[0], b=ends[1], water=float(b[j, 1])))
 
+# From the ridge over the saddle to the terrace. There is no river below, only air.
+bridges.append(dict(x=198.5, z=526.5, a=[204., 70., 539.], b=[193., 66., 513.4], water=float(high[517:536, 190:206].min())))
+
 # ---- the barrow: a mound over a stone chamber, dug from the south --------------------------------
 roofs = []
 bx, by = PLACE['Barrow']
@@ -204,6 +242,15 @@ mound = floor + 5.4 * np.clip(1 - (d / 15.5) ** 2, 0, 1) ** 1.3
 full = np.where(d < 15.5, np.maximum(high, mound), high)
 dug = ((np.abs(X - bx) <= 3) & (np.abs(Y - by) <= 3)) | ((np.abs(X - bx) <= 1) & (Y >= by) & (Y <= by + 16))
 high = np.where(dug, floor, full)
+# The shrine of the two lamps: a room 8 m into the wall, open to the east.
+hx, hy = 271, 572
+den = float(at(high, 279., 572.))
+inside = (X >= hx - 6) & (X <= hx + 7) & (np.abs(Y - hy) <= 2)
+before = high.copy()
+high = np.where(inside, den, high)
+dug |= inside
+x0, x1, y0, y1 = hx - 9, hx + 9, hy - 5, hy + 5
+roofs.append(dict(name='Lamps', x=x0, z=y0, w=x1 - x0 + 1, h=y1 - y0 + 1, floor=den, heights=[round(float(v), 3) for v in before[y0:y1 + 1, x0:x1 + 1].ravel()]))
 x0, x1, y0, y1 = bx - 6, bx + 6, by - 6, by + 16
 roofs.append(dict(name='Barrow', x=x0, z=y0, w=x1 - x0 + 1, h=y1 - y0 + 1, floor=floor, heights=[round(float(v), 3) for v in full[y0:y1 + 1, x0:x1 + 1].ravel()]))
 
@@ -215,7 +262,7 @@ dead = np.clip((1 - smooth(plan.SINK_R + 6, plan.SINK_R + 78, pit + 10 * rough))
 sand = (1 - smooth(6, 15, coast + 4 * rough)) * (1 - smooth(3.5, 6, high)) * (1 - smooth(.4, .8, slope))
 sand = np.maximum(sand, np.where(lake > -9, .75 * (1 - smooth(3, 8, -lake + 2 * rough)), 0))
 snow = smooth(96, 118, high + 16 * rough) * smooth(.25, .6, peaks)
-clear = [(plan.START, 5), (PLACE['Barrow'], 9)] + [(p, 5.5) for _, p, _ in plan.CAMPS] + [(p, 5) for p in FOES[:3]]
+clear = [((253, 636), 17), ((224, 627), 11), ((188, 505), 9), (plan.SPIRE, 8), (plan.START, 5), (PLACE['Barrow'], 9)] + [(p, 5.5) for _, p, _ in plan.CAMPS] + [(p, 5) for p in FOES[:3]]
 grass = (1 - smooth(.62, .95, slope)) * (1 - smooth(.12, .5, path)) * (1 - smooth(.2, .7, sand)) * (1 - snow) * (1 - smooth(.25, .7, dead)) * (1 - .55 * wood)
 grass *= (1 - .45 * moor) * (coast > 4) * (lake < -3) * ~wet * (1 - smooth(70, 105, high))
 for p, r in clear: grass *= smooth(r * .75, r * 1.35, np.hypot(X - p[0], Y - p[1]) + 1.6 * rough)
@@ -245,6 +292,7 @@ region[coast < 0] = 0
 KINDS = ('leaf', 'fir', 'bush', 'rock', 'snag', 'fern', 'flowers', 'rushes', 'gravel', 'driftwood')
 LEAF, FIR, BUSH, ROCK, SNAG, FERN, FLOWERS, RUSHES, GRAVEL, DRIFTWOOD = range(len(KINDS))
 busy = [(d_[2], 40) for d_ in plan.DUNGEONS] + [(d_[3], 14) for d_ in plan.DUNGEONS] + [(p, 15) for _, p, _ in plan.CAMPS] + [(p, 11) for _, p, _ in plan.SECRETS] + [(p, 11) for p in FOES] \
+    + [((x, y), max(a, b) + 3) for x, y, a, b, _ in LEDGES] + [((253, 648), 12), ((258, 655), 8), ((256, 612), 8), ((224, 627), 17), ((188, 505), 13), ((204, 540), 5), (plan.SPIRE, 22), ((112, 706), 10), ((278, 651), 6), ((364, 702), 5), ((284, 572), 9)] \
     + [(p, 10) for p in plan.VIEWS] + [(plan.START, 20)] + [(p, 19) for _, p, _ in plan.LANDMARKS] + [((b['x'], b['z']), 14) for b in bridges]
 rich = np.clip(1.25 * smooth(.2, .7, wood) + .03 + .75 * smooth(.42, .8, fbm(110, 3, 21)) + .5 * peaks * (high < 92), 0, 1)
 plants = []
@@ -349,7 +397,7 @@ data += byte(moor, wood, peaks, dead) + byte(path, sand, snow, grass) + byte(np.
 data += plants.astype('<f4').tobytes()
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'island.bin').write_bytes(gzip.compress(data, 6, mtime=0))
-places = dict(start=plan.START, sink=[*plan.SINK, plan.SINK_R], regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
+places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25]], sink=[*plan.SINK, plan.SINK_R], regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
               camps={n: p for n, p, _ in plan.CAMPS}, views=plan.VIEWS, landmarks=PLACE, foes=plan.FOES,
               dungeons={d_[1]: dict(at=d_[2], door=d_[3]) for d_ in plan.DUNGEONS}, secrets={n: dict(at=p, needs=i) for i, p, n in plan.SECRETS})
 (OUT / 'island.json').write_text(json.dumps(places, separators=(',', ':')), encoding='utf-8')

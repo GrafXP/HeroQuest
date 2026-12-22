@@ -3,7 +3,7 @@
 # Scenarios are independent, so run several processes side by side. Without --only all run in turn.
 extends SceneTree
 
-const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "sink", "detail", "menu", "pause"]
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
 
@@ -363,6 +363,240 @@ func landmarks() -> bool:
         await put(point[0], point[1])
         await tick(15)
         check(player.is_on_floor() and flat(player.global_position, on(point[0], point[1])) < .6, "level footing at %s" % [point])
+    return true
+
+# ---- the high cliffs ------------------------------------------------------------------------------
+## Forward against the rock until the hero stands on something at this height.
+func climb(toward: Vector3, height: float, what: String) -> bool:
+    var from: float = player.global_position.y
+    var hung := 0.
+    var weakest := 100.
+    for i in 2400:
+        look(toward)
+        await tick(1, ["move_forward"])
+        weakest = minf(weakest, player.get("Stamina"))
+        if state() in [CLIMB, CLIMBJUMP]: hung = maxf(hung, player.global_position.y - from)
+        if player.global_position.y > height - .4 and player.is_on_floor() and state() == MOVE: break
+    keys([])
+    await tick(20)
+    check(player.global_position.y > height - .6, "%s: from %.1f m to %.1f m, wanted %.1f" % [what, from, player.global_position.y, height])
+    check(hung > (height - from) * .6, "%s has to be climbed, hands were needed up to %.1f m" % [what, hung])
+    check(weakest > 3. and weakest < 80., "%s on one breath, %.0f stamina left" % [what, weakest])
+    await tick(170)
+    return true
+
+func ascent() -> bool:
+    await put(376, 704, Vector3(350, 0, 700))
+    await walk(Vector3(366.5, 0, 701.5), 500, .8)
+    await climb(Vector3(340, 0, 701), 30.5, "first ledge")
+    await climb(Vector3(340, 0, 699), 39., "Pilgrims' rest")
+    await route([[343, 688], [326, 672], [300, 657], [281, 653]], "across the wooded step")
+    await climb(Vector3(240, 0, 654), 43.5, "second ledge")
+    await climb(Vector3(240, 0, 655), 55., "forecourt")
+    await route([[257, 648], [255, 636], [250.4, 635]], "through the broken door", .8)
+    check(player.global_position.y > 54.9 and player.is_on_floor(), "the hall has a floor")
+    await tick(20, ["move_forward"])
+    await route([[250, 639.4], [246.6, 639.2], [245.6, 636.4]], "around the scales to the fallen stairs", .9)
+    check(world.get("RegionName") == "HighCliffs", "the region is known: %s" % world.get("RegionName"))
+    return true
+
+func ride(what: String, up: bool):
+    var lift: Node3D = world.get_node("HighCliffs/Lift")
+    await tick(75, [])
+    check(lift.get("Moving"), "%s: the lift feels the weight" % what)
+    var slips := 0
+    for i in 1300:
+        await tick(1)
+        if not player.is_on_floor(): slips += 1
+        if not lift.get("Moving"): break
+    check(absf(lift.get("Place") - (1. if up else 0.)) < .01 and slips < 20, "%s: a quiet ride, %d ticks without footing" % [what, slips])
+    await tick(80)
+    check(not lift.get("Moving"), "%s: it waits until the hero steps off" % what)
+
+func lift() -> bool:
+    await put(256, 629, Vector3(256, 0, 623))
+    await route([[256, 623.4]], "onto the platform", .35)
+    await ride("up", true)
+    await route([[256, 618], [256, 613]], "over the walkway to the landing", .6)
+    check(player.global_position.y > 105.8, "at the upper landing")
+    # The platform is called back from above while the hero is away.
+    await route([[248, 612.5], [240, 617], [234.4, 621], [228.4, 623.6]], "up to the crown", .8)
+    check(player.global_position.y > 112.7, "on the crown")
+    await route([[234.4, 621], [240, 617], [248, 612.5], [256, 613], [256, 618], [256, 623.4]], "back to the lift", .45)
+    await ride("down", false)
+    await route([[256, 629]], "off the platform", .6)
+    check(absf(player.global_position.y - 55.1) < .3, "in the forecourt")
+    # Struck from below it goes up empty, struck again it comes back.
+    var stone := world.get_node("HighCliffs/Lift/LowerStone") as Node3D
+    await walk(stone.global_position + Vector3(0, 0, 1.1), 200, .3)
+    var machine: Node3D = world.get_node("HighCliffs/Lift")
+    check(machine.get("Place") < .01 and not machine.get("Moving"), "it stays below")
+    return true
+
+func ridge() -> bool:
+    await put(228, 621, Vector3(226, 0, 610))
+    await route([[226, 616], [214, 607], [209, 600], [203.4, 591], [210, 580], [214.6, 568], [209, 552], [204, 541]], "down the ridge", 1.1)
+    await route([[198.5, 526.5], [193, 513.4], [188, 506]], "over the saddle to the terrace", 1.)
+    check(absf(player.global_position.y - 66.1) < .4, "on the terrace")
+    return true
+
+## Look at the goal. When it lies behind, bank around: pulling straight back only brakes the glider.
+func bank(goal: Vector3):
+    var way := ((goal - player.global_position) * Vector3(1, 0, 1)).normalized()
+    var ahead: Vector3 = player.get("Facing")
+    if way.dot(ahead) < -.5: way = ahead.cross(Vector3.UP)
+    look(player.global_position + way)
+
+## Run, leap, open the glider and steer. Returns where the hero lands.
+func glide(run_to: Vector3, target: Vector3, limit := 1800) -> bool:
+    for i in 200:
+        look(run_to)
+        await tick(1, ["move_forward", "sprint"])
+        if flat(player.global_position, run_to) < .6: break
+    await tick(3, ["move_forward", "jump"])
+    await tick(14, ["move_forward"])
+    await tick(2, ["move_forward", "jump"])
+    var opened := false
+    for i in limit:
+        look(target)
+        opened = opened or state() == GLIDE
+        # Over the goal: let go.
+        if state() == GLIDE and flat(player.global_position, target) < 3.: await tick(2, ["move_forward", "roll"])
+        else: await tick(1, ["move_forward"] if flat(player.global_position, target) > 1.5 else [])
+        if player.is_on_floor() and i > 30: break
+    keys([])
+    await tick(30)
+    return check(opened, "the glider opens")
+
+func crossing() -> bool:
+    await put(190, 505, Vector3(70, 0, 505))
+    await tick(120)
+    await glide(Vector3(179.6, 0, 505), Vector3(84, 0, 505))
+    check(player.global_position.y > 21.8 and flat(player.global_position, Vector3(72, 0, 505)) < 16, "the hero lands on the rock")
+    check(player.get("Stamina") > 0. and world.get("Rescues") == 0, "with %.0f stamina to spare" % player.get("Stamina"))
+    # Too low is lost: the rock gives no hold, the sea carries back.
+    await put(188, 505, Vector3(70, 0, 505))
+    await tick(60)
+    player.call("Teleport", Vector3(94, 9, 505), PI / 2.)
+    for i in 240:
+        look(Vector3(72, 0, 505))
+        await tick(1, ["move_forward"])
+        if world.get("Rescues") > 0: break
+    check(world.get("Rescues") == 1, "nobody climbs the smooth rock")
+    return true
+
+func lighthouse() -> bool:
+    var foot := Vector3(72, 0, 505)
+    await put(85, 505, foot)
+    await route([[79.6, 505], [76.4, 505]], "through the door", .5)
+    check(player.global_position.y > 22.5, "in the hall")
+    # Up the stairs, 3.2 turns to the left around the well.
+    await route([[73, 508.2], [70.2, 507.9]], "across the hall to the foot of the stairs", .4)
+    var a := 2.6
+    var top := 2.7 + 200 * .1
+    while a < top + .12:
+        a += .16
+        var step := foot + Vector3(cos(a), 0, sin(a)) * 3.55
+        if not await walk(step, 90, .4):
+            check(false, "stuck on the stairs at %.1f of %.1f" % [a, top])
+            return true
+    check(player.global_position.y > 64.3, "in the lamp room, %.1f m" % player.global_position.y)
+    var home := -.335
+    # Around the lamp to the open bay, and out to the gap in the rail.
+    var here := atan2(player.global_position.z - foot.z, player.global_position.x - foot.x)
+    var turn := wrapf(home - here, -PI, PI)
+    for k in 9:
+        var b: float = here + turn * (k + 1) / 9.
+        await walk(foot + Vector3(cos(b), 0, sin(b)) * 1.95, 90, .45)
+    await walk(foot + Vector3(cos(home), 0, sin(home)) * 5.6, 200, .4)
+    check(player.global_position.y > 64.3 and flat(player.global_position, foot) > 5., "on the gallery")
+    await tick(120)
+    await glide(foot + Vector3(cos(home), 0, sin(home)) * 6.9, Vector3(188, 0, 464.5))
+    check(player.global_position.x > 172 and player.global_position.y > .5 and world.get("Rescues") == 0, "back on the shore with %.0f stamina" % player.get("Stamina"))
+    return true
+
+func lamps() -> bool:
+    var gate := world.get_node("HighCliffs/LampGate")
+    check(not gate.get("IsOpen"), "the shrine is shut")
+    await put(290, 572, Vector3(270, 0, 572))
+    for i in 2:
+        var lamp: Node3D = world.get_node("HighCliffs/Lamp%d" % (i + 1))
+        for shot in 4:
+            if lamp.get("Lit"): break
+            await shoot(lamp.global_position)
+        check(lamp.get("Lit"), "lamp %d burns" % (i + 1))
+    check(gate.get("IsOpen"), "the slab rises")
+    await tick(120)
+    var most: int = player.get("MaxHearts")
+    await route([[278, 572], [274, 572], [269.6, 572]], "into the shrine", .5)
+    await tick(30)
+    check(player.get("MaxHearts") == most + 1, "a heart vessel waits inside")
+    return true
+
+func basket() -> bool:
+    var tie: Node3D = world.get_node("HighCliffs/BasketTie")
+    var thing: Node3D = world.get_node("HighCliffs/Basket")
+    await put(213.5, 693.6, tie.global_position)
+    await equip(SWORD)
+    await tick(2, ["attack"])
+    await tick(60, [])
+    check(not tie.get("Cut"), "a sword does not part the rope")
+    await equip(AXE)
+    for i in 4:
+        if tie.get("Cut"): break
+        look(tie.global_position)
+        await tick(2, ["attack"])
+        await tick(70, [])
+    check(tie.get("Cut") and thing.get("Fallen"), "the axe does, and the basket falls")
+    await tick(150)
+    var gift := world.get_node_or_null("HighCliffs/BasketTreasure") as Node3D
+    if not check(gift != null, "it leaves a treasure"): return true
+    check(absf(gift.global_position.y - world.call("HeightAt", gift.global_position.x, gift.global_position.z)) < .3, "on the ground")
+    var most: float = player.get("MaxStamina")
+    await put(209, 721, gift.global_position)
+    await walk(gift.global_position, 300, .4)
+    await tick(30)
+    check(player.get("MaxStamina") > most, "which can be taken")
+    return true
+
+func skerry() -> bool:
+    # From the southern cliffs down to the rock in the sea.
+    await put(168, 684, Vector3(112, 0, 706))
+    await tick(60)
+    var edge := Vector3(112, 0, 706) + (Vector3(168, 0, 684) - Vector3(112, 0, 706)) * .82
+    await glide(edge, Vector3(114.4, 0, 706))
+    check(flat(player.global_position, Vector3(112, 0, 706)) < 7 and player.global_position.y > 13.5, "the hero reaches the skerry")
+    var most: int = player.get("MaxHearts")
+    await walk(Vector3(114.4, 0, 706), 300, .4)
+    await tick(140)
+    check(player.get("MaxHearts") == most + 1, "a heart vessel stands on it")
+    # The blowhole carries back up.
+    await walk(Vector3(110.8, 0, 706), 300, .5)
+    await tick(3, ["jump"])
+    await tick(12, [])
+    await tick(2, ["jump"])
+    var highest := 0.
+    for i in 420:
+        # Pull back against the flight: slow, and the wind keeps the glider in the middle.
+        camera.call("SetYaw", atan2(-player.get("Facing").x, -player.get("Facing").z))
+        await tick(1, ["move_back"])
+        highest = maxf(highest, player.global_position.y)
+        if highest > 36.: break
+    check(highest > 34., "the blowhole lifts to %.0f m" % highest)
+    for i in 1500:
+        bank(Vector3(170, 0, 740))
+        await tick(1, ["move_forward"])
+        if player.is_on_floor(): break
+    keys([])
+    await tick(20)
+    check(player.global_position.x > 150 and world.get("Rescues") == 0, "and the hero gets home from there")
+    return true
+
+func whistlers() -> bool:
+    var den := world.get_node("HighCliffs/WhistlerFoes")
+    await put(292, 500)
+    await tick(60)
+    check(den.get("Awake") == 2, "two Whistlers wake: %d" % den.get("Awake"))
     return true
 
 func sink() -> bool:

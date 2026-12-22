@@ -50,6 +50,10 @@ public partial class Island : Node3D
 
     public override void _EnterTree()
     {
+        // The scene before this one may still be waiting for .NET to clear it away. It shares models with this
+        // one, and the engine logs errors when both happen at the same time. So let it finish first.
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
         AddToGroup("highland");
         Land.Current = Land = new Land();
     }
@@ -81,7 +85,7 @@ public partial class Island : Node3D
         plants.Build(Land, start);
         AddChild(Waters = new Waters { Name = "Waters" });
         Waters.Build(Land);
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new Camps(), new Landmarks() })
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new Camps(), new Landmarks() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);

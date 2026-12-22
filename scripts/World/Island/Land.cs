@@ -37,6 +37,8 @@ public sealed class Land
     public readonly Roof[] Roofs;
     public readonly Vector2 SinkCenter;
     public readonly float SinkRadius;
+    /// <summary>Circles (x, z, radius) in which the rock is too smooth to climb.</summary>
+    private readonly Vector3[] _smooth;
     private readonly JsonElement _places;
 
     public Land()
@@ -83,6 +85,7 @@ public sealed class Land
         Bridges = Array.ConvertAll(Items(_places.GetProperty("bridges")), b => new Bridge(End(b.GetProperty("a")), End(b.GetProperty("b")), F(b.GetProperty("water"))));
         Roofs = Array.ConvertAll(Items(_places.GetProperty("roofs")), r => new Roof(r.GetProperty("name").GetString(), r.GetProperty("x").GetInt32(), r.GetProperty("z").GetInt32(),
             r.GetProperty("w").GetInt32(), r.GetProperty("h").GetInt32(), F(r.GetProperty("floor")), Array.ConvertAll(Items(r.GetProperty("heights")), F)));
+        _smooth = Array.ConvertAll(Items(_places.GetProperty("smooth")), End);
         var sink = _places.GetProperty("sink");
         (SinkCenter, SinkRadius) = (new Vector2(F(sink[0]), F(sink[1])), F(sink[2]));
     }
@@ -95,6 +98,9 @@ public sealed class Land
     }
 
     private Vector3 Spot(JsonElement p) => On(p[0].GetSingle(), p[1].GetSingle());
+    /// <summary>Whether the rock at this point refuses every hold.</summary>
+    public bool IsSmooth(Vector3 at) => Array.Exists(_smooth, s => new Vector2(at.X - s.X, at.Z - s.Y).Length() < s.Z);
+
     public Vector3 Start => Spot(_places.GetProperty("start"));
     public Vector3 Landmark(string name) => Spot(_places.GetProperty("landmarks").GetProperty(name));
     public Vector3 Camp(string name) => Spot(_places.GetProperty("camps").GetProperty(name));

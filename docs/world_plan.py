@@ -29,7 +29,7 @@ ITEMS = {'glider': '#1f9488', 'bow': '#5f8f2c', 'axe': '#c9761f', 'greatsword': 
 ITEM_NAMES = {'glider': 'Glider', 'bow': 'Bow', 'axe': 'Axe, throw and recall', 'greatsword': 'Greatsword', 'spear': 'Spear'}
 # number, name, place, entrance, what blocks it, item needed, item gained, label offset
 DUNGEONS = [
-    (1, 'Cliff Monastery', (236, 622), (262, 636), 'The door is broken open', None, 'glider', (12, 104)),
+    (1, 'Cliff Monastery', (236, 622), (249, 636), 'The door is broken open', None, 'glider', (12, 104)),
     (2, 'Lighthouse', SPIRE, SPIRE, 'A gorge too wide to jump', 'glider', 'bow', (44, 118)),
     (3, 'Drowned Mill', (886, 592), (828, 600), 'A gate switch far out over the water', 'bow', 'axe', (30, 104)),
     (4, 'Overgrown Crypt', (988, 246), (988, 262), 'A door bound shut with roots', 'axe', 'greatsword', (0, 104)),
@@ -37,8 +37,8 @@ DUNGEONS = [
     (6, 'Beneath the Land', SINK, (572, 428), 'Five seals in a row, one throw', 'spear', None, (0, 0)),
 ]
 ROUTE = [   # the story route, leg by leg
-    ('Start', '1', [START, (492, 766), (430, 742), (372, 706), (326, 668), (286, 646), (262, 636)]),
-    ('1', '2', [(240, 600), (214, 556), TERRACE, (130, 505), (90, 505)]),
+    ('Start', '1', [START, (492, 766), (430, 742), (372, 706), (358, 700), (344, 686), (326, 672), (300, 657), (281, 652), (262, 648), (249, 636)]),
+    ('1', '2', [(226, 616), (214, 607), (209, 600), (203, 591), (210, 580), (215, 568), (209, 552), (204, 541), (193, 513), (180, 505), (130, 505), (90, 505)]),
     ('2', '3', [(90, 494), (136, 480), (184, 466), (226, 436), (290, 412), (366, 428), (440, 470), (486, 524), (560, 566), (640, 580), (712, 590), (752, 580)]),
     ('3', '4', [(842, 504), (822, 446), (846, 386), (900, 338), (950, 300), (988, 262)]),
     ('4', '5', [(950, 218), (880, 204), (800, 216), (720, 238), (640, 244), (576, 226), (536, 200)]),
@@ -54,7 +54,7 @@ VIEWS = [(204, 598), (690, 132), (1096, 262), (742, 872), (1040, 846)]
 FOES = [('G', (446, 660)), ('G', (690, 690)), ('G', (330, 330)), ('G', (930, 424)), ('G', (1054, 214)), ('C', (404, 500)), ('C', (640, 420)), ('C', (450, 150)), ('C', (1022, 556)), ('W', (292, 470)), ('W', (820, 140)),
         ('W', (690, 520)), ('W', (1056, 366))]
 SECRETS = [('glider', (112, 706), 'Skerry below the high cliffs'), ('glider', (1180, 520), 'Sea stack in the east'), ('glider', (640, 116), 'Ledge below the summit'),
-           ('bow', (300, 572), 'Two lamps in the cliff wall'), ('bow', (704, 752), 'Chimes in the old oak'), ('bow', (770, 338), 'Bell across the river'),
+           ('bow', (283, 572), 'Two lamps in the cliff wall'), ('bow', (704, 752), 'Chimes in the old oak'), ('bow', (770, 338), 'Bell across the river'),
            ('axe', (860, 806), 'Raised rope bridge'), ('axe', (296, 292), 'Root cellar on the moor'), ('axe', (208, 704), 'Hanging basket at the cliff'),
            ('greatsword', (506, 716), 'Barrow in the home meadow'), ('greatsword', (1060, 700), 'Cracked sea wall'), ('greatsword', (384, 168), 'Old gallery'),
            ('spear', (1062, 312), 'Three knots in the wood'), ('spear', (252, 258), 'Row of moor stones'), ('spear', (728, 112), 'Three icicles in a row')]

@@ -14,7 +14,7 @@ public abstract partial class Section : Node3D
     protected Island Island { get; private set; }
     protected Painter Paint { get; private set; }
     private static ShaderMaterial _paint;
-    private static ShaderMaterial Material
+    protected static ShaderMaterial Material
     {
         get
         {

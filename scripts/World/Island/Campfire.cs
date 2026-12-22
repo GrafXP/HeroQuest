@@ -8,6 +8,7 @@ namespace HeroQuest.World.Island;
 public partial class Campfire : Node3D
 {
     public float Size = 1f;
+    public bool Smoke = true;
     private OmniLight3D _light;
     private static readonly GradientTexture2D Puff = new()
     {
@@ -34,7 +35,15 @@ public partial class Campfire : Node3D
             Direction = Vector3.Up, Spread = 15f, Gravity = Vector3.Up, InitialVelocityMin = .6f * Size, InitialVelocityMax = 1.4f * Size,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 160f,
         });
-        // A thin column of smoke shows the camp from far away.
+        if (Smoke) Column();
+        _light = VaultKit.Light(this, Vector3.Up * .8f, VaultKit.Flame, 9f * Size, 2f);
+        SoundLoop.On(this, "fire", 1.3f, Vector3.Up * .3f);
+        _time = GD.Randf() * 10f;
+    }
+
+    /// <summary>A thin column of smoke shows the camp from far away.</summary>
+    private void Column()
+    {
         var haze = new StandardMaterial3D
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, VertexColorUseAsAlbedo = true,
@@ -55,9 +64,6 @@ public partial class Campfire : Node3D
             Direction = new Vector3(.24f, 1f, .06f), Spread = 4f, Gravity = new Vector3(.12f, .05f, .02f), InitialVelocityMin = 1.5f, InitialVelocityMax = 2.1f,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 520f,
         });
-        _light = VaultKit.Light(this, Vector3.Up * .8f, VaultKit.Flame, 9f * Size, 2f);
-        SoundLoop.On(this, "fire", 1.3f, Vector3.Up * .3f);
-        _time = GD.Randf() * 10f;
     }
 
     public override void _Process(double delta)
