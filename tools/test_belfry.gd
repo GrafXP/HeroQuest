@@ -1145,9 +1145,15 @@ func curfew_rage():
 ## Act 2: throw past the spinning bell into the far wall and call the weapon home when the bell is in between.
 func spin_down(boss: Node3D, limit: int) -> bool:
     var spent := 0
+    var waiting := 0
     while boss.get("Health") > 0 and spent < limit:
         var start := Engine.get_physics_frames()
         var mode: int = boss.get("Current")
+        # An axe that sticks where the bell never gets in between is called back and thrown anew.
+        waiting = waiting + 1 if player.get("WeaponAway") else 0
+        if waiting > 480:
+            waiting = 0
+            await recall()
         if mode == 5 or mode == 6:
             await recall()
             await strike_heart(boss)
@@ -1205,6 +1211,8 @@ func leg_curfew() -> bool:
     check(room.get("Beaten") and tower.get("Ended"), "the evening ends")
     await tick(60)
     var hearts: int = player.get("MaxHearts")
+    # The way home has opened in the south-east. Do not cross it by chance.
+    if player.global_position.x > 5: await walk(Vector3(4, 32, 5), 400, 1.5)
     await walk(Vector3(0, 32, 12), 700, .6)
     await tick(20)
     check(player.get("MaxHearts") == hearts + 1, "heart vessel on the roof")
