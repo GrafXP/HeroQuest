@@ -350,6 +350,9 @@ func detail() -> bool:
     check(world.get("BuildTime") < 4000, "built in %.0f ms" % world.get("BuildTime"))
     var near_: int = world.get("GrassCount")
     check(near_ > 12000, "grass around the start: %d" % near_)
+    # Lists that are sorted anew must not be blended, or trees flash up in the wrong places on fast screens.
+    for list in world.find_children("*", "MultiMeshInstance3D", true, false):
+        if list.is_physics_interpolated(): check(false, "%s is blended between physics steps" % list.get_path())
     for spot in [[720, 720], [330, 330], [900, 300], [960, 800]]:
         await put(spot[0], spot[1])
         for i in 60: await process_frame

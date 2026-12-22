@@ -29,8 +29,10 @@ public partial class Plants : Node3D
 
     public void Build(Land land, Vector3 eye)
     {
-        _paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
-        _paint.SetShaderParameter("tinted", true);
+        // Plants change places in their lists as the camera moves. The engine would blend every
+        // place from its old owner to the new one: for one picture they would stand all over the land.
+        PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+        _paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/foliage.gdshader") };
         var leaf = Paint("7fa63a");
         var sorts = new (Land.Plant Kind, int Shapes, Action<Painter, int> Draw, float[] Reach)[]
         {

@@ -421,7 +421,7 @@ To swap in a hand-made model, export a GLB to the same path with the same bone a
 | `shaders/vault.gdshader`, `shaders/vault_prop.gdshader`, `shaders/wind.gdshader` | Dungeon masonry and climbable rock, cel-shaded props, wind streams. `vault_wake` (0–1) is a global shader parameter that lights the carvings. |
 | `shaders/belfry.gdshader` | Masonry of the belfry; its inlays glow in the colour of the hour (`hour_tint`) |
 | `shaders/valley.gdshader`, `shaders/highland_sky.gdshader` | Foliage, cloth movement and sky |
-| `shaders/island.gdshader`, `shaders/water.gdshader` | The ground of the island, coloured by region and slope; sea, lake and rivers |
+| `shaders/island.gdshader`, `shaders/water.gdshader`, `shaders/foliage.gdshader` | The ground of the island, coloured by region and slope; sea, lake and rivers; trees and bushes, whose leaves thin out close to the camera |
 
 Physics layers: 1 World, 2 Player, 3 Hittable, 4 Hazard, 5 Enemy, 6 Grille (stops the hero, not arrows and blades). The physics engine is Jolt, with physics interpolation on.
 

@@ -44,6 +44,9 @@ public partial class Grass : Node3D
 
     public void Build(Land land, Vector3 eye)
     {
+        // Tufts change places in their lists as the camera moves. The engine would blend every
+        // place from its old owner to the new one: for one picture they would stand all over the land.
+        PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         _land = land;
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
         paint.SetShaderParameter("meadow", true);
