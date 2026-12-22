@@ -118,6 +118,8 @@ public sealed class Painter
             var v = Edge(Tau * (i + 1) / sides);
             var tint = col * (i % 2 == 0 ? 1 : .93f);
             Tri(p + r * u, p + r * v, q + tip * v, tint);
+            // A post stands on its lower end. That of a lying log can be seen.
+            if (Abs(h.Y) < .8f) Tri(p, p + r * v, p + r * u, col);
             if (tip > 0)
             {
                 Tri(p + r * u, q + tip * v, q + tip * u, tint);
