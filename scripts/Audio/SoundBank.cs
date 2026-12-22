@@ -53,6 +53,27 @@ public static class SoundBank
         ["borrun_charge"] = new(1, -6, 11, 0), ["borrun_crash"] = new(1, -3, 16), ["borrun_shell"] = new(1, -5, 11), ["borrun_inhale"] = new(1, -7, 12, 0),
         ["borrun_spit"] = new(2, -3, 12), ["borrun_hurt"] = new(3, -6, 11), ["borrun_death"] = new(1, -3, 18, 0),
 
+        // Bells and machines of the belfry
+        ["bell_dusk"] = new(1, -5, 20, 0), ["bell_dawn"] = new(1, -5, 20, 0), ["bell_noon"] = new(1, -5, 20, 0), ["bell_midnight"] = new(1, -5, 20, 0),
+        ["bell_dumb"] = new(2, -9, 9), ["bell_small"] = new(1, -8, 12, .01f), ["hour_turn"] = new(1, -11, Vary: 0), ["rope_cut"] = new(1, -4, 12), ["bridge_fall"] = new(1, -1, 20, 0),
+        ["gong_great"] = new(1, -4, 20, 0), ["wall_break"] = new(1, -2, 12), ["clockwork"] = new(1, -21, 7, 0),
+
+        // Tocsin
+        ["tocsin_step"] = new(4, -13, 8, .08f), ["tocsin_snap"] = new(2, -4, 10), ["tocsin_ring"] = new(2, -4, 13, .02f), ["tocsin_toll"] = new(1, -2, 16, .02f),
+        ["tocsin_spin"] = new(1, -7, 9, 0), ["tocsin_hurt"] = new(3, -6, 11, .05f), ["tocsin_wake"] = new(1, -4, 16, 0), ["tocsin_death"] = new(1, -3, 18, 0),
+
+        // Vesper
+        ["vesper_screech"] = new(1, -4, 18, .02f), ["vesper_flap"] = new(3, -13, 9, .06f), ["vesper_dive"] = new(2, -6, 12), ["vesper_spit"] = new(2, -6, 12),
+        ["vesper_hurt"] = new(3, -7, 12, .05f), ["vesper_death"] = new(1, -4, 18, 0),
+
+        // The Verger
+        ["verger_step"] = new(3, -11, 8, .05f), ["verger_swing"] = new(3, -6, 10), ["verger_guard"] = new(2, -4, 10), ["verger_slam"] = new(1, -3, 14),
+        ["verger_hurt"] = new(3, -6, 11, .05f), ["verger_wake"] = new(1, -5, 16, 0), ["verger_death"] = new(1, -3, 18, 0),
+
+        // Curfew
+        ["curfew_wake"] = new(1, -2, 24, 0), ["curfew_toll"] = new(1, -3, 22, 0), ["curfew_call"] = new(1, -4, 20, .03f), ["curfew_chain"] = new(2, -10, 11), ["curfew_fist"] = new(2, -3, 16),
+        ["curfew_crack"] = new(1, -3, 14), ["curfew_crash"] = new(1, -1, 26, 0), ["curfew_spin"] = new(1, -6, 13, 0), ["curfew_hurt"] = new(3, -5, 18, .04f), ["curfew_death"] = new(1, -2, 26, 0),
+
         // Stonework and wind
         ["stone_slide"] = new(1, -9, 8, 0), ["stone_stop"] = new(2, -3, 9), ["stone_knock"] = new(2, -7), ["stone_lock"] = new(1, -5, 10), ["stone_return"] = new(1, -8, 8),
         ["vane_turn"] = new(2, -7, 8), ["wheel_spin"] = new(1, -17, 5, 0), ["gate_open"] = new(1, -3, 10), ["gate_close"] = new(1, -1, 11),

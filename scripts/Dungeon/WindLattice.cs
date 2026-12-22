@@ -187,7 +187,7 @@ public partial class WindLattice : Node3D
             Solved = true;
             foreach (var vane in _vanes) vane.Lock();
             Music.Sting("solved");
-            VaultDirector.Rumble(this, .1f, 40f);
+            DungeonDirector.Rumble(this, .1f, 40f);
             GetNodeOrNull<Gate>(Gate)?.Open();
         }
         PushHero();
@@ -196,7 +196,7 @@ public partial class WindLattice : Node3D
     /// <summary>Standing in the stream drifts the hero along with it.</summary>
     private void PushHero()
     {
-        if (VaultDirector.Hero(this) is not { } player) return;
+        if (DungeonDirector.Hero(this) is not { } player) return;
         var p = ToLocal(player.GlobalPosition);
         if (p.Y is < -.5f or > 1.9f) return;
         float at = 0f;
@@ -207,7 +207,7 @@ public partial class WindLattice : Node3D
             var near = a + d * t;
             if (at + d.Length() * t < _reach && near.DistanceTo(p with { Y = 0 }) < .55f)
             {
-                player.AddWind(d.Normalized() * 1.7f);
+                player.AddWind(GlobalBasis * d.Normalized() * 1.7f);
                 return;
             }
             at += d.Length();

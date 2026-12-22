@@ -123,7 +123,7 @@ public partial class Arrow : Node3D
         bool landed = hit.Target.TakeHit(new HitInfo
         {
             Source = _archer, Origin = from, Direction = (way with { Y = 0f }).Normalized(), Damage = damage, Knockback = 1.5f + damage, Heavy = damage > 2,
-            Ranged = true, Point = hit.Point, Critical = critical,
+            Ranged = true, Point = hit.Point, Critical = critical, Weapon = WeaponId.Bow,
         });
         if (IsInstanceValid(_archer)) _archer.ArrowLanded(hit.Target, landed, critical);
         Fx.Sparks(GetParent(), hit.Point, critical && landed);

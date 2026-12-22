@@ -585,7 +585,8 @@ def render_previews(rig, actions, baked, outdir, only=None, size=(360, 320), ort
         co.rotation_euler = (Vector((0, 0, center_z)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         return co
 
-    cams = [cam('Cam34', (2.6, -3.8, center_z + .55)), cam('CamSide', (-4.5, 0, center_z + .2))]
+    k = max(1, ortho / 5)   # stay outside large creatures
+    cams = [cam('Cam34', (2.6 * k, -3.8 * k, center_z + .55 * k)), cam('CamSide', (-4.5 * k, 0, center_z + .2))]
     tmp = tempfile.TemporaryDirectory()
 
     def shot(camera, frame):

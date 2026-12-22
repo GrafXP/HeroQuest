@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Player;
 
 namespace HeroQuest.Combat;
 
@@ -20,6 +21,20 @@ public struct HitInfo
     public Vector3 Point;
     /// <summary>A shot into a weak spot. The damage already includes the bonus.</summary>
     public bool Critical;
+    /// <summary>The hero's weapon behind the blow. Null for orbs, claws and hazards.</summary>
+    public WeaponId? Weapon;
+    /// <summary>A thrown weapon on its way back to the hand: it passes through walls and shields.</summary>
+    public bool Returning;
+    /// <summary>A plunge or the slam at the end of one.</summary>
+    public bool Falling;
+
+    /// <summary>A weapon on its way home that comes from beyond the target, seen from the thrower. Nobody guards that side.</summary>
+    public readonly bool Through(Node3D target)
+    {
+        if (!Returning || Source == null) return false;
+        Vector3 at = target.GlobalPosition, from = Point - at, home = Source.GlobalPosition - at;
+        return from.X * home.X + from.Z * home.Z < 0f;
+    }
 }
 
 /// <summary>Enemies a battle room can set on the hero straight away.</summary>
@@ -35,6 +50,12 @@ public interface IHittable
 {
     /// <returns>true if the hit landed (false when the target is invulnerable or already down).</returns>
     bool TakeHit(in HitInfo hit);
+}
+
+/// <summary>Has a name to show in the aiming marker. Other targets show their type.</summary>
+public interface INamed
+{
+    string Label { get; }
 }
 
 /// <summary>Anything the hero can lock on to. Nodes also join the "lockable" group.</summary>
@@ -77,4 +98,6 @@ public static class Layers
     public const uint Hittable = 1 << 2;
     public const uint Hazard = 1 << 3;
     public const uint Enemy = 1 << 4;
+    /// <summary>Bars: the hero cannot pass, but arrows, blades, orbs and the camera can.</summary>
+    public const uint Grille = 1 << 5;
 }

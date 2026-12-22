@@ -6,11 +6,13 @@ namespace HeroQuest.World;
 /// Ping-pongs between its start position and start + Offset with eased ends and a pause
 /// at each end. The CharacterBody3D inherits platform velocity automatically.
 /// </summary>
-public partial class MovingPlatform : AnimatableBody3D
+public partial class MovingPlatform : AnimatableBody3D, Dungeon.IMechanism
 {
     [Export] public Vector3 Offset = new(0, 0, 8);
     [Export] public float TravelTime = 3.5f;
     [Export] public float PauseTime = 1.0f;
+    /// <summary>Waits at its start until something sets it going.</summary>
+    [Export] public bool Idle;
 
     private Vector3 _start;
     private float _time;
@@ -23,9 +25,11 @@ public partial class MovingPlatform : AnimatableBody3D
         Core.ToonMaterials.Apply(this, 0.02f, 0.1f);
     }
 
+    public void Set(bool on) => Idle = !on;
+
     public override void _PhysicsProcess(double delta)
     {
-        _time += (float)delta;
+        if (!Idle) _time += (float)delta;
         float cycle = 2f * (TravelTime + PauseTime);
         float t = _time % cycle;
         float s;

@@ -13,7 +13,7 @@ public partial class Abyss : Node3D
         VaultKit.Trigger(this, new BoxShape3D { Size = Size }, Vector3.Zero).BodyEntered += body =>
         {
             if (body is not PlayerController player || player.Current == PlayerController.State.Dead) return;
-            VaultDirector.Hud(this)?.Blink();
+            DungeonDirector.Hud(this)?.Blink();
             Sfx.Ui("fall");
             // Moving a body out of an area from its own signal is only safe after the physics step.
             Callable.From(() => player.FallBack(1)).CallDeferred();

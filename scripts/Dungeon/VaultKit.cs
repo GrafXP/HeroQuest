@@ -6,7 +6,8 @@ using HeroQuest.Core;
 namespace HeroQuest.Dungeon;
 
 /// <summary>
-/// Builds the vault's props from assets/props/vault.glb (art/blender/build_vault_props.py).
+/// Builds the dungeon props from assets/props/vault.glb and belfry.glb (art/blender/build_vault_props.py
+/// and build_belfry_props.py).
 /// Meshes and materials are shared, so a prop costs one node.
 /// </summary>
 public static class VaultKit
@@ -17,6 +18,7 @@ public static class VaultKit
     {
         "Urn", "VaneSail", "VaneBase", "WheelPost", "WheelRotor", "DriftStone", "ResetStone", "Tablet", "Guardian",
         "Heart", "HeartVessel", "BreathVessel", "Brazier",
+        "Bell", "BellPost", "RopePost", "Gong", "GongDisc", "Gargoyle", "Bob", "ArrowRack", "Tongue", "SunSeal", "Lantern",
     };
     private static Dictionary<string, Mesh> _meshes;
     private static readonly Dictionary<string, ShaderMaterial> Paints = new();
@@ -37,15 +39,18 @@ public static class VaultKit
         if (_meshes == null)
         {
             _meshes = new Dictionary<string, Mesh>();
-            var kit = GD.Load<PackedScene>("res://assets/props/vault.glb").Instantiate();
-            foreach (MeshInstance3D node in kit.FindChildren("*", "MeshInstance3D", true, false))
+            foreach (string file in new[] { "vault", "belfry" })
             {
-                for (int i = 0; i < node.Mesh.GetSurfaceCount(); i++)
-                    if (node.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D source)
-                        node.Mesh.SurfaceSetMaterial(i, Paint(source, Outlined.Contains(node.Name)));
-                _meshes[node.Name] = node.Mesh;
+                var kit = GD.Load<PackedScene>($"res://assets/props/{file}.glb").Instantiate();
+                foreach (MeshInstance3D node in kit.FindChildren("*", "MeshInstance3D", true, false))
+                {
+                    for (int i = 0; i < node.Mesh.GetSurfaceCount(); i++)
+                        if (node.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D source)
+                            node.Mesh.SurfaceSetMaterial(i, Paint(source, Outlined.Contains(node.Name)));
+                    _meshes[node.Name] = node.Mesh;
+                }
+                kit.Free();
             }
-            kit.Free();
         }
         return _meshes[prop];
     }
@@ -59,12 +64,22 @@ public static class VaultKit
         paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/vault_prop.gdshader") };
         paint.SetShaderParameter("pigment", source.AlbedoColor);
         paint.SetShaderParameter("polish", source.Metallic * 2f);
-        bool lit = name is "Core" or "Ember" or "Jade" or "Heart";
-        paint.SetShaderParameter("glow", name switch { "Core" => 1.5f, "Ember" => 2.2f, "Heart" => .55f, "Jade" => .22f, _ => 0f });
+        bool lit = name is "Core" or "Ember" or "Jade" or "Heart" or "Hour";
+        paint.SetShaderParameter("glow", name switch { "Core" => 1.5f, "Ember" => 2.2f, "Heart" => .55f, "Jade" => .22f, "Hour" => .3f, _ => 0f });
         if (name == "Jade") paint.SetShaderParameter("wake_glow", 1.5f);
         if (name.StartsWith("Leaf")) paint.SetShaderParameter("sway", .16f);
         if (outlined && !lit) paint.NextPass = ToonMaterials.CreateOutline(.011f, new Color("1a1626"));
         return Paints[key] = paint;
+    }
+
+    /// <summary>The same paint for a plain mesh made in code.</summary>
+    public static ShaderMaterial Pigment(Color color, float glow = 0f, float polish = 0f)
+    {
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/vault_prop.gdshader") };
+        paint.SetShaderParameter("pigment", color);
+        paint.SetShaderParameter("glow", glow);
+        paint.SetShaderParameter("polish", polish);
+        return paint;
     }
 
     /// <summary>Recolour the "Core" and "Jade" parts of one prop without touching its siblings.</summary>

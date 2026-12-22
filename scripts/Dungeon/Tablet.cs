@@ -20,9 +20,9 @@ public partial class Tablet : Node3D
         var area = VaultKit.Trigger(this, new CylinderShape3D { Radius = Range, Height = 3f }, Vector3.Up * 1.5f);
         area.BodyEntered += _ =>
         {
-            VaultDirector.Hud(this)?.Read(this, Text);
+            DungeonDirector.Hud(this)?.Read(this, Text);
             Sfx.Ui("tablet");
         };
-        area.BodyExited += _ => VaultDirector.Hud(this)?.Read(this, null);
+        area.BodyExited += _ => DungeonDirector.Hud(this)?.Read(this, null);
     }
 }

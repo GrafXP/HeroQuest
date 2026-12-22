@@ -114,6 +114,17 @@ def _(rng, note):
 
 
 # ---- struck ------------------------------------------------------------------------------------
+@instrument('churchbell', [(45, 24, 50), (57, 51, 61), (66, 62, 71), (78, 72, 100)], attack=.5, release=2600, velocity=80)
+def _(rng, note):
+    # Hum, prime, minor third, fifth and nominal of cast bronze; every partial beats a little with itself.
+    f, n = hz(note), 7.
+    long = (220 / f) ** .3
+    partials = []
+    for ratio, t60, level in ((.5, 9, .55), (1, 6.5, .8), (1.189, 5, .6), (1.5, 2.8, .25), (2, 4.2, .9), (2.52, 1.8, .3), (3.01, 1.9, .4), (4.17, 1.2, .3), (5.43, .7, .2), (6.8, .45, .13)):
+        partials += [(f * ratio, t60 * long, level), (f * ratio * 1.0022, t60 * long * .9, level * .5)]
+    return modes(n, partials, sr=RATE) + .5 * np.pad(click(rng, .05, 1200, 6500, .014, RATE), (0, frames(n, RATE) - frames(.05, RATE)))
+
+
 @instrument('rim', None, play_mode=1, velocity=90)
 def _(rng, note):
     return modes(.25, [(780, .06, 1), (1620, .045, .7), (2850, .03, .4)], sr=RATE) + .7 * click(rng, .25, 1500, 7000, .012, RATE)
@@ -136,11 +147,6 @@ def metal_wash(rng, n):
     t = clock(n, RATE)
     x = sum(rng.uniform(.3, 1) * np.sin(TAU * f * t + rng.uniform(0, 6)) for f in np.exp(rng.uniform(np.log(420), np.log(9500), 90))) * .035
     return highpass(x + noise(rng, n, -.6, RATE) * .7, 900, 2, RATE)
-
-
-@instrument('crash', None, play_mode=1, velocity=80)
-def _(rng, note):
-    return np.stack([metal_wash(rng, 3.4) * decay(3.4, 3., .002, RATE) for _ in range(2)], 1)
 
 
 @instrument('swell', None, play_mode=1, velocity=60)

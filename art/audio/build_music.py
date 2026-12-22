@@ -37,7 +37,7 @@ MUSIC = HERE.parent.parent / 'assets' / 'audio' / 'music'
 RATE = instruments.RATE
 TICKS = 960
 NOTES = 'C C# D Eb E F F# G Ab A Bb B'.split()
-COLORS = dict(piano=(181, 203, 210), harp=(222, 178, 92), dulcimer=(206, 150, 84), kalimba=(226, 200, 120), crystal=(150, 214, 226), whistle=(140, 200, 130), horn=(214, 120, 74), brass=(180, 90, 70),
+COLORS = dict(churchbell=(214, 168, 90), piano=(181, 203, 210), harp=(222, 178, 92), dulcimer=(206, 150, 84), kalimba=(226, 200, 120), crystal=(150, 214, 226), whistle=(140, 200, 130), horn=(214, 120, 74), brass=(180, 90, 70),
               strings=(176, 104, 140), spiccato=(150, 90, 150), choir=(126, 130, 210), drone=(90, 100, 140))
 CEILING = -1.
 LISTEN = 24.

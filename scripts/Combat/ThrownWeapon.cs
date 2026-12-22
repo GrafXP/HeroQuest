@@ -24,11 +24,13 @@ public partial class ThrownWeapon : Node3D
     private PlayerController _hero;
     private Vector3 _velocity, _axis;
     private float _time, _wobble, _speed;
+    private bool _shed;
     private Node3D _model;
     private Basis _pose;
     private Node3D _host;
     private Vector3 _hostOffset;
     private readonly HashSet<ulong> _struck = new();
+    private ulong _shedBy;
     private CpuParticles3D _wind;
     private SoundLoop _whirl;
     private SphereShape3D _ball;
@@ -107,6 +109,7 @@ public partial class ThrownWeapon : Node3D
         // Everyone can be hit again on the way back, except whoever it was stuck in.
         _struck.Clear();
         if (_host != null && IsInstanceValid(_host)) _struck.Add(_host.GetInstanceId());
+        if (_shed) _struck.Add(_shedBy);
         _host = null;
         _wind.Emitting = true;
         _axis = Vector3.Up.Cross(ToHand().Normalized()).Normalized();
@@ -177,6 +180,7 @@ public partial class ThrownWeapon : Node3D
         {
             Source = _hero, Origin = GlobalPosition - way.Normalized() * 1.5f, Direction = way.Normalized(), Damage = critical ? damage + 2 : damage,
             Knockback = 5f, Heavy = true, Ranged = true, Point = GlobalPosition, Critical = critical,
+            Weapon = Weapon.Id, Returning = home,
         });
         if (landed) Fx.Sparks(GetParent(), GlobalPosition, true);
         if (landed && target is IHasHealth) Sfx.Play(critical ? "hit_critical" : "hit_heavy", GlobalPosition);
@@ -184,6 +188,8 @@ public partial class ThrownWeapon : Node3D
         if (home || Weapon.Throw.Pierces && landed) return false;
         // It bites, hangs for a moment and comes home by itself.
         Embed(GlobalPosition, landed && IsInstanceValid(node) ? node : null);
+        // Armour that moves cannot hold it: it bounces off and turns around.
+        if (!landed && target is ILockable) (_shed, _shedBy) = (true, node.GetInstanceId());
         return true;
     }
 
@@ -217,6 +223,7 @@ public partial class ThrownWeapon : Node3D
             return;
         }
         Basis = _pose.Rotated(_axis, .16f * _wobble * _wobble * Mathf.Sin(_time * 48f));
+        if (_shed && _time > .12f) { Recall(); return; }
         if (_time > .35f && _hero.GlobalPosition.DistanceTo(GlobalPosition) < 1.6f) _hero.CatchWeapon(this);
         else if (_time > 25f) Recall();
     }

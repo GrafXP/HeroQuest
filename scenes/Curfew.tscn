@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Belfry/Curfew.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/characters/curfew/curfew.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="Body"]
+height = 4.8
+radius = 2.35
+
+[node name="Curfew" type="CharacterBody3D"]
+collision_layer = 20
+collision_mask = 19
+floor_snap_length = 0.3
+script = ExtResource("1_script")
+MaxHealth = 60
+Outline = 0.018
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.4, 0)
+shape = SubResource("Body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2_model")]
+rotation_degrees = Vector3(0, 180, 0)

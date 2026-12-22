@@ -17,6 +17,7 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   near spawn  crouch tunnel (1.3 m clearance)
   far south   Gnarl camp: two enemies to fight and lock on to
   north-west  gate of the Breathless Vault, the first dungeon (tools/gen_vault.py)
+  west        gate of the Hourless Belfry, the second dungeon (tools/gen_belfry.py)
   north-east  archery range: targets at 10, 18, 28 and 40 m, one of them moving
   far east    climbing hill (art/blender/build_props.py): west cliff, south ramp, summit to glide from, updraft
 """
@@ -271,6 +272,29 @@ for kind, x, zz in (('Arch', 0, -1), ('Guardian', 4.3, 1.5), ('Guardian', -4.3, 
 node('GateGlow', 'OmniLight3D', D, position=vec3(0, 1.4, -2.2), light_color=color(.36, 1, .9), light_energy=1.3, omni_range=4.5)
 node('WayIn', 'Node3D', D, position=vec3(0, 0, -3), script=f'ExtResource("{VAULT["Portal"]}")', Scene='"res://scenes/BreathlessVault.tscn"', Size=vec3(3, 4, 1.4))
 node('VaultGate', 'Marker3D', D, position=vec3(0, 0, 3.4), rotation_degrees=vec3(0, 180, 0), script=f'ExtResource("{VAULT["ArrivalPoint"]}")')
+
+# --- west: the Hourless Belfry
+B = node('BelfryEntrance', 'Node3D', position=vec3(-44, 0, 5), rotation_degrees=vec3(0, 90, 0))
+label(B, 'THE HOURLESS BELFRY', (0, 8.6, 2), 80, (.85, .7, 1))
+for side in (-1, 1):
+    box('BelfryFlank', B, (3.25 * side, 2.9, -5), (3.5, 5.8, 10), M_STONE)
+    for zz in (-.2, -9.8):
+        box('BelfryButtress', B, (5.2 * side, 5.5, zz), (1.5, 11, 1.5), M_PURPLE)
+    for zz in (-9.1, -.9):
+        box('BelfryPost', B, (4.1 * side, 26, zz), (1.6, 5.2, 1.6), M_STONE)
+box('BelfryLintel', B, (0, 4.9, -5), (3, 1.8, 10), M_STONE)
+box('BelfryBack', B, (0, 2, -9.75), (3, 4, .5), M_PURPLE)
+box('BelfryShaft', B, (0, 14.4, -5), (9.4, 17.2, 9.4), M_STONE)
+for y, wide, high in ((5.9, 10.6, .5), (14.2, 9.9, .4), (23.2, 10.8, .6), (29, 10.6, .8)):
+    box('BelfryCourse', B, (0, y, -5), (wide, high, wide), M_BLUE)
+node('BelfryRoof', 'CSGCylinder3D', B, position=vec3(0, 33.4, -5), rotation_degrees=vec3(0, 45, 0), use_collision='true', radius=7.4, height=8.0, sides=4, cone='true', material=f'SubResource("{M_PURPLE}")')
+node('BelfryDark', 'MeshInstance3D', B, position=vec3(0, 2, -3.1), mesh=f'SubResource("{DARK}")')
+for kind, x, y, zz, extra in (('GothArch', 0, 0, -1, {'Solid': 'false'}), ('Ringer', 4.4, 0, 2, {}), ('Ringer', -4.4, 0, 2, {}), ('Candles', 2.5, 0, 1.6, {}), ('Candles', -2.6, 0, 1.8, {}), ('Rubble2', 7.6, 0, -1, {}),
+                              ('ClockDial', 0, 18.4, -.3, {'Solid': 'false', 'Size': 1.4}), ('ClockHand', 0, 18.4, -.2, {'Solid': 'false', 'Size': 1.4}), ('Bell', 0, 28.2, -5, {'Solid': 'false', 'Size': 3.6})):
+    node(unique('Belfry' + kind), 'Node3D', B, position=vec3(x, y, zz), script=f'ExtResource("{VAULT["VaultProp"]}")', Prop=f'"{kind}"', **extra)
+node('BelfryGlow', 'OmniLight3D', B, position=vec3(0, 1.6, -2.2), light_color=color(.77, .48, 1), light_energy=1.4, omni_range=4.5)
+node('WayIn', 'Node3D', B, position=vec3(0, 0, -3), script=f'ExtResource("{VAULT["Portal"]}")', Scene='"res://scenes/HourlessBelfry.tscn"', Size=vec3(3, 4, 1.4))
+node('BelfryGate', 'Marker3D', B, position=vec3(0, 0, 3.4), rotation_degrees=vec3(0, 180, 0), script=f'ExtResource("{VAULT["ArrivalPoint"]}")')
 
 # --- scenery
 N = node('Scenery', 'Node3D')

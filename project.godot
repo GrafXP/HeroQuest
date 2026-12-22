@@ -36,6 +36,7 @@ project/assembly_name="HeroQuest"
 3d_physics/layer_3="Hittable"
 3d_physics/layer_4="Hazard"
 3d_physics/layer_5="Enemy"
+3d_physics/layer_6="Grille"
 
 [physics]
 
@@ -49,6 +50,10 @@ anti_aliasing/quality/msaa_3d=2
 
 [shader_globals]
 
+hour_tint={
+"type": "color",
+"value": Color(0.77, 0.48, 1, 1)
+}
 vault_wake={
 "type": "float",
 "value": 0.0

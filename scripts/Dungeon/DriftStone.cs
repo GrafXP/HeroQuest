@@ -92,7 +92,7 @@ public partial class DriftStone : AnimatableBody3D, IHittable
         Sfx.Play("stone_stop", GlobalPosition);
         _mesh.Position = Vector3.Zero;
         Fx.Dust(GetParent(), GlobalPosition + Vector3.Up * .05f, .8f);
-        VaultDirector.Rumble(this, .08f, 16f);
+        DungeonDirector.Rumble(this, .08f, 16f);
         Floor.Refresh();
     }
 }

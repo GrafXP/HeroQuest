@@ -8,7 +8,7 @@ namespace HeroQuest.Audio;
 
 /// <summary>
 /// Chooses the music. It watches the scene instead of being told: the area, enemies that are
-/// after the hero, the state of the vault and of Borrun. Short pieces for moments come from
+/// after the hero, the state of the dungeon and of its bosses. Short pieces for moments come from
 /// Music.Sting. The pieces are written in art/audio/score.py.
 /// </summary>
 public partial class Music : Node
@@ -67,20 +67,50 @@ public partial class Music : Node
     public static bool Fighting => IsInstanceValid(_it) && (_it._fighting || _it._giant != null);
     private static Music _it;
 
-    private Deck _highland, _battle, _vault, _borrun;
-    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered" };
+    /// <summary>A piece in layers that run together, faded in and out one by one.</summary>
+    private sealed class Score
+    {
+        public readonly Deck Deck;
+        public readonly float[] Levels;
+        private readonly AudioStreamSynchronized _layers;
+
+        public Score(Music music, params string[] names)
+        {
+            _layers = new AudioStreamSynchronized { StreamCount = names.Length };
+            Levels = new float[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                _layers.SetSyncStream(i, music.Load(names[i], true));
+                _layers.SetSyncStreamVolume(i, i == 0 ? 0f : -60f);
+            }
+            Levels[0] = 1f;
+            Deck = new Deck(music, _layers);
+        }
+
+        public void Fade(int layer, float want, float step)
+        {
+            if (Mathf.IsEqualApprox(Levels[layer], want)) return;
+            Levels[layer] = Mathf.MoveToward(Levels[layer], want, step);
+            _layers.SetSyncStreamVolume(layer, Levels[layer] <= .001f ? -60f : Mathf.LinearToDb(Levels[layer]));
+        }
+
+        public bool Sounds => Deck.Player.Playing && Deck.Level > .01f;
+    }
+
+    private Deck _highland, _battle;
+    private Score _vault, _belfry;
+    /// <summary>By Boss.Theme. The first layer plays from the start, one more with every stage of the fight.</summary>
+    private readonly Dictionary<string, Score> _themes = new();
+    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered" };
     private readonly Dictionary<string, AudioStream> _shelf = new();
     private readonly Deck[] _stings = new Deck[2];
     private readonly string[] _stingNames = { "", "" };
-    private AudioStreamSynchronized _vaultLayers, _borrunLayers;
-    private readonly float[] _vaultLevels = { 0f, 0f, 0f };
-    private float _rage;
     private int _sting;
 
     private readonly HashSet<ulong> _foes = new();
     private bool _fighting, _mourning;
     private float _fightTime, _calm, _scout, _rest = 1.4f, _duck = 1f;
-    private Borrun _giant;
+    private Boss _giant;
     private ulong _heroId;
     private Area _area;
 
@@ -92,24 +122,18 @@ public partial class Music : Node
         return _shelf[name] = stream;
     }
 
-    private AudioStreamSynchronized Layers(params string[] names)
-    {
-        var layers = new AudioStreamSynchronized { StreamCount = names.Length };
-        for (int i = 0; i < names.Length; i++)
-        {
-            layers.SetSyncStream(i, Load(names[i], true));
-            layers.SetSyncStreamVolume(i, i == 0 ? 0f : -60f);
-        }
-        return layers;
-    }
-
     public override void _Ready()
     {
         _it = this;
         _highland = new Deck(this, Load("highland", false)) { Resumes = true, In = .65f, Out = .85f };
         _battle = new Deck(this, Load("battle", true)) { In = .6f };
-        _vault = new Deck(this, _vaultLayers = Layers("vault_deep", "vault_breath", "vault_awake")) { Resumes = true, In = 5f, Out = 1.5f };
-        _borrun = new Deck(this, _borrunLayers = Layers("borrun_giant", "borrun_rage")) { In = .1f, Out = 1.2f };
+        _vault = new Score(this, "vault_deep", "vault_breath", "vault_awake");
+        _belfry = new Score(this, "belfry_dusk", "belfry_tongues", "belfry_peal");
+        foreach (var place in new[] { _vault, _belfry }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
+        _themes["borrun"] = new Score(this, "borrun_giant", "borrun_rage");
+        _themes["keeper"] = new Score(this, "keeper_hunt", "keeper_fury");
+        _themes["curfew"] = new Score(this, "curfew_toll", "curfew_deaf", "curfew_rage");
+        foreach (var theme in _themes.Values) (theme.Deck.In, theme.Deck.Out) = (.1f, 1.2f);
         foreach (string name in Stings) Load(name, false);
         for (int i = 0; i < 2; i++) _stings[i] = new Deck(this, null) { In = .01f, Out = .5f };
     }
@@ -136,10 +160,11 @@ public partial class Music : Node
         var names = new List<string>();
         if (_highland.Player.Playing && _highland.Level > .01f) names.Add("highland");
         if (_battle.Player.Playing && _battle.Level > .01f) names.Add("battle");
-        if (_vault.Player.Playing && _vault.Level > .01f)
-            for (int i = 0; i < 3; i++)
-                if (_vaultLevels[i] > .01f) names.Add($"vault{i}");
-        if (_borrun.Player.Playing && _borrun.Level > .01f) names.Add(_rage > .01f ? "rage" : "borrun");
+        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry) })
+            for (int i = 0; i < place.Levels.Length && place.Sounds; i++)
+                if (place.Levels[i] > .01f) names.Add($"{name}{i}");
+        foreach (var (name, theme) in _themes)
+            if (theme.Sounds) names.Add(name == "borrun" && theme.Levels[1] > .01f ? "rage" : theme.Levels[^1] > .01f ? name + (theme.Levels.Length - 1) : theme.Levels[1] > .01f ? name + "1" : name);
         for (int i = 0; i < 2; i++)
             if (_stings[i].Player.Playing && _stings[i].Want > 0f) names.Add(_stingNames[i]);
         return string.Join(",", names);
@@ -199,8 +224,9 @@ public partial class Music : Node
         _duck = Mathf.MoveToward(_duck, sting ? .2f : 1f, dt / (sting ? .22f : 2.2f));
         _highland.Tick(dt, _duck);
         _battle.Tick(dt, _duck);
-        _vault.Tick(dt, _duck);
-        _borrun.Tick(dt, _duck);
+        _vault.Deck.Tick(dt, _duck);
+        _belfry.Deck.Tick(dt, _duck);
+        foreach (var theme in _themes.Values) theme.Deck.Tick(dt, _duck);
     }
 
     private void Scout(PlayerController hero)
@@ -209,9 +235,9 @@ public partial class Music : Node
         _giant = null;
         foreach (var node in GetTree().GetNodesInGroup("enemies"))
         {
-            if (node is Borrun giant)
+            if (node is Boss giant)
             {
-                if (giant.Current != Borrun.Mode.Asleep && !giant.Fallen) _giant = giant;
+                if (giant.Hostile) _giant = giant;
                 continue;
             }
             // The Clinkers he calls belong to his fight. They leave when he falls.
@@ -254,16 +280,24 @@ public partial class Music : Node
 
     private void Choose(float dt, bool silence)
     {
-        bool giant = _giant != null && _giant.Current != Borrun.Mode.Roar;
-        if (giant && _borrun.Want == 0f) _borrun.Start();
-        _borrun.Want = giant && !silence ? 1f : 0f;
+        bool giant = _giant is { Waking: false };
+        foreach (var (name, theme) in _themes)
+        {
+            bool his = giant && _giant.Theme == name;
+            if (his && theme.Deck.Want == 0f) theme.Deck.Start();
+            theme.Deck.Want = his && !silence ? 1f : 0f;
+            theme.Deck.Out = silence ? .8f : 1.2f;
+            for (int i = 1; i < theme.Levels.Length; i++)
+                theme.Fade(i, his && _giant.Stage >= i ? 1f : 0f, theme.Deck.Player.Playing ? dt / 1.5f : 1f);
+        }
         _battle.Want = _fighting && !silence ? 1f : 0f;
         bool free = !silence && !_fighting && _giant == null;
-        _borrun.Out = silence ? .8f : 1.2f;
         if (silence) _battle.Out = .8f;
 
         // The highland tune plays once through, then leaves the meadow to the wind for a while.
-        bool roam = free && _area == Area.Highland;
+        // It also greets the sun on the roof of the belfry.
+        var dungeon = _area == Area.Vault ? GetTree().GetFirstNodeInGroup("vault") : null;
+        bool roam = free && (_area == Area.Highland || dungeon is BelfryDirector { Ended: true });
         if (roam && !_highland.Busy && (_rest -= dt) <= 0f)
         {
             _rest = Mathf.Lerp(25f, 45f, GD.Randf());
@@ -271,24 +305,22 @@ public partial class Music : Node
         }
         _highland.Want = roam && _highland.Busy ? 1f : 0f;
 
-        var director = _area == Area.Vault ? GetTree().GetFirstNodeInGroup("vault") as VaultDirector : null;
-        if (director != null && free && !_vault.Busy) _vault.Start();
-        _vault.Want = director != null && free ? 1f : 0f;
-        if (director != null)
-        {
-            bool awake = director.Awake;
-            // On its own the lowest layer may be a little louder.
-            Fade(_vaultLayers, 0, ref _vaultLevels[0], awake || director.Seeds > 1 ? 1f : director.Seeds == 1 ? 1.25f : 1.6f, dt / 5f);
-            Fade(_vaultLayers, 1, ref _vaultLevels[1], awake ? 1f : director.Seeds * .5f, dt / 6f);
-            Fade(_vaultLayers, 2, ref _vaultLevels[2], awake ? 1f : 0f, dt / 5f);
-        }
-        Fade(_borrunLayers, 1, ref _rage, giant && _giant.Enraged ? 1f : 0f, _borrun.Player.Playing ? dt / 1.5f : 1f);
+        if (dungeon is VaultDirector vault) Fill(_vault, free, vault.Awake ? 2 : vault.Seeds, 2, vault.Awake, dt);
+        else Hush(_vault);
+        if (dungeon is BelfryDirector { Ended: false } tower) Fill(_belfry, free, tower.Tongues, 3, tower.PealDone, dt);
+        else Hush(_belfry);
     }
 
-    private static void Fade(AudioStreamSynchronized layers, int layer, ref float level, float want, float step)
+    /// <summary>The music of a place: the second layer grows with what has been won, the third comes when it is awake.</summary>
+    private static void Fill(Score place, bool free, int won, int of, bool awake, float dt)
     {
-        if (Mathf.IsEqualApprox(level, want)) return;
-        level = Mathf.MoveToward(level, want, step);
-        layers.SetSyncStreamVolume(layer, level <= .001f ? -60f : Mathf.LinearToDb(level));
+        if (free && !place.Deck.Busy) place.Deck.Start();
+        place.Deck.Want = free ? 1f : 0f;
+        // On its own the lowest layer may be a little louder.
+        place.Fade(0, 1f + .6f * (1f - won / (float)of), dt / 5f);
+        place.Fade(1, won / (float)of, dt / 6f);
+        place.Fade(2, awake ? 1f : 0f, dt / 5f);
     }
+
+    private static void Hush(Score place) => place.Deck.Want = 0f;
 }

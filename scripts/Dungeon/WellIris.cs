@@ -39,7 +39,7 @@ public partial class WellIris : Node3D
         if (IsOpen) return;
         IsOpen = true;
         Sfx.Play("iris_open", GlobalPosition + Vector3.Up);
-        VaultDirector.Rumble(this, .3f, 60f);
+        DungeonDirector.Rumble(this, .3f, 60f);
         var tween = CreateTween().SetParallel();
         for (int i = 0; i < 8; i++)
             tween.TweenProperty(_petals[i], "rotation:x", Mathf.DegToRad(118f), 1.8f).SetDelay(.09f * i)
@@ -49,7 +49,7 @@ public partial class WellIris : Node3D
         {
             // The grate below still carries weight: the hero can stand in the wind.
             _draft.SetActive(true);
-            VaultDirector.Rumble(this, .2f, 60f);
+            DungeonDirector.Rumble(this, .2f, 60f);
         }));
     }
 }

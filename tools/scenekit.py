@@ -1,4 +1,4 @@
-"""Writes Godot text scenes: shared by gen_test_room.py and gen_vault.py."""
+"""Writes Godot text scenes: shared by the generators of this folder."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

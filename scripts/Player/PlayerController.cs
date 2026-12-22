@@ -64,6 +64,8 @@ public partial class PlayerController : CharacterBody3D
 
     [ExportGroup("Jump attack")]
     [Export] public float PlungeSpeed = 16f;
+    /// <summary>A plunge from high above falls towards an enemy within this many metres of the spot below.</summary>
+    [Export] public float PlungeReach = 3.4f;
 
     [ExportGroup("Climbing")]
     [Export] public float ClimbSpeed = 0.8f;
@@ -836,13 +838,14 @@ public partial class PlayerController : CharacterBody3D
         float at = _animator.Position;
         if (!_slamLanded)
         {
+            bool leaning = LeanIntoPlunge(dt);
             _facingYaw = Mathf.LerpAngle(_turnFrom, _turnTo, Mathf.SmoothStep(0, .17f, at));
-            AirControl(dt, 0.3f);
+            if (!leaning) AirControl(dt, 0.3f);
             if (at >= JumpHoldTime - 0.005f)
             {
                 // Freeze on the pre-impact pose and plunge until the boots touch down.
                 _animator.SetSpeed(0f);
-                Accelerate(Vector3.Zero, 10f, dt);
+                if (!leaning) Accelerate(Vector3.Zero, 10f, dt);
                 Velocity = new Vector3(Velocity.X, Mathf.Min(Velocity.Y, -PlungeSpeed), Velocity.Z);
             }
             ApplyGravity(dt);
@@ -877,6 +880,27 @@ public partial class PlayerController : CharacterBody3D
         }
         if ((at >= Weapon.Slam.Recover && _moveAmount > 0.2f) || _animator.IsDone)
             SetState(State.Move);
+    }
+
+    /// <summary>
+    /// Falling out of a glide carries the hero metres past whatever he aimed at. From well above an
+    /// enemy, the plunge leans towards it. Ordinary jump attacks are too low for this.
+    /// </summary>
+    private bool LeanIntoPlunge(float dt)
+    {
+        ILockable below = null;
+        float nearest = PlungeReach;
+        foreach (var node in GetTree().GetNodesInGroup("lockable"))
+        {
+            if (node is not ILockable { CanLock: true } foe || GlobalPosition.Y - foe.LockPoint.Y < 1f) continue;
+            float away = new Vector2(foe.LockPoint.X - GlobalPosition.X, foe.LockPoint.Z - GlobalPosition.Z).Length();
+            if (away < nearest) (below, nearest) = (foe, away);
+        }
+        if (below == null) return false;
+        var to = (below.LockPoint - GlobalPosition) with { Y = 0f };
+        if (to.Length() > .5f) _turnTo = YawOf(to);
+        Accelerate((to * 7f).LimitLength(8f), 60f, dt);
+        return true;
     }
 
     /// <summary>The blade hits the floor: dust, shake and a shockwave around the impact.</summary>
@@ -1645,6 +1669,8 @@ public partial class PlayerController : CharacterBody3D
                 Damage = a.Damage,
                 Knockback = a.Knockback,
                 Heavy = a.Damage > 1,
+                Weapon = Weapon.Id,
+                Falling = Current == State.JumpAttack,
             };
             if (target.TakeHit(info))
             {

@@ -6,7 +6,7 @@ namespace HeroQuest.Dungeon;
 /// <summary>Dungeon overlay in the style of the main HUD: title cards, tablet text, the two breaths and the boss bar.</summary>
 public partial class VaultHud : Control
 {
-    private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2"), Red = new("ef4245");
+    protected static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2"), Red = new("ef4245");
     private const float CardTime = 4.2f, WhisperTime = 5f;
 
     public int Seeds;
@@ -14,8 +14,9 @@ public partial class VaultHud : Control
     private readonly Queue<(string, string)> _cards = new();
     private Node _reading;
     private bool _open;
-    private float _card, _whisper, _panel, _blink, _bossShown, _bossTrail = 1f, _time;
-    private Borrun _boss;
+    private float _card, _whisper, _panel, _blink, _bossShown, _bossTrail = 1f;
+    protected float Clock;
+    private Boss _boss;
 
     public override void _Ready()
     {
@@ -47,7 +48,7 @@ public partial class VaultHud : Control
     /// <summary>Cut to black and fade back in.</summary>
     public void Blink() => _blink = 1f;
 
-    public void ShowBoss(Borrun boss, string name)
+    public void ShowBoss(Boss boss, string name)
     {
         _boss = boss;
         if (boss != null) (_bossName, _bossTrail) = (name, 1f);
@@ -56,7 +57,7 @@ public partial class VaultHud : Control
     public override void _Process(double delta)
     {
         float dt = (float)(delta / Mathf.Max(Engine.TimeScale, .01));
-        _time += dt;
+        Clock += dt;
         _card = Mathf.Max(0f, _card - dt);
         if (_card <= 0f && _cards.Count > 0)
         {
@@ -76,17 +77,18 @@ public partial class VaultHud : Control
     {
         var size = GetViewportRect().Size;
         var font = ThemeDB.FallbackFont;
-        DrawBreaths(new Vector2(48, 100));
+        DrawEmblems(new Vector2(48, 100));
         if (_bossShown > .01f) DrawBoss(font, size);
         if (_panel > .01f) DrawText(font, size);
         if (_card > .01f) DrawCard(font, size);
         if (_blink > .001f) DrawRect(new Rect2(Vector2.Zero, size), new Color(.01f, .03f, .05f, Mathf.Min(1f, _blink * 1.6f)));
     }
 
-    private void Diamond(Vector2 c, float r, Color color) =>
+    protected void Diamond(Vector2 c, float r, Color color) =>
         DrawColoredPolygon(new[] { c + Vector2.Up * r, c + Vector2.Right * r * .79f, c + Vector2.Down * r, c + Vector2.Left * r * .79f }, color);
 
-    private void DrawBreaths(Vector2 origin)
+    /// <summary>What the hero has gathered here, under the hearts.</summary>
+    protected virtual void DrawEmblems(Vector2 origin)
     {
         for (int i = 0; i < 2; i++)
         {
@@ -98,7 +100,7 @@ public partial class VaultHud : Control
                 DrawArc(c, 6f, 0, Mathf.Tau, 20, new Color(Gold, .35f), 1.5f, true);
                 continue;
             }
-            Diamond(c, 12.5f, new Color(Jade, .26f + .09f * Mathf.Sin(_time * 3f + i)));
+            Diamond(c, 12.5f, new Color(Jade, .26f + .09f * Mathf.Sin(Clock * 3f + i)));
             Diamond(c, 9f, Jade);
             Diamond(c + Vector2.Up * 2.5f, 4f, Colors.White);
         }

@@ -30,6 +30,13 @@ func run():
             check(await call(name) == true, "scenario did not reach its end")
             keys([])
     print("Vault %s - %d checks, %d failures" % [",".join(PackedStringArray(only)) if only else "all", checks, failures])
+    # Release the scene and its players before the engine shuts down.
+    if current_scene:
+        current_scene.free()
+    if root.has_node("Audio"):
+        root.get_node("Audio").free()
+    OS.delay_msec(75)
+    await process_frame
     quit(1 if failures else 0)
 
 # ---- driving --------------------------------------------------------------------------------
@@ -514,9 +521,11 @@ func defeat():
     await tick(10)
     var boss := await wake_borrun()
     await until(boss, [2], 300)
-    for i in 5:
+    # Borrun joins in, and a blow in the moment of safety after another one does not count.
+    for i in 40:
+        if player.get("Hearts") == 0: break
         await tick(2, ["debug_hit"])
-        await tick(70, [])
+        await tick(30, [])
     check(player.get("Hearts") == 0, "hero falls")
     await tick(260)
     var fresh: Node3D = at("North/Lair").get("Boss")

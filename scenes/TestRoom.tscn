@@ -1310,6 +1310,207 @@ position = Vector3(0, 0, 3.4)
 rotation_degrees = Vector3(0, 180, 0)
 script = ExtResource("15_arrivalpoint")
 
+[node name="BelfryEntrance" type="Node3D" parent="."]
+position = Vector3(-44, 0, 5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Sign41" type="Label3D" parent="BelfryEntrance" groups=["course_sign"]]
+visible = false
+position = Vector3(0, 8.6, 2)
+billboard = 1
+pixel_size = 0.005
+visibility_range_end = 30
+modulate = Color(0.85, 0.7, 1, 1.0)
+outline_modulate = Color(0.08, 0.1, 0.14, 1.0)
+outline_size = 14
+font_size = 80
+text = "THE HOURLESS BELFRY"
+
+[node name="BelfryFlank" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(-3.25, 2.9, -5)
+use_collision = true
+size = Vector3(3.5, 5.8, 10)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryButtress" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(-5.2, 5.5, -0.2)
+use_collision = true
+size = Vector3(1.5, 11, 1.5)
+material = SubResource("Mat_tower")
+
+[node name="BelfryButtress2" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(-5.2, 5.5, -9.8)
+use_collision = true
+size = Vector3(1.5, 11, 1.5)
+material = SubResource("Mat_tower")
+
+[node name="BelfryPost" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(-4.1, 26, -9.1)
+use_collision = true
+size = Vector3(1.6, 5.2, 1.6)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryPost2" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(-4.1, 26, -0.9)
+use_collision = true
+size = Vector3(1.6, 5.2, 1.6)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryFlank2" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(3.25, 2.9, -5)
+use_collision = true
+size = Vector3(3.5, 5.8, 10)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryButtress3" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(5.2, 5.5, -0.2)
+use_collision = true
+size = Vector3(1.5, 11, 1.5)
+material = SubResource("Mat_tower")
+
+[node name="BelfryButtress4" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(5.2, 5.5, -9.8)
+use_collision = true
+size = Vector3(1.5, 11, 1.5)
+material = SubResource("Mat_tower")
+
+[node name="BelfryPost3" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(4.1, 26, -9.1)
+use_collision = true
+size = Vector3(1.6, 5.2, 1.6)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryPost4" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(4.1, 26, -0.9)
+use_collision = true
+size = Vector3(1.6, 5.2, 1.6)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryLintel" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 4.9, -5)
+use_collision = true
+size = Vector3(3, 1.8, 10)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryBack" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 2, -9.75)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_tower")
+
+[node name="BelfryShaft" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 14.4, -5)
+use_collision = true
+size = Vector3(9.4, 17.2, 9.4)
+material = SubResource("Mat_limestone")
+
+[node name="BelfryCourse" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 5.9, -5)
+use_collision = true
+size = Vector3(10.6, 0.5, 10.6)
+material = SubResource("Mat_slate")
+
+[node name="BelfryCourse2" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 14.2, -5)
+use_collision = true
+size = Vector3(9.9, 0.4, 9.9)
+material = SubResource("Mat_slate")
+
+[node name="BelfryCourse3" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 23.2, -5)
+use_collision = true
+size = Vector3(10.8, 0.6, 10.8)
+material = SubResource("Mat_slate")
+
+[node name="BelfryCourse4" type="CSGBox3D" parent="BelfryEntrance"]
+position = Vector3(0, 29, -5)
+use_collision = true
+size = Vector3(10.6, 0.8, 10.6)
+material = SubResource("Mat_slate")
+
+[node name="BelfryRoof" type="CSGCylinder3D" parent="BelfryEntrance"]
+position = Vector3(0, 33.4, -5)
+rotation_degrees = Vector3(0, 45, 0)
+use_collision = true
+radius = 7.4
+height = 8.0
+sides = 4
+cone = true
+material = SubResource("Mat_tower")
+
+[node name="BelfryDark" type="MeshInstance3D" parent="BelfryEntrance"]
+position = Vector3(0, 2, -3.1)
+mesh = SubResource("Mesh_dark")
+
+[node name="BelfryGothArch" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(0, 0, -1)
+script = ExtResource("13_vaultprop")
+Prop = "GothArch"
+Solid = false
+
+[node name="BelfryRinger" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(4.4, 0, 2)
+script = ExtResource("13_vaultprop")
+Prop = "Ringer"
+
+[node name="BelfryRinger2" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(-4.4, 0, 2)
+script = ExtResource("13_vaultprop")
+Prop = "Ringer"
+
+[node name="BelfryCandles" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(2.5, 0, 1.6)
+script = ExtResource("13_vaultprop")
+Prop = "Candles"
+
+[node name="BelfryCandles2" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(-2.6, 0, 1.8)
+script = ExtResource("13_vaultprop")
+Prop = "Candles"
+
+[node name="BelfryRubble2" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(7.6, 0, -1)
+script = ExtResource("13_vaultprop")
+Prop = "Rubble2"
+
+[node name="BelfryClockDial" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(0, 18.4, -0.3)
+script = ExtResource("13_vaultprop")
+Prop = "ClockDial"
+Solid = false
+Size = 1.4
+
+[node name="BelfryClockHand" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(0, 18.4, -0.2)
+script = ExtResource("13_vaultprop")
+Prop = "ClockHand"
+Solid = false
+Size = 1.4
+
+[node name="BelfryBell" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(0, 28.2, -5)
+script = ExtResource("13_vaultprop")
+Prop = "Bell"
+Solid = false
+Size = 3.6
+
+[node name="BelfryGlow" type="OmniLight3D" parent="BelfryEntrance"]
+position = Vector3(0, 1.6, -2.2)
+light_color = Color(0.77, 0.48, 1, 1.0)
+light_energy = 1.4
+omni_range = 4.5
+
+[node name="WayIn" type="Node3D" parent="BelfryEntrance"]
+position = Vector3(0, 0, -3)
+script = ExtResource("14_portal")
+Scene = "res://scenes/HourlessBelfry.tscn"
+Size = Vector3(3, 4, 1.4)
+
+[node name="BelfryGate" type="Marker3D" parent="BelfryEntrance"]
+position = Vector3(0, 0, 3.4)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("15_arrivalpoint")
+
 [node name="Scenery" type="Node3D" parent="."]
 
 [node name="Trunk" type="CSGCylinder3D" parent="Scenery"]

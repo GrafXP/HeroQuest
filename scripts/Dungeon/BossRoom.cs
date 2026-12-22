@@ -6,16 +6,21 @@ using HeroQuest.Player;
 
 namespace HeroQuest.Dungeon;
 
-/// <summary>Borrun's lair: seals the hero in, wakes him, and opens the treasure room when he falls.</summary>
+/// <summary>A boss's lair: seals the hero in, wakes the boss, and opens the way on when it falls.</summary>
 public partial class BossRoom : Node3D
 {
+    [Export(PropertyHint.File, "*.tscn")] public string Scene = "res://scenes/Borrun.tscn";
     [Export] public Vector3 Size = new(20, 6, 20);
     [Export] public Vector3 BossAt;
+    /// <summary>Which way the boss looks while it sleeps. 180 faces an entrance in the south.</summary>
+    [Export] public float BossYaw = 180f;
     [Export] public NodePath Entrance;
     [Export] public NodePath Exit;
+    /// <summary>Appears when the boss has fallen.</summary>
+    [Export] public NodePath Reward;
     [Export] public string Id = "borrun";
 
-    public Borrun Boss { get; private set; }
+    public Boss Boss { get; private set; }
     public bool Beaten { get; private set; }
     private bool _running;
     private PlayerController _hero;
@@ -28,16 +33,22 @@ public partial class BossRoom : Node3D
             if (body is PlayerController { Hearts: > 0 } player) Begin(player);
         };
         Beaten = GameState.Done.Contains(Id);
-        if (Beaten) Callable.From(() => GetNodeOrNull<Gate>(Exit)?.Open()).CallDeferred();
+        if (Beaten) Callable.From(Unlock).CallDeferred();
         else Place();
     }
 
     private void Place()
     {
-        Boss = GD.Load<PackedScene>("res://scenes/Borrun.tscn").Instantiate<Borrun>();
+        Boss = GD.Load<PackedScene>(Scene).Instantiate<Boss>();
         Boss.Position = BossAt;
-        Boss.Rotation = new Vector3(0, Mathf.Pi, 0);   // faces the entrance (+Z)
+        Boss.Rotation = new Vector3(0, Mathf.DegToRad(BossYaw), 0);
         AddChild(Boss);
+    }
+
+    private void Unlock()
+    {
+        GetNodeOrNull<Gate>(Exit)?.Open();
+        (GetNodeOrNull(Reward) as IMechanism)?.Set(true);
     }
 
     private void Begin(PlayerController hero)
@@ -48,8 +59,8 @@ public partial class BossRoom : Node3D
         _hero = hero;
         GetNodeOrNull<Gate>(Entrance)?.Close();
         Boss.Provoke();
-        VaultDirector.Hud(this)?.Announce("Borrun", "The Wind-Eater");
-        VaultDirector.Hud(this)?.ShowBoss(Boss, "Borrun, the Wind-Eater");
+        DungeonDirector.Hud(this)?.Announce(Boss.Title, Boss.Epithet);
+        DungeonDirector.Hud(this)?.ShowBoss(Boss, Boss.FullName);
     }
 
     public override void _ExitTree()
@@ -62,25 +73,25 @@ public partial class BossRoom : Node3D
     {
         if (!_running || !Boss.Fallen) return;
         _after += (float)delta;
-        if (_after < 3.6f) return;
+        if (_after < Boss.DeathTime) return;
         _running = false;
         Beaten = true;
         GameState.Done.Add(Id);
-        foreach (var stray in GetChildren().OfType<Clinker>()) stray.QueueFree();
+        foreach (var stray in GetChildren().OfType<Creature>().Where(c => c != Boss)) stray.QueueFree();
         GetNodeOrNull<Gate>(Entrance)?.Open();
-        GetNodeOrNull<Gate>(Exit)?.Open();
-        VaultDirector.Hud(this)?.ShowBoss(null, "");
+        Unlock();
+        DungeonDirector.Hud(this)?.ShowBoss(null, "");
         Music.Sting("boss_won");
-        VaultDirector.Hud(this)?.Announce("The Wind Returns", "Borrun sleeps with an empty shell.");
+        DungeonDirector.Hud(this)?.Announce(Boss.Farewell.Title, Boss.Farewell.Text);
     }
 
-    /// <summary>The hero fell: put a fresh, sleeping Borrun back.</summary>
+    /// <summary>The hero fell: put a fresh, sleeping boss back.</summary>
     private void Reset()
     {
         if (!_running || Boss.Fallen) return;
         _running = false;
-        foreach (var node in GetChildren().Where(n => n is CharacterBody3D or WindOrb or Shockwave)) node.QueueFree();
-        VaultDirector.Hud(this)?.ShowBoss(null, "");
+        foreach (var node in GetChildren().Where(n => n is Creature or WindOrb or Shockwave)) node.QueueFree();
+        DungeonDirector.Hud(this)?.ShowBoss(null, "");
         GetNodeOrNull<Gate>(Entrance)?.Open();
         Place();
     }

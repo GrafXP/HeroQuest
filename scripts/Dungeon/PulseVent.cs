@@ -5,7 +5,7 @@ using HeroQuest.World;
 namespace HeroQuest.Dungeon;
 
 /// <summary>A floor grate that breathes: rising air for OnTime seconds, then still for OffTime. OffTime 0 never stops.</summary>
-public partial class PulseVent : Node3D
+public partial class PulseVent : Node3D, IMechanism
 {
     [Export] public float OnTime = 4f;
     [Export] public float OffTime;
@@ -17,6 +17,8 @@ public partial class PulseVent : Node3D
     [Export] public float Gather;
     /// <summary>Off until something calls Breathe or sets this.</summary>
     [Export] public bool Asleep;
+    /// <summary>In the belfry: only breathes while this Hour (0 Dusk, 1 Dawn, 2 Noon) rules.</summary>
+    [Export] public int BlowsAt = -1;
 
     public bool Blowing => _draft.Active;
     private Updraft _draft;
@@ -28,6 +30,17 @@ public partial class PulseVent : Node3D
         var ring = VaultKit.Make("VentRing", this);
         ring.Scale = new Vector3(Radius * .82f, 1.4f, Radius * .82f);
         _glow = VaultKit.OwnGlow(ring, "Jade");
+        if (BlowsAt >= 0)
+        {
+            _glow?.SetShaderParameter("pigment", ((Hour)BlowsAt).Tint());
+            for (int i = 0; i < 4; i++)
+            {
+                // Its sign around the rim, leaning outwards.
+                var stand = new Node3D { Rotation = new Vector3(0, i * Mathf.Pi / 2f, 0) };
+                AddChild(stand);
+                Hours.Paint(Hours.Sign(stand, (Hour)BlowsAt, new Vector3(0, .2f, Radius * .82f + .05f), 0f, .9f), (Hour)BlowsAt, .8f);
+            }
+        }
         _time = Phase;
         _draft = new Updraft { Name = "Draft", Radius = Radius, Height = Height, Speed = Speed, Gather = Gather, Active = !Asleep && IsOn() };
         AddChild(_draft);
@@ -36,7 +49,10 @@ public partial class PulseVent : Node3D
     /// <summary>Wake a sleeping vent for a while.</summary>
     public void Breathe(float seconds) => _breathLeft = seconds;
 
-    private bool IsOn() => OffTime <= 0f || _time % (OnTime + OffTime) < OnTime;
+    /// <summary>Wake a sleeping vent for good, or put it back to sleep.</summary>
+    public void Set(bool on) => Asleep = !on;
+
+    private bool IsOn() => BlowsAt >= 0 && BelfryDirector.Of(this)?.Now != (Hour)BlowsAt ? false : OffTime <= 0f || _time % (OnTime + OffTime) < OnTime;
 
     public override void _PhysicsProcess(double delta)
     {

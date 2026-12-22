@@ -6,6 +6,7 @@ const SFX = "res://assets/audio/sfx/"
 const ROOMS = {
     "TestRoom": preload("res://scenes/TestRoom.tscn"),
     "BreathlessVault": preload("res://scenes/BreathlessVault.tscn"),
+    "HourlessBelfry": preload("res://scenes/HourlessBelfry.tscn"),
 }
 var player: CharacterBody3D
 var camera: Node3D
@@ -24,7 +25,7 @@ func run():
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--only="):
             only = Array(arg.trim_prefix("--only=").split(","))
-    for name in ["files", "ground", "moves", "duel", "escape", "defeat", "things", "vault", "stones", "giant"]:
+    for name in ["files", "ground", "moves", "duel", "escape", "defeat", "things", "vault", "stones", "giant", "belfry", "keeper", "last_bell"]:
         if only.is_empty() or only.has(name):
             scenario = name
             check(await call(name) == true, "scenario did not reach its end")
@@ -129,7 +130,8 @@ func files():
     for bed in ["wind_highland", "vault_air"]:
         var stream := load(SFX + bed + ".wav") as AudioStreamWAV
         check(stream.stereo and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, bed + " is a looping stereo bed")
-    for layers in [["vault_deep", "vault_breath", "vault_awake"], ["borrun_giant", "borrun_rage"]]:
+    for layers in [["vault_deep", "vault_breath", "vault_awake"], ["borrun_giant", "borrun_rage"], ["belfry_dusk", "belfry_tongues", "belfry_peal"], ["keeper_hunt", "keeper_fury"],
+            ["curfew_toll", "curfew_deaf", "curfew_rage"]]:
         var length := 0.0
         for layer in layers:
             var stem := load("res://assets/audio/music/%s.ogg" % layer) as AudioStreamOggVorbis
@@ -410,4 +412,91 @@ func giant():
     check(played.has("boss_won"), "the victory has its music")
     check(not played.has("battle") and not played.has("fight_won"), "and no other, got %s" % [played.keys()])
     check(not hears("rage") and not hears("borrun"), "his music ends")
+    return true
+
+# ---- the belfry -----------------------------------------------------------------------------
+func belfry():
+    await open("HourlessBelfry")
+    level.call("Forget")
+    check(await wait_for("belfry0", 200), "the tower has its own music")
+    check(not hears("vault0") and not hears("highland") and not hears("belfry1"), "only the lowest layer, got %s" % music())
+    check(await wait_for("belfry_entered", 400), "three bells under the title")
+    # A bell without a tongue clanks, one with a tongue sounds and turns the tower.
+    await put(Vector3(-11.5, 9.1, -12.2), Vector3(-13.6, 9, -13.8))
+    var bell: Node3D = level.get_node("Shaft/GalleryDawn")
+    var strike := func():
+        await put(bell.global_position + Vector3(1.2, .1, 1.2), bell.global_position)
+        await tick(2, ["attack"])
+        await tick(40, [])
+    await strike.call()
+    check(count("bell_dumb") == 1 and count("bell_dawn") == 0, "a bell without a tongue only clanks")
+    level.call("TongueTaken", 1)
+    check(hears("breath_taken"), "a tongue has its fanfare")
+    await strike.call()
+    check(count("bell_dawn") == 1 and count("hour_turn") == 1, "then it rings and the hour turns")
+    check(loops(level.get_node("Shaft"), "stone_slide"), "the lift grinds upwards")
+    check(loops(level.get_node("Shaft"), "clockwork"), "the works tick behind the wall")
+    check(await wait_for("belfry1", 900), "the first tongue adds a layer")
+    for hour in [2, 3]: level.call("TongueTaken", hour)
+    for hour in [2, 1, 0, 3]: level.call("Ring", hour)
+    check(level.get("PealDone") and await wait_for("belfry2", 900), "the long peal adds the last")
+    level.call("Forget")
+    return true
+
+func keeper():
+    await open("HourlessBelfry")
+    level.call("Forget")
+    await wait_for("belfry0", 200)
+    await put(Vector3(-64.5, 4.1, -17), Vector3(-64.5, 4, -24))
+    await tick(6)
+    var boss: Node3D = level.get_node("WestWing/Foundry").get("Boss")
+    check(count("tocsin_wake") == 1, "Tocsin wakes with a sound")
+    check(await wait_for("keeper", 400), "the keepers have their own music")
+    check(not hears("belfry0") and not hears("battle"), "and no other")
+    for i in 2400:
+        player.call("Heal", 9)
+        await tick(1)
+        if count("tocsin_snap") > 2 and count("tocsin_toll") > 0 and count("tocsin_step") > 5: break
+    check(count("tocsin_snap") > 2 and count("tocsin_toll") > 0 and count("tocsin_step") > 5, "his steps, claws and tolls are heard")
+    boss.set("Health", 6)
+    check(await wait_for("keeper1", 300), "his fury adds a layer")
+    boss.set("Rung", 0)
+    for i in 60:
+        if boss.get("Health") <= 0: break
+        player.call("Heal", 9)
+        await tick(2, ["weapon_2"])
+        await tick(40, [])
+        await put(boss.global_position + Vector3(0, .1, 2.7), boss.global_position)
+        await tick(2, ["attack"])
+        await tick(40, [])
+    check(boss.get("Health") <= 0 and count("tocsin_ring") > 0 and count("tocsin_death") == 1, "his bell rings and he falls with a sound")
+    check(await wait_for("boss_won", 500), "victory")
+    check(not hears("keeper1") and not hears("keeper"), "his music ends")
+    level.call("Forget")
+    return true
+
+func last_bell():
+    await open("HourlessBelfry")
+    level.call("Forget")
+    await put(Vector3(-3, 32.1, 14), Vector3(0, 32, 0))
+    await tick(8)
+    var boss: Node3D = level.get_node("Roof/Summit").get("Boss")
+    check(count("curfew_wake") == 1, "Curfew wakes with a sound")
+    check(await wait_for("curfew", 500), "its dance begins after the howl")
+    for i in 3000:
+        player.call("Heal", 9)
+        await tick(1)
+        if count("curfew_fist") > 0 and count("curfew_chain") > 0 and count("curfew_toll") > 0: break
+    check(count("curfew_fist") > 0 and count("curfew_chain") > 0 and count("curfew_toll") > 0, "fists, chains and tolls")
+    for hand in boss.find_children("*", "AnimatableBody3D", false, false): hand.call("Sever")
+    for i in 900:
+        player.call("Heal", 9)
+        await tick(1)
+        if hears("curfew1"): break
+    check(hears("curfew1") and count("curfew_crash") == 1, "it falls, and the second act has a second layer")
+    level.call("Daybreak", .1)
+    boss.get_parent().free()
+    check(await wait_for("curfew1", 300, false), "the dance ends")
+    check(await wait_for("highland", 600), "the sun brings the tune of the highland to the roof")
+    level.call("Forget")
     return true

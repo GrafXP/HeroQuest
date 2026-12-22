@@ -26,7 +26,7 @@ public partial class Urn : StaticBody3D, IHittable
         RemoveFromGroup("hittable");
         Sfx.Play("urn_break", GlobalPosition + Vector3.Up * .4f);
         VaultKit.Shatter(GetParent(), GlobalPosition + Vector3.Up * .4f, new Color("b86a42"));
-        var player = VaultDirector.Hero(this);
+        var player = DungeonDirector.Hero(this);
         if (Heart || player != null && player.Hearts < player.MaxHearts && GD.Randf() < Chance)
             Pickup.Drop(GetParent(), GlobalPosition);
         else if (player is { Arrows: < 15 } && GD.Randf() < .5f)

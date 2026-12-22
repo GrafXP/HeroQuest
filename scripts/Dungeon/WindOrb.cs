@@ -93,7 +93,7 @@ public partial class WindOrb : Node3D, IHittable
             if (foe.LockPoint.DistanceTo(to) > (node.IsInGroup("boss") ? 1.7f : .75f)) continue;
             struck.TakeHit(new HitInfo
             {
-                Source = VaultDirector.Hero(this), Origin = from, Direction = (Velocity with { Y = 0 }).Normalized(),
+                Source = DungeonDirector.Hero(this), Origin = from, Direction = (Velocity with { Y = 0 }).Normalized(),
                 Damage = 3, Knockback = 5f, Heavy = true, Reflected = true,
             });
             Burst();
@@ -103,7 +103,7 @@ public partial class WindOrb : Node3D, IHittable
 
     private void StrikeHero(Vector3 from, Vector3 to)
     {
-        if (VaultDirector.Hero(this) is not { Hearts: > 0 } player) return;
+        if (DungeonDirector.Hero(this) is not { Hearts: > 0 } player) return;
         // Distance to the hero's upright axis.
         var feet = player.GlobalPosition;
         var near = new Vector3(feet.X, Mathf.Clamp(to.Y, feet.Y + .3f, feet.Y + (player.Crouched ? 1f : 1.5f)), feet.Z);

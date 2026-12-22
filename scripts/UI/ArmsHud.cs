@@ -145,7 +145,8 @@ public partial class ArmsHud : Control
     private static string NameOf(IHittable target) => target switch
     {
         TrainingDummy => "Training Dummy",
-        Dungeon.Borrun => "Borrun, the Wind-Eater",
+        Dungeon.Boss boss => boss.FullName,
+        INamed named => named.Label,
         _ => target.GetType().Name,
     };
 

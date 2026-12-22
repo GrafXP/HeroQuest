@@ -41,7 +41,7 @@ public partial class Shockwave : Node3D
             QueueFree();
             return;
         }
-        if (_hit || VaultDirector.Hero(this) is not { Hearts: > 0 } player) return;
+        if (_hit || DungeonDirector.Hero(this) is not { Hearts: > 0 } player) return;
         var d = player.GlobalPosition - GlobalPosition;
         float flat = new Vector2(d.X, d.Z).Length();
         if (d.Y is < -1f or > .42f || Mathf.Abs(flat - _radius) > .45f || player.Evading) return;

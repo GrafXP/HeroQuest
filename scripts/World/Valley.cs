@@ -374,9 +374,10 @@ public partial class Valley : Node3D
     {
         if (x * x + z * z < 2.1f || x * x + (z - 15) * (z - 15) < 56.5f || (x - 11) * (x - 11) + (z - 15) * (z - 15) < 17.9f ||
             x * x + (z - 34) * (z - 34) < 49 || (x - 30) * (x - 30) + (z + 8) * (z + 8) < 6.76f ||
-            (x + 21.5f) * (x + 21.5f) + (z + 33.2f) * (z + 33.2f) < 14.4f) return true;   // the vault's doorstep
+            (x + 21.5f) * (x + 21.5f) + (z + 33.2f) * (z + 33.2f) < 14.4f ||   // the vault's doorstep
+            x > -55 && x < -40.5f && Abs(z - 5) < 7 || (x + 40) * (x + 40) + (z - 5) * (z - 5) < 15) return true;   // the belfry
         float a = Abs(x - 1.32f * Sin(.21f * z)) + Max(0, Abs(z) - 40);
-        float b = Abs(z + 3.2f * Sin(.18f * x) + .13f * x) + Max(0, Abs(x) - 32);
+        float b = Abs(z + 3.2f * Sin(.18f * x) + .13f * x) + Max(0, x > 0 ? x - 32 : -x - 38);
         return Min(a, b) < 1.08f + .26f * Sin(z * 1.8f + x) || (z > -7 && z < -3 && x > -6.8f && x < -3.2f);
     }
 

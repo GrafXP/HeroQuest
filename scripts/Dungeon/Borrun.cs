@@ -14,7 +14,7 @@ namespace HeroQuest.Dungeon;
 ///   - ride a vent that his stomp has cracked open and plunge onto the core on his back.
 /// Timings come from art/blender/build_vault_creatures.py.
 /// </summary>
-public partial class Borrun : Creature
+public partial class Borrun : Boss
 {
     public enum Mode { Asleep, Roar, Stalk, Stomp, Rake, Charge, Crash, Stunned, Recover, Inhale, Spit, Dead }
 
@@ -33,13 +33,15 @@ public partial class Borrun : Creature
 
     public Mode Current { get; private set; } = Mode.Asleep;
     public bool Exposed => Current is Mode.Crash or Mode.Stunned;
-    public bool Enraged => Health <= MaxHealth / 2;
-    public override bool Hostile => !Fallen && Current != Mode.Asleep;
-    public override bool CanLock => !Fallen && Current != Mode.Asleep;
+    public bool Enraged => Stage > 0;
+    public override string Title => "Borrun";
+    public override string Epithet => "The Wind-Eater";
+    public override (string, string) Farewell => ("The Wind Returns", "Borrun sleeps with an empty shell.");
+    public override bool Asleep => Current == Mode.Asleep;
+    public override bool Waking => Current == Mode.Roar;
     public override Vector3 LockPoint => GlobalPosition + Facing * 1.3f + Vector3.Up * (Exposed ? 1f : 1.35f);
     public override Vector3 HealthBarPoint => GlobalPosition + Vector3.Up * 3.2f;
     protected override string[] LoopingClips => Loops;
-    protected override float DropChance => 0f;
 
     private static readonly string[] Loops = { "Idle", "Walk", "Charge", "Stunned", "Inhale" };
     private CollisionShape3D _shape;
@@ -54,7 +56,6 @@ public partial class Borrun : Creature
     public override void _Ready()
     {
         base._Ready();
-        AddToGroup("boss");
         _shape = GetNode<CollisionShape3D>("Collision");
         _shape.Rotation = new Vector3(0, Yaw, 0);
         Play("Roar", 0f, true, 0f);   // curled up on the first frame
@@ -209,12 +210,6 @@ public partial class Borrun : Creature
         if (StateTime > StompLength) Rest(Enraged ? .5f : 1f);
     }
 
-    private void WakeVents(float seconds)
-    {
-        foreach (var vent in GetTree().GetNodesInGroup("arena_vents").OfType<PulseVent>())
-            vent.Breathe(seconds);
-    }
-
     private void Charge(float dt)
     {
         Play("Charge", .1f, false, ChargeSpeed / ChargeAnimSpeed);
@@ -364,7 +359,7 @@ public partial class Borrun : Creature
         if (!_hinted)
         {
             _hinted = true;
-            VaultDirector.Hud(this)?.Whisper("His hide turns the blade. Something bright stirs under the shell on his back.");
+            DungeonDirector.Hud(this)?.Whisper("His hide turns the blade. Something bright stirs under the shell on his back.");
         }
         return false;
     }

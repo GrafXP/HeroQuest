@@ -719,6 +719,345 @@ def _(rng, i):
     return room(rng, mix((0, 1.1, voice), (1.05, 1.5, thump(1., 80, 28, .7)), (1.06, 1, rubble(rng, .9, 130, 250, 3000)), (1.33, 1.1, gale), *chime), 1.4, .22)
 
 
+# ---- the belfry: bells and machines --------------------------------------------------------------
+def bronze(rng, f, seconds, t60, strike=1., low=.6):
+    """A cast church bell: hum, prime, minor third, fifth, nominal, each one a slowly beating pair. f is the prime.
+    Low bells lean on their upper partials, as real ones do, so that small speakers play them too."""
+    partials, lean = [], .75 * np.log2(max(1, 240 / f))
+    for ratio, length, level in ((.5, 1.35, low), (1, 1., .8), (1.189, .8, .62), (1.5, .42, .26), (2, .65, .9), (2.52, .3, .32), (3.01, .3, .42), (4.17, .19, .3), (5.43, .11, .22), (6.8, .07, .14)):
+        level *= max(1, ratio) ** lean
+        partials += [(f * ratio, t60 * length, level), (f * ratio * 1.0023, t60 * length * .9, level * .5)]
+    return modes(seconds, partials, rng, .0004) * .34 + .55 * strike * np.pad(click(rng, .06, 900, 6000, .016), (0, frames(seconds) - frames(.06)))
+
+
+def iron_chain(rng, seconds, links, base=620, heavy=1.):
+    parts = [(seconds * (k + rng.random()) / links, rng.uniform(.3, .8), modes(.22, [(base * rng.uniform(.8, 1.3), .09 * heavy, 1), (base * 2.31 * rng.uniform(.9, 1.1), .07, .7), (base * 4.7, .04, .4)], rng, .04) * .5) for k in range(links)]
+    return mix(*parts)
+
+
+# The long peal, noon dawn dusk midnight, is the call of the score with its last note: A D E D.
+for hour, pitch in (('noon', A4 / 2), ('dawn', D4), ('dusk', E5 / 2), ('midnight', D4 / 2)):
+    @sound(f'bell_{hour}')
+    def _(rng, i, pitch=pitch):
+        return room(rng, bronze(rng, pitch, 5.5, 6.5), 1.8, .16, 4200)
+
+
+@sound('bell_dumb', 2)
+def _(rng, i):
+    # A bell without a tongue: a clank that dies in the metal.
+    return mix((0, 1, modes(.5, [(187, .2, .8), (391, .16, 1), (742, .1, .8), (1330, .07, .5)], rng, .03) * .6), (0, .8, click(rng, .05, 500, 3500, .02)), (0, .5, thump(.2, 150, 80, .1)))
+
+
+@sound('bell_small')
+def _(rng, i):
+    return room(rng, bronze(rng, D5, 2.4, 2.2, .7, .2), 1., .15)
+
+
+@sound('hour_turn')
+def _(rng, i):
+    # The whole building shifts its weight: a deep turn of wheels under a rising shimmer.
+    n = 2.6
+    grind = heavy_grind_soft(rng, n) * hump(n, .35, 1.2)
+    ticks = [(.12 + .15 * k + .01 * k * k, .4, wood(rng, 420 - 14 * k, .05)) for k in range(9)]
+    air = sweep(noise(rng, n, -1), curve(n, (0, 300), (.9, 2600), (n, 700), log=True), .5) * hump(n, .35, 1.5) * 1.6
+    ring = [(.1 + .07 * k, .34, glass(f, 2.2, 1.9)) for k, f in enumerate((D5, A5, E6, A6))]
+    return room(rng, mix((0, .7, grind), *ticks, (0, .8, air), *ring, (0, .8, thump(.9, 80, 34, .6))), 1.4, .22)
+
+
+def heavy_grind_soft(rng, seconds):
+    return lowpass(sweep(noise(rng, seconds, -2), 300 * 2 ** (.4 * wander(rng, seconds, 9)), .8), 1500) * (1 + .4 * wander(rng, seconds, 17)) * 2.4
+
+
+@sound('rope_cut')
+def _(rng, i):
+    n = .5
+    fibre = grains(rng, .28, 420, 700, 5200, (.002, .008), lambda x: 1 - x)
+    lash = whoosh(rng, n, 260, 2600, .3, .6, 1.8)
+    return layers((0, 0, recording('chop', .82)), (.01, -3, fibre), (.06, -2, lash), (0, -5, wood(rng, 210, .12)), (.05, -7, tone(curve(.4, (0, 190), (.4, 60), log=True)) * decay(.4, .3)))
+
+
+@sound('bridge_fall')
+def _(rng, i):
+    timber = [(.02 * k, .8, wood(rng, 90 + 45 * k, .16, .5)) for k in range(4)]
+    return room(rng, drive(mix((0, 1.2, thump(1.2, 105, 38, .7, .06)), *timber, (0, 1.2, lowpass(noise(rng, .5, -2.5), 1600) * decay(.5, .3) * 2.2), (.02, .8, rubble(rng, 1., 120, 260, 3000)), (.31, .7, thump(.5, 95, 44, .3)),
+                               (.31, .7, wood(rng, 130, .14, .4)), (.05, .5, iron_chain(rng, .7, 12))), 1.7), 1., .2, 3200)
+
+
+@sound('gong_great')
+def _(rng, i):
+    # Flat partials bloom late; that is what makes it a gong and not a bell.
+    n = 5.
+    base = [(68, 6, .9), (101, 5.5, .8), (137, 5, 1), (171, 4.4, .8), (223, 4, .75), (289, 3.4, .6), (351, 3, .55), (447, 2.4, .45), (583, 2, .4), (747, 1.6, .32), (980, 1.2, .25)]
+    body = modes(n, base, rng, .006) * .3
+    bloom = modes(n, [(f * 2.03, t * .7, a) for f, t, a in base], rng, .02) * .24 * curve(n, (0, .15), (.35, 1), (n, 1))
+    return room(rng, mix((0, 1, body), (0, 1, bloom), (0, .6, thump(.5, 120, 52, .3)), (0, .4, click(rng, .08, 200, 1500, .04))), 1.8, .16, 3500)
+
+
+@sound('wall_break')
+def _(rng, i):
+    return room(rng, drive(mix((0, 1.1, thump(.8, 110, 42, .45)), (0, 1.5, stone(rng, 1.7, .5)), (.05, 1.1, stone(rng, 1.1, .3)), (.12, 1, stone(rng, 1.3, .3)), (.21, .7, stone(rng, .9, .3)), (.02, 1.4, rubble(rng, 1.3, 260, 260, 4200))), 1.6), .7, .16, 3400)
+
+
+# ---- the belfry: Tocsin ---------------------------------------------------------------------------
+def chitter(rng, seconds, pitch, rate, wet=.3):
+    x = chirr(rng, seconds, pitch, rate)
+    return x + wet * sweep(noise(rng, len(x) / SR, -1), np.full(len(x), 900.), .5)[:len(x)] * np.abs(x) * 6
+
+
+@sound('tocsin_step', 4)
+def _(rng, i):
+    legs = [(.0 + .035 * k + .01 * rng.random(), -3 * k, stone(rng, .55 + .1 * rng.random(), .14)) for k in range(3)]
+    return layers(*legs, (0, -5, thump(.2, 150, 70, .1)), (.01, -8, impact('Mining', i, .9, .2)))
+
+
+@sound('tocsin_snap', 2)
+def _(rng, i):
+    clap = mix((0, 1.2, stone(rng, 1.1, .25)), (0, 1, wood(rng, 330, .06)), (.012, 1, wood(rng, 470, .05)), (0, .8, thump(.22, 190, 70, .13)), (0, .8, click(rng, .05, 1500, 8000, .012)))
+    return room(rng, layers((0, 0, clap), (0, -6, impact('Punch_heavy', i, .8))), .35, .1)
+
+
+@sound('tocsin_ring', 2)
+def _(rng, i):
+    # A blow on the bell he wears. It is cracked, so the partials rub.
+    f = 196 * (1.0 if i == 0 else 1.06)
+    x = bronze(rng, f, 2.8, 2.6, 1.2) + .45 * bronze(rng, f * 1.035, 2.8, 1.8, 0)
+    return room(rng, mix((0, 1, x), (0, .5, steel(rng, 880, .4, .8))), .9, .14)
+
+
+@sound('tocsin_toll')
+def _(rng, i):
+    return room(rng, drive(mix((0, .9, bronze(rng, 130, 3.6, 3.6, 1, 1.)), (0, 1.3, thump(1.2, 100, 36, .7, .08)), (0, 1.2, stone(rng, 1.9, .5)), (.03, .9, rubble(rng, 1., 140, 250, 3200))), 1.6), 1.1, .18, 3200)
+
+
+@sound('tocsin_spin', loop=True)
+def _(rng, i):
+    n = 1.2
+    k = n + .3
+    t = clock(k)
+    turn = .5 + .5 * np.sin(TAU * 5 / n * t)
+    scrape = sweep(noise(rng, k, -1), 900 * 2 ** (.7 * turn), .45) * (.4 + turn) * 2
+    hum = sum(a * np.sin(TAU * round(f * n) / n * t) for f, a in ((196, .5), (233, .35), (392, .3))) * (.5 + .5 * turn)
+    return seamless(mix((0, 1, scrape), (0, .6, hum), (0, .7, grains(rng, k, 90, 600, 3500, (.002, .009)))), .3)
+
+
+@sound('tocsin_hurt', 3)
+def _(rng, i):
+    n, p = .6, 2 ** rng.uniform(-.12, .16)
+    squeal = throat(rng, curve(n, (0, 420 * p), (.07, 760 * p), (n, 330 * p), log=True) * (1 + .1 * wander(rng, n, 30)), .8, .5)
+    voice = formants(squeal, (900, 160, 1), (1900, 260, .9), (3300, 400, .5)) * curve(n, (0, 0), (.02, 1), (.3, .7), (n, 0))
+    return mix((0, .9, drive(voice * 2, 1.4)), (0, .8, chitter(rng, .3, ((0, 1), (2100, 1200)), ((0, 1), (90, 45)))))
+
+
+@sound('tocsin_wake')
+def _(rng, i):
+    # The bell on the floor hums, something scrapes inside it, then it lifts (0.8 s) and he hisses.
+    hum = bronze(rng, 98, 2.4, 3., 0) * curve(2.4, (0, 0), (.5, 1), (2.4, .2))
+    hiss = highpass(sweep(noise(rng, 1.3, 0), curve(1.3, (0, 1500), (.4, 4200), (1.3, 2000), log=True), .7), 900) * hump(1.3, .35, 1.3) * 2.2
+    return room(rng, mix((0, .8, hum), (.1, .8, chitter(rng, .6, ((0, 1), (500, 900)), ((0, 1), (18, 40)))), (.8, 1, stone(rng, 1.5, .4)), (.85, 1, chitter(rng, .8, ((0, .4, 1), (900, 2200, 1500)), ((0, 1), (40, 90)))), (.85, .9, hiss)), 1., .18)
+
+
+@sound('tocsin_death')
+def _(rng, i):
+    n = 1.7
+    voice = formants(throat(rng, curve(n, (0, 520), (.2, 700), (n, 90), log=True) * (1 + .12 * wander(rng, n, 24)), .9, .6), (800, 160, 1), (1700, 260, .9), (3000, 400, .4)) * curve(n, (0, 0), (.03, 1), (1., .6), (n, 0))
+    roll = [(1.75 + .24 * k * (1 - .06 * k), .5 * .8 ** k, bronze(rng, 150 + 4 * k, .8, .8, .6)) for k in range(6)]
+    return room(rng, mix((0, 1, drive(voice * 2, 1.4)), (.1, .8, chitter(rng, 1.2, ((0, 1), (2200, 500)), ((0, 1), (100, 14)))), *roll), 1.1, .18)
+
+
+# ---- the belfry: Vesper ---------------------------------------------------------------------------
+def shriek(rng, pitch, rough=.5):
+    seconds = len(pitch) / SR
+    x = throat(rng, pitch * (1 + .05 * wander(rng, seconds, 40)), rough, .35) + .5 * throat(rng, pitch * 1.503, rough, .3)
+    return drive(formants(x, (1150, 200, .8), (2300, 300, 1), (3900, 450, .8), (5600, 700, .3)) * 2 + .3 * highpass(x, 2500), 1.5)
+
+
+@sound('vesper_screech')
+def _(rng, i):
+    n = 1.5
+    voice = shriek(rng, curve(n, (0, 520), (.12, 1150), (.7, 980), (n, 430), log=True) * (1 + .06 * np.sin(TAU * 17 * clock(n)))) * curve(n, (0, 0), (.05, 1), (.9, .8), (n, 0))
+    gale = sweep(noise(rng, 1.8, -1), curve(1.8, (0, 400), (.2, 2200), (1.8, 600), log=True), .7) * curve(1.8, (0, 0), (.1, 1.2), (1.8, 0)) * 2
+    return room(rng, mix((0, 1, voice), (0, .8, gale), (0, .3, bronze(rng, 440, 1.8, 1.6, 0, .3))), 1.4, .24)
+
+
+@sound('vesper_flap', 3)
+def _(rng, i):
+    return layers((0, 0, whoosh(rng, .34, 110, 430, .4, .9, 1.9, -3)), (.03, -4, cloth(rng, .3, 200, 1500)), (.11, -7, thump(.2, 120, 62, .12)))
+
+
+@sound('vesper_dive', 2)
+def _(rng, i):
+    n = 1.
+    voice = shriek(rng, curve(n, (0, 900), (.3, 1300), (n, 640), log=True), .4) * curve(n, (0, 0), (.08, .7), (.4, .5), (n, 0))
+    return room(rng, mix((0, .6, voice), (.05, 1.2, whoosh(rng, .95, 260, 1900, .55, .8, 1.7))), .7, .14)
+
+
+@sound('vesper_spit', 2)
+def _(rng, i):
+    n = .4
+    yelp = shriek(rng, curve(n, (0, 1500), (n, 560), log=True), .3) * decay(n, .35, .006)
+    return mix((0, .8, yelp), (.02, 1, whoosh(rng, .34, 380, 2300, .14, .6, 1.6)), (0, .5, glass(A5, .5, .35)))
+
+
+@sound('vesper_hurt', 3)
+def _(rng, i):
+    n, p = .5, 2 ** rng.uniform(-.15, .15)
+    return mix((0, 1, shriek(rng, curve(n, (0, 980 * p), (.05, 1500 * p), (n, 600 * p), log=True), .7) * curve(n, (0, 0), (.015, 1), (.25, .6), (n, 0))), (0, .7, fabric(i, .9)))
+
+
+@sound('vesper_death')
+def _(rng, i):
+    n = 2.
+    voice = shriek(rng, curve(n, (0, 900), (.25, 1250), (1.1, 700), (n, 180), log=True), .7) * curve(n, (0, 0), (.05, 1), (1.1, .6), (n, 0))
+    return room(rng, mix((0, 1, voice), (1.3, .9, thump(.5, 105, 48, .3)), (1.32, .8, cloth(rng, .5, 200, 1300)), (1.45, .5, bronze(rng, 440, 2.2, 1.9, .8, .3)), (1.75, .3, bronze(rng, 440, 1.8, 1.4, .8, .3))), 1.2, .2)
+
+
+# ---- the belfry: the Verger ------------------------------------------------------------------------
+def crypt_voice(rng, pitch, open_at):
+    """A deep breath in an empty helm."""
+    seconds = len(pitch) / SR
+    x = throat(rng, pitch * (1 + .04 * wander(rng, seconds, 6)), .7, .8)
+    x = formants(x, (260, 70, 1), (610, 110, .8), (1500, 260, .4)) * (1 - .4 * open_at) + formants(x, (480, 110, 1), (900, 150, .9), (2400, 320, .4)) * open_at
+    return drive(x * 2.2 + .5 * modes_through(x, (331, 517, 893)), 1.4)
+
+
+def modes_through(x, freqs):
+    return sum(bandpass(x, f * .985, f * 1.015) for f in freqs) * 2
+
+
+@sound('verger_step', 3)
+def _(rng, i):
+    return layers((0, 0, thump(.32, 105, 48, .2)), (0, -3, recording(f'footstep_concrete_00{i}', .62)), (.03, -8, iron_chain(rng, .22, 5, 1500, .5)), (.02, -9, fabric(i, .7)))
+
+
+@sound('verger_swing', 3)
+def _(rng, i):
+    return layers((0, 0, whoosh(rng, .5, 95, 620, .5, .9, 2., -3)), (.05, -6, fabric(i, .8)), (.18, -9, bronze(rng, 587, .5, .5, .2, .2)))
+
+
+@sound('verger_guard', 2)
+def _(rng, i):
+    return layers((0, 0, wood(rng, 150, .14, .4)), (0, -2, impact('Wood_heavy', i, .72)), (.002, -5, steel(rng, 520, .3, .5)), (0, -5, thump(.25, 130, 62, .14)))
+
+
+@sound('verger_slam')
+def _(rng, i):
+    return room(rng, drive(mix((0, 1.1, thump(.9, 110, 42, .5)), (0, 1.4, stone(rng, 1.6, .4)), (0, .7, bronze(rng, D4, 2.6, 2.2, 1)), (.03, .9, rubble(rng, .8, 130, 300, 3400))), 1.5), .9, .18, 3400)
+
+
+@sound('verger_hurt', 3)
+def _(rng, i):
+    n, p = .7, 2 ** rng.uniform(-.1, .12)
+    voice = crypt_voice(rng, curve(n, (0, 95 * p), (.08, 128 * p), (n, 70 * p), log=True), curve(n, (0, .5), (.1, 1), (n, .1))) * curve(n, (0, 0), (.03, 1), (.3, .7), (n, 0))
+    return room(rng, mix((0, 1, voice), (0, .5, steel(rng, 640, .3, .5))), .8, .2, 2800)
+
+
+@sound('verger_wake')
+def _(rng, i):
+    # Armour straightens for 1.3 s; the staff strikes at 1.6 s with a bell of its own.
+    n = 1.6
+    breath = crypt_voice(rng, curve(n, (0, 48), (n, 74), log=True), np.full(frames(n), .15)) * hump(n, .6, 1.3)
+    plates = [(.15 + .2 * k + .05 * rng.random(), .45, steel(rng, 480 + 60 * k, .14, .3, .05)) for k in range(6)]
+    return room(rng, mix((0, .9, breath), *plates, (.1, .7, cloth(rng, 1.2, 180, 1400)), (1.6, .9, thump(.5, 105, 50, .3))), 1.2, .25)
+
+
+@sound('verger_death')
+def _(rng, i):
+    n = 2.2
+    voice = crypt_voice(rng, curve(n, (0, 110), (.4, 125), (1.3, 82), (n, 34), log=True), curve(n, (0, .8), (.5, 1), (n, 0))) * curve(n, (0, 0), (.06, 1), (1.2, .7), (n, 0))
+    fall = [(1.95 + .13 * k, .7 * .85 ** k, steel(rng, 300 + 90 * k, .4, .6, .04)) for k in range(5)]
+    return room(rng, mix((0, 1, voice), (1.33, .8, sweep(noise(rng, 1.4, -1), curve(1.4, (0, 2600), (1.4, 500), log=True), .5) * hump(1.4, .15, 1.2) * 1.8), (1.95, 1, thump(.7, 90, 40, .4)), *fall, (2.2, .5, bronze(rng, D4 / 2, 3., 3., .6))), 1.4, .22)
+
+
+# ---- the belfry: Curfew ---------------------------------------------------------------------------
+def tower_voice(rng, pitch, open_at):
+    """A throat of bronze: the giant's voice ringing the partials of a great bell."""
+    x = huge_voice(rng, pitch, open_at, .8)
+    return drive(x * .8 + 1.1 * modes_through(x, (110, 220, 262, 330, 440, 660)), 1.5)
+
+
+@sound('curfew_wake')
+def _(rng, i):
+    # Chains slip, one groan at 1.1 s, and the howl from 2.07 s on.
+    n = 3.6
+    groan = tower_voice(rng, curve(n, (0, 30), (1.1, 44), (1.9, 34), (2.1, 66), (2.6, 78), (n, 40), log=True), curve(n, (0, 0), (1.9, .1), (2.1, 1), (3., .8), (n, 0)))
+    level = curve(n, (0, .1), (1.1, .4), (1.9, .12), (2.07, 1), (3., .85), (n, 0))
+    return room(rng, mix((0, 1.1, groan * level), (.2, .7, iron_chain(rng, 1.7, 26, 480, 1.6)), (1.5, .8, thump(.8, 90, 40, .5)), (2.07, .9, bronze(rng, D4 / 2, 3.4, 4., .8, 1.))), 1.8, .24, 3000)
+
+
+@sound('curfew_toll')
+def _(rng, i):
+    return room(rng, drive(mix((0, 1, bronze(rng, D4 / 4, 5., 6., 1.1, .7)), (0, .8, bronze(rng, D4 / 2, 5., 5., .8, .7)), (0, .9, thump(1.2, 90, 37, .8)), (0, .5, sweep(noise(rng, 1.6, -2), curve(1.6, (0, 200), (1.6, 1300), log=True), .7) * decay(1.6, 1.5, .02) * 1.6)), 1.5), 1.8, .18, 3600)
+
+
+@sound('curfew_call')
+def _(rng, i):
+    n = 1.4
+    voice = tower_voice(rng, curve(n, (0, 58), (.2, 84), (.9, 76), (n, 44), log=True), curve(n, (0, .3), (.2, 1), (.9, .8), (n, .1))) * curve(n, (0, 0), (.08, 1), (.9, .8), (n, 0))
+    return room(rng, mix((0, 1, voice), (.1, .6, whoosh(rng, 1.1, 260, 1500, .3, .8, 1.4))), 1.4, .2, 3000)
+
+
+@sound('curfew_chain', 2)
+def _(rng, i):
+    return room(rng, layers((0, 0, iron_chain(rng, .7, 15, 540, 1.5)), (0, -6, whoosh(rng, .7, 120, 520, .5)), (.05, -9, heavy_grind(rng, .5) * hump(.5))), .5, .12)
+
+
+@sound('curfew_fist', 2)
+def _(rng, i):
+    return room(rng, drive(mix((0, 1.2, thump(1., 112, 38, .6, .07)), (0, 1.5, stone(rng, 1.9, .5)), (0, .5, bronze(rng, 174, 1.8, 1.4, 1)), (.03, 1, rubble(rng, 1., 170, 260, 3600))), 1.7), .9, .16, 3300)
+
+
+@sound('curfew_crack')
+def _(rng, i):
+    shards = [(.04 + .05 * k + .03 * rng.random(), .55 * .88 ** k, steel(rng, 700 + 170 * k * rng.random(), .25, .4, .05)) for k in range(8)]
+    return room(rng, mix((0, 1, click(rng, .1, 700, 7000, .03)), (0, 1.1, stone(rng, 1.2, .3)), (0, .8, bronze(rng, 233, 2., 1.2, 1.2)), (0, .8, thump(.4, 150, 58, .22)), *shards, (.02, .8, rubble(rng, .7, 150, 900, 6000))), .8, .16)
+
+
+@sound('curfew_crash')
+def _(rng, i):
+    bounce = [(.52, .6, bronze(rng, D4 / 4, 2.4, 2.4, .8, .7)), (.52, .7, thump(.6, 95, 42, .4)), (.86, .35, thump(.5, 92, 44, .3))]
+    return room(rng, drive(mix((0, 1, bronze(rng, D4 / 4, 5., 5.5, 1.2, .8)), (0, 1.5, thump(1.6, 105, 34, .95, .09)), (0, 1.6, stone(rng, 2.1, .6)), (.04, 1.2, rubble(rng, 1.7, 230, 220, 3800)), (0, .5, steel(rng, 300, 1.2, 1.6)), *bounce), 1.8), 1.6, .2, 3400)
+
+
+@sound('curfew_spin', loop=True)
+def _(rng, i):
+    n = 1.8
+    k = n + .4
+    t = clock(k)
+    turn = .5 + .5 * np.sin(TAU * 4 / n * t)
+    scrape = sweep(noise(rng, k, -1.5), 480 * 2 ** (.8 * turn), .6) * (.35 + turn) * 2.4
+    hum = sum(a * np.sin(TAU * round(f * n) / n * t) for f, a in ((D4 / 4, .5), (D4 / 2, .5), (D4 / 2 * 1.19, .3), (D4, .3))) * (.45 + .55 * turn)
+    return seamless(mix((0, 1, scrape), (0, .9, hum), (0, 1, grains(rng, k, 120, 300, 2600, (.003, .012))), (0, .8, bandpass(noise(rng, k, -3), 45, 130) * (.4 + turn) * 2)), .4)
+
+
+@sound('curfew_hurt', 3)
+def _(rng, i):
+    n, p = .9, 2 ** rng.uniform(-.08, .14)
+    voice = tower_voice(rng, curve(n, (0, 82 * p), (.1, 118 * p), (n, 52 * p), log=True), curve(n, (0, .6), (.12, 1), (n, .2))) * curve(n, (0, 0), (.03, 1), (.4, .8), (n, 0))
+    return room(rng, mix((0, 1, voice), (0, .35, bronze(rng, 311 * p, 1.4, 1., .7, .3))), .9, .16, 3300)
+
+
+@sound('curfew_death')
+def _(rng, i):
+    # It rises and tolls to both sides at 0.8 and 1.33 s; the fall at 2.6 s is another sound.
+    n = 2.7
+    voice = tower_voice(rng, curve(n, (0, 90), (.5, 112), (1.6, 84), (n, 30), log=True), curve(n, (0, .8), (.6, 1), (n, 0))) * curve(n, (0, 0), (.06, 1), (1.7, .7), (n, 0))
+    return room(rng, mix((0, 1, voice), (.8, .8, bronze(rng, D4 / 2, 4.2, 4.5, 1, .8)), (1.33, .8, bronze(rng, D4 / 4 * 1.5, 3.8, 4.5, 1, .8)), (.3, .5, iron_chain(rng, 1.8, 22, 500, 1.5))), 1.8, .22, 3400)
+
+
+@sound('clockwork', loop=True)
+def _(rng, i):
+    # The works behind the wall: one slow tick and tock to the bar.
+    n = 4.
+    parts = []
+    for k in range(4):
+        parts += [(k * 1. + .02, .8 if k % 2 == 0 else .55, wood(rng, 300 if k % 2 == 0 else 235, .07)), (k * 1. + .05, .3, steel(rng, 900, .08, .12)), (k * 1. + .5, .22, wood(rng, 520, .03, .1))]
+    works = mix(*parts, seconds=n + .4)
+    loop = works[: frames(n)].copy()
+    loop[: len(works) - len(loop)] += works[len(loop):]
+    creak = seamless(bandpass(noise(rng, n + .6, -2), 120, 520) * (1 + .6 * wander(rng, n + .6, 3)), .6)[: len(loop)] * .22
+    return loop + creak
+
+
 # ---- the vault ---------------------------------------------------------------------------------
 @sound('stone_slide', loop=True)
 def _(rng, i):

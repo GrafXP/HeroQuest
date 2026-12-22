@@ -50,7 +50,7 @@ public partial class GaleSeed : Node3D
         _mesh.Rotation = new Vector3(0, _time * 1.6f, 0);
         _mesh.Position = Vector3.Up * (1.75f + .1f * Mathf.Sin(_time * 2.2f));
         // The hero may already be standing at the pedestal when the seed appears.
-        if (Revealed && !Taken && VaultDirector.Hero(this) is { } player && player.GlobalPosition.DistanceTo(GlobalPosition) < 1.5f)
+        if (Revealed && !Taken && DungeonDirector.Hero(this) is { } player && player.GlobalPosition.DistanceTo(GlobalPosition) < 1.5f)
             TryTake(player);
     }
 
