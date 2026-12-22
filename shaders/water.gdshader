@@ -1,7 +1,7 @@
 // Sea, lake and rivers: flat colour bands, moving foam lines and a few glints.
 shader_type spatial;
 render_mode specular_disabled, cull_disabled, depth_draw_opaque, shadows_disabled;
-uniform int kind = 0; // 0 sea, 1 lake, 2 river (UV.x = metres downstream, UV.y = across, COLOR.r = fall)
+uniform int kind = 0; // 0 sea, 1 lake, 2 river (UV.x = metres downstream, UV.y = across, COLOR.r = fall, COLOR.g = edge of a free fall)
 uniform sampler2D ground : filter_linear, repeat_disable; // height of the ground
 uniform sampler2D land_c : filter_linear, repeat_disable; // red: distance to the shore
 uniform vec2 land_size = vec2(1217., 1025.);
@@ -28,7 +28,7 @@ void fragment() {
 	vec3 col = mix(shallow, deep, k);
 	col *= .92 + .16 * swell;
 	float clear = smoothstep(.02, 2.2, depth);
-	float foam = 0.;
+	float foam = 0., torn = 1.;
 	if (kind == 0) {
 		// Waves that roll in: thin white lines, one behind the other.
 		float phase = shore * .115 + TIME * .13 + .35 * (swell - .5);
@@ -41,7 +41,11 @@ void fragment() {
 		float s = UV.x - TIME * mix(2.2, 6., COLOR.r);
 		float streak = brush(vec2(s * mix(.55, .3, COLOR.r), UV.y * 7.)) * .65 + brush(vec2(s * 1.5, UV.y * 15.)) * .35;
 		float edge = smoothstep(.30, .5, abs(UV.y - .5));
+		// Close by, falling water parts into strands.
+		streak = mix(streak, brush(vec2(s * .42, UV.y * 46.)) * .55 + brush(vec2(s * .9 + 5., UV.y * 110.)) * .3 + streak * .3, COLOR.r * (1. - smoothstep(12., 60., far)));
 		foam = smoothstep(.70 - .32 * COLOR.r, .78 - .28 * COLOR.r, streak + .16 * edge) * mix(.5, 1., COLOR.r);
+		// Green grows towards the edges of a free fall: there the sheet frays into drops.
+		torn = 1. - smoothstep(.0, .22, smoothstep(.35, 1.05, COLOR.g) - streak);
 		clear = max(clear, .45 + .5 * COLOR.r);
 		col = mix(shallow, deep, .5 * smoothstep(.1, 1.6, depth));
 	}
@@ -52,6 +56,6 @@ void fragment() {
 	col = mix(col, vec3(.86, .97, .95), max(foam * .92, glint * .35));
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(.10 * (ripple - .5), 1., .10 * (swell - .5)));
 	ALBEDO = col;
-	ALPHA = clamp(max(max(.50 + .5 * clear, graze), foam), 0., 1.) * smoothstep(-.02, .05, depth);
+	ALPHA = clamp(max(max(.50 + .5 * clear, graze), foam), 0., 1.) * smoothstep(-.02, .05, depth) * torn;
 	ROUGHNESS = 1.;
 }

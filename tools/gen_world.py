@@ -381,6 +381,11 @@ scatter(GRAVEL, 3, dry * (way > .9) * (.045 + .45 * edge + .34 * sand + .5 * out
 scatter(DRIFTWOOD, 4, dry * (way > 3) * (slope < .31) * (.22 * sand + .067 * wood), (.48, 1.17))
 plants = np.array(plants, np.float32)
 
+# ---- the Sink, last of all: whatever happens there leaves the rest of the island as it is ----------
+import world_sink                                                                 # noqa: E402
+high, water, rivers[2], plants, path, grass, shade, roof, sink_places, _ = world_sink.dig(high, water, rivers[2], plants, path, grass, shade, KINDS)
+roofs.append(roof)
+
 # ---- write --------------------------------------------------------------------------------------
 wide, deep_ = CELLS[0] + 1, CELLS[1] + 1
 
@@ -400,7 +405,7 @@ data += byte(moor, wood, peaks, dead) + byte(path, sand, snow, grass) + byte(np.
 data += plants.astype('<f4').tobytes()
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'island.bin').write_bytes(gzip.compress(data, 6, mtime=0))
-places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25]], sink=[*plan.SINK, plan.SINK_R], regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
+places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25]], sink=[*plan.SINK, plan.SINK_R], hollow=sink_places, regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
               camps={n: p for n, p, _ in plan.CAMPS}, views=plan.VIEWS, landmarks=PLACE, foes=plan.FOES,
               dungeons={d_[1]: dict(at=d_[2], door=d_[3]) for d_ in plan.DUNGEONS}, secrets={n: dict(at=p, needs=i) for i, p, n in plan.SECRETS})
 (OUT / 'island.json').write_text(json.dumps(places, separators=(',', ':')), encoding='utf-8')

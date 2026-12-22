@@ -84,7 +84,7 @@ public static class SoundBank
         // Places
         ["wind_highland"] = new(1, -12, Vary: 0), ["vault_air"] = new(1, -19, Vary: 0), ["fire"] = new(1, -17, 2.5f, 0),
         ["bird"] = new(7, -10, 13, .06f), ["drip"] = new(5, -17, 5, .12f),
-        ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -5, 10), ["step_water"] = new(4, -9, Vary: .08f),
+        ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -5, 10), ["waterfall"] = new(1, -6, 14, 0), ["sink_inhale"] = new(1, -5, 34, 0), ["sink_exhale"] = new(1, -2, 38, 0), ["step_water"] = new(4, -9, Vary: .08f),
     };
 
     public static string File(string name, int take) =>

@@ -3,7 +3,7 @@
 # Scenarios are independent, so run several processes side by side. Without --only all run in turn.
 extends SceneTree
 
-const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "detail", "menu", "pause"]
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "seals", "breath", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
 
@@ -601,11 +601,205 @@ func whistlers() -> bool:
 
 func sink() -> bool:
     check(world.call("HeightAt", 572, 478) < -40, "it is deep")
-    player.call("Teleport", on(572, 480) + Vector3.UP * .1, 0.)
+    player.call("Teleport", Vector3(572, -45, 480), 0.)
     await tick(120)
-    check(player.global_position.y < -40 and player.is_on_floor() and state() == MOVE, "the hero can stand at its bottom")
+    check(absf(player.global_position.y + 45.7) < .3 and player.is_on_floor() and state() == MOVE, "the hero can stand on the great seal, %.1f" % player.global_position.y)
     check(world.get("RegionName") == "Sink", "the region is known")
     check(world.get("Rescues") == 0, "there is no sea in it")
+    check(world.get_node("TheSink/FloorFoes").get("Awake") == 2, "two Clinkers guard it")
+    # Off the seal, over the pavement, all the way around.
+    for i in 17:
+        var a := i * TAU / 16.
+        await walk(Vector3(572 + cos(a) * 12.2, 0, 478 + sin(a) * 12.2), 500, .8, ["sprint"])
+        player.call("Heal", 5)
+    check(player.global_position.y > -46.3, "the pavement around it has no holes, %.1f" % player.global_position.y)
+    return true
+
+func hollow() -> Dictionary:
+    return JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/island.json")).hollow
+
+## What stands on the rim: five statues, the pier, the planks over the crack in the road.
+func wardens() -> bool:
+    var middle := Vector3(572, 0, 478)
+    for i in 5:
+        var w: Array = hollow().wardens[i]
+        var at_ := Vector3(w[0], w[2], w[1])
+        var out_ := ((at_ - middle) * Vector3(1, 0, 1)).normalized()
+        await put(at_.x + out_.x * 9., at_.z + out_.z * 9., at_)
+        for k in 70: await tick(1, ["move_forward"])
+        check(flat(player.global_position, at_) > 1.8, "warden %d is solid" % (i + 1))
+        var word: Node3D = world.get_node("TheSink/Word%d" % (i + 1))
+        await put(word.global_position.x + word.global_basis.z.x * 1.4, word.global_position.z + word.global_basis.z.z * 1.4, word.global_position)
+        await tick(20)
+        check(player.is_on_floor() and state() == MOVE and flat(player.global_position, word.global_position) < 2.2, "its words can be read from firm ground")
+    await put(565, 402, Vector3(566, 0, 409))
+    await route([[566.5, 409], [572, 412], [572, 420], [570.8, 424]], "onto the pier")
+    await route([[570.8, 440], [572, 450]], "below the seals to its end", .7)
+    check(player.global_position.y > 35., "the pier carries the hero, %.1f" % player.global_position.y)
+    await put(577, 569, Vector3(592, 0, 573))
+    var low := 1e9
+    for i in 240:
+        look(Vector3(597, 0, 575))
+        await tick(1, ["move_forward"])
+        low = minf(low, player.global_position.y - maxf(world.call("HeightAt", player.global_position.x, player.global_position.z), 0.))
+        if player.global_position.x > 594: break
+    check(player.global_position.x > 593 and state() == MOVE, "the planks lead over the crack in the road")
+    await put(637, 428, Vector3(640, 0, 420))
+    await tick(40)
+    check(world.get_node("TheSink/EdgeFoes").get("Awake") == 2, "Clinkers at the edge")
+    return true
+
+## The whole way down on foot, and up again where hands are needed.
+func descent() -> bool:
+    var places := hollow()
+    var upper: Array = places.ledges[0]
+    var lower: Array = places.ledges[1]
+    var follow := func(points: Array, from: int, to: int, what: String):
+        for i in range(from, to, 2):
+            var p: Array = points[i]
+            if not await walk(Vector3(p[0], 0, p[2]), 400, .9):
+                check(false, "%s: stuck at %s" % [what, p])
+                return
+            player.call("Heal", 5)
+            if absf(player.global_position.y - p[1]) > 1.6:
+                check(false, "%s: off the ledge at %s" % [what, p])
+                return
+        check(true, what)
+    var start: Array = upper[0]
+    await put(start[0] - 2.4, start[2] + 2.6, Vector3(upper[2][0], 0, upper[2][2]))
+    await follow.call(upper, 0, upper.size(), "down the upper ledge")
+    check(world.get("Rescues") == 0, "past the water with dry feet")
+    # Into the cellar behind the fall.
+    var c: Array = places.cellar
+    var cellar := Vector3(c[0], c[1], c[2])
+    var into := ((cellar - Vector3(572, 0, 478)) * Vector3(1, 0, 1)).normalized()
+    player.call("Teleport", cellar + Vector3.UP * .1, 0.)
+    await tick(10)
+    await walk(cellar + into * 5, 300, .5)
+    await walk(cellar + into * 8.4, 300, .5)
+    check(absf(player.global_position.y - cellar.y) < .4 and flat(player.global_position, cellar) > 7.5, "the cellar lies open")
+    check(world.get_node("TheSink/VeilCellarBody") != null, "and has walls")
+    # Where the ledge breaks off, one lets go and lands on the lower one.
+    var brink: Array = upper[-1]
+    var landing: Array = lower[1]
+    player.call("Teleport", Vector3(brink[0], brink[1] + .1, brink[2]), 0.)
+    await tick(10)
+    for i in 400:
+        look(Vector3(landing[0], 0, landing[2]))
+        await tick(1, ["move_forward"] if flat(player.global_position, Vector3(landing[0], 0, landing[2])) > .6 else [])
+        if player.is_on_floor() and player.global_position.y < landing[1] + 2.: break
+    keys([])
+    await tick(60)
+    check(absf(player.global_position.y - landing[1]) < 1.6, "the hero lands on the lower ledge, %.1f" % player.global_position.y)
+    var hung := false
+    for i in 1500:
+        look(Vector3(brink[0], 0, brink[2]) + (Vector3(brink[0], 0, brink[2]) - Vector3(572, 0, 478)).normalized() * 3.)
+        await tick(1, ["move_forward"])
+        hung = hung or state() == CLIMB
+        if player.global_position.y > brink[1] - .6 and player.is_on_floor() and state() == MOVE: break
+    keys([])
+    check(hung and player.global_position.y > brink[1] - .9, "and climbs back up on one breath, %.1f of %.1f" % [player.global_position.y, brink[1]])
+    player.call("Teleport", Vector3(landing[0], landing[1] + .2, landing[2]), 0.)
+    await tick(20)
+    await follow.call(lower, 1, lower.size(), "down the lower ledge")
+    await route([[575, 489]], "to the great seal", 1.)
+    await tick(300)
+    for den in ["LedgeFoes", "FloorFoes"]:
+        for foe in world.get_node("TheSink/" + den).get_children():
+            check(foe.global_position.y > world.call("HeightAt", foe.global_position.x, foe.global_position.z) - .3 and foe.global_position.y < -20., "%s keeps its footing at %.1v" % [den, foe.global_position])
+    check(player.global_position.y < -45.5 and world.get("Rescues") == 0, "at the bottom, %.1f" % player.global_position.y)
+    return true
+
+func hurl(weapon: int, target: Vector3):
+    await equip(weapon)
+    for i in 40:
+        var d: Vector3 = target - player.get("EyePosition")
+        camera.call("SetYaw", atan2(-d.x, -d.z))
+        camera.call("SetPitch", atan2(d.y, Vector2(d.x, d.z).length()))
+        await tick(1, ["throw_weapon"])
+    await tick(80, [])
+    if player.get("WeaponAway"):
+        await tick(2, ["throw_weapon"])
+        for i in 200:
+            await tick(1, [])
+            if not player.get("WeaponAway"): break
+    await tick(30)
+
+## Five seals, one throw. Then the great seal carries the hero down to the door and up again.
+func seals() -> bool:
+    var row: Node3D = world.get_node("TheSink/SealRow")
+    var lid: Node3D = world.get_node("TheSink/GreatSeal")
+    var first: Vector3 = row.get_node("Seal1").global_position
+    await put(572, 411.6, first)
+    await shoot(first)
+    check(not row.get("Broken") and row.get("Struck") == 0, "an arrow only makes one of them sing")
+    await hurl(AXE, first)
+    check(not row.get("Broken") and row.get("Struck") == 0, "the axe stops at the first")
+    await put(569.6, 413, first)
+    await hurl(SPEAR, first + Vector3.DOWN * .5)
+    check(not row.get("Broken") and row.get("Struck") > 0, "a slanting throw does not reach them all: %d" % row.get("Struck"))
+    # Nothing moves as long as the chains hold.
+    player.call("Teleport", Vector3(572, -45.6, 478), 0.)
+    await tick(150)
+    check(not lid.get("Loose") and lid.get("Place") < .01, "the great seal is held")
+    await put(572, 411.6, first)
+    await tick(30)
+    await hurl(SPEAR, first + Vector3.DOWN * .5)
+    check(row.get("Broken") and row.get("Struck") == 5, "one straight throw goes through all five: %d" % row.get("Struck"))
+    await tick(520)
+    check(lid.get("Loose") and lid.get_child_count() < 6 and not world.get_node("TheSink/Eye3").visible, "the chains have fallen")
+    # Down.
+    player.call("Teleport", Vector3(572, -45.6, 484), 0.)
+    await tick(100)
+    check(not lid.get("Moving"), "it waits until someone stands on the eye")
+    await route([[572, 478.2]], "onto the eye", .4)
+    await tick(75)
+    check(lid.get("Moving"), "it sinks")
+    var slips := 0
+    for i in 700:
+        await tick(1)
+        if not player.is_on_floor(): slips += 1
+        if not lid.get("Moving"): break
+    check(player.global_position.y < -62 and slips < 20, "down to %.1f m, %d ticks without footing" % [player.global_position.y, slips])
+    await route([[572, 470.6]], "to the door", .5)
+    check(player.is_on_floor(), "in front of the door")
+    await route([[572, 478.2]], "back to the eye", .4)
+    await tick(75)
+    for i in 700:
+        await tick(1)
+        if not lid.get("Moving"): break
+    check(absf(player.global_position.y + 45.7) < .3, "and up again, %.1f" % player.global_position.y)
+    # Whoever comes back later finds it open.
+    await load_world()
+    check(world.get_node("TheSink/SealRow").get("Broken") and world.get_node("TheSink/GreatSeal").get("Loose") and not world.get_node("TheSink/Eye1").visible, "it stays open")
+    return true
+
+## The Sink breathes out, and a glider rides on it over the rim.
+func breath() -> bool:
+    var wind: Node3D = world.get_node("TheSink/Breath")
+    player.call("Teleport", Vector3(572, -45.6, 474), 0.)
+    var waited := 0
+    while wind.get("Rising") and waited < 1500: await tick(1); waited += 1
+    while not wind.get("Rising") and waited < 3000: await tick(1); waited += 1
+    check(waited < 1500, "it breathes, after %.0f s" % (waited / 60.))
+    await tick(3, ["jump"])
+    await tick(12, [])
+    await tick(2, ["jump"])
+    var highest := -99.
+    for i in 1100:
+        # Pulling back keeps the glider slow and in the middle.
+        camera.call("SetYaw", atan2(-player.get("Facing").x, -player.get("Facing").z))
+        await tick(1, ["move_back"])
+        highest = maxf(highest, player.global_position.y)
+        if highest > 53.: break
+    check(highest > 52., "the breath carries the hero to %.0f m, the rim lies at 28 to 37" % highest)
+    for i in 1500:
+        bank(Vector3(640, 0, 505))
+        await tick(1, ["move_forward"])
+        if player.is_on_floor(): break
+    keys([])
+    await tick(20)
+    check(player.global_position.y > 20., "and out of the hole, %.1f" % player.global_position.y)
     return true
 
 ## Grass and tiles follow the camera.

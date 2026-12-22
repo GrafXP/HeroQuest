@@ -1311,6 +1311,37 @@ def _(rng, i):
     return mix((0, 1, burst), (0, 1, thump(.5, 130, 44, .32)), (.16, .8, fallback), (.1, .8, bubbles(rng, 1.3, 40, 260, 1300)), (.12, .7, grains(rng, 1., 150, 2200, 8500, (.001, .005), lambda x: (1 - x) ** 1.5)))
 
 
+@sound('waterfall', loop=True)
+def _(rng, i):
+    # A river that falls sixty metres: a deep steady rumble, a broad roar, and gusts of spray.
+    n = 12.
+    k = n + 2
+    rumble = bandpass(noise(rng, k, -3.5), 38, 190) * (1 + .3 * wander(rng, k, 1.2)) * 1.5
+    roar = bandpass(noise(rng, k, -1.8), 170, 1900) * (1 + .16 * wander(rng, k, 2.5))
+    spray = bandpass(noise(rng, k, -.4), 2200, 8200) * (1 + .5 * wander(rng, k, 4)) * .22
+    return seamless(mix((0, 1, rumble), (0, 1, roar), (0, 1, spray), (0, .22, bubbles(rng, k, 18, 180, 620))), 2.)
+
+
+def lungs(rng, n, path, peak, voice):
+    """Breath of something far too large: air through stone, with a low note that bends along."""
+    air = sweep(noise(rng, n, -2.4), curve(n, *path, log=True), 1.1) * hump(n, peak, 1.25) * 3
+    throat = sweep(noise(rng, n, -.5), curve(n, *((t, f * 2.7) for t, f in path), log=True), .16) * hump(n, peak, 1.6) * 1.5
+    glide = curve(n, *voice, log=True) * 2 ** (.03 * wander(rng, n, 1.5))
+    phase = 2 * np.pi * np.cumsum(glide) / SR
+    note = (np.sin(phase) + .5 * np.sin(2 * phase + .7) + .22 * np.sin(3 * phase)) * hump(n, peak, 1.7) * (1 + .25 * wander(rng, n, 5)) * .34
+    return room(rng, mix((0, 1, air), (0, .5, throat), (0, .8, note)), 2.6, .3)
+
+
+@sound('sink_inhale')
+def _(rng, i):
+    return lungs(rng, 4.6, [(0, 130), (2.6, 330), (4.6, 520)], .68, [(0, 36.7), (4.6, 55)])
+
+
+@sound('sink_exhale')
+def _(rng, i):
+    return lungs(rng, 9.5, [(0, 620), (1.6, 420), (9.5, 95)], .2, [(0, 73.4), (2., 55), (9.5, 34)])
+
+
 # ---- build -------------------------------------------------------------------------------------
 def level(x):
     """Same loudness for every file, unless its peaks are in the way."""

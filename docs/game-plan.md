@@ -59,7 +59,7 @@ The map was checked against how the hero moves today: running at 5 m/s, gliding 
 3. **Drowned Mill.** The hero can swim to the mill, but its door lies below the water and there is no diving. The switch is on a pillar in the lake, 56 m from the shore and too smooth to climb. An arrow opens the sluice, the lake falls, and the door comes free.
 4. **Overgrown Crypt.** Roots as thick as an arm cover the door. Every other weapon bounces off, so the player can find it early and remember it.
 5. **Forge in the Snow.** The tunnel is bricked up and firelight shines through the gaps. Only the greatsword breaks the wall.
-6. **Beneath the Land.** Five seals hang one behind the other at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a shut door.
+6. **Beneath the Land.** Five seals hang one behind the other in the arches of a pier at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a great seal of stone, held shut by the chains of the five wardens. When the chains fall it sinks with the hero to the door below. The ride takes 9 seconds, enough to prepare the dungeon.
 
 ## 5. The world
 
@@ -141,7 +141,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 |---|---|
 | 1. Home Meadows | Done: the five stones at the start, Home fire, barrow, old oak, wreck and jetty, two Gnarl dens, field walls, lookout |
 | 2. High Cliffs | Done: the climb in four stages, Pilgrims' rest, the monastery with its broken door, the lift to the crown, ridge path, terrace, lighthouse with stairs to the lamp room, three secrets, a pair of Whistlers |
-| 3. The Sink | Edge camp, dead trees and outcrops. The five seals are still missing |
+| 3. The Sink | Done: cliffs, cracks and a ledge down to the floor, five wardens with their chains, the pier with the five seals, the great seal and the door under it, a cellar behind the waterfall, the broken road with half a house, a wind that rises from the depth, three dens |
 | 4. Mill Water | Ferry house, walkable landing, moored skiff and reed beds |
 | 5. Rootwood | Woodcutters' camp, watchtower, hunting stones and east lookout |
 | 6. Forge Peaks | Miners' hut, beacon and summit lookout |
@@ -160,7 +160,7 @@ The toll house and old farm also stand along the inland routes. Deep water still
 
 **Missing:**
 
-- local encounters outside the first two regions and ten of the fifteen secrets
+- local encounters outside the first three regions and ten of the fifteen secrets
 - enemies that find their way over longer distances (Gnarls now walk around trees, rocks and tents)
 - everything in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land
@@ -175,6 +175,9 @@ The toll house and old farm also stand along the inland routes. Deep water still
 6. **The sea:** how far can the hero swim out? Proposal: a current turns swimmers back about 60 m from the coast.
 7. **Secrets at sea:** the skerry and the sea stack were meant for the glider. They need steep walls now, or a swimmer simply climbs out there.
 8. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
+9. **The Sink breathes.** This is new and only a proposal: every 22 seconds a cold wind rises from the depth and carries a glider out. It suits a thing that sleeps below, and it is the quick way up. Should it stay?
+10. **The five chains.** Today all five fall together when the five seals break. Proposal: one chain falls with each finished dungeon, and the eye of that warden goes out. Then the rim shows how far the story is, and the player sees what they are doing long before anyone says it.
+11. **Falling.** A fall never hurts. So the shortest way into the Sink is a jump of 75 m. Should high falls cost hearts?
 
 ## 9. Next planning steps
 

@@ -10,7 +10,7 @@ public partial class Campfire : Node3D
     public float Size = 1f;
     public bool Smoke = true;
     private OmniLight3D _light;
-    private static readonly GradientTexture2D Puff = new()
+    internal static readonly GradientTexture2D Puff = new()
     {
         Width = 64, Height = 64, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(.5f, .5f), FillTo = new Vector2(.5f, 0f),
         Gradient = new Gradient { Offsets = new[] { 0f, .55f, 1f }, Colors = new[] { new Color(1, 1, 1, .9f), new Color(1, 1, 1, .45f), new Color(1, 1, 1, 0f) } },

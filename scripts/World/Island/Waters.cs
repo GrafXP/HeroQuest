@@ -18,6 +18,7 @@ public partial class Waters : Node3D
     public int Rescues { get; private set; }
 
     private Land _land;
+    private ImageTexture _heights, _shore;
     private readonly Queue<(Vector3 At, float Yaw)> _dry = new();
     private float _tick, _splash;
     private bool _wet;
@@ -26,24 +27,26 @@ public partial class Waters : Node3D
     public void Build(Land land)
     {
         _land = land;
-        var heights = land.HeightTexture();
-        var shore = land.Texture(land.C);
-        ShaderMaterial Paint(int kind)
-        {
-            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/water.gdshader") };
-            paint.SetShaderParameter("kind", kind);
-            paint.SetShaderParameter("ground", heights);
-            paint.SetShaderParameter("land_c", shore);
-            paint.SetShaderParameter("land_size", new Vector2(land.Width, land.Depth));
-            paint.SetShaderParameter("sink", new Vector3(land.SinkCenter.X, land.SinkCenter.Y, land.SinkRadius + 25f));
-            return paint;
-        }
+        _heights = land.HeightTexture();
+        _shore = land.Texture(land.C);
         void Add(string name, Mesh mesh, Vector3 at = default) => AddChild(new MeshInstance3D { Name = name, Mesh = mesh, Position = at, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
 
         Add("Sea", new PlaneMesh { Size = new Vector2(7000, 7000), Material = Paint(0) }, new Vector3(600, 0, 500));
         Add("Lake", Lake(Paint(1)));
         var river = Paint(2);
         for (int i = 0; i < land.Rivers.Length; i++) Add($"River{i}", Ribbon(land.Rivers[i], river));
+    }
+
+    /// <summary>The paint of the sea (0), of still water (1) or of running water (2).</summary>
+    public ShaderMaterial Paint(int kind)
+    {
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/water.gdshader") };
+        paint.SetShaderParameter("kind", kind);
+        paint.SetShaderParameter("ground", _heights);
+        paint.SetShaderParameter("land_c", _shore);
+        paint.SetShaderParameter("land_size", new Vector2(_land.Width, _land.Depth));
+        paint.SetShaderParameter("sink", new Vector3(_land.SinkCenter.X, _land.SinkCenter.Y, _land.SinkRadius + 25f));
+        return paint;
     }
 
     /// <summary>Every square of 4 m that has lake water in it.</summary>
@@ -66,7 +69,8 @@ public partial class Waters : Node3D
         return tool.Commit();
     }
 
-    private static Mesh Ribbon(Vector4[] line, Material paint)
+    /// <summary>Running water along a line of points: x, height, z and half the width.</summary>
+    public static Mesh Ribbon(Vector4[] line, Material paint)
     {
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.TriangleStrip);

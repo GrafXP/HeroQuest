@@ -21,6 +21,22 @@ public sealed class Land
     /// <summary>Ground over a hollow: heights of the undisturbed surface around it, one per metre.</summary>
     public readonly record struct Roof(string Name, int X, int Z, int Width, int Depth, float Floor, float[] Heights);
 
+    /// <summary>
+    /// The places of the Sink, see tools/world_sink.py. Wardens from north clockwise; the two halves of the ledge from
+    /// top to bottom; the way a fall of water leaves its lip; the split in the floor that drinks it (like a river).
+    /// </summary>
+    public sealed record Hollow(float Floor, float Shaft, Vector3[] Wardens, Vector3[][] Ledges, Vector3[] Gap, Vector2[][] Cracks, Vector3 Cellar, float FallAngle,
+        Vector3 Lip, Vector3 Flow, float FlowSpeed, Vector3 Pool, float PoolRadius, Vector4[] Drain, float[] Rim)
+    {
+        /// <summary>Metres from the middle to the edge, by degrees from east over south.</summary>
+        public float RimAt(float degrees)
+        {
+            float t = Mathf.PosMod(degrees, 360f) / 5f;
+            int i = (int)t;
+            return Mathf.Lerp(Rim[i % 72], Rim[(i + 1) % 72], t - i);
+        }
+    }
+
     /// <summary>The land of the scene that is open, or null.</summary>
     public static Land Current { get; internal set; }
 
@@ -37,6 +53,7 @@ public sealed class Land
     public readonly Roof[] Roofs;
     public readonly Vector2 SinkCenter;
     public readonly float SinkRadius;
+    public readonly Hollow Sink;
     /// <summary>Circles (x, z, radius) in which the rock is too smooth to climb.</summary>
     private readonly Vector3[] _smooth;
     private readonly JsonElement _places;
@@ -88,6 +105,14 @@ public sealed class Land
         _smooth = Array.ConvertAll(Items(_places.GetProperty("smooth")), End);
         var sink = _places.GetProperty("sink");
         (SinkCenter, SinkRadius) = (new Vector2(F(sink[0]), F(sink[1])), F(sink[2]));
+        var hollow = _places.GetProperty("hollow");
+        JsonElement[] List(string name) => Items(hollow.GetProperty(name));
+        var (gap, cellar, fall, pool) = (List("planks"), List("cellar"), List("fall"), List("pool"));
+        Sink = new Hollow(F(hollow.GetProperty("floor")), F(hollow.GetProperty("shaft")), Array.ConvertAll(List("wardens"), w => new Vector3(F(w[0]), F(w[2]), F(w[1]))),
+            Array.ConvertAll(List("ledges"), ledge => Array.ConvertAll(Items(ledge), End)), new[] { new Vector3(F(gap[0][0]), F(gap[2]), F(gap[0][1])), new Vector3(F(gap[1][0]), F(gap[3]), F(gap[1][1])) },
+            Array.ConvertAll(List("cracks"), crack => Array.ConvertAll(Items(crack), p => new Vector2(F(p[0]), F(p[1])))), new Vector3(F(cellar[0]), F(cellar[1]), F(cellar[2])), F(cellar[3]),
+            new Vector3(F(fall[0]), F(fall[1]), F(fall[2])), new Vector3(F(fall[3]), 0, F(fall[4])), F(fall[5]), new Vector3(F(pool[0]), F(pool[1]), F(pool[2])), F(pool[3]),
+            Array.ConvertAll(List("drain"), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))), Array.ConvertAll(List("rim"), F));
     }
 
     private static JsonElement[] Items(JsonElement list)

@@ -63,7 +63,7 @@ void fragment() {
 	col *= mix(1., mix(.80, 1.06, smoothstep(18., 44., far)), b.a);
 	float worn = smoothstep(.30, .62, b.r + .34 * (tone - .5) + .1 * (chips - .5));
 	float grit = smoothstep(.68, .81, chips) - smoothstep(.72, .85, 1. - chips);
-	col = mix(col, vec3(.60, .40, .205) * (.73 + .36 * tone + .14 * chips + .16 * grit) * mix(vec3(1.), vec3(.8, .84, .92), a.r), worn);
+	col = mix(col, mix(vec3(.60, .40, .205), vec3(.33, .245, .215), a.a) * (.73 + .36 * tone + .14 * chips + .16 * grit) * mix(vec3(1.), vec3(.8, .84, .92), a.r), worn);
 	float shore = smoothstep(.34, .62, b.g + .24 * (tone - .5));
 	col = mix(col, vec3(.86, .70, .43) * (.86 + .16 * tone + .08 * chips) * mix(1., .72, 1. - smoothstep(-.1, .55, world.y)), shore);
 

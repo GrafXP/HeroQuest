@@ -85,7 +85,7 @@ public partial class Island : Node3D
         plants.Build(Land, start);
         AddChild(Waters = new Waters { Name = "Waters" });
         Waters.Build(Land);
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new Camps(), new Landmarks() })
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new Camps(), new Landmarks() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);

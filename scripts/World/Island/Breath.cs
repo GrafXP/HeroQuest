@@ -1,0 +1,72 @@
+using Godot;
+using HeroQuest.Audio;
+using HeroQuest.Dungeon;
+
+namespace HeroQuest.World.Island;
+
+/// <summary>
+/// The Sink breathes. It draws air in for a while, holds it, and lets it out: then a column of cold wind rises
+/// around the great seal and carries a glider up over the rim.
+/// </summary>
+public partial class Breath : Node3D
+{
+    public const float In = 4.5f, Hold = 1.2f, Out = 11f, Rest = 5.5f;
+    public GreatSeal Seal;
+    public float Radius = 9f, Height = 106f;
+
+    /// <summary>The wind is rising.</summary>
+    public bool Rising => _draft.Active;
+    private Updraft _draft;
+    private CpuParticles3D _ash, _drawn;
+    private float _time;
+    private int _phase = -1;
+
+    public override void _Ready()
+    {
+        AddChild(_draft = new Updraft { Name = "Draft", Radius = Radius, Height = Height, Speed = 11f, Gather = 4.6f, Active = false, Position = Vector3.Up * .4f });
+        _ash = Flakes(300, 9f, 7f, 12.5f, Vector3.Up, Radius * .95f, .5f);
+        _drawn = Flakes(140, 4f, 5f, 8f, Vector3.Down, Radius * 1.7f, 30f);
+        _time = In + Hold + Out;
+    }
+
+    /// <summary>Dust that shows which way the air goes.</summary>
+    private CpuParticles3D Flakes(int amount, float life, float slow, float fast, Vector3 way, float radius, float from)
+    {
+        var fade = new Gradient();
+        fade.SetColor(0, new Color(.8f, .78f, .95f, 0f));
+        fade.SetColor(1, new Color(.8f, .78f, .95f, 0f));
+        fade.AddPoint(.15f, new Color(.86f, .84f, 1f, .75f));
+        fade.AddPoint(.75f, new Color(.8f, .8f, .96f, .5f));
+        var paint = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, VertexColorUseAsAlbedo = true, BillboardMode = BaseMaterial3D.BillboardModeEnum.FixedY,
+        };
+        var flakes = new CpuParticles3D
+        {
+            Emitting = false, Amount = amount, Lifetime = life, ColorRamp = fade, Mesh = new QuadMesh { Size = new Vector2(.085f, 1.1f), Material = paint }, Position = Vector3.Up * from,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = radius, EmissionRingInnerRadius = radius * .25f, EmissionRingHeight = 1f,
+            Direction = way, Spread = 4f, InitialVelocityMin = slow, InitialVelocityMax = fast, Gravity = Vector3.Zero, ScaleAmountMin = .5f, ScaleAmountMax = 1.5f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 260f,
+        };
+        AddChild(flakes);
+        return flakes;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        _time += (float)delta;
+        // While the shaft is open there is nothing for the wind to press through.
+        bool shut = Seal == null || Seal.Place < .02f && !Seal.Moving;
+        float t = _time % (In + Hold + Out + Rest);
+        int phase = !shut ? 3 : t < In ? 0 : t < In + Hold ? 1 : t < In + Hold + Out ? 2 : 3;
+        if (phase == _phase) return;
+        _phase = phase;
+        _drawn.Emitting = phase == 0;
+        _ash.Emitting = phase == 2;
+        _draft.SetActive(phase == 2);
+        if (phase == 0) Sfx.Play("sink_inhale", GlobalPosition + Vector3.Up * 6f);
+        if (phase != 2) return;
+        Sfx.Play("sink_exhale", GlobalPosition + Vector3.Up * 6f);
+        DungeonDirector.Rumble(this, .05f, 60f);
+    }
+}
