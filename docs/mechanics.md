@@ -1,0 +1,89 @@
+# Mechanics to build
+
+Draft 1, 22 December 2026. Planning only. This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
+
+## What the hero can do today
+
+Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with combos, spin and plunge, blocking, lock-on, bow, throwing and recall. Everything is owned from the first minute.
+
+**Enemies:** Gnarl, Clinker, Whistler, and five bosses in the test dungeons.
+**Machines:** gates, latches, vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, rising stones, cracked walls, pendulums.
+**Partly there:** hearts and arrows can be picked up, and two kinds of vessels raise hearts and stamina. They work at once and are never carried.
+**Not there at all:** water, riding, time of day, an inventory, carrying things, fire, light as a tool, finding items, saving, a pause menu.
+
+## The list
+
+### A. Moving through the land
+
+| # | Mechanic | What it includes | Needed for |
+|---|---|---|---|
+| 1 | **Swimming** | Swim and swim fast on the surface, stamina, climbing out, soft landing after a fall, currents that push, running out of strength means waking up on the shore. No diving and no fighting in the water. | Coast, lake, dungeon 3 |
+| 2 | **Horse** | Calling it, getting on and off, walk, trot, gallop, small jumps, its own stamina. It stops at cliffs and deep water. Sword from the saddle. | The distances of the island |
+
+### B. Day and night
+
+| # | Mechanic | What it includes | Needed for |
+|---|---|---|---|
+| 3 | **Day and night** | Sun, moon, stars, colours of the sky, light and music that follow. Proposal: one day lasts 24 minutes, 8 of them night. | The whole land |
+| 4 | **Monsters of the night** | They climb out of the ground near the hero after dusk and crumble at dawn. They keep away from fire. A new kind of enemy. Every finished dungeon makes the nights harder. | The story: they come from the Sink |
+| 5 | **Camps and fire** | Resting until morning, healing, return point. The light of the fire is safe ground. | Camps on the map |
+| 6 | **Torch** | Lights the way, sets things on fire, keeps monsters at a distance. It takes the place of the shield. | Night, dungeons 4 and 5 |
+
+### C. Things for the dungeons
+
+| # | Mechanic | What it includes | Needed for |
+|---|---|---|---|
+| 7 | **Carrying and pushing** | Lift, carry, put down and throw stones, jars and weights; push heavy blocks | Dungeon 1 |
+| 8 | **Weights** | Scales, lifts with counterweights, plates that sink. The hero counts as weight too. | Dungeon 1 |
+| 9 | **Beams and mirrors** | A beam of light that can be turned with mirrors and opens things it falls on | Dungeons 2 and 4 |
+| 10 | **Changing water** | Water that rises and falls, currents, wheels, things that float | Dungeon 3 and its entrance |
+| 11 | **Roots** | The axe cuts them, light drives them back, in the dark they grow again | Dungeon 4 and its entrance |
+| 12 | **Heat and cold** | Hot floors, ice that melts, metal that flows and hardens | Dungeon 5 |
+
+### D. What the hero carries
+
+| # | Mechanic | What it includes | Needed for |
+|---|---|---|---|
+| 13 | **Finding items** | The hero starts with sword, shield and climbing and gets the rest one by one, with a proper moment for each | The chain |
+| 14 | **Inventory** | One screen that pauses the game, with four pages: arms, food and remedies, quest items, treasures. Works with keyboard, mouse and gamepad. Limited room for food, none of the rest can be lost. | Everything below |
+| 15 | **Healing items** | Fruit, herbs and bread restore hearts, other things restore stamina or help against cold and heat. One key uses the chosen item without opening the inventory; eating takes a moment, so it is a risk in a fight. They grow on the island, lie in jars and are dropped by monsters. | Long nights, longer dungeons |
+| 16 | **Quest items** | Dungeon keys, parts of the murals, things that belong to someone. Each has a short text and disappears when it is used. | The story, locked rooms, secrets |
+
+### E. The frame that holds the story
+
+| # | Mechanic | What it includes | Needed for |
+|---|---|---|---|
+| 17 | **A land that changes** | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
+| 18 | **Scenes without words** | The camera shows something: a door opening, a warden falling, the ground giving way | The story |
+| 19 | **Saving and pause** | Saved at every camp, inventory included; start menu, pause, volume | Any game longer than an evening |
+
+### Good to have, not needed for the story
+
+- Enemies that hear and see less when the hero sneaks. Crouching has no effect on them today, and at night it would.
+- Enemies that find their way around obstacles.
+- Bow from the saddle.
+- Rain, fog and storms.
+- A raft or small boat.
+- A map in the hand, drawn like ours.
+- Cooking at the camp: two or three finds make a better meal.
+- Money and a trader.
+
+## Order
+
+Each step ends with something that can be played in the test area.
+
+| Step | Build | Why now |
+|---|---|---|
+| 1 | Day and night, camps and fire, torch, monsters of the night (3 to 6) | The light changes how everything after it looks, so it should come first. |
+| 2 | Inventory, healing items, quest items, finding items (13 to 16) | Everything built later gives, uses or needs something the hero carries. The nights show at once whether healing is balanced. |
+| 3 | Swimming (1) | The island's coast and lake depend on it. |
+| 4 | Horse (2) | It needs a large open field, which is also the first trial of the island's ground and its frame rate. |
+| 5 | Carrying and weights (7, 8) | Enough to start planning dungeon 1 in detail. |
+| 6 | Saving, pause, scenes (18, 19) | From here on the game can be played from the start. |
+| 7 | Beams, water, roots, heat (9 to 12), the changing land (17) | Each one right before the dungeon that needs it. |
+
+## Where to test
+
+- **The meadow** (140 by 140 m) is enough for day and night, camps, monsters, the torch, the inventory, and later the scales and mirrors.
+- **Water** needs a pond of about 25 m with a beach, a steep bank and a current. The meadow's ground is one flat slab, so the pond needs a hole in it. The south-west has the most room.
+- **The horse** needs a new place. At a gallop of about 12 m/s it would cross the meadow in 12 seconds. A test field of about 400 by 400 m, made from the same tiles as the later island, solves this and shows the frame rate at the same time.

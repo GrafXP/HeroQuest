@@ -13,6 +13,12 @@ Draft 1, 22 December 2026. This is planning only; nothing here is built yet.
 - One item per dungeon.
 - The story moves forward from dungeon to dungeon, so they have a fixed order.
 - Every dungeon entrance is blocked by something that needs an item from an earlier dungeon.
+- The island is one piece, without loading screens.
+- The hero can swim and ride a horse.
+- Day and night pass, and monsters come in the night.
+- The hero has an inventory, with healing items and quest items.
+
+What has to be built for all this is in [mechanics.md](mechanics.md).
 
 ## 2. Story
 
@@ -26,6 +32,8 @@ Long ago, five wardens sealed something beneath the land. So that none of them c
 | End | 5 and 6 | The fifth warden does not fight to keep the hero out, but to see if they are strong enough, and then hands over the spear. | The hero goes down to finish what the five could not. |
 
 It is told through murals, places and changes in the land, with little text.
+
+**The nights.** The monsters of the night climb out of the Sink. In the beginning there are few. With every dungeon the hero finishes, the Sink opens further and the nights get worse. The player feels that something is wrong long before the murals say so.
 
 ## 3. The chain
 
@@ -47,8 +55,8 @@ Each dungeon first teaches its item in a safe place, then asks for it in puzzles
 The map was checked against how the hero moves today: running at 5 m/s, gliding up to 130 m on full stamina, climbing up to 15 m without a rest.
 
 1. **Cliff Monastery.** The way up is the first test of climbing: about 40 m of height from the meadow, in stages of less than 15 m with ledges to rest on. The broken door is the first question of the story.
-2. **Lighthouse.** The monastery's back door leads to a terrace 60 m above the sea, with the lighthouse straight ahead. The gorge is 89 m wide. The glide loses 23 m of height and two thirds of the stamina, and arrives with 15 m to spare. The way back is a 111 m glide from the lamp room. It needs 85 % of the stamina, so it is the bolder of the two.
-3. **Drowned Mill.** The mill stands in the lake behind a gate on its causeway. The switch is on a pillar 56 m from the shore. No place on land is high enough to glide to the mill instead.
+2. **Lighthouse.** The monastery's back door leads to a terrace 60 m above the sea, with the lighthouse straight ahead. The gorge is 89 m wide. The glide loses 23 m of height and two thirds of the stamina, and arrives with 15 m to spare. The way back is a 111 m glide from the lamp room. It needs 85 % of the stamina, so it is the bolder of the two. The hero can swim to the rock, but its walls are 22 m of smooth stone without a hold. The only way in is from above.
+3. **Drowned Mill.** The hero can swim to the mill, but its door lies below the water and there is no diving. The switch is on a pillar in the lake, 56 m from the shore and too smooth to climb. An arrow opens the sluice, the lake falls, and the door comes free.
 4. **Overgrown Crypt.** Roots as thick as an arm cover the door. Every other weapon bounces off, so the player can find it early and remember it.
 5. **Forge in the Snow.** The tunnel is bricked up and firelight shines through the gaps. Only the greatsword breaks the wall.
 6. **Beneath the Land.** Five seals hang one behind the other at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a shut door.
@@ -84,7 +92,7 @@ The long leg from the Lighthouse to the Mill passes the Sink on purpose. It is t
 **What each dungeon gives back**
 
 1. The wind: updrafts rise along the cliffs and make travel faster.
-2. The light: at night the beam shows ways over the sea.
+2. The light: at night the beam shows ways over the sea, and the monsters stay out of it.
 3. The river: it runs again, and the mill and its bridges work.
 4. The wood: it draws back and opens its old roads.
 5. The forge: it burns, ice melts and the high pass is free.
@@ -105,7 +113,27 @@ Three for each item, most of them in regions the player already knows. They are 
 | Greatsword | Barrow in the home meadow (F8), cracked sea wall (K8), old gallery (D2) |
 | Spear | Three knots in the wood (K4), row of moor stones (C3), three icicles in a row (H2) |
 
-## 6. What we have and what is missing
+## 6. One world without loading
+
+The island is one piece: whoever sees a place can walk there. This works if three things are done differently from today's test meadow, which builds everything at once. The meadow is 140 by 140 m and holds 103,000 tufts of grass. The island has 35 times as much land, so the same method would mean 3.6 million tufts and a long wait at the start.
+
+| Part | How it works | Why it is enough |
+|---|---|---|
+| Ground | One tile for each square of the map, 102 with land. Near tiles are detailed, far ones coarse, and all are always there. | The whole island stays visible, so the Sink and the lighthouse can guide the player. |
+| Grass, stones, small things | They exist only around the hero and move along. | Grass already fades out at 38 m. Within that circle there are about 24,000 tufts, a quarter of what the meadow holds now. |
+| Enemies, camps, secrets | They wake when the hero comes near and sleep when the hero has gone. | Only a few are close at any time. |
+
+**The dungeons lie at their real places, under the island.** The hero walks in through the door and down, without a fade. The next room is prepared in the background on the way there: a dungeon the size of the Belfry takes about a third of a second to load. The two old dungeons are up to 150 m wide, and the closest entrances are 201 m apart, so six of that size fit without touching.
+
+What this asks of the map:
+
+- Every entrance needs a passage with a bend, a stair or a gate, about 5 seconds long. It hides the preparation, and the light changes there from outside to inside.
+- The lighthouse is only the top of its dungeon; the rest goes down into the rock below the sea. The mill continues under its lake, the monastery inside its cliff.
+- The view reaches 600 m today. The island measures 1560 m corner to corner, so far things need simple versions, and haze helps.
+
+**Not proven yet:** the frame rate. The first thing to build should be a bare island with its tiles, to measure it before anything is placed on it.
+
+## 7. What we have and what is missing
 
 **Usable as it is:** the hero with all moves, all five weapons, throwing and recall, the glider, three kinds of enemies, the boss framework, music that follows the action, and the test tools.
 
@@ -115,27 +143,28 @@ Three for each item, most of them in regions the player already knows. They are 
 
 **Missing:**
 
-- the island itself; the test meadow is 140 by 140 m
-- items as something you find (today the hero owns everything from the start)
-- saved games, a start menu and a pause menu
+- the island itself, with tiles, grass that moves along and far views
 - enemies that find their way around obstacles
-- a rule for water; the hero cannot swim, and the lake and the sea have to stop them
+- everything in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land
 
-## 7. Open questions
+## 8. Open questions
 
 1. **Story:** should the wardens turn out to be the lock, or be plain villains?
 2. **Chain:** would you change any theme, item or place in the order?
 3. **Old dungeons:** is it right to leave both out of the game?
-4. **Size:** is an island you can cross in 4 minutes right? It keeps the world dense and buildable. Making it larger means longer ways or more to fill them with.
+4. **Size:** with a horse the island is crossed in 100 seconds, on foot in 4 minutes. Proposal: stretch the land by half, to 1800 by 1500 m. That makes 6 minutes on foot and 2.5 at a gallop. The gorge and the other entrances keep their size.
 5. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
+6. **The sea:** how far can the hero swim out? Proposal: a current turns swimmers back about 60 m from the coast.
+7. **Secrets at sea:** the skerry and the sea stack were meant for the glider. They need steep walls now, or a swimmer simply climbs out there.
+8. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
 
-## 8. Next planning steps
+## 9. Next planning steps
 
 1. Answer the open questions and settle the story.
 2. Correct the map: regions, distances, secrets.
 3. Plan each dungeon on paper, one at a time: rooms, puzzles, how the item is taught, the warden.
-4. Decide the order in which things get built.
+4. Build and try the mechanics in a test area, in the order given in [mechanics.md](mechanics.md).
 
 ## About the map
 
