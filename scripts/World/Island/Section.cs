@@ -40,14 +40,14 @@ public abstract partial class Section : Node3D
         new(new Basis(Vector3.Up, Mathf.DegToRad(yawDeg)), On(x, z) + Vector3.Up * lift);
 
     /// <summary>Keep close-up ornament in its own mesh, without advancing the builder's random sequence.</summary>
-    protected MeshInstance3D Detail(string name, float sight, System.Action draw)
+    protected MeshInstance3D Detail(string name, float sight, System.Action draw, bool climbable = true)
     {
         var building = Paint;
         Paint = new Painter(name.Length * 101) { At = building.At };
         try
         {
             draw();
-            return Flush(name, sight);
+            return Flush(name, sight, climbable);
         }
         finally { Paint = building; }
     }

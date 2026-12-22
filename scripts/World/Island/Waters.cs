@@ -1,28 +1,19 @@
-using System.Collections.Generic;
 using Godot;
-using HeroQuest.Audio;
-using HeroQuest.Core;
-using HeroQuest.Dungeon;
-using HeroQuest.Player;
 
 namespace HeroQuest.World.Island;
 
 /// <summary>
-/// The sea, the lake and the rivers. The hero can wade. Until swimming exists, deep water carries them
-/// back to the last dry ground they stood on.
+/// The sea, the lake and the rivers: how they look, and where they carry whoever is in them.
+/// PlayerController.Swim.cs does the wading and swimming.
 /// </summary>
-public partial class Waters : Node3D
+public partial class Waters : Node3D, IWaterBody
 {
-    /// <summary>Water above the feet that the hero can still walk through.</summary>
-    public const float Wade = 1.15f;
-    public int Rescues { get; private set; }
+    private const float LakeLevel = 12f;
+    /// <summary>Metres from the shore where the pull of the sea begins, and its full speed.</summary>
+    public const float TideFrom = 36f, TideSpeed = 4.8f;
 
     private Land _land;
     private ImageTexture _heights, _shore;
-    private readonly Queue<(Vector3 At, float Yaw)> _dry = new();
-    private float _tick, _splash;
-    private bool _wet;
-    private Vector3 _last;
 
     public void Build(Land land)
     {
@@ -40,12 +31,21 @@ public partial class Waters : Node3D
     /// <summary>The paint of the sea (0), of still water (1) or of running water (2).</summary>
     public ShaderMaterial Paint(int kind)
     {
+        var paint = Brew(kind, _heights, new Vector2(_land.Width, _land.Depth));
+        paint.SetShaderParameter("land_c", _shore);
+        paint.SetShaderParameter("sink", new Vector3(_land.SinkCenter.X, _land.SinkCenter.Y, _land.SinkRadius + 25f));
+        return paint;
+    }
+
+    /// <summary>The same water anywhere. ground: heights below it, size in points, which begin at corner and are grain metres apart.</summary>
+    public static ShaderMaterial Brew(int kind, Texture2D ground, Vector2 size, Vector2 corner = default, float grain = 1f)
+    {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/water.gdshader") };
         paint.SetShaderParameter("kind", kind);
-        paint.SetShaderParameter("ground", _heights);
-        paint.SetShaderParameter("land_c", _shore);
-        paint.SetShaderParameter("land_size", new Vector2(_land.Width, _land.Depth));
-        paint.SetShaderParameter("sink", new Vector3(_land.SinkCenter.X, _land.SinkCenter.Y, _land.SinkRadius + 25f));
+        paint.SetShaderParameter("ground", ground);
+        paint.SetShaderParameter("land_size", size);
+        paint.SetShaderParameter("corner", corner);
+        paint.SetShaderParameter("grain", grain);
         return paint;
     }
 
@@ -96,67 +96,50 @@ public partial class Waters : Node3D
         return tool.Commit();
     }
 
-    public override void _PhysicsProcess(double delta)
+    // ---- what it does to whoever is in it -----------------------------------------------------------
+    public override void _EnterTree() => Water.Add(this);
+    public override void _ExitTree() => Water.Remove(this);
+
+    public bool At(Vector3 at, out Wet wet)
     {
-        if (_land == null || DungeonDirector.Hero(this) is not { } hero || hero.Current == PlayerController.State.Dead) return;
-        float dt = (float)delta;
-        var feet = hero.GlobalPosition;
-        float level = _land.WaterAt(feet.X, feet.Z), under = level - feet.Y;
-        _splash -= dt;
-        bool wet = under > .06f;
-        if (wet && _splash <= 0f && (!_wet || hero.HorizontalSpeed > 1f))
-        {
-            bool dive = !_wet && hero.Velocity.Y < -5f;
-            _splash = dive ? .5f : Mathf.Lerp(.5f, .26f, Mathf.Clamp(hero.HorizontalSpeed / 7f, 0f, 1f));
-            Sfx.Play(dive ? "splash" : "step_water", feet, dive ? 0f : Mathf.Lerp(-6f, 0f, Mathf.Clamp(hero.HorizontalSpeed / 6f, 0f, 1f)));
-            Spray(new Vector3(feet.X, level + .05f, feet.Z), dive ? 1.4f : .5f);
-        }
-        _wet = wet;
-        if (under > .8f) hero.DouseTorch();
-        if (under > Wade)
-        {
-            Rescue(hero, new Vector3(feet.X, level, feet.Z));
-            return;
-        }
-        if ((_tick -= dt) > 0f || !hero.IsOnFloor() || hero.Current != PlayerController.State.Move || under > -.05f) return;
-        _tick = .25f;
-        // After waking somewhere else, the steps before that no longer count.
-        if (_dry.Count > 0 && _last.DistanceTo(feet) > 12f) _dry.Clear();
-        _last = feet;
-        // Not the very last step: that one may be on the edge the hero has just left.
-        _dry.Enqueue((feet, Mathf.Atan2(-hero.Facing.X, -hero.Facing.Z)));
-        while (_dry.Count > 4) _dry.Dequeue();
+        wet = default;
+        if (_land == null) return false;
+        float level = _land.WaterAt(at.X, at.Z);
+        if (level < -900f) return false;
+        wet = new Wet(level, level - _land.HeightAt(at.X, at.Z), Mathf.Abs(level) < .01f ? Tide(at) : Mathf.Abs(level - LakeLevel) < .01f ? Vector3.Zero : Stream(at));
+        return true;
     }
 
-    private void Rescue(PlayerController hero, Vector3 at)
+    /// <summary>Far out the sea carries everything back to the land, faster than anybody swims.</summary>
+    private Vector3 Tide(Vector3 at)
     {
-        Rescues++;
-        Sfx.Play("splash", at);
-        Spray(at, 1.6f);
-        DungeonDirector.Hud(this)?.Blink();
-        if (_dry.Count == 0) { hero.FallBack(0); return; }
-        var (spot, yaw) = _dry.Peek();
-        hero.Teleport(spot + Vector3.Up * .05f, yaw + Mathf.Pi);
-        _wet = false;
+        float Out(float x, float z) => x < 1 || z < 1 || x > _land.Width - 2 || z > _land.Depth - 2 ? 51f : _land.Sample(_land.C, 0, x, z) * 51f;
+        float off = Out(at.X, at.Z);
+        if (off < TideFrom) return Vector3.Zero;
+        const float d = 6f;
+        var home = new Vector3(Out(at.X - d, at.Z) - Out(at.X + d, at.Z), 0, Out(at.X, at.Z - d) - Out(at.X, at.Z + d));
+        // Beyond the map of the shore: towards the middle of the island.
+        if (home.Length() < 1f) home = new Vector3(_land.Width / 2f - at.X, 0, _land.Depth / 2f - at.Z);
+        return home.Normalized() * TideSpeed * Mathf.SmoothStep(TideFrom, 50f, off);
     }
 
-    private void Spray(Vector3 at, float scale)
+    /// <summary>Down the river, faster where it is steep and slower at its banks.</summary>
+    private Vector3 Stream(Vector3 at)
     {
-        var drop = new StandardMaterial3D { AlbedoColor = new Color(.85f, .97f, 1f, .85f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
-        var shrink = new Curve();
-        shrink.AddPoint(new Vector2(0, 1f));
-        shrink.AddPoint(new Vector2(1, 0f));
-        var spray = new CpuParticles3D
-        {
-            TopLevel = true, OneShot = true, Emitting = false, Amount = (int)(22 * scale), Lifetime = .6f, Explosiveness = .95f,
-            Mesh = new SphereMesh { Radius = .05f, Height = .1f, RadialSegments = 5, Rings = 3, Material = drop },
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = .32f * scale, EmissionRingInnerRadius = .1f, EmissionRingHeight = .02f,
-            Direction = Vector3.Up, Spread = 48f, InitialVelocityMin = 1.4f * scale, InitialVelocityMax = 3.6f * scale, Gravity = Vector3.Down * 9f,
-            ScaleAmountMin = .6f, ScaleAmountMax = 1.5f, ScaleAmountCurve = shrink, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        AddChild(spray);
-        spray.GlobalPosition = at;
-        spray.Emitting = true;
-        spray.Finished += spray.QueueFree;
+        var here = new Vector2(at.X, at.Z);
+        float nearest = float.MaxValue;
+        var flow = Vector3.Zero;
+        foreach (var river in _land.Rivers)
+            for (int i = 1; i < river.Length; i++)
+            {
+                Vector2 a = new(river[i - 1].X, river[i - 1].Z), b = new(river[i].X, river[i].Z);
+                float t = Mathf.Clamp((here - a).Dot(b - a) / Mathf.Max(.01f, a.DistanceSquaredTo(b)), 0f, 1f), off = here.DistanceTo(a.Lerp(b, t));
+                if (off >= nearest) continue;
+                nearest = off;
+                float half = Mathf.Lerp(river[i - 1].W, river[i].W, t), drop = (river[i - 1].Y - river[i].Y) / Mathf.Max(.5f, a.DistanceTo(b));
+                var way = (b - a).Normalized();
+                flow = new Vector3(way.X, 0, way.Y) * Mathf.Clamp(1.1f + drop * 9f, 1.1f, 4.6f) * Mathf.Clamp(1.25f - off / Mathf.Max(.5f, half), 0f, 1f);
+            }
+        return flow;
     }
 }

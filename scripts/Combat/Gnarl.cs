@@ -429,6 +429,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
             if (d > 0.01f && d < 1.6f)
                 want += away / d * (1.6f - d) * 2f;
         }
+        want = World.Water.Ashore(this, want);
         var flat = new Vector3(Velocity.X, 0, Velocity.Z).MoveToward(want, accel * dt);
         Velocity = new Vector3(flat.X, Velocity.Y, flat.Z);
     }

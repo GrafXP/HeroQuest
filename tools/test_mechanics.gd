@@ -389,7 +389,7 @@ func island() -> bool:
         await tick(1, ["move_forward"])
         if not player.get("TorchLit"): break
     keys([])
-    check(player.get("TorchOut") and not player.get("TorchLit") and world.get("Rescues") == 0, "waist deep it goes out")
+    check(player.get("TorchOut") and not player.get("TorchLit") and player.get("Swims") == 0, "waist deep it goes out")
     # They find their places on uneven ground and never in water or in the barrow.
     var bad := 0
     var came := 0

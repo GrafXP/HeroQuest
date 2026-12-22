@@ -227,10 +227,12 @@ public partial class Umber : Creature
             }
             return;
         }
+        // The hero has gone into the water. It waits on the shore for a while. In deep water earth turns to mud.
+        if (Hero.InWater && (_patience -= dt * 2.4f) < 0f || Water.LevelAt(GlobalPosition) - GlobalPosition.Y > 1.1f) { Leave(); return; }
         // Too far, stuck behind something, or simply in the mood: below the ground there are no obstacles.
         if (Flat(Velocity).Length() < .4f && dist > 3f) _stuck += dt;
         else _stuck = 0f;
-        if ((_dig <= 0f && (dist > 5f || _cooldown > .4f && dist > 2.4f) || dist > 16f || _stuck > .8f) && IsOnFloor() && NightWatch.Ground(this, Behind(), out _goal))
+        if ((_dig <= 0f && (dist > 5f || _cooldown > .4f && dist > 2.4f) || dist > 16f || _stuck > .8f) && !Hero.InWater && IsOnFloor() && NightWatch.Ground(this, Behind(), out _goal))
         {
             _stuck = 0f;
             _dig = Rng.RandfRange(8f, 14f);
@@ -323,7 +325,7 @@ public partial class Umber : Creature
         Enter(Mode.Under);
         _tremble = -1f;
         Visual.Visible = false;
-        if (NightWatch.Ground(this, Behind(), out var spot)) _goal = spot;
+        if (!Hero.InWater && NightWatch.Ground(this, Behind(), out var spot)) _goal = spot;
     }
 
     private void Tunnel(float dt)

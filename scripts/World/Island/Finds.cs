@@ -32,6 +32,9 @@ public partial class Finds : Section
         Chest("SinkCoffer", 588.4f, 466.4f, -120f, "", 0, "pocket");
         Chest("SummitCoffer", 690.8f, 129.8f, -31f, "", 0, "honey:2", "sunwort");
 
+        // On the island in the lake, where the mill is going to stand: a deep breath for whoever swims that far.
+        Chest("MillCoffer", 884f, 588.6f, -8f, "", 0, "breath_vessel");
+
         // Honey where nobody has robbed it yet, and fish at the ferry.
         foreach (var (x, z) in new[] { (672.6f, 771.8f), (228.2f, 634.4f), (905.4f, 341.2f) }) Island.Larder.Add("honey", On(x, z), 3f);
         foreach (var (x, z) in new[] { (741.2f, 616.8f), (742.2f, 617.9f) }) Island.Larder.Add("fish", On(x, z), 2f);

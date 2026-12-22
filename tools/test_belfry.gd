@@ -55,6 +55,7 @@ func load_tower(known := []):
         if current_scene.has_method("Forget"):
             current_scene.call("Forget")
         current_scene.free()
+        root.get_node("GameInput").call("Settle")
     tower = load(BELFRY).instantiate()
     root.add_child(tower)
     current_scene = tower
@@ -1355,6 +1356,7 @@ func again():
     for hour in [NOON, DAWN, DUSK, MIDNIGHT]: tower.call("Ring", hour)
     check(tower.get("PealDone"), "the long peal")
     current_scene.free()
+    root.get_node("GameInput").call("Settle")
     tower = load(BELFRY).instantiate()
     root.add_child(tower)
     current_scene = tower
@@ -1410,6 +1412,7 @@ func travel():
     immortal = true
     var room: Node = load("res://scenes/TestRoom.tscn").instantiate()
     current_scene.free()
+    root.get_node("GameInput").call("Settle")
     root.add_child(room)
     current_scene = room
     tower = room

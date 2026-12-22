@@ -1311,6 +1311,50 @@ def _(rng, i):
     return mix((0, 1, burst), (0, 1, thump(.5, 130, 44, .32)), (.16, .8, fallback), (.1, .8, bubbles(rng, 1.3, 40, 260, 1300)), (.12, .7, grains(rng, 1., 150, 2200, 8500, (.001, .005), lambda x: (1 - x) ** 1.5)))
 
 
+@sound('plunge_water', 2)
+def _(rng, i):
+    # A fall from high up: the slap, a deep hole in the water, and everything that comes back down.
+    n = 2.3
+    slap = bandpass(noise(rng, n, -.5), 300, 6500) * decay(n, .32, .004) * 1.7
+    hole = thump(1., 105 - 9 * i, 34, .55) * 1.4
+    column = sweep(noise(rng, 1.5, -1.2), curve(1.5, (0, 320), (.35, 1300), (1.5, 520), log=True), 1.4) * hump(1.5, .28, 1.2) * 1.5
+    return mix((0, 1, slap), (.01, 1, hole), (.2, .9, column), (.12, .9, bubbles(rng, 1.9, 46, 170, 900)), (.3, .75, grains(rng, 1.7, 170, 2000, 8000, (.001, .006), lambda x: (1 - x) ** 1.3)))
+
+
+@sound('swim_stroke', 3)
+def _(rng, i):
+    # One calm pull with both arms: water folds over water.
+    n = .95
+    fold = sweep(noise(rng, n, -1.6), curve(n, (0, 260), (.3, 900 + 90 * i), (n, 340), log=True), 1.1) * hump(n, .34, 1.5) * 2
+    return mix((0, 1, fold), (.18, .55, bubbles(rng, .7, 20, 320, 1200)), (.3, .22, grains(rng, .5, 60, 2600, 7500, (.001, .004), lambda x: (1 - x) ** 1.5)))
+
+
+@sound('swim_kick', 3)
+def _(rng, i):
+    # An arm drives in from above.
+    n = .6
+    entry = bandpass(noise(rng, n, -.7), 420, 5200) * decay(n, .15, .006) * 1.1
+    pull = sweep(noise(rng, n, -1.3), curve(n, (0, 380), (.2, 1350 - 120 * i), (n, 480), log=True), 1.2) * hump(n, .36, 1.3) * 1.7
+    return mix((0, .8, entry), (0, .5, thump(.16, 160, 80, .09)), (.03, 1, pull), (.06, .6, bubbles(rng, .5, 34, 420, 1700)), (.1, .4, grains(rng, .42, 130, 2300, 8000, (.001, .004), lambda x: 1 - x)))
+
+
+@sound('water_out', 2)
+def _(rng, i):
+    # Water runs off clothes and leather, first a sheet of it, then drops.
+    n = 1.6
+    sheet = bandpass(noise(rng, n, -.9), 500, 5200) * hump(n, .12, 2.4) * 1.6
+    return mix((0, 1, sheet), (.05, .8, bubbles(rng, .7, 34, 420, 1600)), (.08, .9, grains(rng, 1.45, lambda x: 210 * (1 - x) ** 2.2 + 8, 1700, 7800, (.001, .006), lambda x: (1 - x) ** .8)))
+
+
+@sound('drown')
+def _(rng, i):
+    # Hands beat the surface, then it closes, and only air comes up.
+    n = 3.
+    beat = mix(*[(at, k, bandpass(noise(rng, .4, -.8), 350, 4800) * decay(.4, .13, .006)) for at, k in ((.05, 1.), (.38, .85), (.66, .9), (.98, .6))])
+    under = lowpass(noise(rng, n, -2.6), 420) * hump(n, .55, 1.4) * 1.5
+    return mix((0, 1, beat), (0, .8, under), (.1, .6, bubbles(rng, 1., 30, 500, 1600)), (1., 1., bubbles(rng, 1.9, 24, 130, 620)))
+
+
 # ---- the monsters of the night: earth that moves, with a hollow voice in it ---------------------
 def soil(rng, seconds, amount=130, low=110, high=1500, fall=1.2):
     """Loose earth: many soft, dull grains over a low scrape."""

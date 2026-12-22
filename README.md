@@ -26,6 +26,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Roll: press again mid-roll to chain, or late in a fall to roll out of the landing | Ctrl | B |
 | Crouch (toggle) | C | L3 |
 | Walk or jump into steep rock (over about 50°) to climb. Jump leaps up the wall, Jump + back kicks off, and Roll lets go. Release the stick or movement key and press it again to regrab. Moving costs 5.5 stamina per second and a climb jump costs 20. Holding still or pushing against an obstruction costs nothing. | move into the wall, Space, Ctrl | stick, A, B |
+| Swim: walk into deep water. Sprint makes you faster. Jump leaps out of the water, to catch hold of something higher. Push against a pier, a boat or a bank to pull up. Moving costs 3 stamina per second, sprinting 11, and holding still nothing. | WASD, Shift, Space | stick, RB, A |
 | Glider: open or close in the air. Steer with the stick; pull back to slow down. Updrafts lift you. Uses stamina slowly. | Space in the air | A in the air |
 | Drop out of a glide into a plunging strike | LMB or F while gliding | X |
 | Lock on / release; flick the mouse or right stick to switch target. Movement speed is unchanged, and the lock is released (not handed on) when the target is defeated. | E, Tab or MMB | R3 |
@@ -64,6 +65,7 @@ The stone pillars along the north jump course and on the tower are climbable. Th
 | West | The gate of the Hourless Belfry, the second dungeon: the clock tower at the end of the western path |
 | North-east | The archery range: scoring targets at 10, 18, 28 and 40 m, one of them moving |
 | Near spawn | A crouch tunnel with 1.3 m clearance; standing up inside is blocked |
+| Far south-west | The pond: a beach, deep water, steep banks, a pier, an island with a coffer, a rock to climb and to jump from, and a current that only a fast swimmer crosses |
 | South-east | The yard for new mechanics: a sundial that moves the hours, a fire to rest at, cold braziers in front of a gate, a thorn hedge with a key behind it, the locked coffer it belongs to, and one of everything that can be eaten. The clock stands still here until the dial is turned |
 | Far south | The Gnarl camp: two enemies to lock on to, block and fight. They respawn 8 s after dying. |
 | Far east | The climbing hill: a 12 m ribbed cliff facing west with narrow ledges every 3 m, a walkable ramp on the south side, boulders to climb, and an updraft west of the cliff for gliding off the summit |
@@ -89,7 +91,7 @@ One piece of land, 1200 by 1000 m, without loading screens. The [game plan](docs
 | Lighthouse | 72, 505 | Stairs to the lamp room; the gap in the rail points to the shore for the way back |
 | Two lamps | 275, 572 | Light both with arrows. Heart Vessel |
 | Hanging basket | 208, 713 | Cut the rope on the plateau (213, 695) with the axe. Breath Vessel |
-| Skerry | 112, 706 | Glide there from the southern cliffs. Heart Vessel, and a blowhole for the way back |
+| Skerry | 112, 706 | Glide there from the southern cliffs: basalt keeps swimmers out. Heart Vessel, and a blowhole for the way back |
 | Whistlers | 292, 470 | Two, in a ring of stones |
 | The Sink | 572, 478 | A hole 75 m deep. Five wardens stand on its rim, look inwards and hold a chain each. Every so often it breathes out: jump from the great seal at the bottom, open the glider and the wind carries you over the rim |
 | Pier with five seals | 572, 412 | One throw of the spear has to go through all five. Aim a little below the middle of the first one |
@@ -112,7 +114,7 @@ The cottages have closed doors and the boat stays moored. The island dungeons, r
 - `Ground` shows 64 m tiles in four levels of detail. Detail is built in the background when the hero comes near. The collision always has the full detail.
 - `Grass` sows patches of 12 m around the camera and takes them along. The same patch always looks the same.
 - `Plants` chooses meshes by distance for 4,360 trees including snags, 4,263 bushes and 2,002 boulders. Ferns, wildflowers, rushes, gravel and driftwood use shorter viewing distances and have no collision.
-- `Waters` draws the sea, the lake and the rivers. Water above 1.15 m carries the hero back to dry ground until swimming exists.
+- `Waters` draws the sea, the lake and the rivers, and says how fast they flow at each place.
 - `HomeMeadows`, `HighCliffs`, `TheSink`, `Camps`, `Landmarks` and `Bridges` each use `Section` to bake scenery and collision from `Painter` meshes. The shelves, ledges and paths of the cliffs are cut in `tools/gen_world.py`.
 - `Hoist` is a lift that the hero's weight sets going, `WallLamp` a lamp for arrows, `HangingBasket` falls when its rope is cut, `Den` keeps enemies only while the hero is near. Rock inside the `smooth` circles of the generator cannot be climbed.
 - In the Sink, `SealRow` counts how many seals one throw goes through, `GreatSeal` drops the chains and sinks with whoever stands on its eye, `Breath` is the wind that comes and goes, and `Gloom` darkens light and air on the way down.
@@ -141,6 +143,25 @@ A day lasts 24 minutes, one for every hour. The sun rises at 5 and sets at 21. `
 Shaders read the time from the global values `day_sun`, `day_moon`, `day_sky` and `day_fill`. A paint with light of its own has to be multiplied by `day_fill`, or it glows in the dark. `--hour=22.5` starts at another time, and `tools/look_world.gd` takes places with an hour: `22.5@start`.
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_mechanics.gd` plays all of it. `-- --only=clock,rest,torch,burning,hunt,fear,watch,dawn,island` chooses scenarios.
+
+## Swimming
+
+Water slows the steps down from the knees on. Where it is deeper than 1.32 m the hero swims, with the shoulders at the surface and everything else on the back: no fighting, no torch, no eating (the satchel still opens). There is no diving. A fall into deep water ends softly from any height.
+
+- **Strength.** With 100 stamina the hero gets about 70 m far. Nothing comes back in the water, not even while holding still. Whoever is at the end has 2 more seconds, then goes under and wakes where they last stood on dry ground. That costs a heart, but never the last one.
+- **Currents.** Rivers carry the hero along, faster where they are steep. About 40 m from the coast a pull towards the land begins that no swimmer beats, and it brings back whoever lands further out.
+- **Ways out.** A beach; any ledge up to 1.25 m above the water; every rock that can be climbed. Not the rock of the lighthouse, and not the basalt around the skerry: both belong to the glider.
+- **Monsters** stay out of deep water. Umbers wait on the shore for some seconds and leave. So a lake is a refuge at night.
+- **A place to try it:** the island in the lake at 886, 592, where the mill is going to stand. The shortest way is 48 m, from the southern shore at 875, 667. From the pier of the ferry house it is 96 m, too far without a Ring Cap or some honey. A coffer with a Breath Vessel waits there.
+
+| File | |
+|---|---|
+| `scripts/Player/PlayerController.Swim.cs` | Wading, swimming, pulling up, going under |
+| `scripts/Player/WaterFx.cs`, `shaders/ripple.gdshader` | Spray, rings and drops. The global value `swimmer` tells the water where the hero is |
+| `scripts/World/Water.cs` | `Water.At(place, out wet)`: level, depth and current of whatever water is there. Everything that holds water implements `IWaterBody` |
+| `scripts/World/Pond.cs`, `scripts/World/Island/Waters.cs` | The two that exist |
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_swim.gd` plays all of it. `-- --only=wade,swim,outs,rock,plunge,race,drown,satchel_swim,shy,lake,stream,sea,teeth` chooses scenarios.
 
 ## The satchel
 
@@ -171,7 +192,7 @@ What was picked grows again after some days. Jars hold food now and then. In the
 | Greatsword | 988, 263 | At the crypt in Rootwood |
 | Spear | 536, 201 | In front of the forge |
 
-**Six coffers** stand on the island. One of them is locked: the key is with the Gnarls at 443, 657, and its tag says where it belongs. **Three pieces of plaster** are missing from the painting behind the waterfall in the Sink. They lie in half a house (629, 447), on the crown above the monastery (231, 625) and in the barrow (472, 704). Whoever sets all three in finds out what the painting shows, and gets a Breath Vessel.
+**Seven coffers** stand on the island, one of them on the island in the lake. Another one is locked: the key is with the Gnarls at 443, 657, and its tag says where it belongs. **Three pieces of plaster** are missing from the painting behind the waterfall in the Sink. They lie in half a house (629, 447), on the crown above the monastery (231, 625) and in the barrow (472, 704). Whoever sets all three in finds out what the painting shows, and gets a Breath Vessel.
 
 | File | |
 |---|---|
@@ -308,7 +329,7 @@ Additional bones handle facial motion, equipment and cloth.
 
 ### Animations
 
-The 108 hero clips are authored in place at 30 fps. The controller moves the capsule and preserves step phase when changing between directional cycles. Close lock-on shifts the camera to separate the combatants while the controls stay aligned to the target.
+The 117 hero clips are authored in place at 30 fps. The controller moves the capsule and preserves step phase when changing between directional cycles. Close lock-on shifts the camera to separate the combatants while the controls stay aligned to the target.
 
 | Clip | Frames | Loop | Used for |
 |---|---|---|---|
@@ -333,6 +354,9 @@ The 108 hero clips are authored in place at 30 fps. The controller moves the cap
 | ThrowSpin, ThrowSpear, ThrowGreat, Catch | 28, 30, 36, 16 | | The wind-up is held on frame 9, 10 or 12 while aiming; the weapon leaves on frame 13, 14 or 17 (upper body layer) |
 | BowCarry, BowDraw, BowShoot | 48, 26, 16 | carry | Seen from outside. First person has its own arms (`BowView`). (upper body layer) |
 | FreeIdle, FreeWalk, FreeRun | 90, 32, 20 | yes | Empty hands swinging with the stride (upper body layer) |
+| Eat, Behold, SitDown, Sit | 40, 70, 30, 100 | Sit | Eating (upper body layer), holding up a find, resting at a fire |
+| SwimIdle, Swim, SwimFast | 60, 38, 26 | yes | Treading water, breaststroke at 2.1 m/s, crawl at 3.9 m/s. The surface is 1.25 m above the root (`SURFACE` in `build_hero.py`, `FloatDepth` in the controller). |
+| Drown, WashUp | 54, 66 | | Going under, and waking on the shore |
 | Death | 44 | | Losing the last heart: reel, knees buckle, fall face-down. The screen fades and the hero respawns after 3 s. |
 | ClimbIdle and eight Climb directions | 60, 36 | yes | Authored against a flat wall 0.36 m in front of the capsule (arm IK). Up and down are authored at 0.8 m/s, sideways at 0.7 m/s. In game, `ClimbContact` and a `TwoBoneIK3D` move the hands and boots onto the real rock, and the body leans around the chest to match the slope. |
 | ClimbJump, ClimbTop | 16, 24 | | The pull-up follows the authored reach and rise. The collision capsule clears the lip before moving onto the landing. |
@@ -420,7 +444,7 @@ art/blender/build_props.py  -->  assets/props/glider.glb            (hinged sail
 The audio sources in `art/audio/foley` and the recorded FLAC files in `art/audio/samples` are checked in. The builds use these files locally. The audio scripts need [uv](https://docs.astral.sh/uv/), which fetches their Python packages, and `build_music.py` needs SoundCraft 0.21:
 
 ```
-art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (322 recordings)
+art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (333 recordings)
 art/audio/instruments.py    maps the recorded zones and renders the synthetic FLACs
 art/audio/score.py          the notes of every piece
 art/audio/build_music.py    -->  art/audio/sessions/*.scraft  -->  assets/audio/music/*.ogg
@@ -528,7 +552,7 @@ Physics layers: 1 World, 2 Player, 3 Hittable, 4 Hazard, 5 Enemy, 6 Grille (stop
 ## Not built yet
 
 - Continuous 360° locomotion blending. Directional cycles use eight sectors with crossfades.
-- Swimming, ledge shimmying and climbing around overhangs.
+- Diving, ledge shimmying and climbing around overhangs.
 - Enemy navigation. Gnarls walk around single obstacles, the others steer straight at the hero.
 - Save files.
 - A voice for the hero, and a volume menu.

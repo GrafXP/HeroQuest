@@ -45,6 +45,7 @@ public partial class Hud : Control
         "I / Back            Satchel",
         "Walk into steep rock  Climb  (Space: climb jump,",
         "                    Space + back: kick off, Ctrl/B: let go)",
+        "Deep water          Swim  (Shift: faster, Space: leap out)",
         "Space in the air    Open / close the glider",
         "  LMB while gliding Drop into a plunging strike",
         "H                   Simulate getting hit",

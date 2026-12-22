@@ -82,8 +82,8 @@ public partial class Valley : Node3D
             float a = _paint.Range(0, Tau), r = _paint.Range(50, 81);
             var p = Radial(a) * r;
             if (p.X > 31 && Abs(p.Z) < 24 && p.X < 64) continue;
-            // The yard needs their place. Under the ground they still take their turn, so all others stay as they are.
-            if (new Vector2(p.X - 40, p.Z - 24).Length() < 14.5f) p -= Up(60);
+            // The yard and the pond need their place. Under the ground they still take their turn, so all others stay as they are.
+            if (new Vector2(p.X - 40, p.Z - 24).Length() < 14.5f || new Vector2(p.X + 30, p.Z - 31).Length() < 21f) p -= Up(60);
             float h = _paint.Range(3.8f, 12) * (r / 78);
             _paint.Shaft(p - Up(.4f), p + Up(h * .56f), h * .028f, .08f, Wood, 5);
             Color needles = Paint(i % 3 == 0 ? "23605a" : "386955") * _paint.Range(.76f, 1.35f);
@@ -228,7 +228,7 @@ public partial class Valley : Node3D
                         float x = 16 * i + _paint.Range(0, 16), z = 16 * j + _paint.Range(0, 16);
                         float patch = Sin(x * .81f + z * .58f) + Cos(z * 1.29f) + Sin(x * 2 - z * .43f);
                         if (Clearing(x, z) || patch < _paint.Range(-3, type == 1 ? 7 : .6f)) continue;
-                        positions.Add(new(x, new Vector2(x - 40, z - 23).Length() < 5.3f ? -4f : .002f, z));
+                        positions.Add(new(x, new Vector2(x - 40, z - 23).Length() < 5.3f || new Vector2(x + 30, z - 31).Length() < 13.2f ? -9f : .002f, z));
                     }
                     if (positions.Count == 0) continue;
                     var mm = new MultiMesh

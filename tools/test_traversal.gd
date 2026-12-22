@@ -303,6 +303,7 @@ func test_room():
     keys([])
     check(overlaps == 0, "capsule inside geometry")
     scene.free()
+    root.get_node("GameInput").call("Settle")
     scene = load("res://scenes/TestRoom.tscn").instantiate()
     root.add_child(scene)
     current_scene = scene

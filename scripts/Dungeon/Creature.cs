@@ -4,6 +4,7 @@ using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Player;
+using HeroQuest.World;
 
 namespace HeroQuest.Dungeon;
 
@@ -123,6 +124,7 @@ public abstract partial class Creature : CharacterBody3D, IHittable, ILockable, 
             float d = away.Length();
             if (d is > .01f and < 1.2f) want += away / d * (1.2f - d) * 2.5f;
         }
+        if (Gravity > 0f) want = Water.Ashore(this, want);
         var flat = Flat(Velocity).MoveToward(want, accel * dt);
         Velocity = new Vector3(flat.X, Velocity.Y, flat.Z);
     }

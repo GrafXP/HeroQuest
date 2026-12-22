@@ -48,7 +48,8 @@ public partial class CameraRig : Node3D
     private float _shake;
     private bool _sprint;
     private bool _crouch;
-    private float _crouchOffset;
+    private float _crouchOffset, _swimLift;
+    private float _lid = Mathf.Pi / 2f;
     private float _ceiling;
     private Node3D _lock;
     private float _lockBlend;
@@ -225,7 +226,9 @@ public partial class CameraRig : Node3D
         // Never let the player drift too far out of frame vertically (long falls).
         _follow.Y = Mathf.Clamp(_follow.Y, target.Y - 1.2f, target.Y + 1.2f);
         _crouchOffset = Mathf.Lerp(_crouchOffset, _crouch ? CrouchDrop : 0f, 1f - Mathf.Exp(-8f * dt));
-        var pivot = _follow + TargetOffset - new Vector3(0, _crouchOffset, 0);
+        // A swimmer's head is just above the surface. Look from a little higher up.
+        _swimLift = Mathf.Lerp(_swimLift, _target is PlayerController { InWater: true } ? .42f : 0f, 1f - Mathf.Exp(-3f * dt));
+        var pivot = _follow + TargetOffset + new Vector3(0, _swimLift - _crouchOffset, 0);
 
         _lockBlend = Mathf.MoveToward(_lockBlend, locked ? 1f : 0f, dt * 4f);
         var framing = Vector3.Zero;
@@ -268,7 +271,7 @@ public partial class CameraRig : Node3D
         // Under a low ceiling (crawl spaces) swing the arm level and pull in, instead of letting
         // the spring arm collapse onto the hero's back.
         _ceiling = _first > 0f ? 0f : Mathf.MoveToward(_ceiling, UnderCeiling(GlobalPosition) ? 1f : 0f, dt * 3f);
-        _pitchNode.Rotation = new Vector3(Mathf.Lerp(_pitch, Mathf.DegToRad(4f), _ceiling), 0, 0);
+        _pitchNode.Rotation = new Vector3(Mathf.Min(Mathf.Lerp(_pitch, Mathf.DegToRad(4f), _ceiling), Surface(dt)), 0, 0);
         _arm.SpringLength = Mathf.Lerp(_arm.SpringLength, Mathf.Lerp(_zoom, Mathf.Min(_zoom, 3.4f), _ceiling),
             1f - Mathf.Exp(-10f * dt));
         if (inside > 0f || beside > 0f) _arm.SpringLength = Mathf.Lerp(_zoom * Mathf.Lerp(1f, .56f, beside), 0f, inside);
@@ -283,6 +286,21 @@ public partial class CameraRig : Node3D
         float aimed = Mathf.Lerp(AimFov, ScopeFov, _scope) * (1f - .1f * _tension);
         float fov = _firstPerson ? aimed : _overShoulder ? 50f : _sprint ? SprintFov : BaseFov;
         _camera.Fov = Mathf.Lerp(_camera.Fov, fov, 1f - Mathf.Exp((_firstPerson || _overShoulder ? -11f : -4f) * dt));
+    }
+
+    /// <summary>The steepest look upwards that keeps the lens above the water behind the hero.</summary>
+    private float Surface(float dt)
+    {
+        float free = Mathf.Pi / 2f, limit = free, length = _arm.SpringLength;
+        if (_first <= 0f && length > .5f)
+        {
+            var back = GlobalPosition + GlobalBasis.Z * length;
+            float level = Mathf.Max(World.Water.LevelAt(back), World.Water.LevelAt(back.Lerp(GlobalPosition, .4f)));
+            if (level > GlobalPosition.Y - length) limit = -Mathf.Asin(Mathf.Clamp((level + .34f - GlobalPosition.Y) / length, -1f, 1f));
+        }
+        // Down at once, up again softly.
+        _lid = limit < _lid ? Mathf.Lerp(_lid, limit, 1f - Mathf.Exp(-20f * dt)) : Mathf.Lerp(_lid, limit, 1f - Mathf.Exp(-4f * dt));
+        return _lid;
     }
 
     private float HorizontalSpeed() => _target is CharacterBody3D body ? new Vector2(body.Velocity.X, body.Velocity.Z).Length() : 0f;

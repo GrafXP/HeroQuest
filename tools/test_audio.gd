@@ -69,6 +69,7 @@ func open(scene: String, travel := false):
         current_scene.free()
     if not travel and root.has_node("Audio"):
         root.get_node("Audio").free()
+    root.get_node("GameInput").call("Settle")
     level = ROOMS[scene].instantiate()
     root.add_child(level)
     current_scene = level

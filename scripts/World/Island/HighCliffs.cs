@@ -430,6 +430,20 @@ public partial class HighCliffs : Section
         Paint.Ring(new Vector3(2.4f, .05f, 0), 1.57f, 1.57f, Indigo, 24);
         Paint.Seal(new Vector3(2.4f, .06f, 0), 1.7f, false);
         Flush("SkerryStones", 420f);
+        // Basalt stands all around it in the surf, taller than anybody can reach from the water, and too smooth to
+        // climb. So the skerry belongs to whoever comes through the air.
+        Detail("SkerryTeeth", 620f, () =>
+        {
+            Paint.Firm = true;
+            for (int row = 0; row < 2; row++)
+                for (int i = 0; i < 46; i++)
+                {
+                    float a = (i + row * .5f) * Tau / 46f, r = 10.5f + row * 1.3f + Paint.Range(-.12f, .12f);
+                    float high = row == 0 ? Paint.Range(3.1f, 5.4f) : Paint.Range(2.3f, 3.8f);
+                    var foot = new Vector3(top.X, -4.5f, top.Z) + Radial(a) * r;
+                    Paint.Shaft(foot, foot + Up(4.5f + high) + Radial(a) * Paint.Range(-.12f, .1f), .92f, .86f, Slate * Paint.Range(.66f, 1.06f), 6);
+                }
+        }, false);
         Put(new Pickup { Name = "SkerryTreasure", Kind = Pickup.Treasure.HeartVessel, Id = "skerry" }, new Transform3D(Basis.Identity, top + new Vector3(2.4f, .05f, 0)));
         Put(new Updraft { Name = "Blowhole", Radius = 2.8f, Height = 34f, Speed = 7.5f, Gather = 5f }, new Transform3D(Basis.Identity, top + new Vector3(-2.6f, 0, 0)));
     }

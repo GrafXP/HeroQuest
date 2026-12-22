@@ -10,13 +10,13 @@ namespace HeroQuest.Player;
 /// Third-person hero controller: camera-relative movement, walk/run/sprint with stamina,
 /// jump with coyote time and buffering, step-up for stairs, crouch/sneak, dodge roll
 /// (chainable, and as a landing roll), climbing with climb jumps and ledge mantles, gliding,
-/// lock-on targeting with strafing, 3-hit combo,
+/// swimming, lock-on targeting with strafing, 3-hit combo,
 /// charge + spin attack, plunging jump attack with a ground slam, shield block and hit reactions.
 /// The body never rotates; only Visual turns to face the movement direction or the target.
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
-    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest, Find }
+    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest, Find, Swim, Drown, Wash }
 
     [ExportGroup("Speeds")]
     [Export] public float WalkSpeed = 1.8f;
@@ -247,6 +247,7 @@ public partial class PlayerController : CharacterBody3D
         InitArms();
         InitTorch();
         InitSound();
+        InitSwim();
 
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--demo"))
@@ -280,7 +281,8 @@ public partial class PlayerController : CharacterBody3D
         TickUse();
         TickSatchel(dt);
         TickSound(dt);
-        if (Current is not (State.Aim or State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
+        TickWater(dt);
+        if (Current is not (State.Aim or State.Viewer or State.Climb or State.ClimbJump or State.Mantle or State.Swim or State.Drown or State.Wash))
             UpdateLock(dt);
         _stateTime += dt;
         _invulnerable = Mathf.Max(0f, _invulnerable - dt);
@@ -307,6 +309,9 @@ public partial class PlayerController : CharacterBody3D
             case State.Aim: TickAim(dt); break;
             case State.Rest: TickRest(dt); break;
             case State.Find: TickFind(dt); break;
+            case State.Swim: TickSwim(dt); break;
+            case State.Drown: TickDrown(dt); break;
+            case State.Wash: TickWash(dt); break;
         }
 
         // Hands and boots follow the real rock while climbing.
@@ -320,8 +325,8 @@ public partial class PlayerController : CharacterBody3D
         _regrabTimer = Mathf.Max(0f, _regrabTimer - dt);
         if (_deathTimer > 0f && (_deathTimer -= dt) <= 0f)
             Respawn();
-        // No stamina recovery while hanging on a wall or in the air under the glider.
-        if (Current is not (State.Move or State.Climb or State.ClimbJump or State.Mantle or State.Glide))
+        // No stamina recovery while hanging on a wall, in the air under the glider, or in deep water.
+        if (Current is not (State.Move or State.Climb or State.ClimbJump or State.Mantle or State.Glide or State.Swim or State.Drown))
             UpdateStamina(dt, false);
         if (Tireless > 0f) (Stamina, Exhausted) = (Mathf.Max(Stamina, _breathBefore), false);
         if (Current is not (State.Move or State.Air))
@@ -379,9 +384,10 @@ public partial class PlayerController : CharacterBody3D
         if (Current == State.Aim && next != State.Aim)
             StopAim();
         InterruptHandling(next);
-        bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide or State.Rest or State.Find;
+        bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide or State.Rest or State.Find or State.Swim or State.Drown or State.Wash;
         // Floating motion slides evenly over bumpy rock in any direction; walking needs floor logic.
-        MotionMode = next is State.Climb or State.ClimbJump ? MotionModeEnum.Floating : MotionModeEnum.Grounded;
+        MotionMode = next is State.Climb or State.ClimbJump or State.Swim or State.Drown ? MotionModeEnum.Floating : MotionModeEnum.Grounded;
+        if (InWater && next is not (State.Swim or State.Drown)) SetCapsule(StandHeight);
         _animator.SetGearStowed(handsBusy);
         if (next == State.Glide && Current != State.Glide)
         {
@@ -405,10 +411,10 @@ public partial class PlayerController : CharacterBody3D
     {
         bool walk = Input.IsActionPressed(GameInput.Walk) || _moveAmount < .5f;
         sprinting = !walk && canStand && !Exhausted && Input.IsActionPressed(GameInput.Sprint);
-        if (sprinting) return SprintSpeed;
+        if (sprinting) return SprintSpeed * WadePace;
         if (_moveAmount <= .05f) return 0f;
         if (crouched) return CrouchSpeed * (walk ? .6f : 1f);
-        return walk ? WalkSpeed : RunSpeed;
+        return (walk ? WalkSpeed : RunSpeed) * WadePace;
     }
 
     private void TickMove(float dt)
@@ -419,7 +425,7 @@ public partial class PlayerController : CharacterBody3D
         if (Input.IsActionJustPressed(GameInput.Crouch))
             SetCrouched(!_crouched);
         if (_jumpBuffer > 0f && (grounded || _coyote > 0f) && StandUp()) { DoJump(); return; }
-        if (_rollBuffer > 0f && grounded) { StartRoll(); TickRoll(dt); return; }
+        if (_rollBuffer > 0f && grounded && Under < .7f) { StartRoll(); TickRoll(dt); return; }
         if (HasBow && Armed && grounded && (_attackBuffer > 0f || Input.IsActionPressed(GameInput.Block))) { StartAim(); return; }
         if (_attackBuffer > 0f && CanStand()) { StartAttack(0); TickAttack(dt); return; }
         if (BlockHeld && grounded && StandUp()) { SetState(State.Block); TickBlock(dt); return; }
@@ -1210,10 +1216,11 @@ public partial class PlayerController : CharacterBody3D
             LetGo();
     }
 
-    /// <summary>Pull up onto the top when the face is clear above the hands and there is floor beyond the edge.</summary>
-    private bool TryMantle(Vector3 into, float minHeight = .2f)
+    /// <summary>Pull up onto the top when the face is clear above the hands and there is floor beyond the edge.
+    /// lift: how much further up than usual, for whoever pushes off in the water.</summary>
+    private bool TryMantle(Vector3 into, float minHeight = .2f, float lift = 0f)
     {
-        var head = GlobalPosition + Vector3.Up * 1.65f;
+        var head = GlobalPosition + Vector3.Up * (1.65f + lift);
         if (Ray(head, head + into * (ClimbDistance + 0.35f)).Count > 0)
             return false;
         // Sample a landing for the whole capsule. A single downward ray can
@@ -1221,13 +1228,13 @@ public partial class PlayerController : CharacterBody3D
         foreach (var offset in MantleOffsets)
         {
             var travel = into * (MantleForward + offset);
-            var probe = GlobalPosition + Vector3.Up * 1.85f + travel;
-            var down = Ray(probe, probe - Vector3.Up * 1.68f);
+            var probe = GlobalPosition + Vector3.Up * (1.85f + lift) + travel;
+            var down = Ray(probe, probe - Vector3.Up * (1.68f + lift));
             if (down.Count == 0 || NotClimbable(down)) continue;
             // The ray only estimates the height. A steep triangle on a
             // rounded rim can lie under the centre of a stable footing.
             float height = ((Vector3)down["position"]).Y - GlobalPosition.Y;
-            if (height < minHeight || height > 1.75f) continue;
+            if (height < minHeight || height > 1.75f + lift) continue;
 
             var rise = Vector3.Up * (height + .12f);
             var high = GlobalTransform.Translated(rise);
@@ -1594,7 +1601,7 @@ public partial class PlayerController : CharacterBody3D
     public void AddWind(Vector3 velocity) => _wind += velocity;
 
     /// <summary>0..1 fade to black at the end of the death sequence (drawn by the HUD).</summary>
-    public float DeathFade => Current == State.Dead ? Mathf.Clamp((_stateTime - (DeathTime - 0.9f)) / 0.8f, 0f, 1f) : 0f;
+    public float DeathFade => Current == State.Dead ? Mathf.Clamp((_stateTime - (DeathTime - 0.9f)) / 0.8f, 0f, 1f) : WaterFade;
 
     private void StartDeath(Vector3 push)
     {
@@ -1611,7 +1618,9 @@ public partial class PlayerController : CharacterBody3D
     {
         _facingYaw = Mathf.LerpAngle(_turnFrom, _turnTo, Mathf.SmoothStep(0, .22f, _stateTime));
         Accelerate(Vector3.Zero, 6f, dt);
-        ApplyGravity(dt);
+        // In the water the body comes up and drifts.
+        if (Under > .3f) Velocity = Velocity with { Y = Mathf.MoveToward(Velocity.Y, Mathf.Min(1.5f, (Under - .3f) * 2f), 24f * dt) };
+        else ApplyGravity(dt);
         MoveBody(dt, false);
     }
 

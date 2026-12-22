@@ -50,6 +50,7 @@ public partial class PlayerController
         var hit = Ray(feet, feet + Vector3.Down);
         if (hit.Count == 0) return "step_stone";
         var ground = hit["collider"].AsGodotObject();
+        if (ground is Node soft && soft.IsInGroup("sand")) return "step_earth";
         if (World.Island.Land.Current is { } land)
         {
             if (ground is not Node soil || !soil.IsInGroup(World.Island.Ground.Group) || ((Vector3)hit["normal"]).Y < .74f) return "step_stone";

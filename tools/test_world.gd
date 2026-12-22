@@ -6,6 +6,9 @@ extends SceneTree
 const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "seals", "breath", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
+const SWIM := 19
+const DROWN := 20
+const WASH := 21
 
 var player: CharacterBody3D
 var camera: Node3D
@@ -175,7 +178,7 @@ func paths() -> bool:
     await route([[650, 716], [700, 730], [740, 741], [780, 750]], "the eastern path")
     await put(226, 436)
     await route([[238, 404], [247, 366], [256, 300], [300, 246], [372, 254], [446, 258], [515, 276]], "from the moor to the forge road")
-    check(world.get("Rescues") == 0, "no path leads through deep water")
+    check(player.get("Swims") == 0, "no path leads through deep water")
     return true
 
 func bridges() -> bool:
@@ -197,7 +200,7 @@ func bridges() -> bool:
             keys([])
             check(flat(player.global_position, b) < 1.2, "bridge %d can be crossed from side %d" % [i, way])
             check(lowest > ends[2].y + .2, "bridge %d stays dry, lowest %.1f over the water" % [i, lowest - ends[2].y])
-    check(world.get("Rescues") == 0, "nobody fell in")
+    check(player.get("Swims") == 0, "nobody fell in")
     return true
 
 ## Deep water brings the hero back, shallow water does not.
@@ -206,33 +209,34 @@ func water() -> bool:
     await put(676, 862, Vector3(600, 0, 862))
     var shore := player.global_position
     var hearts: int = player.get("Hearts")
-    for i in 900:
-        look(player.global_position + Vector3(-10, 0, 0))
+    var furthest := 0.
+    for i in 4000:
+        # Out into the bay, then around in circles until the strength is gone.
+        look(player.global_position + Vector3(-10, 0, 0).rotated(Vector3.UP, maxf(0., i - 700) * .004))
         await tick(1, ["move_forward"])
-        if world.get("Rescues") > 0: break
+        furthest = maxf(furthest, flat(shore, player.global_position))
+        if player.get("Drowned") > 0: break
     keys([])
-    check(world.get("Rescues") == 1, "the sea carries the hero back")
-    await tick(30)
-    check(world.call("HeightAt", player.global_position.x, player.global_position.z) > 0., "to dry land")
+    check(furthest > 15 and player.get("Swims") == 1, "a swim, up to %.0f m from the shore" % furthest)
+    check(player.get("Drowned") == 1, "without strength the sea carries the hero back")
+    await tick(150)
+    check(world.call("HeightAt", player.global_position.x, player.global_position.z) > 0. and flat(shore, player.global_position) < 40, "to the dry land they came from")
     check(player.is_on_floor() and state() == MOVE, "standing")
-    check(player.get("Hearts") == hearts, "without a wound")
-    check(flat(shore, player.global_position) < 60, "close to where they went in")
-    # A fall into the lake from above.
-    await put(740, 660)
-    await tick(40)
-    player.call("Teleport", Vector3(840, 30, 560), 0.)
+    check(player.get("Hearts") == hearts - 1, "it costs a heart")
+    # A fall into the lake from above does not hurt.
+    player.call("Teleport", Vector3(840, 40, 560), 0.)
     for i in 300:
         await tick(1)
-        if world.get("Rescues") > 1: break
-    await tick(20)
-    check(world.get("Rescues") == 2 and flat(player.global_position, Vector3(740, 0, 660)) < 3, "the lake too")
+        if player.get("Swims") > 1: break
+    await tick(120)
+    check(state() == SWIM and absf(player.global_position.y - 10.75) < .1 and player.get("Hearts") == hearts - 1, "a soft fall into the lake: state %d at %.2f" % [state(), player.global_position.y])
     return true
 
 func wreck() -> bool:
     await put(596, 838)
     await walk(Vector3(602, 0, 852), 900, 2.5)
     check(flat(player.global_position, Vector3(602, 0, 852)) < 3., "the hero can wade out to the wreck")
-    check(world.get("Rescues") == 0, "without being carried back")
+    check(player.get("Swims") == 0, "without being carried back")
     # The jetty: a jump over each gap, dry to its end.
     await put(634.6, 822.9)
     var end := Vector3(622.6, 0, 844.8)
@@ -362,7 +366,7 @@ func camps() -> bool:
         check(flat(player.global_position, target) < .55 and player.is_on_floor(), id + " returns to firm ground")
     await put(744, 616.5)
     await route([[744, 609], [744, 598]], "to the end of the ferry landing", .75)
-    check(player.global_position.y > 12.35 and world.get("Rescues") == 0, "the pier stays above the lake")
+    check(player.global_position.y > 12.35 and player.get("Swims") == 0, "the pier stays above the lake")
     return true
 
 func landmarks() -> bool:
@@ -485,16 +489,20 @@ func crossing() -> bool:
     await tick(120)
     await glide(Vector3(179.6, 0, 505), Vector3(84, 0, 505))
     check(player.global_position.y > 21.8 and flat(player.global_position, Vector3(72, 0, 505)) < 16, "the hero lands on the rock")
-    check(player.get("Stamina") > 0. and world.get("Rescues") == 0, "with %.0f stamina to spare" % player.get("Stamina"))
+    check(player.get("Stamina") > 0. and player.get("Swims") == 0, "with %.0f stamina to spare" % player.get("Stamina"))
     # Too low is lost: the rock gives no hold, the sea carries back.
     await put(188, 505, Vector3(70, 0, 505))
     await tick(60)
     player.call("Teleport", Vector3(94, 9, 505), PI / 2.)
-    for i in 240:
-        look(Vector3(72, 0, 505))
-        await tick(1, ["move_forward"])
-        if world.get("Rescues") > 0: break
-    check(world.get("Rescues") == 1, "nobody climbs the smooth rock")
+    # Around the whole rock, always pushing against it.
+    var highest := -9.
+    for i in 1500:
+        look(Vector3(72, 0, 505) + (player.global_position - Vector3(72, 0, 505)).slide(Vector3.UP).rotated(Vector3.UP, .9) * .8)
+        await tick(1, ["move_forward"] + (["jump"] if i % 90 == 0 else []))
+        if player.get("Drowned") > 0: break
+        if player.get("Swims") > 0: highest = maxf(highest, player.global_position.y)
+    keys([])
+    check(player.get("Swims") > 0 and highest < 1., "nobody climbs the smooth rock out of the water: %.1f m at most" % highest)
     return true
 
 func lighthouse() -> bool:
@@ -524,7 +532,7 @@ func lighthouse() -> bool:
     check(player.global_position.y > 64.3 and flat(player.global_position, foot) > 5., "on the gallery")
     await tick(120)
     await glide(foot + Vector3(cos(home), 0, sin(home)) * 6.9, Vector3(188, 0, 464.5))
-    check(player.global_position.x > 172 and player.global_position.y > .5 and world.get("Rescues") == 0, "back on the shore with %.0f stamina" % player.get("Stamina"))
+    check(player.global_position.x > 172 and player.global_position.y > .5 and player.get("Swims") == 0, "back on the shore with %.0f stamina" % player.get("Stamina"))
     return true
 
 func lamps() -> bool:
@@ -601,7 +609,7 @@ func skerry() -> bool:
         if player.is_on_floor(): break
     keys([])
     await tick(20)
-    check(player.global_position.x > 150 and world.get("Rescues") == 0, "and the hero gets home from there")
+    check(player.global_position.x > 150 and player.get("Swims") == 0, "and the hero gets home from there")
     return true
 
 func whistlers() -> bool:
@@ -617,7 +625,7 @@ func sink() -> bool:
     await tick(120)
     check(absf(player.global_position.y + 45.7) < .3 and player.is_on_floor() and state() == MOVE, "the hero can stand on the great seal, %.1f" % player.global_position.y)
     check(world.get("RegionName") == "Sink", "the region is known")
-    check(world.get("Rescues") == 0, "there is no sea in it")
+    check(player.get("Swims") == 0, "there is no sea in it")
     check(world.get_node("TheSink/FloorFoes").get("Awake") == 2, "two Clinkers guard it")
     # Off the seal, over the pavement, all the way around.
     for i in 17:
@@ -680,7 +688,7 @@ func descent() -> bool:
     var start: Array = upper[0]
     await put(start[0] - 2.4, start[2] + 2.6, Vector3(upper[2][0], 0, upper[2][2]))
     await follow.call(upper, 0, upper.size(), "down the upper ledge")
-    check(world.get("Rescues") == 0, "past the water with dry feet")
+    check(player.get("Swims") == 0, "past the water with dry feet")
     # Into the cellar behind the fall.
     var c: Array = places.cellar
     var cellar := Vector3(c[0], c[1], c[2])
@@ -719,7 +727,7 @@ func descent() -> bool:
     for den in ["LedgeFoes", "FloorFoes"]:
         for foe in world.get_node("TheSink/" + den).get_children():
             check(foe.global_position.y > world.call("HeightAt", foe.global_position.x, foe.global_position.z) - .3 and foe.global_position.y < -20., "%s keeps its footing at %.1v" % [den, foe.global_position])
-    check(player.global_position.y < -45.5 and world.get("Rescues") == 0, "at the bottom, %.1f" % player.global_position.y)
+    check(player.global_position.y < -45.5 and player.get("Swims") == 0, "at the bottom, %.1f" % player.global_position.y)
     return true
 
 func hurl(weapon: int, target: Vector3):

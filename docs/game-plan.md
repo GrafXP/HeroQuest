@@ -148,7 +148,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | 7. Grey Moor | Moor fire and stone circle |
 | 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
-The toll house and old farm also stand along the inland routes. Deep water still carries the hero back to shore. Campfires set a return point, the huts have closed doors, and the boat stays moored. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. Food grows all over the island, six coffers hold provisions, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, the huts have closed doors, and the boat stays moored. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. Food grows all over the island, seven coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -172,14 +172,15 @@ The toll house and old farm also stand along the inland routes. Deep water still
 3. **Old dungeons:** is it right to leave both out of the game?
 4. **What the secrets hold:** for now the barrow, the two lamps and the skerry give a heart vessel, the old oak and the hanging basket a breath vessel. Is that right?
 5. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
-6. **The sea:** how far can the hero swim out? Proposal: a current turns swimmers back about 60 m from the coast.
-7. **Secrets at sea:** the skerry and the sea stack were meant for the glider. They need steep walls now, or a swimmer simply climbs out there.
+6. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further?
+7. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?
 8. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
 9. **The Sink breathes.** This is new and only a proposal: every 22 seconds a cold wind rises from the depth and carries a glider out. It suits a thing that sleeps below, and it is the quick way up. Should it stay?
 10. **The five chains.** Today all five fall together when the five seals break. Proposal: one chain falls with each finished dungeon, and the eye of that warden goes out. Then the rim shows how far the story is, and the player sees what they are doing long before anyone says it.
 11. **Falling.** A fall never hurts. So the shortest way into the Sink is a jump of 75 m. Should high falls cost hearts?
 12. **How hard are the nights?** For now one or two Umbers come about every 30 to 60 seconds to whoever walks in the dark. Too many, too few?
-13. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
+13. **The island in the lake** holds a Breath Vessel for swimmers until the mill stands there. Should it stay when the dungeon comes?
+14. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
 
 ## 9. Next planning steps
 

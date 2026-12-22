@@ -26,7 +26,12 @@ public partial class Keepsake : Node3D, IUsable
 
     public override void _Ready()
     {
-        if (Items.Of(Id).Shelf == Shelf.Arms ? Satchel.Has(Id) : GameState.Done.Contains(Mark)) { QueueFree(); return; }
+        if (Items.Of(Id).Shelf == Shelf.Arms ? Satchel.Has(Id) : GameState.Done.Contains(Mark))
+        {
+            SetProcess(false);
+            QueueFree();
+            return;
+        }
         AddToGroup(IUsable.Group);
         _model = ItemModels.Make(Id);
         _model.Position = Vector3.Up * Lift;

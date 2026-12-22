@@ -5,6 +5,9 @@ uniform int kind = 0; // 0 sea, 1 lake, 2 river (UV.x = metres downstream, UV.y 
 uniform sampler2D ground : filter_linear, repeat_disable; // height of the ground
 uniform sampler2D land_c : filter_linear, repeat_disable; // red: distance to the shore
 uniform vec2 land_size = vec2(1217., 1025.);
+uniform vec2 corner; // where the maps begin, and metres from one point of them to the next
+uniform float grain = 1.;
+global uniform vec4 swimmer; // x, z, how much of the hero is in the water (0 to 1), size of the foam around the body
 uniform vec2 impact; // centre of a plunge pool, zero on other sheets
 uniform vec3 sink; // x, z, radius: no sea under the dead ground
 global uniform vec4 day_sky;
@@ -16,7 +19,7 @@ varying vec3 world;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
 #include "res://shaders/brush.gdshaderinc"
 void fragment() {
-	vec2 at = (world.xz + .5) / land_size;
+	vec2 at = ((world.xz - corner) / grain + .5) / land_size;
 	bool inside = all(greaterThan(at, vec2(0.))) && all(lessThan(at, vec2(1.)));
 	if (kind == 0 && distance(world.xz, sink.xy) < sink.z) discard;
 	float depth = world.y - (inside ? texture(ground, at).r : -13.);
@@ -62,6 +65,10 @@ void fragment() {
 		clear = max(clear, .45 + .5 * COLOR.r);
 		col = mix(shallow, deep, .5 * smoothstep(.1, 1.6, depth));
 	}
+	// Around a body the water foams a little, and one can look into it.
+	float body = distance(world.xz, swimmer.xy) + .22 * (ripple - .5);
+	foam = max(foam, swimmer.z * .62 * smoothstep(.10, .03, abs(body - swimmer.w)) * smoothstep(.3, .6, ripple + .12));
+	float window = swimmer.z * (1. - smoothstep(.5, 1.9, body)) * mix(1., .45, smoothstep(1.5, 5., depth));
 	// The sky in the water, stronger towards the horizon.
 	float graze = pow(1. - clamp(abs(dot(normalize(VIEW), normalize(NORMAL))), 0., 1.), 4.);
 	col = mix(col, vec3(.36, .68, .86), .62 * graze);
@@ -91,7 +98,7 @@ void fragment() {
 			* (.12 + strip + .43 * glint) * day_fill * still * broad;
 	}
 	ALBEDO = col;
-	ALPHA = clamp(max(max(.50 + .5 * clear, graze), foam), 0., 1.) * smoothstep(-.02, .05, depth) * torn;
+	ALPHA = clamp(max(max((.50 + .5 * clear) * (1. - .55 * window), graze * (1. - .75 * window)), foam), 0., 1.) * smoothstep(-.02, .05, depth) * torn;
 	// The distant sea disappears into the same band of haze as the sky.
 	if (kind == 0) ALPHA *= 1. - max(night, warmth) * smoothstep(650., 1800., far);
 	ROUGHNESS = 1.;

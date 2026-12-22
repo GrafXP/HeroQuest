@@ -89,6 +89,7 @@ public static class SoundBank
         ["satchel_open"] = new(1, -13, Vary: 0), ["satchel_shut"] = new(1, -14, Vary: 0), ["page_turn"] = new(1, -16, Vary: 0), ["satchel_put"] = new(1, -15), ["item_take"] = new(2, -12), ["eat"] = new(3, -10, 6),
         ["coffer_open"] = new(1, -6, 9), ["coffer_locked"] = new(1, -9, 7), ["torch_light"] = new(1, -8, 8), ["torch_out"] = new(1, -12, 6), ["camp_rest"] = new(1, -10, Vary: 0),
         ["crickets"] = new(1, -24, Vary: 0), ["owl"] = new(3, -13, 16, .03f), ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -5, 10), ["waterfall"] = new(1, -6, 14, 0), ["sink_inhale"] = new(1, -5, 34, 0), ["sink_exhale"] = new(1, -2, 38, 0), ["step_water"] = new(4, -9, Vary: .08f),
+        ["plunge_water"] = new(2, -2, 16), ["swim_stroke"] = new(3, -13, 6, .07f), ["swim_kick"] = new(3, -10, 7, .07f), ["water_out"] = new(2, -9, 7, .05f), ["drown"] = new(1, -5, 9, 0),
     };
 
     public static string File(string name, int take) =>

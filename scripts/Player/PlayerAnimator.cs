@@ -37,7 +37,7 @@ public partial class PlayerAnimator : Node
     public static readonly string[] LoopingClips = PhaseLockedClips.Concat(new[] {
         "Idle", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "LockIdle", "CrouchIdle", "ClimbIdle", "Glide",
         "GreatReady", "GreatCarry", "GreatGuard", "SpearReady", "SpearCarry", "SpearTrail", "SpearGuard", "AxeReady",
-        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun", "Sit",
+        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun", "Sit", "SwimIdle", "Swim", "SwimFast",
     }).ToArray();
 
     private AnimationPlayer _player;

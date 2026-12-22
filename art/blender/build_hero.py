@@ -2750,6 +2750,104 @@ def sit(f):
     return seated(1.6*math.sin(2*a), 9*math.sin(a))
 
 
+# ---- in the water ------------------------------------------------------------------------
+# The surface is SURFACE metres above the root (PlayerController.FloatDepth). The game moves the root.
+SURFACE = 1.25
+FLOATING = P(CALM, {'hips.ground': 0, 'armR.aim': 0, 'hips.yaw': 0, 'spine.yaw': 0, 'chest.yaw': 0, 'head.yaw': 0, 'spine.side': 0, 'head.side': 0,
+                    'legL.lock': 0, 'legR.lock': 0, 'legL.turn': 10, 'legR.turn': 10, 'armL.flex': 12, 'armR.flex': 12})
+
+
+def tread(f):
+    """Upright, the shoulders at the surface. The hands scull, the legs turn like an eggbeater."""
+    a = TAU*f/60
+    s, c = math.sin(a), math.cos(a)
+    p = P(FLOATING, {'hips.z': -.045 + .018*math.sin(2*a), 'hips.pitch': 9, 'hips.y': .05, 'hips.side': 2.5*s, 'spine.pitch': 7, 'chest.pitch': 3 - 1.5*math.sin(2*a),
+                     'neck.pitch': -8, 'head.pitch': -9, 'chest.yaw': 5*s, 'head.yaw': -4*s, 'shL.up': 7, 'shR.up': 7})
+    for S, k in (('L', a), ('R', a + math.pi)):
+        p.update({f'leg{S}.fwd': 47 + 21*math.sin(k), f'leg{S}.knee': 68 + 31*math.sin(k - 1.1), f'leg{S}.out': 17 + 10*math.cos(k), f'leg{S}.ankle': 22 + 14*math.cos(k)})
+    sweep = math.sin(2*a)
+    hands(p, (.44 + .11*sweep, 1.10 + .035*math.cos(2*a), .27 - .05*sweep), (-.44 - .11*sweep, 1.10 + .035*math.cos(2*a), .27 - .05*sweep), 1, .35)
+    p.update({'armL.htwist': 24*math.cos(2*a), 'armR.htwist': 24*math.cos(2*a)})
+    return p
+
+
+action('SwimIdle', 60, loop=True)(tread)
+
+
+def prone(pitch=74, z=.13, look=62, **kw):
+    """Flat on the water, the face above it."""
+    return P(FLOATING, {'hips.pitch': pitch, 'hips.z': z + .115, 'hips.y': .30, 'spine.pitch': 1, 'chest.pitch': -5, 'uchest.pitch': -3, 'neck.pitch': -look*.45, 'head.pitch': -look*.55,
+                        'shL.up': 14, 'shR.up': 14, 'legL.ankle': 42, 'legR.ankle': 42, 'legL.turn': 4, 'legR.turn': 4}, **kw)
+
+
+def both(p, x, h, fwd, down=.3, fwd_leg=0, knee=8, out=4, ankle=42):
+    hands(p, (x, h + .09, fwd), (-x, h + .09, fwd), 1, down)
+    for S in 'LR':
+        p.update({f'leg{S}.fwd': fwd_leg, f'leg{S}.knee': knee, f'leg{S}.out': out, f'leg{S}.ankle': ankle})
+    return p
+
+
+@action('Swim', 38, loop=True)
+def swim(f):
+    # Breaststroke: glide, catch, pull, breathe, reach, and the kick that drives the next glide.
+    glide_ = both(prone(80, .10, 58), .10, 1.13, .84, .2, -5, 5, 3)
+    catch = both(prone(77, .10, 58), .34, 1.06, .74, -.1, -3, 9, 4)
+    pull = both(prone(66, .135, 56, hips__y=.27), .46, .86, .36, -.35, 8, 34, 8, 34)
+    breath = both(prone(57, .175, 50, hips__y=.25), .13, .98, .33, .9, 26, 82, 17, 20)
+    reach = both(prone(66, .15, 56, hips__y=.28), .07, 1.10, .60, .7, 41, 108, 30, -6)
+    kick = both(prone(76, .115, 58, hips__y=.31), .08, 1.13, .80, .3, 14, 44, 33, 4)
+    return sample([(0, glide_), (6, P(glide_, {'hips.pitch': 80.5})), (11, catch), (17, pull), (22, breath), (27, reach), (32, kick)], f, True, 38)
+
+
+@action('SwimFast', 26, loop=True)
+def swim_fast(f):
+    # Crawl: one arm pulls while the other comes over the water. The feet flutter three times for each arm.
+    a = TAU*f/26
+    p = prone(81, .115, 60)
+    path = [(0, (.17, 1.17, .84, .2)), (3, (.18, 1.04, .76, -.2)), (8, (.17, .76, .34, -.5)), (12, (.24, .82, -.05, -.2)), (15, (.31, 1.13, -.20, -.7)), (20, (.43, 1.52, .20, -1.1)), (23.5, (.27, 1.39, .66, -.7))]
+    for s, sx, shift in (('L', 1, 0), ('R', -1, 13)):
+        keys = [(k, {'x': v[0], 'h': v[1], 'f': v[2], 'd': v[3]}) for k, v in path]
+        q = sample(keys, f + shift, True, 26)
+        p.update({f'hand{s}.x': sx*q['x'], f'hand{s}.height': q['h'] + .11, f'hand{s}.forward': q['f'], f'hand{s}.w': 1, f'hand{s}.down': q['d']})
+        beat = 3*a + (0 if s == 'L' else math.pi)
+        p.update({f'leg{s}.fwd': 3 + 15*math.sin(beat), f'leg{s}.knee': 14 + 13*math.sin(beat - 1.3), f'leg{s}.out': 3})
+    turn = math.cos(a - .5)      # the left arm reaches: the left shoulder goes down and forward
+    return add(p, {'chest.yaw': -13*turn, 'spine.yaw': -9*turn, 'hips.yaw': 0, 'neck.yaw': 10*turn, 'head.yaw': 9*turn, 'shL.fwd': 8*turn, 'shR.fwd': -8*turn, 'hips.z': .008*math.cos(2*a)})
+
+
+@action('Drown', 54)
+def drown(f):
+    # The strength goes: arms above the head, one last look at the sky, then everything goes slack.
+    a = TAU*f/18
+    tired = tread(0)
+    wild = hands(P(FLOATING, {'hips.z': -.05, 'hips.pitch': -7, 'spine.pitch': -6, 'chest.pitch': -8, 'neck.pitch': -12, 'head.pitch': -20, 'shL.up': 24, 'shR.up': 24,
+                              'legL.fwd': 42, 'legL.knee': 66, 'legR.fwd': 9, 'legR.knee': 42, 'legL.out': 12, 'legR.out': 12, 'legL.ankle': 34, 'legR.ankle': 34}), (.31, 1.72, .22), (-.27, 1.83, .1), 1, -.4)
+    other = P(wild, {'handL.height': 1.86, 'handL.forward': .06, 'handR.height': 1.66, 'handR.forward': .27, 'legL.fwd': 12, 'legL.knee': 40, 'legR.fwd': 44, 'legR.knee': 70, 'chest.yaw': 9, 'head.yaw': -8})
+    slack = hands(P(FLOATING, {'hips.z': -.05, 'hips.pitch': -20, 'spine.pitch': 8, 'chest.pitch': 12, 'neck.pitch': 6, 'head.pitch': 17, 'head.yaw': 12, 'shL.up': 26, 'shR.up': 26,
+                               'legL.fwd': 21, 'legL.knee': 26, 'legR.fwd': 6, 'legR.knee': 17, 'legL.ankle': 38, 'legR.ankle': 38}), (.36, 1.68, .26), (-.42, 1.57, .3), .9, -.3)
+    return sample([(0, tired), (7, wild), (14, other), (21, P(wild, {'handL.height': 1.68, 'handR.height': 1.8})), (27, P(other, {'handL.height': 1.78})), (39, slack), (54, P(slack, {'head.pitch': 22, 'hips.pitch': -24}))], f)
+
+
+@action('WashUp', 66)
+def wash_up(f):
+    # Face down in the sand. A cough, then up on the arms, a knee, and on the feet.
+    flat_ = P(FLOATING, {'hips.ground': 1, 'hips.body': 1, 'hips.pitch': 83, 'spine.pitch': 5, 'chest.pitch': 2, 'neck.pitch': -10, 'head.pitch': -8, 'head.yaw': 52, 'hips.yaw': 7, 'hips.y': .1,
+                         'legL.fwd': 12, 'legL.knee': 31, 'legR.fwd': -4, 'legR.knee': 12, 'legL.out': 12, 'legR.out': 7, 'legL.ankle': 44, 'legR.ankle': 46,
+                         'armL.down': 24, 'armL.fwd': 64, 'armL.elbow': 62, 'armL.twist': 12, 'armR.down': 14, 'armR.fwd': 48, 'armR.elbow': 34, 'armR.sweep': 24})
+    cough = P(flat_, {'spine.pitch': 0, 'chest.pitch': -7, 'neck.pitch': -20, 'head.pitch': -2, 'head.yaw': 27})
+    press_ = hands(P(flat_, {'hips.body': 1, 'hips.pitch': 66, 'hips.yaw': 0, 'spine.pitch': -4, 'chest.pitch': -8, 'neck.pitch': -18, 'head.pitch': -4, 'head.yaw': 5,
+                             'legL.fwd': 58, 'legL.knee': 96, 'legR.fwd': 34, 'legR.knee': 78, 'legL.ankle': 40, 'legR.ankle': 40}), (.23, .09, .50), (-.23, .09, .50), 1, -.2)
+    knee = hands(P(FLOATING, {'hips.ground': 1, 'hips.body': 1, 'hips.pitch': 24, 'spine.pitch': 24, 'chest.pitch': 13, 'neck.pitch': -4, 'head.pitch': 4,
+                              'legL.fwd': 100, 'legL.knee': 104, 'legL.ankle': 6, 'legR.fwd': 7, 'legR.knee': 93, 'legR.ankle': 34, 'legR.toe': -30}), (.19, .58, .40), (-.26, .30, .33), 1, .3)
+    stand = stance(P(empty_handed(CALM, CALM)), .046, 0, 0, (.17, .05, 0, 0, 10), (-.17, -.03, 0, 0, -10))
+    rising = P(FLOATING, {'hips.ground': 1, 'hips.pitch': 13, 'spine.pitch': 27, 'chest.pitch': 11, 'neck.pitch': -10, 'head.pitch': -6, 'legL.fwd': 62, 'legL.knee': 68, 'legR.fwd': 20, 'legR.knee': 60,
+                          'legL.lock': 1, 'legR.lock': 1, 'legL.ankle': 0, 'legR.ankle': 0, 'armL.down': 66, 'armL.fwd': 30, 'armL.elbow': 40, 'armR.down': 68, 'armR.fwd': 20, 'armR.elbow': 36})
+    free = {k: v for k, v in stand.items() if not k.startswith('foot')}
+    end = P(free, {'hips.ground': 1})
+    return sample([(0, flat_), (9, flat_), (12, cough, 'smooth'), (15, P(flat_, {'head.yaw': 40})), (18, cough, 'smooth'), (22, P(flat_, {'head.yaw': 34}), 'smooth'), (32, press_, 'smooth'), (44, knee, 'smooth'),
+                   (55, rising, 'smooth'), (66, end)], f)
+
+
 # ----------------------------------------------------------------------------
 # Bake actions
 # ----------------------------------------------------------------------------
@@ -2761,7 +2859,8 @@ ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', '
 BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1, 6, 10),
           'RollChain': (1, 3, 10, 13), 'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6),
           'LockIdle': (28, 30, 31, 34), 'CrouchIdle': (40, 42, 43, 46), 'JumpAttack': (12, 13, 15, 18),
-          'ClimbIdle': (40, 42, 43, 46), 'Glide': (30, 32, 33, 36), 'Death': (20, 26, 200, 201), 'Behold': (3, 5, 7, 10), 'Sit': (60, 62, 64, 68)}
+          'ClimbIdle': (40, 42, 43, 46), 'Glide': (30, 32, 33, 36), 'Death': (20, 26, 200, 201), 'Behold': (3, 5, 7, 10), 'Sit': (60, 62, 64, 68), 'SwimIdle': (22, 24, 25, 28),
+          'Drown': (30, 38, 200, 201), 'WashUp': (-2, -1, 24, 32)}
 
 
 def bake(name, frames, fn):

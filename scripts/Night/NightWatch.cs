@@ -101,7 +101,8 @@ public partial class NightWatch : Node3D
     public static bool Ground(Node3D who, Vector3 at, out Vector3 ground)
     {
         if (!Surface(who, at, out ground, out var normal) || normal.Y < .84f) return false;
-        if (Land.Current is { } land && (land.WaterAt(ground.X, ground.Z) > ground.Y - .05f || Mathf.Abs(ground.Y - land.HeightAt(ground.X, ground.Z)) > .4f)) return false;
+        if (Water.LevelAt(ground) > ground.Y - .05f) return false;
+        if (Land.Current is { } land && Mathf.Abs(ground.Y - land.HeightAt(ground.X, ground.Z)) > .4f) return false;
         if (Fires.Over(ground, 1.5f) != null) return false;
         using var ball = new SphereShape3D { Radius = .55f };
         using var room = new PhysicsShapeQueryParameters3D { Shape = ball, CollisionMask = Layers.World, Transform = new Transform3D(Basis.Identity, ground + Vector3.Up * .95f) };

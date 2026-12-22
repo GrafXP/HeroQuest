@@ -14,6 +14,7 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   south       combat arena with training dummies, swinging log hazard
   south-west  moving platform between two ledges
   south-east  elevator to a 4.7 m tower (fall / hard landing test)
+  far south-west  the pond: beach, pier, current, island and a rock to jump from (scripts/World/Pond.cs)
   near spawn  crouch tunnel (1.3 m clearance)
   far south   Gnarl camp: two enemies to fight and lock on to
   north-west  gate of the Breathless Vault, the first dungeon (tools/gen_vault.py)
@@ -42,8 +43,12 @@ SKY = ext_res('Shader', 'res://shaders/highland_sky.gdshader')
 VALLEY = ext_res('Script', 'res://scripts/World/Valley.cs')
 CLOCK = ext_res('Script', 'res://scripts/World/DayNight.cs')
 TRIALS = ext_res('Script', 'res://scripts/World/TrialGround.cs')
+PONDS = ext_res('Script', 'res://scripts/World/Pond.cs')
 VAULT = {n: ext_res('Script', f'res://scripts/Dungeon/{n}.cs') for n in ('VaultProp', 'Portal', 'ArrivalPoint')}
 TARGET = ext_res('Script', 'res://scripts/World/ArcheryTarget.cs')
+
+
+POND = (-30, 0, 31)
 
 
 def surface(rid, rgb, kind=1):
@@ -131,7 +136,9 @@ node('Hud', 'Control', 'UI', layout_mode=3, anchors_preset=15, anchor_right=1.0,
      grow_horizontal=2, grow_vertical=2, mouse_filter=2, script=f'ExtResource("{HUD}")')
 
 G = node('Ground', 'Node3D')
-box('Floor', G, (0, -0.5, 0), (140, 1, 140), M_GRASS)
+floor = box('Floor', G, (0, -0.5, 0), (140, 1, 140), M_GRASS)
+# The pond lies in a hole of the slab: scripts/World/Pond.cs builds its bed.
+node('PondHole', 'CSGCylinder3D', floor, operation=2, position=vec3(*POND), radius=13.0, height=3.0, sides=48, material=f'SubResource("{M_SAND}")')
 cyl('SpawnPad', G, (0, 0.012, 0), 1.4, 0.03, M_WHITE, collide=False, sides=24)
 label(G, 'HeroQuest test room', (0, 3.4, -3), 80, (1, 0.9, 0.55))
 
@@ -302,8 +309,8 @@ node('BelfryGate', 'Marker3D', B, position=vec3(0, 0, 3.4), rotation_degrees=vec
 
 # --- scenery
 N = node('Scenery', 'Node3D')
-trees = [(-34, -30), (-38, -8), (-36, 18), (-28, 34), (-6, 38), (14, 36), (34, 30), (26, -36),
-         (4, -58), (-18, -40), (30, 48), (-44, 40), (46, -40), (-48, -24), (8, 26), (-26, 26)]
+trees = [(-34, -30), (-38, -8), (-36, 18), (-46, 27), (-6, 38), (14, 36), (34, 30), (26, -36),
+         (4, -58), (-18, -40), (30, 48), (-44, 40), (46, -40), (-48, -24), (8, 26), (-13, 37)]
 for i, (x, zz) in enumerate(trees):
     s = 0.85 + 0.3 * ((i * 37) % 10) / 10
     cyl('Trunk', N, (x, 1.5 * s, zz), 0.32 * s, 3 * s, M_TRUNK, sides=8)
@@ -313,6 +320,7 @@ for x, zz, r in rocks:
          use_collision='true', radius=r, radial_segments=10, rings=6, material=f'SubResource("{M_ROCK}")')
 
 node('Valley', 'Node3D', script=f'ExtResource("{VALLEY}")')
+node('Pond', 'Node3D', script=f'ExtResource("{PONDS}")', position=vec3(*POND))
 node('TrialGround', 'Node3D', script=f'ExtResource("{TRIALS}")', position=vec3(40, 0, 23), rotation_degrees=vec3(0, -90, 0))
 
 write(ROOT / 'scenes' / 'TestRoom.tscn')

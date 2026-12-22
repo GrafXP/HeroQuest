@@ -137,7 +137,6 @@ public partial class Island : Node3D
     public string RegionName => Region.ToString();
     public int GrassCount => Grass.Count;
     public int[] TilesShown => Ground.Shown();
-    public int Rescues => Waters.Rescues;
     public Vector3[] BridgeEnds(int i) => new[] { Land.Bridges[i].From, Land.Bridges[i].To, new Vector3(0, Land.Bridges[i].Water, 0) };
     public int BridgeCount => Land.Bridges.Length;
 
