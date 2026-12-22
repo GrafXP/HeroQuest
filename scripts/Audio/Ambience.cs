@@ -39,8 +39,12 @@ public partial class Ambience : Node
         // The wind freshens with the height above the meadow.
         float height = hero == null ? 0f : Mathf.Clamp(hero.GlobalPosition.Y / 12f, 0f, 1f);
         _gust += dt;
-        Bed(_wind, "wind_highland", ref _windLevel, area == Area.Highland ? .62f + .3f * height + .08f * Mathf.Sin(_gust * .37f) : 0f, dt);
-        Bed(_air, "vault_air", ref _airLevel, area == Area.Vault ? 1f : 0f, dt);
+        // Leave room for attack tells and for the rush of the glider.
+        float space = Music.Fighting ? .42f : 1f;
+        float wind = .62f + .3f * height + .08f * Mathf.Sin(_gust * .37f);
+        if (hero?.Current == PlayerController.State.Glide) wind *= .55f;
+        Bed(_wind, "wind_highland", ref _windLevel, area == Area.Highland ? wind * space : 0f, dt);
+        Bed(_air, "vault_air", ref _airLevel, area == Area.Vault ? space : 0f, dt);
         if (hero == null) return;
 
         _next -= dt;
@@ -76,12 +80,12 @@ public partial class Ambience : Node
     {
         // They keep quiet while something is hunting.
         if (!Music.Fighting) Sfx.Play("bird", Around(hero, 14f, 30f, 3f, 9f));
-        return Mathf.Lerp(2.5f, 9f, GD.Randf());
+        return Mathf.Lerp(6f, 14f, GD.Randf());
     }
 
     private static float Drip(PlayerController hero)
     {
-        Sfx.Play("drip", Around(hero, 4f, 13f, 0f, 2f));
-        return Mathf.Lerp(1.8f, 7f, GD.Randf());
+        if (!Music.Fighting) Sfx.Play("drip", Around(hero, 4f, 13f, 0f, 2f));
+        return Mathf.Lerp(3f, 10f, GD.Randf());
     }
 }

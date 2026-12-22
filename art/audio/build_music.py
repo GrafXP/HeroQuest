@@ -8,7 +8,7 @@
 
 Every piece also becomes a SoundCraft session in art/audio/sessions, to open, listen to and edit. There an
 instrument is a fader ("Harp") that collects one Sampler track per zone ("Harp D4"). The sessions
-use the files in art/audio/samples, which instruments.py renders when they are missing or out of date.
+use the files in art/audio/samples, including the acoustic recordings and generated textures.
 
 The build balances the parts by ear-weighted loudness: it bounces each one alone, over its
 busiest seconds, and sets its fader so that it meets the level in the score. A loop is played with the tail of its last notes, which is
@@ -37,7 +37,7 @@ MUSIC = HERE.parent.parent / 'assets' / 'audio' / 'music'
 RATE = instruments.RATE
 TICKS = 960
 NOTES = 'C C# D Eb E F F# G Ab A Bb B'.split()
-COLORS = dict(harp=(222, 178, 92), dulcimer=(206, 150, 84), kalimba=(226, 200, 120), crystal=(150, 214, 226), whistle=(140, 200, 130), horn=(214, 120, 74), brass=(180, 90, 70),
+COLORS = dict(piano=(181, 203, 210), harp=(222, 178, 92), dulcimer=(206, 150, 84), kalimba=(226, 200, 120), crystal=(150, 214, 226), whistle=(140, 200, 130), horn=(214, 120, 74), brass=(180, 90, 70),
               strings=(176, 104, 140), spiccato=(150, 90, 150), choir=(126, 130, 210), drone=(90, 100, 140))
 CEILING = -1.
 LISTEN = 24.
@@ -186,6 +186,10 @@ def main():
         source = max((HERE / f).stat().st_mtime for f in ('instruments.py', 'dsp.py'))
         def stale(instrument):
             files = [instruments.sample_path(instrument, zone[0]) for zone in instruments.INSTRUMENTS[instrument][0]]
+            if instruments.INSTRUMENTS[instrument][2] is None:
+                for f in files:
+                    if not f.is_file(): raise FileNotFoundError(f'Missing acoustic sample: {f}')
+                return False
             return any(not f.exists() or f.stat().st_mtime < source for f in files)
         old = [i for i in instruments.INSTRUMENTS if stale(i)]
         if old: print('samples:', ', '.join(old)); list(instruments.build_all(pool, old))

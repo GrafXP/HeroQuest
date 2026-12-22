@@ -203,9 +203,9 @@ Preview sheets are in `art/previews/gnarl/`.
 
 ## Sound and music
 
-Every sound is synthesised by a script and every piece of music is written as text, so both can be changed like code. The music is in D, and so are the tuned sound effects, such as the lock-on, the breaths and the bullseye.
+The meadow theme opens with upright piano and harp in 6/8. Flute, strings and horn carry the melody across the ridge. Short fragments of it return in battle and in the vault. The score combines recorded instruments and synthesised textures. The effects layer foley with synthesis. See the [recording credits](art/audio/CREDITS.md) for sources and licences.
 
-**Sound effects.** `Sfx.Play("slam", position)` plays a sound in the world and `Sfx.Ui("heart")` one without a place. `SoundLoop.On(node, "fire")` hangs a lasting sound on a node. All recordings are equally loud. The balance of the game is the table in `scripts/Audio/SoundBank.cs`: number of takes, level, how far it carries, and how much the pitch varies. Footsteps follow the animation and the ground (grass, earth, stone).
+**Sound effects.** `Sfx.Play("slam", position)` plays a sound in the world. `Sfx.Ui("heart")` plays one directly for the listener. `SoundLoop.On(node, "fire")` attaches a loop to a node. Set the number of takes, level, range and pitch variation in `scripts/Audio/SoundBank.cs`. The hero's pace and the surface underfoot affect steps. Takeoffs and landings also use the local surface. Wind and vault air recede during combat, and birds and drips pause.
 
 **Music.** `Music.cs` watches the scene and chooses:
 
@@ -217,7 +217,7 @@ Every sound is synthesised by a script and every piece of music is written as te
 | `borrun_giant`, `borrun_rage` | Borrun's fight. The second layer joins at half his health. |
 | `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
 
-**Mixer.** The buses Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
+**Mixer.** Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
 
 **Changing the music by hand.** `art/audio/sessions/*.scraft` open in SoundCraft 0.21 with every part on its own track. They use the instruments in `art/audio/samples`, so keep the two folders together. Bounce the result over the file in `assets/audio/music`. Note that running `build_music.py` writes the sessions again.
 
@@ -240,11 +240,11 @@ art/blender/build_props.py  -->  assets/props/glider.glb            (hinged sail
                             -->  assets/props/hill.glb              (Hill-col, Boulders-col: Godot adds trimesh collision)
 ```
 
-The audio scripts need [uv](https://docs.astral.sh/uv/), which fetches their Python packages, and `build_music.py` needs SoundCraft 0.21:
+The audio sources in `art/audio/foley` and the recorded FLAC files in `art/audio/samples` are checked in. The builds use these files locally. The audio scripts need [uv](https://docs.astral.sh/uv/), which fetches their Python packages, and `build_music.py` needs SoundCraft 0.21:
 
 ```
 art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (206 recordings)
-art/audio/instruments.py    -->  art/audio/samples/*.flac           (24 instruments)
+art/audio/instruments.py    maps the recorded zones and renders the synthetic FLACs
 art/audio/score.py          the notes of every piece
 art/audio/build_music.py    -->  art/audio/sessions/*.scraft  -->  assets/audio/music/*.ogg
 ```
@@ -253,7 +253,8 @@ To rebuild, run from the project root:
 
 ```
 uv run art/audio/build_sfx.py
-uv run art/audio/build_music.py battle vault       (without names: every piece)
+uv run art/audio/build_music.py                    # all music and SoundCraft sessions
+uv run art/audio/build_music.py battle vault       # just the fight and vault music
 blender --background --factory-startup --python art/blender/build_hero.py -- --previews
 blender --background --factory-startup --python art/blender/build_enemy.py -- --previews
 blender --background --factory-startup --python art/blender/build_hero.py -- --draft --previews --only Great1,Axe2

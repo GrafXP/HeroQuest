@@ -1,24 +1,27 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "scipy"]
+# dependencies = ["numpy", "scipy", "soundfile>=0.13"]
 # ///
-"""Synthesises every sound effect into assets/audio/sfx. Run from anywhere:
+"""Layers foley and synthesis into assets/audio/sfx. Run from anywhere:
 
     uv run art/audio/build_sfx.py                 all sounds
     uv run art/audio/build_sfx.py roar clang      only names containing one of the words
 
 A sound with several takes is written as name_1.wav, name_2.wav and so on; the game picks one at
-random. All files are brought to the same loudness. How loud a sound is in the game is decided in
+random. The build matches loudness within the peak limit. The in-game mix lives in
 scripts/Audio/SoundBank.cs. Tuned sounds are in D, like the music.
 """
 import sys
 import zlib
 from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+import soundfile
 
 sys.path.insert(0, str(Path(__file__).parent))
+import instruments
 from dsp import *
 
 OUT = Path(__file__).resolve().parents[2] / 'assets/audio/sfx'
@@ -80,57 +83,98 @@ def breeze(rng, seconds, centre, width, gust=.5, rate=.5, tilt=-3.):
     return highpass(sweep(noise(rng, seconds, tilt), centre * 2 ** (drift * .55), width), 110) * (1 + gust * drift) * 3
 
 
+# ---- recorded materials -----------------------------------------------------------------------
+FOLEY = Path(__file__).parent / 'foley'
+
+
+def recording(name, speed=1., limit=None):
+    """Mono foley. Align the first contact, keeping a little of its approach."""
+    x, rate = soundfile.read(FOLEY / f'{name}.ogg', always_2d=True)
+    x = x.mean(1)
+    first = np.argmax(np.abs(x) > np.abs(x).max() * .045)
+    x = x[max(0, first - round(rate * .003)):]
+    ratio = Fraction(SR / (rate * speed)).limit_denominator(512)
+    x = signal.resample_poly(x, ratio.numerator, ratio.denominator)
+    if limit: x = x[:frames(limit)]
+    return fade(x, .0003, min(.048, len(x) / SR * .25))
+
+
+def chime(note, length):
+    """Play the score's sampled glockenspiel with a short, soft release."""
+    zones, _, _ = instruments.INSTRUMENTS['crystal']
+    root = next(key for key, low, high in zones if low <= note <= high)
+    x, rate = soundfile.read(instruments.sample_path('crystal', root), always_2d=True)
+    ratio = Fraction(SR / rate * 2 ** ((root - note) / 12)).limit_denominator(512)
+    bell = signal.resample_poly(x.mean(1), ratio.numerator, ratio.denominator)[:frames(length)]
+    return lowpass(bell, 6200) * decay(length, length * 1.45, .003)
+
+
+def impact(material, i, speed=1., limit=None):
+    return recording(f'impact{material}_00{i % 4}', speed, limit)
+
+
+def layers(*parts):
+    """Balance disparate recordings and synthesis by the loudest 100 ms of each layer."""
+    return mix(*[(at, db(-18 + gain - punch(x)), x) for at, gain, x in parts])
+
+
+def fabric(i, speed=1.):
+    return recording(f'cloth{1 + i % 4}', speed, .32)
+
+
 # ---- the hero on foot --------------------------------------------------------------------------
 @sound('step_grass', 5)
 def _(rng, i):
-    swish = highpass(noise(rng, .2, -1), 1800) * hump(.2, .35, 1.6) * .55
-    blades = grains(rng, .19, 330, 2200, 8500, (.001, .004), lambda x: np.sin(np.pi * x)) * .5
-    return mix((0, .5, thump(.12, 145, 80, .06)), (.004, 1, swish), (0, 1, blades), (.05, .35, thump(.09, 110, 65, .05)))
+    sole = recording(f'footstep0{i}', .96, .19)
+    grass = recording(f'footstep_grass_00{i}', 1.12, .26)
+    return layers((0, -4, sole), (.006, 0, lowpass(grass, 6900)), (.04, -12, fabric(i, 1.5)))
 
 
 @sound('step_earth', 5)
 def _(rng, i):
-    grit = grains(rng, .15, 260, 900, 5200, (.002, .007), lambda x: (1 - x) ** 1.2) * .5
-    return mix((0, .6, thump(.14, 150, 80, .07)), (0, .8, click(rng, .05, 350, 2200, .03)), (.006, 1.3, grit),
-               (.055, .4, bandpass(noise(rng, .09, -2), 500, 2800) * hump(.09, .4)))
+    grit = grains(rng, .18, 370, 650, 4800, (.002, .007), lambda x: (1 - x) ** 1.2)
+    return layers((0, 0, recording(f'footstep0{i}', .87, .24)), (.012, -10, grit),
+                  (.022, -11, lowpass(recording(f'footstep_grass_00{i}', .76, .16), 3200)))
 
 
 @sound('step_stone', 5)
 def _(rng, i):
-    heel = modes(.12, [(420, .03, .8), (980, .022, .9), (1850, .016, .7), (3300, .01, .4)], rng, .09) * .55
-    toe = modes(.08, [(610, .02, .6), (1400, .014, .6), (2700, .01, .4)], rng, .1) * .35
-    grit = grains(rng, .12, 190, 2500, 8000, (.001, .003), lambda x: (1 - x)) * .35
-    return room(rng, mix((0, 1, heel), (0, .8, click(rng, .04, 1500, 6000, .01)), (0, .7, thump(.1, 170, 95, .05)), (.055, 1, toe), (.01, 1, grit)), .22, .1)
+    heel = recording(f'footstep_concrete_00{i}', .86)
+    toe = recording(f'footstep_concrete_00{(i + 2) % 5}', 1.16)
+    return room(rng, layers((0, 0, heel), (.055, -10, toe), (0, -6, lowpass(recording(f'footstep0{i}'), 700)),
+                            (.05, -15, fabric(i, 1.35))), .24, .08)
 
 
 @sound('jump', 2)
 def _(rng, i):
-    return mix((0, .8, cloth(rng, .24)), (0, .7, whoosh(rng, .26, 300, 900, .3, .8)), (0, .7, thump(.12, 140, 80, .07)), (0, .3, click(rng, .05, 600, 3000, .025)))
+    return layers((0, 0, fabric(i, 1.18)), (.014, -3, whoosh(rng, .28, 190, 740, .24, .96)),
+                  (.05, -10, recording(f'beltHandle{i+1}', 1.3, .23)))
 
 
 @sound('land', 3)
 def _(rng, i):
-    return mix((0, .8, thump(.22, 140, 68, .11)), (0, .9, click(rng, .08, 400, 2600, .04)), (.012, .9, cloth(rng, .18)),
-               (.03, .5, thump(.12, 105, 60, .07)), (.02, .3, steel(rng, 1500, .1, .2)))
+    return layers((0, 0, impact('Soft_heavy', i, .94)), (.035, -6, impact('Soft_heavy', i+1, 1.16, .2)),
+                  (.028, -6, fabric(i)), (0, -8, thump(.2, 145, 68, .17)))
 
 
 @sound('land_hard', 2)
 def _(rng, i):
-    return room(rng, mix((0, 1, thump(.5, 125, 48, .25, .05)), (0, 1.3, click(rng, .15, 280, 2400, .08)), (.02, 1, rubble(rng, .45, 120)),
-                         (.02, .8, cloth(rng, .25)), (.05, .35, steel(rng, 1300, .2, .3))), .35, .15)
+    return room(rng, layers((0, 0, impact('Soft_heavy', i+1, .66)), (.05, -4, impact('Punch_heavy', i, .73)),
+                            (.04, -7, fabric(i, .78)), (.08, -10, recording(f'beltHandle{i+1}')),
+                            (0, -5, thump(.42, 150, 54, .33))), .42, .13)
 
 
 @sound('roll', 3)
 def _(rng, i):
-    return mix((0, .9, cloth(rng, .34, 280, 2200)), (.02, .6, whoosh(rng, .42, 260, 800, .4, .8)), (.11, .9, thump(.18, 115, 60, .1)),
-               (.13, .3, click(rng, .08, 300, 1900, .05)), (.3, .7, thump(.15, 130, 70, .08)), (.31, .6, cloth(rng, .18)),
-               (.12, .16, steel(rng, 1900, .12, .2)), (.33, .12, steel(rng, 2300, .1, .2)))
+    return layers((0, 0, fabric(i, .78)), (.03, -4, whoosh(rng, .44, 155, 645, .3, .95)),
+                  (.11, -1, impact('Soft_heavy', i, .82, .32)), (.19, -9, recording(f'beltHandle{1 + i % 2}', 1.32)),
+                  (.29, -3, impact('Soft_heavy', i+1, 1.15, .23)), (.29, -5, fabric(i+1, 1.24)))
 
 
 @sound('climb_grab', 4)
 def _(rng, i):
-    return mix((0, .8, bandpass(noise(rng, .13, -2), 600, 3400) * decay(.13, .11, .008) * 2), (0, .7, thump(.09, 190, 105, .05)),
-               (.03, .7, grains(rng, .2, 60, 1200, 5000, (.002, .008), lambda x: 1 - x)))
+    return layers((0, 0, impact('Soft_heavy', i, 1.3, .19)), (.014, -5, fabric(i, 1.38)),
+                  (.024, -10, rubble(rng, .21, 88, 780, 4300)))
 
 
 @sound('climb_leap')
@@ -145,27 +189,37 @@ def _(rng, i):
 
 
 # ---- blades ------------------------------------------------------------------------------------
+def blade(rng, length, contact, speed, i):
+    """A short accelerating cut, followed by the lower sound of the blade receding."""
+    pitch = speed * rng.uniform(.92, 1.08)
+    f = curve(length, (0, 220), (contact * .8, 1800), (contact, 1100), (length, 140), log=True)
+    edge = sweep(noise(rng, length, -1.5), f * pitch, .85, size=512) * hump(length, contact / length, 2.6)
+    body = whoosh(rng, length, 92 * pitch, 425 * pitch, contact / length, .95, 1.8, -3.5)
+    slice_ = recording('knifeSlice' if i % 2 else 'knifeSlice2', pitch * 1.5, length)
+    return layers((0, 0, edge), (0, -2, body), (0, -9, slice_), (.014, -11, fabric(i, 1.4)))
+
+
 @sound('swing_light', 4)
 def _(rng, i):
-    lift = 2 ** rng.uniform(-.15, .15)
-    return mix((0, 1, whoosh(rng, .24, 480 * lift, 2300 * lift, .42, .55, 2.6)), (.02, .22, whoosh(rng, .2, 2500, 6500 * lift, .4, .35, 3, 0)))
+    return blade(rng, .255, .064, 1.15, i)
 
 
 @sound('swing_heavy', 4)
 def _(rng, i):
-    lift = 2 ** rng.uniform(-.15, .15)
-    return mix((0, 1.1, whoosh(rng, .4, 190 * lift, 900 * lift, .48, .65, 2.4, -2.5)), (.06, .4, whoosh(rng, .3, 700, 2600 * lift, .45, .5, 3)))
+    return layers((0, 0, blade(rng, .43, .145, .67, i)),
+                  (.058, -5, whoosh(rng, .34, 80, 310, .32, .9, 2, -3)),
+                  (.18, -16, steel(rng, 640, .45, .52)))
 
 
 @sound('swing_thrust', 3)
 def _(rng, i):
-    return mix((0, 1, whoosh(rng, .2, 700, 3100, .3, .5, 2.4)), (0, .5, whoosh(rng, .26, 260, 800, .3, .6)), (.02, .2, whoosh(rng, .16, 3500, 7500, .35, .3, 3, 0)))
+    return layers((0, 0, blade(rng, .18, .036, 1.48, i)), (.005, -10, impact('Wood_light', i, 1.32, .12)))
 
 
 @sound('swing_spin', 2)
 def _(rng, i):
-    return mix((0, .9, whoosh(rng, .34, 320, 1500, .5, .6)), (.24, 1.1, whoosh(rng, .38, 380, 2000, .45, .6)), (0, .5, whoosh(rng, .75, 150, 520, .5, .7, 1.5, -3)),
-               (.1, .16, whoosh(rng, .5, 2500, 6000, .5, .4, 2, 0)))
+    return layers((0, -1, blade(rng, .35, .103, .86, i)), (.236, 0, blade(rng, .4, .12, 1.14, i+1)),
+                  (.02, -6, whoosh(rng, .74, 120, 430, .5, .92, 1.5, -3)))
 
 
 @sound('plunge')
@@ -175,82 +229,79 @@ def _(rng, i):
 
 @sound('charge')
 def _(rng, i):
-    # Rises through the 0.6 s it takes to fill the charge, ending on the note of charge_ready.
-    n = .62
-    hum = saw(curve(n, (0, D4 / 2), (n, D4), log=True), top=5000) * curve(n, (0, .1), (n, .5))
-    return mix((0, .5, lowpass(hum, 1600)), (0, .8, sweep(noise(rng, n, -1), curve(n, (0, 400), (n, 3800), log=True), .5) * curve(n, (0, .15), (n * .92, 1.6), (n, .3))),
-               (0, .16, tone(curve(n, (0, D5 / 2), (n, D5), log=True)) * curve(n, (0, .0), (n, 1))))
+    # Two reversed strikes converge at the end of the 600 ms windup.
+    return layers((0, 0, chime(74, .6)[::-1]), (.17, -4, chime(81, .43)[::-1]),
+                  (0, -3, whoosh(rng, .61, 125, 1550, .88, .86, 1.5)), (0, -5, fabric(2)))
 
 
 @sound('charge_ready')
 def _(rng, i):
-    return mix((0, .9, glass(D6, 1., .8)), (.045, .8, glass(A6, .9, .7)), (0, .35, steel(rng, 1175, .7, .9)), (0, .4, whoosh(rng, .3, 1500, 5000, .2, .5)))
+    return layers((0, 0, chime(86, .83)), (.042, -5, chime(93, .82)),
+                  (.008, -6, impact('Metal_light', 3, 1.27)), (0, -8, whoosh(rng, .3, 750, 3100, .2, .5)))
 
 
 @sound('hit_light', 4)
 def _(rng, i):
-    meat = bandpass(noise(rng, .12, -1), 260, 2600) * decay(.12, .08, .001) * 2.6
-    return drive(mix((0, .75, thump(.16, 230, 95, .085, .02)), (0, 1.1, click(rng, .05, 1100, 4800, .016)), (0, 1, meat), (0, .3, steel(rng, 1350, .2, .3))), 1.7)
+    return layers((0, 0, impact('Punch_medium', i, 1.19, .26)), (.003, -4, recording('chop', 1.12 + i * .04)),
+                  (.012, -8, impact('Wood_light', i, .88)), (.02, -13, steel(rng, 1150, .33, .4)))
 
 
 @sound('hit_heavy', 4)
 def _(rng, i):
-    meat = bandpass(noise(rng, .22, -1.5), 200, 2100) * decay(.22, .15, .001) * 3
-    crunch = grains(rng, .16, 260, 500, 3200, (.003, .01), lambda x: 1 - x) * .8
-    return drive(mix((0, 1, thump(.36, 190, 58, .19, .03)), (0, 1.3, click(rng, .06, 700, 4200, .025)), (0, 1.1, meat), (.008, 1, crunch),
-                     (0, .28, steel(rng, 1050, .35, .45))), 2.2)
+    return room(rng, layers((0, 0, impact('Punch_heavy', i, .91, .44)), (.003, -2, recording('chop', .76 + i * .05)),
+                            (.01, -6, thump(.33, 190, 58, .29)), (.015, -7, impact('Plank_medium', i, .84, .46)),
+                            (.02, -12, steel(rng, 830, .5, .6))), .38, .11)
 
 
 @sound('hit_critical')
 def _(rng, i):
-    return mix((0, 1, drive(mix((0, 1, thump(.36, 200, 62, .18)), (0, 1.4, click(rng, .06, 900, 5200, .025)), (0, 1, rubble(rng, .2, 220))), 2)),
-               (.01, .5, glass(D6, .9, .6)), (.05, .45, glass(FS6, .9, .6)), (.09, .45, glass(A6, .9, .7)))
+    return layers((0, 0, impact('Punch_heavy', 1, .78)), (.006, -2, impact('Wood_heavy', 2, .71)),
+                  (.012, -8, glass(D5, .85, .65)), (.064, -9, glass(A5, 1., .86)), (.12, -12, glass(D6, 1., .9)))
 
 
 @sound('clang', 3)
 def _(rng, i):
-    # The blade turned away by something harder.
-    return mix((0, 1, steel(rng, 720 * 2 ** rng.uniform(-.1, .1), .95, 1.2, .02)), (0, .6, steel(rng, 1130, .6, 1., .03)), (0, 1, click(rng, .06, 1800, 9000, .012)),
-               (0, .5, thump(.1, 240, 130, .05)), (0, .4, whoosh(rng, .2, 1500, 5000, .1, .5)))
+    return room(rng, layers((0, 0, impact('Metal_light', i, .92)), (.006, -4, impact('Mining', i, 1.15)),
+                            (.008, -7, steel(rng, 710, .86, 1.2)), (0, -6, impact('Wood_heavy', i, .8))), .46, .12)
 
 
 @sound('block', 3)
 def _(rng, i):
-    # Timber behind a bronze rim.
-    plate = modes(.7, [(233, .16, 1), (418, .2, .8), (655, .26, .6), (1090, .3, .5), (1720, .34, .4), (2610, .25, .3), (4100, .16, .2)], rng, .02) * .55
-    return drive(mix((0, 1, plate), (0, 1.1, thump(.22, 190, 75, .12)), (0, 1, click(rng, .05, 900, 5000, .015)), (0, .35, steel(rng, 1500, .5, .6))), 1.6)
+    return layers((0, 0, impact('Wood_heavy', i, .81)), (.005, -1, impact('Plate_heavy', i, .86)),
+                  (.023, -7, steel(rng, 530, .68, .8)), (0, -7, thump(.24, 190, 74, .195)))
 
 
 @sound('slam', 2)
 def _(rng, i):
-    boom = thump(1.1, 110, 40, .6, .08) * 1.1
-    burst = bandpass(noise(rng, .5, -2), 150, 1900) * decay(.5, .34, .002) * 3
-    return room(rng, drive(mix((0, 1, boom), (0, 1, burst), (0, 1, click(rng, .1, 500, 4000, .03)), (.03, 1, rubble(rng, .9, 170)), (0, .3, steel(rng, 620, .5, .6))), 1.8), .6, .2)
+    return room(rng, layers((0, 0, impact('Mining', i, .56)), (.009, -2, impact('Punch_heavy', i, .61)),
+                            (.025, -3, thump(.9, 146, 42, .59, .06)), (.045, -6, impact('Plank_medium', i, .65)),
+                            (.065, -10, rubble(rng, .85, 140, 260, 3200))), .68, .17)
 
 
 # ---- handling weapons --------------------------------------------------------------------------
 @sound('draw_blade', 2)
 def _(rng, i):
-    n = .3
-    scrape = sweep(noise(rng, n, 1), curve(n, (0, 2300), (n, 6200), log=True), .16) * curve(n, (0, 0), (.03, .6), (n * .85, 1), (n, 0)) * 2.4
-    return mix((0, .4, cloth(rng, .15)), (.02, 1, scrape), (n - .02, .9, steel(rng, 1480, .75, .9, .008)))
+    return layers((0, -5, recording(f'beltHandle{i+1}', 1.16)), (.015, 0, recording(f'drawKnife{i+1}', .83)),
+                  (.21, -10, steel(rng, 1185, .82, 1.)))
 
 
 @sound('sheathe_blade', 2)
 def _(rng, i):
-    n = .26
-    scrape = sweep(noise(rng, n, 1), curve(n, (0, 5600), (n, 2100), log=True), .16) * curve(n, (0, 0), (.04, .8), (n, .7)) * 2
-    return mix((0, 1, scrape), (n, .8, wood(rng, 330, .06)), (n, .5, thump(.1, 180, 95, .05)), (n, .22, steel(rng, 1700, .2, .3)))
+    blade_in = recording(f'drawKnife{i+1}', 1.24, .28)[::-1]
+    return layers((0, -3, lowpass(blade_in, 5800)), (.237, 0, recording('metalLatch', .84 + .08*i)),
+                  (.24, -4, impact('Wood_light', i, .72)))
 
 
 @sound('draw_haft', 2)
 def _(rng, i):
-    return mix((0, .8, cloth(rng, .22)), (.06, .5, bandpass(noise(rng, .18, -1), 500, 1900) * hump(.18, .5) * 2), (.2, .9, wood(rng, 410, .07)), (.21, .4, thump(.09, 170, 100, .05)))
+    return layers((0, -2, recording(f'beltHandle{i+1}', 1.17)), (.014, -4, fabric(i)),
+                  (.17, 0, impact('Wood_light', i+2, 1.15)))
 
 
 @sound('sheathe_haft', 2)
 def _(rng, i):
-    return mix((0, .8, cloth(rng, .24)), (.17, .9, wood(rng, 290, .08)), (.25, .5, wood(rng, 360, .06)), (.18, .5, thump(.1, 150, 85, .06)))
+    return layers((0, -3, fabric(i+2)), (.15, 0, impact('Wood_light', i, .79)),
+                  (.23, -7, recording('metalLatch', .98)))
 
 
 @sound('throw_whirl', loop=True)
@@ -279,42 +330,37 @@ def _(rng, i):
 
 @sound('catch')
 def _(rng, i):
-    return mix((0, 1, click(rng, .05, 700, 3400, .022)), (0, .9, thump(.12, 200, 110, .06)), (.004, .55, steel(rng, 1480, .5, .7)), (.0, .5, cloth(rng, .16)), (.01, .25, glass(A6, .5, .35)))
+    return layers((0, 0, impact('Soft_heavy', 3, 1.14, .19)), (.004, -3, impact('Plate_heavy', 3, 1.25)),
+                  (.013, -8, chime(81, .38)), (0, -7, fabric(3)))
 
 
 # ---- bow ---------------------------------------------------------------------------------------
 @sound('bow_draw', 2)
 def _(rng, i):
-    # Stick and slip of bending wood, slower and tenser toward full draw.
     n = .82
-    out = np.zeros(frames(n + .1))
-    t = .02
-    while t < n:
-        x = t / n
-        tick = modes(.05, [(520 + 260 * x, .02, 1), (1180 + 300 * x, .014, .6), (2350, .009, .35)], rng, .07)
-        at = frames(t)
-        out[at:at + len(tick)] += (tick * (.25 + .75 * x) * rng.uniform(.5, 1))[: len(out) - at]
-        t += (1 / 95) * (1 + 1.5 * x) * rng.uniform(.75, 1.3)
-    strain = tone(curve(n, (0, 105), (n, 176), log=True)) * curve(n, (0, 0), (n, .22))
-    return mix((0, .6, out), (0, .5, strain), (0, .35, bandpass(noise(rng, n, -2), 400, 1500) * curve(n, (0, .3), (n, .7))))
+    wood_bend = recording(f'creak{i+1}', .79, n)
+    strain = bandpass(noise(rng, n, -3), 480, 1200) * curve(n, (0, .05), (.37, .32), (.76, .84), (n, .04))
+    return layers((0, 0, wood_bend), (0, -5, fabric(i, .8)), (0, -11, strain))
 
 
 @sound('bow_shoot', 3)
 def _(rng, i):
-    string = pluck(rng, 98 * 2 ** rng.uniform(-.06, .06), .5, .7, .45) * .9
-    return mix((0, 1, string), (0, 1, click(rng, .05, 500, 3600, .02)), (0, .9, thump(.12, 170, 85, .07)), (.004, .9, whoosh(rng, .22, 1600, 5200, .15, .45, 2, 0)), (0, .5, wood(rng, 260, .07)))
+    string = pluck(rng, 116 * 2 ** rng.uniform(-.06, .06), .5, .64, .42)
+    return layers((0, 0, impact('Wood_light', i, 1.28)), (.005, -3, string),
+                  (.008, -3, whoosh(rng, .31, 420, 3800, .17, .74)), (.024, -9, fabric(i, 1.55)))
 
 
 @sound('arrow_stone', 3)
 def _(rng, i):
-    return mix((0, 1, click(rng, .04, 2200, 9000, .01)), (0, .7, steel(rng, 2400, .14, .3, .05)), (.0, .5, stone(rng, .6)), (.03, .6, wood(rng, 820, .04, .12)), (.09, .3, wood(rng, 930, .03, .1)),
-               (.01, .4, rubble(rng, .2, 80, 1500, 6000)))
+    return layers((0, 0, impact('Mining', i, 1.49, .41)), (.025, -4, impact('Wood_light', i, 1.35)),
+                  (.093, -9, impact('Wood_light', i+1, 1.6, .19)), (.012, -10, rubble(rng, .24, 78, 1600, 6200)))
 
 
 @sound('arrow_flesh', 3)
 def _(rng, i):
-    return drive(mix((0, .55, thump(.13, 230, 105, .06)), (0, 1.3, wood(rng, 340, .06)), (0, 1.3, click(rng, .04, 1300, 5000, .014)),
-                     (.005, .16, tone(np.full(frames(.3), 148.)) * decay(.3, .22) * (.6 + .4 * np.sin(TAU * 27 * clock(.3))))), 1.5)
+    shiver = tone(np.full(frames(.32), 148.)) * decay(.32, .32) * (.6 + .4 * np.sin(TAU * 27 * clock(.32)))
+    return layers((0, 0, impact('Punch_medium', i, 1.26, .25)), (.007, -2, impact('Wood_light', i+1, .95)),
+                  (.017, -10, shiver))
 
 
 # ---- glider ------------------------------------------------------------------------------------
@@ -322,13 +368,13 @@ def _(rng, i):
 def _(rng, i):
     n = .75
     flaps = np.abs(np.sin(phase(curve(n, (0, 6), (n, 15))))) ** 2.5 * decay(n, .85, .03)
-    return mix((0, 1.3, lowpass(noise(rng, n, -2.5), 1500) * flaps * 2.5), (.02, .9, whoosh(rng, .4, 220, 900, .35, .8)), (.0, .7, wood(rng, 340, .06)), (.16, .8, wood(rng, 270, .08)),
+    return mix((0, 1, fabric(1, .67)), (.145, 1, impact('Wood_light', 2, .86)), (0, 1.3, lowpass(noise(rng, n, -2.5), 1500) * flaps * 2.5), (.02, .9, whoosh(rng, .4, 220, 900, .35, .8)), (.0, .7, wood(rng, 340, .06)), (.16, .8, wood(rng, 270, .08)),
                (.15, .8, thump(.18, 120, 70, .1)))
 
 
 @sound('glide_close')
 def _(rng, i):
-    return mix((0, 1, cloth(rng, .3, 250, 1900)), (.05, .6, whoosh(rng, .28, 800, 250, .3, .7)), (.15, .8, wood(rng, 300, .06)), (.2, .5, wood(rng, 390, .05)))
+    return mix((0, 1, fabric(2)), (.16, .72, recording('metalLatch', .84)), (0, 1, cloth(rng, .3, 250, 1900)), (.05, .6, whoosh(rng, .28, 800, 250, .3, .7)), (.15, .8, wood(rng, 300, .06)), (.2, .5, wood(rng, 390, .05)))
 
 
 @sound('glide_wind', loop=True)
@@ -342,9 +388,9 @@ def _(rng, i):
 # ---- the hero's state ---------------------------------------------------------------------------
 @sound('hurt', 3)
 def _(rng, i):
-    low = saw(curve(.35, (0, 147), (.35, 98), log=True), top=2500) * decay(.35, .3)
-    return drive(mix((0, .9, thump(.3, 180, 68, .16)), (0, 1.2, bandpass(noise(rng, .2, -1), 250, 2000) * decay(.2, .14) * 2.6), (0, .5, lowpass(low, 900)), (.02, .7, cloth(rng, .22)),
-                     (.03, .3, steel(rng, 1700, .16, .3))), 1.8)
+    return layers((0, 0, impact('Punch_heavy', i, .92, .42)), (.006, -4, impact('Soft_heavy', i, .85)),
+                  (.03, -7, fabric(i, .82)), (.044, -10, recording(f'beltHandle{1 + i % 2}')),
+                  (0, -5, thump(.33, 188, 64, .24)))
 
 
 @sound('heartbeat')
@@ -360,7 +406,8 @@ def _(rng, i):
 
 @sound('heart')
 def _(rng, i):
-    return mix((0, .9, glass(A5, .9, .7)), (.08, .9, glass(D6, 1., .8)), (.16, .8, glass(FS6, 1.1, .9)), (0, .25, whoosh(rng, .4, 1500, 5000, .4, .5)))
+    return room(rng, layers((0, 0, chime(69, .64)), (.085, -2, chime(74, .73)),
+                            (.17, -4, chime(78, .86)), (.065, -10, glass(D5, .6, .7))), .58, .1)
 
 
 @sound('arrows')
@@ -370,12 +417,14 @@ def _(rng, i):
 
 @sound('lock_on')
 def _(rng, i):
-    return mix((0, .7, glass(D6, .3, .2)), (.055, .9, glass(A6, .4, .28)), (0, .5, click(rng, .03, 2500, 8000, .008)))
+    return layers((0, 0, recording('metalClick', 1.34, .135)), (0, -6, glass(D5, .26, .21)),
+                  (.038, -8, glass(A5, .34, .27)))
 
 
 @sound('lock_off')
 def _(rng, i):
-    return mix((0, .7, glass(A5, .3, .2)), (.05, .7, glass(D5, .3, .22)))
+    return layers((0, 0, recording('metalClick', .85, .14)), (0, -8, glass(A4, .22, .18)),
+                  (.042, -10, glass(D4, .25, .22)))
 
 
 @sound('portal')
@@ -394,10 +443,13 @@ def _(rng, i):
 # ---- creatures: Gnarl --------------------------------------------------------------------------
 def bark_voice(rng, pitch, open_at, rough=.75):
     """Hollow, woody throat. open_at is 0 for a closed 'oo' to 1 for an open 'ah'."""
-    x = throat(rng, pitch, rough, .35)
+    seconds = len(pitch) / SR
+    x = throat(rng, pitch * (1 + .065 * wander(rng, seconds, 8)), rough, .72)
+    x += .55 * throat(rng, pitch * .71, rough, .52)
     dark = formants(x, (320, 90, 1), (640, 110, .9), (2100, 260, .3))
     wide = formants(x, (560, 120, 1), (980, 140, 1.1), (2300, 260, .6), (3300, 400, .35))
-    return drive((dark * (1 - open_at) + wide * open_at) * 6, 2.4)
+    rasp = bandpass(x, 700, 3700) * (.35 + .3 * wander(rng, seconds, 20))
+    return lowpass(drive((dark * (1 - open_at) + wide * open_at + rasp) * 2.2, 1.5), 4900)
 
 
 @sound('gnarl_roar', 2)
@@ -418,8 +470,8 @@ def _(rng, i):
 
 @sound('gnarl_club', 2)
 def _(rng, i):
-    return room(rng, drive(mix((0, 1, thump(.8, 115, 42, .42, .06)), (0, 1.5, stone(rng, 1.5, .4)), (0, 1.1, bandpass(noise(rng, .35, -2), 160, 1700) * decay(.35, .24) * 3),
-                               (.02, .9, rubble(rng, .7, 130))), 1.7), .45, .16)
+    return room(rng, layers((0, 0, impact('Wood_heavy', i+2, .61)), (.01, -2, impact('Plank_medium', i+2, .71)),
+                            (.016, -4, thump(.65, 150, 48, .42)), (.04, -9, rubble(rng, .7, 130))), .48, .16)
 
 
 @sound('gnarl_hurt', 3)
@@ -439,7 +491,8 @@ def _(rng, i):
 
 @sound('gnarl_step', 4)
 def _(rng, i):
-    return mix((0, .8, thump(.26, 105, 52, .13)), (0, .9, wood(rng, 190, .07)), (.01, 1, grains(rng, .16, 190, 700, 4200, (.002, .007), lambda x: 1 - x)))
+    return layers((0, 0, impact('Soft_heavy', i, .72, .25)), (.02, -4, impact('Wood_light', i, .55, .28)),
+                  (0, -6, thump(.26, 130, 52, .19)))
 
 
 # ---- Clinker -----------------------------------------------------------------------------------
@@ -560,10 +613,13 @@ def _(rng, i):
 
 # ---- Borrun ------------------------------------------------------------------------------------
 def huge_voice(rng, pitch, open_at, rough=.9):
-    x = throat(rng, pitch, rough, .5)
+    seconds = len(pitch) / SR
+    x = throat(rng, pitch * (1 + .08 * wander(rng, seconds, 5)), rough, .76)
+    x += .6 * throat(rng, pitch * 1.47, rough, .82)
     dark = formants(x, (210, 70, .8), (430, 100, 1), (1300, 240, .3))
     wide = formants(x, (380, 100, 1), (720, 130, 1.1), (1500, 260, .7), (2600, 400, .4))
-    return drive((dark * (1 - open_at) + wide * open_at) * 6, 3.2) + .16 * bandpass(saw(pitch, top=400), 45, 120)
+    rumble = bandpass(x, 48, 220) * (.8 + .6 * wander(rng, seconds, 13))
+    return lowpass(drive((dark * (1 - open_at) + wide * open_at) * 2 + rumble, 1.65), 4600)
 
 
 @sound('borrun_roar')
@@ -579,7 +635,8 @@ def _(rng, i):
 
 @sound('borrun_step', 4)
 def _(rng, i):
-    return drive(mix((0, .9, thump(.4, 88, 42, .22)), (0, 1.3, stone(rng, 1.7, .3)), (.02, 1, rubble(rng, .3, 80, 300, 2600))), 1.4)
+    return layers((0, 0, impact('Mining', i, .48, .46)), (0, -3, impact('Soft_heavy', i, .59, .36)),
+                  (.012, -3, thump(.5, 115, 43, .38)), (.045, -8, rubble(rng, .35, 88, 310, 2600)))
 
 
 @sound('borrun_stomp')
@@ -764,9 +821,11 @@ def _(rng, i):
 
 @sound('urn_break', 3)
 def _(rng, i):
-    shards = [(.02 + .5 * rng.random() ** 2, .5 * rng.uniform(.3, 1), modes(.12, [(rng.uniform(1300, 3600), .05, 1), (rng.uniform(3600, 7000), .03, .6)]) * .5) for _ in range(16)]
-    return mix((0, 1, click(rng, .1, 900, 7000, .04)), (0, 1, modes(.2, [(430, .07, 1), (890, .055, .8), (1640, .04, .7), (3050, .03, .5)], rng, .08) * .6), (0, .6, thump(.12, 210, 100, .07)),
-               (.01, .9, rubble(rng, .5, 170, 1200, 6500)), *shards)
+    # Initial fracture, then smaller pieces skipping across the stone.
+    shards = [(.06 + rng.random() ** 2 * .5, rng.uniform(-18, -10),
+               impact('Glass_medium', i+k, rng.uniform(1.25, 1.7), .11)) for k in range(6)]
+    return layers((0, 0, impact('Glass_medium', i, .68)), (.005, -4, impact('Wood_light', i, .84)),
+                  (.008, -6, stone(rng, .88)), (.025, -9, rubble(rng, .45, 145, 1100, 5800)), *shards)
 
 
 @sound('seed_hum', loop=True)
@@ -798,7 +857,8 @@ def _(rng, i):
 # ---- training ground ---------------------------------------------------------------------------
 @sound('straw_hit', 3)
 def _(rng, i):
-    return mix((0, 1, thump(.16, 170, 85, .09)), (0, 1, bandpass(noise(rng, .16, -1), 900, 5200) * decay(.16, .1, .002) * 1.6), (.01, .9, grains(rng, .22, 260, 1800, 7500, (.001, .005), lambda x: 1 - x)), (0, .4, wood(rng, 240, .06)))
+    return layers((0, 0, impact('Soft_heavy', i, 1.15)), (.003, -4, recording('chop', .92 + .09*i)),
+                  (.01, -6, recording(f'footstep_grass_00{i}', 1.42, .26)), (.023, -8, impact('Wood_heavy', i, .8)))
 
 
 @sound('dummy_fall')
@@ -810,34 +870,30 @@ def _(rng, i):
 
 @sound('bullseye')
 def _(rng, i):
-    return mix((0, .8, glass(A5, .8, .6)), (.09, .8, glass(D6, .8, .6)), (.18, .9, glass(FS6, .9, .7)), (.27, .9, glass(A6, 1.2, 1.)))
+    return room(rng, layers(*[(k * .085, -k, chime(key, .72 + .09*k))
+                              for k, key in enumerate((69, 74, 78, 81))]), .7, .15)
 
 
 # ---- places ------------------------------------------------------------------------------------
 @sound('wind_highland', loop=True)
 def _(rng, i):
-    n, sides = 20., []
-    k = n + 4
-    gust = wander(rng, k, .22)
-    for _ in range(2):
-        low = highpass(sweep(noise(rng, k, -3), 340 * 2 ** (.5 * gust + .2 * wander(rng, k, .5)), .8), 120) * (1 + .5 * gust) * 3
-        leaves = sweep(noise(rng, k, 0), 3400 * 2 ** (.25 * wander(rng, k, .7)), .7) * np.clip(.35 + .65 * gust + .3 * wander(rng, k, 1.5), .05, 2) * .9
-        sides.append(low + leaves)
-    return seamless(np.stack(sides, 1), 4.)
+    # Stereo trees further back, wheat at the feet. The two gust patterns drift apart.
+    def field(name):
+        x, rate = soundfile.read(FOLEY / f'{name}.ogg')
+        return signal.resample_poly(x, SR, rate)
+
+    trees = lowpass(field('breeze'), 5200)
+    wheat = bandpass(field('wheat'), 480, 9600)
+    k = len(trees) / SR
+    gust = (1 + .32 * wander(rng, k, .21))[:, None]
+    return seamless(layers((0, 0, trees * gust), (0, -5, wheat)), 5.)
 
 
 @sound('bird', 7)
 def _(rng, i):
-    """Short phrases of FM chirps, a different bird for every take."""
-    base = [2600, 3300, 4100, 2100, 3700, 2900, 4600][i]
-    parts, t = [], 0.
-    for _ in range([5, 3, 7, 2, 4, 6, 9][i]):
-        n = [.09, .16, .055, .28, .12, .075, .04][i] * rng.uniform(.8, 1.2)
-        bend = rng.uniform(-.45, .45)
-        f = base * 2 ** (curve(n, (0, bend), (n * .5, .12), (n, -bend * .7)) + .03 * np.sin(TAU * rng.uniform(25, 60) * clock(n)))
-        parts.append((t, rng.uniform(.5, 1), tone(f) * hump(n, .4, 1.2) + .12 * tone(2 * f) * hump(n, .4)))
-        t += n + [.05, .12, .03, .2, .07, .05, .025][i] * rng.uniform(.8, 1.4)
-    return room(rng, mix(*parts), .9, .35, 6000)
+    # Leave the approach and the natural pause between calls intact.
+    song, rate = soundfile.read(FOLEY / f'song{i}.flac')
+    return signal.resample_poly(song, SR, rate)
 
 
 @sound('fire', loop=True)

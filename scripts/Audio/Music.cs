@@ -64,7 +64,7 @@ public partial class Music : Node
     }
 
     /// <summary>Something is after the hero.</summary>
-    public static bool Fighting => IsInstanceValid(_it) && _it._fighting;
+    public static bool Fighting => IsInstanceValid(_it) && (_it._fighting || _it._giant != null);
     private static Music _it;
 
     private Deck _highland, _battle, _vault, _borrun;
@@ -79,7 +79,7 @@ public partial class Music : Node
 
     private readonly HashSet<ulong> _foes = new();
     private bool _fighting, _mourning;
-    private float _fightTime, _calm, _scout, _rest = 3f, _duck = 1f;
+    private float _fightTime, _calm, _scout, _rest = 1.4f, _duck = 1f;
     private Borrun _giant;
     private ulong _heroId;
     private Area _area;
@@ -106,12 +106,12 @@ public partial class Music : Node
     public override void _Ready()
     {
         _it = this;
-        _highland = new Deck(this, Load("highland", false)) { Resumes = true, In = 2.5f, Out = 1.2f };
-        _battle = new Deck(this, Load("battle", true)) { In = .3f };
+        _highland = new Deck(this, Load("highland", false)) { Resumes = true, In = .65f, Out = .85f };
+        _battle = new Deck(this, Load("battle", true)) { In = .6f };
         _vault = new Deck(this, _vaultLayers = Layers("vault_deep", "vault_breath", "vault_awake")) { Resumes = true, In = 5f, Out = 1.5f };
         _borrun = new Deck(this, _borrunLayers = Layers("borrun_giant", "borrun_rage")) { In = .1f, Out = 1.2f };
         foreach (string name in Stings) Load(name, false);
-        for (int i = 0; i < 2; i++) _stings[i] = new Deck(this, null, 2f) { In = .01f, Out = .7f };
+        for (int i = 0; i < 2; i++) _stings[i] = new Deck(this, null) { In = .01f, Out = .5f };
     }
 
     public override void _ExitTree()
@@ -156,8 +156,12 @@ public partial class Music : Node
             // Another scene: whoever was hunting stayed behind.
             (_heroId, _fighting, _giant, _mourning) = (id, false, null, false);
             _foes.Clear();
-            if (area != _area && area == Area.Highland) _rest = 2.5f;
-            if (area != _area) _highland.Resumes = area == Area.Highland;
+            if (area != _area)
+            {
+                _highland.Resumes = area == Area.Highland;
+                if (_highland.Resumes) _rest = 1.4f;
+                if (_area != Area.Nowhere) _stings[_sting].Want = 0f;
+            }
             _area = area;
         }
         bool down = hero is { Hearts: <= 0 };
@@ -183,13 +187,20 @@ public partial class Music : Node
         bool sting = false;
         foreach (var deck in _stings)
         {
-            // Let the others come back in under its last second and a half.
-            if (deck.Want > 0f && deck.Player.Playing) sting |= deck.Player.GetPlaybackPosition() < deck.Player.Stream.GetLength() - 3.5;
+            // Bring the score back under the tail, even for a short victory cadence.
+            if (deck.Want > 0f && deck.Player.Playing)
+            {
+                double length = deck.Player.Stream.GetLength();
+                sting |= deck.Player.GetPlaybackPosition() < length - Mathf.Min(2.4, length * .35);
+            }
             else deck.Want = 0f;
             deck.Tick(dt, 1f);
         }
-        _duck = Mathf.MoveToward(_duck, sting ? .22f : 1f, dt / (sting ? .5f : 2.5f));
-        foreach (var deck in new[] { _highland, _battle, _vault, _borrun }) deck.Tick(dt, _duck);
+        _duck = Mathf.MoveToward(_duck, sting ? .2f : 1f, dt / (sting ? .22f : 2.2f));
+        _highland.Tick(dt, _duck);
+        _battle.Tick(dt, _duck);
+        _vault.Tick(dt, _duck);
+        _borrun.Tick(dt, _duck);
     }
 
     private void Scout(PlayerController hero)
@@ -221,7 +232,9 @@ public partial class Music : Node
             {
                 _fighting = true;
                 _fightTime = 0f;
-                _battle.Start();
+                // A second enemy can notice us while the first encounter is fading.
+                if (!_battle.Busy) _battle.Start();
+                if (_stingNames[_sting] == "fight_won") _stings[_sting].Want = 0f;
             }
             _calm = Calm;
             return;
@@ -256,7 +269,7 @@ public partial class Music : Node
             _rest = Mathf.Lerp(25f, 45f, GD.Randf());
             _highland.Start();
         }
-        _highland.Want = roam ? 1f : 0f;
+        _highland.Want = roam && _highland.Busy ? 1f : 0f;
 
         var director = _area == Area.Vault ? GetTree().GetFirstNodeInGroup("vault") as VaultDirector : null;
         if (director != null && free && !_vault.Busy) _vault.Start();
@@ -269,8 +282,7 @@ public partial class Music : Node
             Fade(_vaultLayers, 1, ref _vaultLevels[1], awake ? 1f : director.Seeds * .5f, dt / 6f);
             Fade(_vaultLayers, 2, ref _vaultLevels[2], awake ? 1f : 0f, dt / 5f);
         }
-        Fade(_borrunLayers, 1, ref _rage, giant && _giant.Enraged ? 1f : 0f, dt / 1.5f);
-        if (!_borrun.Player.Playing) _rage = 0f;
+        Fade(_borrunLayers, 1, ref _rage, giant && _giant.Enraged ? 1f : 0f, _borrun.Player.Playing ? dt / 1.5f : 1f);
     }
 
     private static void Fade(AudioStreamSynchronized layers, int layer, ref float level, float want, float step)

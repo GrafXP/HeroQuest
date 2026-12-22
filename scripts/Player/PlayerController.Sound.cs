@@ -37,8 +37,9 @@ public partial class PlayerController
         if (Current is not (State.Move or State.Block or State.Aim) || !IsOnFloor()) return;
         float pace = HorizontalSpeed;
         if (pace < .4f) return;
-        float db = _crouched ? -11f : pace < 2.6f ? -6f : pace < 6f ? 0f : 2f;
-        Sfx.Play(Ground(), GlobalPosition, db, pace > 6f ? 1.05f : 1f);
+        float stride = Mathf.Clamp((pace - 1f) / 6f, 0f, 1f);
+        float db = _crouched ? -11f : Mathf.Lerp(-7f, 2f, stride);
+        Sfx.Play(Ground(), GlobalPosition, db, Mathf.Lerp(.93f, 1.05f, stride));
     }
 
     /// <summary>The footstep for what is underfoot. The course's ground shader knows its own surface.</summary>

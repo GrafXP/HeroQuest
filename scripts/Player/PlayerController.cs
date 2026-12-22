@@ -516,6 +516,7 @@ public partial class PlayerController : CharacterBody3D
         var v = Velocity;
         v.Y = JumpVelocity;
         Velocity = v;
+        Sfx.Play(Ground(), GlobalPosition, -3f, 1.1f);
         Say("jump");
         EnterAir(true);
     }
@@ -569,7 +570,9 @@ public partial class PlayerController : CharacterBody3D
             StartRoll(carry: true);
             return;
         }
-        Say(_peakFallSpeed > HardLandingSpeed ? "land_hard" : _peakFallSpeed > 5f ? "land" : Ground());
+        // Surface contact under the weight of the landing and the settling gear.
+        Sfx.Play(Ground(), GlobalPosition, _peakFallSpeed > 5f ? 2f : 0f, .93f);
+        if (_peakFallSpeed > 5f) Say(_peakFallSpeed > HardLandingSpeed ? "land_hard" : "land");
         if (_peakFallSpeed > HardLandingSpeed)
         {
             SetState(State.Land);

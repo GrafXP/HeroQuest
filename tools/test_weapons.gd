@@ -36,6 +36,14 @@ func run():
             check(await call(name) == true, "scenario did not reach its end")
             keys([])
     print("Weapons %s - %d checks, %d failures" % [",".join(PackedStringArray(only)) if only else "all", checks, failures])
+    # The last bow shot can leave a whole arena of audio playing. Give the
+    # real-time mixer a chance to release it before the fixed-fps test exits.
+    if current_scene:
+        current_scene.free()
+    if root.has_node("Audio"):
+        root.get_node("Audio").free()
+    OS.delay_msec(75)
+    await process_frame
     quit(1 if failures else 0)
 
 func keys(actions: Array):

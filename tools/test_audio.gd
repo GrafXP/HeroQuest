@@ -3,6 +3,10 @@
 extends SceneTree
 
 const SFX = "res://assets/audio/sfx/"
+const ROOMS = {
+    "TestRoom": preload("res://scenes/TestRoom.tscn"),
+    "BreathlessVault": preload("res://scenes/BreathlessVault.tscn"),
+}
 var player: CharacterBody3D
 var camera: Node3D
 var level: Node3D
@@ -26,6 +30,14 @@ func run():
             check(await call(name) == true, "scenario did not reach its end")
             keys([])
     print("Audio %s - %d checks, %d failures" % [",".join(PackedStringArray(only)) if only else "all", checks, failures])
+    # The dummy mixer runs in real time even at --fixed-fps. Release the players
+    # and let the audio thread consume their stop requests before engine shutdown.
+    if current_scene:
+        current_scene.free()
+    if root.has_node("Audio"):
+        root.get_node("Audio").free()
+    OS.delay_msec(75)
+    await process_frame
     quit(1 if failures else 0)
 
 func check(ok: bool, message: String):
@@ -56,7 +68,7 @@ func open(scene: String, travel := false):
         current_scene.free()
     if not travel and root.has_node("Audio"):
         root.get_node("Audio").free()
-    level = load("res://scenes/%s.tscn" % scene).instantiate()
+    level = ROOMS[scene].instantiate()
     root.add_child(level)
     current_scene = level
     player = get_first_node_in_group("player")
@@ -114,6 +126,17 @@ func files():
     check(takes.size() == table.count('"] = new('), "SoundBank lists %d sounds, there are files for %d" % [table.count('"] = new('), takes.size()])
     for bus in ["Music", "Sfx", "Ambience", "Interface"]:
         check(AudioServer.get_bus_index(bus) > 0, "bus " + bus)
+    for bed in ["wind_highland", "vault_air"]:
+        var stream := load(SFX + bed + ".wav") as AudioStreamWAV
+        check(stream.stereo and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, bed + " is a looping stereo bed")
+    for layers in [["vault_deep", "vault_breath", "vault_awake"], ["borrun_giant", "borrun_rage"]]:
+        var length := 0.0
+        for layer in layers:
+            var stem := load("res://assets/audio/music/%s.ogg" % layer) as AudioStreamOggVorbis
+            check(stem.loop and stem.get_length() > 0.0, layer + " loops")
+            if length > 0.0:
+                check(absf(stem.get_length() - length) < 1.0 / 44100, layer + " stays in sync")
+            length = stem.get_length()
     return true
 
 # ---- the hero -------------------------------------------------------------------------------
@@ -152,9 +175,12 @@ func moves():
     var plan := {"jump": ["jump", 70], "roll": ["roll", 50], "swing_light": ["attack", 60]}
     for sound in plan:
         var before := count(sound)
+        var contacts := count("step_grass")
         await tick(2, ["move_forward", plan[sound][0]] if sound == "roll" else [plan[sound][0]])
         await tick(plan[sound][1], [])
         check(count(sound) == before + 1, "%s once, got %d" % [sound, count(sound) - before])
+        if sound == "jump":
+            check(count("step_grass") - contacts == 2, "takeoff and landing both use the grass underfoot")
     check(count("land") >= 1, "the jump ends in a landing")
     # A long fall, caught with the glider.
     var opened := count("glide_open")
@@ -311,6 +337,7 @@ func vault():
     check(loops(level.get_node("Well"), "updraft"), "the wind blows in the well")
     await open("TestRoom", true)
     await tick(4)
+    check(not hears("breath_taken"), "the vault cue ends on leaving the dungeon")
     check(not AudioServer.is_bus_effect_enabled(reverb, 0), "no echo in the meadow")
     check(await wait_for("vault0", 200, false), "the vault's music stays behind")
     check(await wait_for("highland", 500), "the meadow's tune returns")
