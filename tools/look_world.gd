@@ -4,9 +4,14 @@
 extends SceneTree
 
 const PLACES := {
-    "start": [540, 799, 2.6, 0, -4], "startwest": [548, 792, 2.2, 70, -2], "fire": [513, 831, 2.6, 32, -8], "barrow": [474, 734, 2.2, 0, 2], "chamber": [474, 709.2, 1.7, 0, -8],
+    "start": [540, 795, 2.25, 0, -7], "startwest": [544, 791, 2.2, 70, -6], "fire": [506, 811, 2.2, 175, -5], "barrow": [474, 725, 2, 0, 4], "chamber": [474, 709.2, 1.7, 0, -8],
+    "mural": [474, 707, 1.55, 0, -4], "westroad": [515, 780, 1.85, 63, -5], "circle": [329, 391, 4, 0, -12],
+    "ferry": [749, 628, 2.6, 61, -3], "landing": [756, 592, 4.7, 135, -10], "salt": [972, 721, 2.7, -115, 0], "arch": [1054, 459, 4, -72, -16],
+    "tower": [958, 414, 12, 43, 12], "farm": [724, 386, 2.6, 8, 1], "beacon": [790, 217, 10, 10, 11],
+    "chimes": [672, 786, 2.37, 11, 19], "pier": [745, 616, 2, -12, -5],
+    "saltworks": [930, 818, 4, 14, -9], "miner": [607, 273, 2.5, -34, 1], "heath": [235, 392, 2, -90, 1],
     "oak": [668, 806, 3.5, 0, 14], "wreck": [584, 846, 3.4, -124, -2], "beach": [640, 822, 3, 160, -6], "den": [452, 674, 2.6, 25, -4], "sink": [612, 566, 6, 24, -10], "peaks": [560, 330, 5, 0, 6],
-    "cliffs": [420, 720, 3, 80, 5], "lake": [745, 640, 6, -60, -8], "gorge": [850, 775, 4, -50, -8], "wood": [900, 330, 2.2, -40, 2], "moor": [330, 420, 3, 40, -2], "air": [540, 960, 170, 0, -22], "top": [690, 128, 4, 180, -14],
+    "cliffs": [420, 720, 3, 80, 5], "lake": [750, 640, 4, -60, -8], "gorge": [850, 775, 4, -50, -8], "wood": [903, 337, 2, -34, 0], "moor": [330, 420, 3, 40, -2], "air": [540, 960, 170, 0, -22], "top": [690, 128, 4, 180, -14],
 }
 
 func _initialize(): run.call_deferred()
@@ -24,6 +29,8 @@ func run():
     current_scene = world
     print("world ready after %d ms, land built in %.0f ms" % [Time.get_ticks_msec() - clock, world.get("BuildTime")])
     var hero: Node3D = get_first_node_in_group("player")
+    # Settle onto the pavement and enter the idle pose before freezing the simulation.
+    for i in 24: await physics_frame
     hero.process_mode = Node.PROCESS_MODE_DISABLED
     for layer in world.find_children("*", "CanvasLayer", true, false): layer.visible = false
     var eye := Camera3D.new()
@@ -36,8 +43,9 @@ func run():
     for place in places:
         var p: Array = PLACES[place] if PLACES.has(place) else Array(place.split(",")).map(func(v): return float(v))
         var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p[0], 400, p[1]), Vector3(p[0], -90, p[1]), 1))
-        var ground: float = max(hit.position.y if hit else 0., 0. if Vector2(p[0], p[1]).distance_to(Vector2(572, 478)) > 80 else -90.)
-        if place == "chamber": ground = 14.
+        var ground: float = max(hit.position.y if hit else 0., world.call("WaterAt", p[0], p[1]))
+        if place in ["chamber", "mural"]: ground = world.call("HeightAt", 474., 706.)
+        world.get_node("HomeMeadows/BarrowTreasure").visible = place != "mural"
         eye.position = Vector3(p[0], ground + p[2], p[1])
         eye.rotation = Vector3(deg_to_rad(p[4]), deg_to_rad(p[3]), 0)
         eye.make_current()

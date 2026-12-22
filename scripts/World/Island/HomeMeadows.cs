@@ -60,9 +60,11 @@ public partial class HomeMeadows : Section
             {
                 // A small inlaid sign on the side towards the middle.
                 Paint.At *= new Transform3D(new Basis(Vector3.Up, -a - Pi / 2f) * new Basis(Vector3.Right, Pi / 2f), -Radial(a) * .57f + Up(1.95f));
-                Paint.Shaft(Up(-.45f), Vector3.Zero, .36f, .3f, Pale, 12);
-                Paint.Ring(Up(.006f), .3f, .3f, Dark, 12);
-                Paint.Ring(Up(.015f), .3f, .045f, Gold, 12);
+                Paint.Shaft(Up(-.45f), Vector3.Zero, .46f, .39f, Slate, 12);
+                Paint.Ring(Up(.006f), .38f, .38f, Dark, 12);
+                Paint.Ring(Up(.015f), .38f, .025f, Bronze, 24, .19f);
+                Paint.Ring(Up(.015f), .32f, .035f, Gold, 12);
+                Paint.Ring(Up(.02f), .059f, .059f, Chalk, 4);
                 for (int k = 0; k < i + 1; k++)
                 {
                     // As many rays as the number of the warden.
@@ -128,20 +130,6 @@ public partial class HomeMeadows : Section
         Put(new Checkpoint { Name = "HomeFireRest", Size = new Vector3(11, 4, 11) }, at * new Transform3D(Basis.Identity, new Vector3(1.6f, 0, -1.7f)));
     }
 
-    /// <summary>A ring of stones with crossed logs and a fire.</summary>
-    private void Hearth(Transform3D at, float size)
-    {
-        Paint.At = at;
-        for (int i = 0; i < 9; i++) Paint.Boulder(Radial(i * Tau / 9f) * .82f * size + Up(.04f), .22f * size, Slate, .8f, .1f, 2, 6);
-        for (int i = 0; i < 3; i++)
-        {
-            var d = Radial(i * Pi / 3f + .3f) * .62f * size;
-            Paint.Shaft(-d + Up(.08f), d + Up(.24f), .09f, .08f, Tar, 6);
-        }
-        Paint.Ring(Up(.02f), .8f * size, .8f * size, Paint("3a322d"), 14);
-        Put(new Campfire { Size = size }, at);
-    }
-
     // ---- barrow ---------------------------------------------------------------------------------
     /// <summary>
     /// A passage grave. The mound is ground, the hollow in it comes from tools/gen_world.py: 6 x 6 m of
@@ -188,22 +176,151 @@ public partial class HomeMeadows : Section
         Paint.Block(new Vector3(0, -.24f, 2.6f), new Vector3(6.6f, .27f, 13.4f), Slate * .8f, 0f, 0f, .01f);      // paving
         Paint.Block(new Vector3(0, 0, -1.4f), new Vector3(1.7f, .62f, .95f), Pale, 0f, .05f);                     // the bier
         Paint.Firm = false;
-        // The first picture of the story: five figures around a dark ring. They look inwards.
-        Paint.At = new Transform3D(new Basis(Vector3.Right, Pi / 2f), middle + new Vector3(0, 1.72f, -2.8f));
-        Paint.Ring(Vector3.Zero, .98f, .98f, Pale, 28);
-        Paint.Ring(Up(.012f), .34f, .34f, Paint("231b2b"), 20);
-        for (int i = 0; i < 5; i++)
-        {
-            var dir = Radial(-Pi / 2f + i * Tau / 5f);
-            var wide = dir.Cross(Vector3.Up) * .13f;
-            var ink = i == 0 ? Rag : Paint("5b4636");
-            Paint.Tri(dir * .86f + wide + Up(.012f), dir * .86f - wide + Up(.012f), dir * .47f + Up(.012f), ink);
-            Paint.Ring(dir * .55f + Up(.02f), .075f, .075f, ink, 8);
-        }
+        BarrowHall(middle);
+        Mural(middle);
         Flush("Barrow", 260f);
         Put(new CrackedWall { Name = "BarrowSeal", Size = new Vector2(2.15f, 2.8f) }, new Transform3D(Basis.Identity, middle + new Vector3(0, .02f, 8.3f)));
         Put(new Pickup { Name = "BarrowTreasure", Kind = Pickup.Treasure.HeartVessel, Id = "home_barrow" }, new Transform3D(Basis.Identity, middle + new Vector3(0, .1f, .5f)));
         foreach (var (x, z) in new[] { (-2.4f, -2.3f), (2.4f, -2.2f), (2.3f, 2f) }) Put(new Urn(), new Transform3D(Basis.Identity, middle + new Vector3(x, .03f, z)));
+    }
+
+    // The detail stays clear of the passage and the playable surfaces above and below it.
+    private void BarrowHall(Vector3 middle)
+    {
+        var basalt = Paint("424153");
+        var jade = Paint("217772");
+        void Slab(float x, float y, float z, float w, float h, float d, Color col) =>
+            Paint.Block(new Vector3(x, y, z), new Vector3(w, h, d), col, rough: .005f);
+
+        // Paving continues through the broken doorway. A sunburst marks where the vessel floats.
+        for (int row = -3; row <= 8; row++)
+        {
+            int width = row < 3 ? 3 : 1;
+            for (int i = -width; i < width; i++)
+                Slab(i + .5f, .016f, row + .5f, .976f, .042f, .976f, Slate * Paint.Range(.46f, .74f));
+        }
+        var foot = new Vector3(0, .07f, .5f);
+        Paint.Ring(foot, 1.57f, .22f, basalt, 30);
+        Paint.Ring(foot + Up(.003f), 1.52f, .095f, Bronze, 30, .12f);
+        Paint.Seal(foot + Up(.006f), 1.32f, true);
+        foreach (int side in new[] { -1, 1 })
+        {
+            // Low plinths, corbels and caps divide the long blank slabs into bays.
+            Slab(side * 2.84f, .03f, 0, .35f, .28f, 5.8f, basalt);
+            Slab(side * 2.78f, 2.36f, 0, .46f, .35f, 5.8f, basalt);
+            Slab(side * 2.54f, 2.43f, 0, .04f, .06f, 5.8f, Bronze);
+            for (int i = -1; i <= 1; i++)
+            {
+                float x = side * 2.74f, z = i * 1.61f;
+                Slab(x, .02f, z, .67f, .43f, .58f, Slate);
+                Slab(x, .4f, z, .52f, 1.77f, .41f, Grey * .61f);
+                Slab(x, 2.14f, z, .76f, .29f, .65f, Slate);
+                foreach (float y in new[] { .44f, 1.99f, 2.09f }) Slab(x, y, z, .56f, .065f, .46f, Bronze);
+                Paint.Beam(new Vector3(x, 2.09f, z), new Vector3(side * 1.92f, 2.75f, z), .38f, .22f, Grey * .76f);
+                if (side > 0) Slab(0, 2.57f, z, 5.39f, .19f, .4f, basalt);
+            }
+            for (int j = 0; j < 4; j++)
+            {
+                float z = j * 1.48f + 3.33f;
+                Slab(side * 1.02f, 0, z, .24f, 2.69f, .31f, basalt);
+                Slab(side * 1.02f, 2.13f, z, .3f, .12f, .37f, Bronze);
+                if (side > 0) Slab(0, 2.5f, z, 2.15f, .26f, .32f, Slate);
+            }
+            // Lamps stay lit when the vessel and its light have gone.
+            var candle = middle + new Vector3(side * 1.46f, .31f, -1.36f);
+            Slab(side * 1.46f, .04f, -1.36f, .76f, .27f, .76f, basalt);
+            VaultKit.Make("Candles", this, candle, side * .82f);
+            VaultKit.Light(this, candle + Up(.59f), VaultKit.Flame, 3.15f, 1.8f);
+            var hook = middle + new Vector3(side * 2.23f, 2.58f, 1.61f);
+            VaultKit.Make("Lantern", this, hook).Scale = Vector3.One * .76f;
+            VaultKit.Light(this, hook - Up(.54f), VaultKit.Flame, 3f, 1.1f);
+            for (int i = 0; i < 14; i++)
+                Paint.Boulder(new Vector3(side * Paint.Range(2.18f, 2.59f), .05f, Paint.Range(-1.13f, 2.86f)), Paint.Range(.052f, .19f), Grey, .65f, .04f, 2, 6);
+        }
+        Slab(0, .05f, -1.4f, 1.81f, .49f, 1.04f, basalt);
+        Slab(0, .18f, -1.4f, 1.79f, .066f, 1f, Bronze);
+        Slab(0, .52f, -1.4f, 1.91f, .136f, 1.08f, Grey);
+        Slab(0, .658f, -1.4f, .59f, .024f, 1.1f, jade);
+        Slab(0, .08f, -.844f, .59f, .595f, .025f, jade);
+        VaultKit.Light(this, middle + new Vector3(0, 2.1f, -1.76f), new Color("8cdde1"), 2.65f, 1.38f);
+
+        // The band over the door repeats the five marks of the mural.
+        Slab(0, 3.25f, 10.2f, 5.12f, .39f, .18f, Dark);
+        Slab(0, 3.64f, 10.2f, 5.29f, .075f, .19f, Bronze);
+        for (int i = -2; i <= 2; i++)
+        {
+            float x = i * .85f;
+            var center = new Vector3(x, 3.45f, 10.31f);
+            Paint.Shaft(center - Vector3.Back * .13f, center, .19f, .17f, Gold, 8);
+            Paint.Shaft(center, center + Vector3.Back * .02f, .135f, .126f, i == 0 ? Rag : jade, 8);
+        }
+        for (int i = 0; i < 17; i++)
+        {
+            float x = Paint.Range(-2.58f, 2.58f);
+            Paint.Clump(new Vector3(x, 3.82f + x * .017f, Paint.Range(9.39f, 10f)), Paint.Range(.23f, .53f), Moss, 6, .08f, .49f);
+        }
+        for (int i = 0; i < 6; i++)
+            Slab(0, -.064f, 9.6f + i, Paint.Range(1.65f, 2.04f), .111f, .92f, Grey * Paint.Range(.7f, .99f));
+    }
+
+    /// <summary>Five masked wardens face the same dark opening. The first wears red.</summary>
+    private void Mural(Vector3 middle)
+    {
+        // A shallow relief in front of the rough rear slabs. Positive local Y faces the viewer.
+        Paint.At = new Transform3D(new Basis(Vector3.Right, Pi / 2f), middle + new Vector3(0, 1.49f, -2.71f));
+        var ink = Paint("142133");
+        var jade = Paint("318b83");
+        var sky = Paint("214457");
+        Vector3 P(float x, float y, float lift) => new(x, lift, -y);
+        void Band(float x, float y, float w, float h, float lift, Color color) =>
+            Paint.Quad(P(x - w, y - h, lift), P(x + w, y - h, lift), P(x + w, y + h, lift), P(x - w, y + h, lift), color);
+        Band(0, 0, 2.68f, 1.17f, 0, ink);
+        Band(0, 0, 2.49f, .96f, .007f, sky);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Band(0, 1.085f * side, 2.58f, .024f, .009f, Bronze);
+            Band(2.55f * side, 0, .019f, 1.09f, .009f, Bronze);
+            for (int i = 0; i < 8; i++)
+            {
+                float x = side * (.61f + .25f * i);
+                Paint.Tri(P(Max(-2.48f, x - .54f), -.95f, .012f), P(x, Paint.Range(-.21f, .59f), .012f), P(Min(2.48f, x + .54f), -.95f, .012f), jade * .58f);
+                var star = P(x, Paint.Range(.52f, .85f), .018f);
+                Paint.Ring(star, .036f, .036f, Gold, 4);
+            }
+        }
+        Paint.Ring(Up(.02f), .99f, .99f, ink, 40);
+        Paint.Ring(Up(.024f), .96f, .034f, Gold, 40);
+        Paint.Ring(Up(.025f), .89f, .075f, Bronze, 40, .23f);
+        Paint.Ring(Up(.028f), .77f, .45f, jade, 40);
+        Paint.Ring(Up(.03f), .34f, .042f, Gold, 32);
+        for (int i = 0; i < 5; i++)
+        {
+            var ray = Radial(-Pi / 2f + i * Tau / 5);
+            var cross = ray.Cross(Vector3.Up);
+            var robe = i == 0 ? Rag : ink;
+            Vector3 Mark(float r, float w, float lift = .045f) => ray * r + cross * w + Up(lift);
+            Paint.Tri(Mark(.46f, 0), Mark(.85f, -.22f), Mark(.85f, .22f), robe);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Paint.Tri(Mark(.66f, side * .13f), Mark(.39f, side * .15f), Mark(.57f, side * .23f), Chalk);
+                Paint.Tri(Mark(.61f, 0, .05f), Mark(.78f, side * .09f, .05f), Mark(.81f, 0, .05f), Bronze);
+            }
+            Paint.Ring(Mark(.505f, 0, .052f), .122f, .122f, Gold, 8);
+            Paint.Ring(Mark(.505f, 0, .056f), .091f, .091f, robe, 8);
+            Paint.Tri(Mark(.41f, 0, .06f), Mark(.54f, .055f, .06f), Mark(.54f, -.055f, .06f), Chalk);
+        }
+        // Tall painted trees frame the seal on either side of the hovering heart.
+        foreach (int side in new[] { -1, 1 })
+        {
+            float x = side * 1.72f;
+            Paint.Tri(P(x - .12f, -.94f, .03f), P(x + .12f, -.94f, .03f), P(x, .86f, .03f), Gold);
+            for (int i = 0; i < 3; i++)
+                foreach (int dir in new[] { -1, 1 })
+                {
+                    float y = i * .34f - .57f;
+                    Paint.Tri(P(x, y, .031f), P(x + dir * (.62f - i * .10f), y + .48f, .031f), P(x, y + .14f, .031f), Gold);
+                }
+        }
     }
 
     // ---- old oak --------------------------------------------------------------------------------
@@ -242,6 +359,27 @@ public partial class HomeMeadows : Section
             for (int j = 0; j < 7; j++) Paint.Crown(limbs[i] + Up(.9f) + Radial(j * .9f + i) * Paint.Range(2.2f, 3.2f) + Up(Paint.Range(-.8f, 1.4f)), Paint.Range(1f, 1.8f), col * Paint.Range(.84f, 1.2f), .85f);
         }
         Paint.Crown(fork + Up(7.2f), 3.9f, leaves[1], .8f);
+        // A braided cord around the old tree with strips of the wardens' cloth.
+        Vector3 Tie(float a) => new Vector3(.15f, 3.55f + .14f * Cos(5 * a), -.04f) + Radial(a) * 1.48f;
+        for (int i = 0; i < 40; i++)
+        {
+            float a = Tau * i / 40;
+            var p = Tie(a);
+            Paint.Shaft(p, Tie(a + Tau / 40), .085f, .085f, i % 2 == 0 ? Bronze : Gold, 6);
+            if (i % 4 != 0) continue;
+            var w = Radial(a + Pi / 2) * .137f;
+            var hem = p - Up(.74f + .19f * Sin(a * 3)) + Radial(a) * .26f;
+            Paint.Quad(p - w, p + w, hem + w, hem - w, i % 8 == 0 ? Rag : Dark, .23f);
+            Paint.Tri(hem - w, hem + w, hem - Up(.2f), Chalk, .23f);
+        }
+        foreach (var tip in limbs)
+            for (int j = 0; j < 18; j++)
+            {
+                var d = Radial(Tau * j / 18);
+                var p = tip + d * 3.13f + Up(Paint.Range(.11f, 1.72f));
+                Paint.Clump(p, Paint.Range(.64f, 1.19f), leaves[j % 3], 6, .28f, .88f);
+                Paint.Spray(p + d * .59f, d, .64f, leaves[1]);
+            }
         for (int i = 0; i < 9; i++) Paint.Shrubs(Radial(i * .7f + .3f) * Paint.Range(2.6f, 3.4f), .6f);
         // Mushrooms in a ring, where the treasure will stand.
         for (int i = 0; i < 11; i++)

@@ -3,7 +3,7 @@
 # Scenarios are independent, so run several processes side by side. Without --only all run in turn.
 extends SceneTree
 
-const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "sink", "detail", "menu", "pause"]
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "sink", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
 
@@ -334,6 +334,35 @@ func fire() -> bool:
     check(flat(player.global_position, Vector3(506, 0, 820)) < 4., "who falls wakes at the Home fire")
     await tick(80)
     check(root.get_node("Audio/Music").call("Playing").contains("highland"), "the highland tune plays: %s" % root.get_node("Audio/Music").call("Playing"))
+    return true
+
+func camps() -> bool:
+    for id in ["Pilgrims", "Moor", "Edge", "Ferry", "Woodcutters", "Miners", "Salt"]:
+        var rest: Node3D = world.get_node("Camps/" + id + "Rest")
+        var target := rest.global_position
+        var approach := target + rest.global_basis.z * 4.5
+        await put(approach.x, approach.z, target)
+        check(await walk(target, 180), id + " can be approached on foot")
+        await tick(12, [])
+        await put(540, 760)
+        player.call("FallBack", 0)
+        await tick(45)
+        check(flat(player.global_position, target) < .55 and player.is_on_floor(), id + " returns to firm ground")
+    await put(744, 616.5)
+    await route([[744, 609], [744, 598]], "to the end of the ferry landing", .75)
+    check(player.global_position.y > 12.35 and world.get("Rescues") == 0, "the pier stays above the lake")
+    return true
+
+func landmarks() -> bool:
+    var sites: Node = world.get_node("Landmarks")
+    for id in ["MoorCircle", "HuntingStones", "Watchtower", "OldFarm", "TollHouse", "Beacon", "SaltWorks", "SeaArch", "Lookout0", "Lookout1", "Lookout2", "Lookout4"]:
+        var mesh: MeshInstance3D = sites.get_node(id)
+        var body: StaticBody3D = sites.get_node(id + "Body")
+        check(mesh.mesh.get_surface_count() > 0 and body.get_child_count() > 0, id + " has scenery and collision")
+    for point in [[204, 598], [690, 132], [1096, 262], [1040, 846]]:
+        await put(point[0], point[1])
+        await tick(15)
+        check(player.is_on_floor() and flat(player.global_position, on(point[0], point[1])) < .6, "level footing at %s" % [point])
     return true
 
 func sink() -> bool:

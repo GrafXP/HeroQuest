@@ -221,12 +221,14 @@ public sealed class Painter
         Shaft(p, foot, .07f, .05f, Wood);
         Shaft(p, p + Up(.54f), .29f, .18f, Dark);
         Shaft(foot, foot + Up(.43f), .14f, 0, Gold);
-        Shaft(foot - Vector3.Right * .72f, foot + Vector3.Right * .72f, .045f, .045f, Bronze);
+        var bar = foot + Vector3.Back * .15f;
+        Shaft(bar - Vector3.Right * .72f, bar + Vector3.Right * .72f, .045f, .045f, Bronze);
+        Shaft(foot, bar, .066f, .055f, Wood);
         Vector3 Pt(int i, int j)
         {
             float x = i * .1f;
-            return foot + new Vector3(x + (j * j * .00065f), -j * .11f - Abs(x) * Max(0, j - 15) * .19f,
-                .025f * Sin(x * 11) + .085f * Sin(j * .46f + x * 2));
+            return bar + new Vector3(x + (j * j * .00065f), -j * .11f - Abs(x) * Max(0, j - 15) * .19f,
+                .025f * Sin(x * 11) + j * .009f + .065f * Sin(j * .46f + x * 2));
         }
         for (int j = 0; j < 20; j++)
             for (int i = -6; i < 6; i++)
@@ -353,7 +355,7 @@ public sealed class Painter
     }
 
     /// <summary>A boulder: a bent ball, pale above and mossy where it is flat.</summary>
-    public void Boulder(Vector3 p, float r, Color col, float flat = .72f, float moss = .5f, int rings = 3, int sides = 8)
+    public void Boulder(Vector3 p, float r, Color col, float flat = .72f, float moss = .5f, int rings = 3, int sides = 8, bool closed = false)
     {
         var bend = new Vector3(Range(.8f, 1.25f), 1f, Range(.8f, 1.25f));
         var grid = new Vector3[rings + 1, sides];
@@ -376,6 +378,54 @@ public sealed class Painter
                 Face(grid[j, i], grid[j + 1, k], grid[j + 1, i], p, tint, .004f);
             }
             Face(grid[rings, i], grid[rings, k], top, p, Shade(col, 1.1f).Lerp(Moss, moss * .7f), .004f);
+            if (closed) Face(grid[0, i], grid[0, k], p - Up(r * flat * .93f), p, Shade(col, .68f));
+        }
+    }
+
+    /// <summary>Broken slabs, squat blocks and tall tilted crags. The same corners form the collision hull.</summary>
+    public void Outcrop(int detail, int shape)
+    {
+        var (width, high, depth, taper) = (shape % 4) switch
+        {
+            0 => (1.28f, .64f, .83f, .82f),
+            1 => (.85f, 1.42f, .66f, .47f),
+            2 => (1.08f, .93f, .92f, .69f),
+            _ => (.76f, 1.13f, 1.12f, .35f),
+        };
+        var stone = Paint(shape < 4 ? "9e9b90" : "898788");
+        int n = 6 + Pick(3);
+        var foot = new Vector3[n];
+        var rim = new Vector3[n];
+        var cap = new Vector3[n];
+        var offset = Radial(Range(0, Tau)) * Range(.13f, .32f);
+        var top = Up(high) + offset;
+        for (int i = 0; i < n; i++)
+        {
+            var d = Radial((i + Range(-.16f, .16f)) * Tau / n) * new Vector3(width, 0, depth) * Range(.88f, 1.07f);
+            foot[i] = d * .93f - Up(.53f);
+            rim[i] = d + Up(high * Range(.31f, .56f));
+            cap[i] = top + d * taper - Up(high * (.16f + d.X * .14f + Range(-.07f, .07f)));
+        }
+        var inside = top * .38f;
+        for (int i = 0; i < n; i++)
+        {
+            int k = (i + 1) % n;
+            var tint = Shade(stone, Range(.77f, 1.06f));
+            // The very low alpha tags stone for the foliage shader, with a separate tag for the cap.
+            Face(foot[i], foot[k], rim[k], inside, Shade(tint, .68f), .004f);
+            Face(foot[i], rim[i], rim[k], inside, Shade(tint, .76f), .004f);
+            Face(cap[i], cap[k], top, inside, Shade(tint, 1.24f), .008f);
+            Face(rim[i], rim[k], cap[k], inside, tint, .004f);
+            Face(rim[i], cap[k], cap[i], inside, Shade(tint, 1.08f), .004f);
+            if (detail != 0) continue;
+            // A narrow mineral vein crosses the triangular facets without changing the outline.
+            var a = rim[i].Lerp(cap[i], .31f);
+            var b = rim[i].Lerp(cap[k], .31f);
+            var c = rim[k].Lerp(cap[k], .31f);
+            var lift = (a - inside).Normalized() * .004f;
+            var seam = tint.Lerp(Chalk, .34f);
+            Face(a + lift, b + lift, b.Lerp(cap[k], .072f) + lift, inside, seam, .004f);
+            Face(b + lift, c + lift, b.Lerp(cap[k], .072f) + lift, inside, seam, .004f);
         }
     }
 
@@ -399,61 +449,126 @@ public sealed class Painter
         }
     }
 
-    /// <summary>A leaf tree of the island at the origin, about 8 m high. detail 0 is close, 2 is far. The same seed gives the same outline.</summary>
-    public void Broadleaf(int detail, Color leaves)
+    /// <summary>Choose the habit and all branch tips before drawing so the same tree survives a change of detail.</summary>
+    public void Broadleaf(int detail, Color leaves, int shape)
     {
-        var fork = Up(Range(2.9f, 3.7f));
-        float girth = Range(.3f, .4f);
-        Shaft(Up(-.4f), fork, girth * 1.25f, girth * .68f, Wood, detail == 0 ? 8 : detail == 1 ? 5 : 3);
-        if (detail == 0)
-            for (int i = 0; i < 5; i++) Shaft(Up(.7f), Radial(i * 1.257f) * girth * 3f - Up(.2f), girth * .46f, girth * .16f, Wood, 5);
-        int limbs = 6 + Pick(2);
+        // Spread, crown height, height of the first fork, windward lean and depth of each lobe.
+        var (spread, rise, baseY, lean, depth) = (shape % 5) switch
+        {
+            0 => (2.95f, 2.05f, 2.65f, .42f, .79f),    // low spreading oak
+            1 => (1.18f, 4.84f, 3.2f, .16f, 1.47f),    // spire
+            2 => (2.35f, 2.72f, 2.94f, 1.65f, .85f),   // wind swept
+            3 => (2.83f, 1.45f, 4.08f, .66f, .7f),     // high, flat crown
+            _ => (2.03f, 3.27f, 2.7f, .25f, 1.19f),
+        };
+        var fork = Up(baseY + Range(-.3f, .3f)) + new Vector3(lean * .36f, 0, Range(-.29f, .29f));
+        float girth = Range(.31f, .42f), phase = Range(0, Tau);
+        int limbs = 7 + Pick(3);
         var tips = new Vector3[limbs];
         var sizes = new float[limbs];
         for (int i = 0; i < limbs; i++)
         {
-            float high = i / (limbs - 1f);
-            tips[i] = fork + Radial(i * 2.4f) * Lerp(2.3f, .5f, high) * Range(.85f, 1.15f) + Up(Lerp(.7f, 3.4f, high) + Range(-.25f, .25f));
-            sizes[i] = Lerp(1.75f, 1.45f, high) * Range(.88f, 1.12f);
+            float t = i / (limbs - 1f);
+            tips[i] = fork + Radial(phase + i * 2.4f) * spread * Lerp(1f, .14f, t) * Range(.81f, 1.09f)
+                + new Vector3(lean * (.3f + t), .9f + t * rise + Range(-.38f, .38f), 0);
+            sizes[i] = (1.19f + .21f * spread) * Range(.86f, 1.14f) * (1f - t * .13f);
         }
-        if (detail == 1) Shaft(fork - Up(.1f), fork + Up(2.2f), girth * .68f, girth * .2f, Wood, 4);
+
+        var bark = Paint(shape >= 5 ? "77503b" : "543939");
         if (detail == 2)
         {
-            Clump(fork + Up(1.35f), 3.2f, leaves, 6, .3f, .5f);
-            Clump(fork + Up(3.1f) + tips[0] * .06f, 2.15f, Shade(leaves, 1.1f), 5, .3f, .85f);
+            Shaft(Up(-.5f), fork + Up(1f), girth * 1.2f, .16f, bark, 3);
+            Clump(fork + new Vector3(lean * .5f, 1f + rise * .21f, 0), spread + .98f, leaves, 6, .3f, .76f * depth);
+            Clump(tips[^1] - Up(rise * .24f), sizes[^1] * 1.53f, Shade(leaves, 1.19f), 5, .3f, depth);
             return;
+        }
+        var knee = fork * .46f + Radial(phase) * .13f;
+        int sides = detail == 0 ? 8 : 4;
+        Shaft(Up(-.6f), knee, girth * 1.39f, girth, bark, sides);
+        Shaft(knee - Up(.16f), fork + Up(.22f), girth, girth * .69f, Shade(bark, 1.13f), sides);
+        if (detail == 0)
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                var dir = Radial(phase + i * Tau / 7);
+                var root = dir * Range(.5f, .84f) + Up(.19f);
+                Shaft(knee * Range(.5f, .9f), root, .2f, .125f, bark, 5);
+                Shaft(root + Up(.045f), root + dir * Range(.36f, .83f) - Up(.5f), .135f, .045f, bark, 5);
+            }
         }
         for (int i = 0; i < limbs; i++)
         {
-            var col = Shade(leaves, .92f + .3f * i / limbs);
-            if (detail == 1) { Shaft(fork - Up(.3f), tips[i], girth * .4f, girth * .16f, Wood, 3); Clump(tips[i], sizes[i] * 1.2f, col, 6, .3f, .74f); continue; }
-            var elbow = fork.Lerp(tips[i], .42f) + Up(.12f);
-            Shaft(fork - Up(.5f), elbow, girth * .42f, girth * .28f, Wood, 5);
-            Shaft(elbow, tips[i] + Up(sizes[i] * .3f), girth * .28f, girth * .12f, Wood, 5);
-            col = Shade(col, 1.14f);
-            Crown(tips[i], sizes[i], col);
-            for (int j = 0; j < 3; j++)
-                Crown(tips[i] + (Radial(j * 2.1f + i) * 1.05f + Up(Range(-.35f, .45f))) * sizes[i], sizes[i] * Range(.36f, .52f), Shade(col, Range(.86f, 1.22f)));
+            var tip = tips[i];
+            var col = Shade(leaves, .88f + .52f * i / limbs);
+            float size = sizes[i];
+            var joint = fork.Lerp(tip, .52f) + Radial(i * 2.4f) * .27f - Up(.14f);
+            if (detail == 1)
+            {
+                Shaft(fork - Up(.28f), tip, girth * .45f, .06f, bark, 3);
+                Clump(tip, size * 1.18f, col, 6, .3f, .81f * depth);
+                continue;
+            }
+            Shaft(fork - Up(.43f), joint, girth * .53f, .113f, bark, 6);
+            Shaft(joint - Up(.08f), tip + Up(size * .22f), .128f, .046f, bark, 5);
+            Crown(tip, size, col, depth);
+            for (int j = 0; j < 4; j++)
+            {
+                var dir = Radial(j * 1.57f + i);
+                var bud = tip + (dir * .9f + Up(Range(-.29f, .41f) * depth)) * size;
+                if (j == 0) Shaft(joint, bud, .08f, .026f, bark, 4);
+                Clump(bud, size * Range(.37f, .58f), Shade(col, Range(.89f, 1.35f)), 6, .32f, depth);
+                Spray(bud + dir * size * .34f, dir, size * .23f, col);
+            }
         }
     }
 
-    /// <summary>A fir at the origin, about 9 m high.</summary>
-    public void Fir(int detail, Color needles)
+    /// <summary>Folded pairs of leaves break the outline of a crown.</summary>
+    public void Spray(Vector3 p, Vector3 dir, float length, Color col)
     {
-        float h = Range(8f, 10.5f);
-        int tiers = detail == 0 ? 6 : detail == 1 ? 4 : 2, sides = detail == 0 ? 9 : detail == 1 ? 6 : 4;
-        Shaft(Up(-.4f), Up(h * .6f), .24f, .08f, Wood, detail == 0 ? 7 : 4);
+        var side = dir.Cross(Vector3.Up);
+        for (int i = -2; i <= 2; i++)
+        {
+            var end = p + (dir * Range(.64f, 1.14f) + side * (i * .36f) + Up(Range(-.55f, .37f))) * length;
+            var fold = (p + end) * .5f + Up(length * .18f);
+            var w = side * length * .23f;
+            Tri(p, fold - w, end, Shade(col, 1.46f), .38f);
+            Tri(p, fold + w, end, col, .38f);
+        }
+    }
+
+    /// <summary>Fir boughs sweep down and turn up at the tips. The broken hem repeats at each level.</summary>
+    public void Fir(int detail, Color needles, int shape)
+    {
+        float h = Range(8.9f, 12.4f), r = h * (.16f + .047f * (shape % 3));
+        float baseY = shape >= 3 ? .28f : .13f, lean = Range(-.62f, .62f);
+        Vector3 Axis(float t) => new(lean * t * t, t * h, 0);
+        Shaft(Up(-.6f), Axis(.76f), .34f, .072f, Wood, detail == 0 ? 7 : 4);
+        int tiers = detail == 2 ? 3 : 7, count = detail == 0 ? 18 : detail == 1 ? 10 : 5;
         for (int j = 0; j < tiers; j++)
         {
-            float k = j / (float)tiers, foot = h * Lerp(.14f, .92f, k), wide = h * Lerp(.26f, .07f, k) * (detail == 2 ? 1.05f : 1f), tall = h * Lerp(.34f, .16f, k) * (6f / tiers * .5f + .5f);
-            var col = Shade(needles, .74f + .5f * k);
-            var tip = Up(Min(foot + tall, h * 1.02f));
-            for (int i = 0; i < sides; i++)
+            float k = j / (float)tiers, t = Lerp(baseY, .94f, k);
+            float wide = r * (1f - k * .89f);
+            var col = Shade(needles, .76f + .85f * k);
+            var tip = Axis(j == tiers - 1 ? 1 : t + (detail == 2 ? .46f : .27f) * (1f - k * .42f));
+            var center = Axis(t);
+            var rim = new Vector3[count];
+            for (int i = 0; i < count; i++)
             {
-                Vector3 Hem(int n) => Up(foot - (n % 2 == 0 ? .1f : -.06f) * wide) + Radial((n + j * .37f) * Tau / sides) * wide * (n % 2 == 0 ? 1.08f : .86f);
-                var tint = Shade(col, i % 2 == 0 ? 1.06f : .9f);
-                Face(Hem(i), Hem((i + 1) % sides), tip, Up(foot), tint, .12f);
-                if (detail < 2) Face(Hem(i), Hem((i + 1) % sides), Up(foot + tall * .2f), Up(foot + tall), Shade(col, .4f), .12f);
+                float a = (i + j * .62f) * Tau / count;
+                rim[i] = center + (Radial(a) * (i % 2 == 0 ? 1.06f : .71f) + Up(i % 2 == 0 ? -.13f : .09f)) * wide * Range(.86f, 1.12f);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var a = rim[i];
+                var b = rim[(i + 1) % count];
+                Face(a, b, tip, center, Shade(col, i % 2 == 0 ? 1.15f : .91f), .14f);
+                if (detail < 2) Face(a, b, center + Up(.14f), tip, Shade(col, .48f), .14f);
+                if (detail == 0 && i % 2 == 0)
+                {
+                    var outwards = (a - center).Normalized();
+                    Shaft(center + Up(wide * .21f), a, wide * .039f, .018f, Wood, 4);
+                    Spray(a - outwards * wide * .08f, outwards, wide * .25f, col);
+                }
             }
         }
     }
@@ -464,13 +579,21 @@ public sealed class Painter
         var bark = Paint("8a7f70");
         var top = new Vector3(Range(-.6f, .6f), Range(4f, 5.6f), Range(-.6f, .6f));
         int sides = detail == 0 ? 7 : 4;
-        Shaft(Up(-.4f), top * .55f, .34f, .2f, bark, sides);
-        Shaft(top * .55f, top, .2f, .04f, bark, sides);
+        var bend = top * .55f + Radial(Range(0, Tau)) * .29f;
+        Shaft(Up(-.52f), bend, .39f, .21f, bark, sides);
+        Shaft(bend - Up(.15f), top, .22f, .095f, bark, sides);
         for (int i = 0; i < (detail == 0 ? 6 : 3); i++)
         {
-            var from = top * (.42f + .09f * i);
-            var to = from + Radial(i * 2.4f) * Range(1f, 1.9f) + Up(Range(.5f, 1.1f));
-            Shaft(from, to, .1f, .02f, bark, detail == 0 ? 5 : 3);
+            var from = bend.Lerp(top, i * .15f);
+            var dir = Radial(i * 2.4f);
+            var joint = from + dir * Range(.52f, 1.22f) + Up(Range(.08f, .48f));
+            Shaft(from, joint, .132f, .073f, bark, sides);
+            Shaft(joint - Up(.045f), joint + dir * .35f + Up(Range(.48f, 1.46f)), .08f, .025f, bark, 4);
+            if (detail == 0)
+            {
+                Shaft(joint, joint + dir * .74f + dir.Cross(Vector3.Up) * .3f + Up(.22f), .065f, .017f, bark, 4);
+                Shaft(Up(.7f), dir * Range(.73f, 1.38f) - Up(.33f), .18f, .035f, bark, 5);
+            }
         }
     }
 
@@ -481,8 +604,97 @@ public sealed class Painter
         {
             var p = Radial(i * 2.4f) * (i == 0 ? 0f : detail == 0 ? .62f : .4f) + Up(i == 0 ? .52f : .3f);
             float r = i == 0 ? .74f : Range(.42f, .6f);
-            if (detail == 0) Crown(p, r, Shade(leaves, Range(.85f, 1.12f)), .9f);
+            if (detail == 0)
+            {
+                Crown(p, r, Shade(leaves, Range(.85f, 1.12f)), .9f);
+                for (int j = 0; j < 4; j++)
+                {
+                    var dir = Radial(i + j * 1.57f);
+                    Spray(p + (dir * .6f + Up(.29f)) * r, dir, r * .65f, Shade(leaves, 1.34f));
+                }
+            }
             else Clump(p, r * 1.25f, leaves, 5, .3f, .8f);
+        }
+    }
+
+    public void Fern()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            var dir = Radial(i * 2.4f);
+            var width = dir.Cross(Vector3.Up);
+            float r = Range(.37f, .86f);
+            Vector3 Spine(float t) => dir * t * r + Up((1.96f - 1.65f * t) * t * r - .035f);
+            var col = Paint(i % 2 == 0 ? "73a444" : "458448");
+            for (int j = 0; j < 5; j++)
+            {
+                float t = j * .2f;
+                var a = Spine(t);
+                var b = Spine(t + .28f);
+                var wing = width * r * (.19f - .13f * t);
+                Tri(a, b + wing, b, col, .18f);
+                Tri(a, b - wing, b, Shade(col, 1.26f), .18f);
+            }
+        }
+    }
+
+    public void Wildflowers(int shape)
+    {
+        var petals = Paint(shape switch { 0 => "ffdf62", 1 => "ff7550", 2 => "b999ff", _ => "fff7da" });
+        for (int i = 0; i < 13; i++)
+        {
+            var at = Radial(i * 2.4f) * Range(.08f, .68f);
+            var head = at + Up(Range(.29f, .56f));
+            var half = Radial(i * 2.4f) * .019f;
+            Tri(at - Up(.14f) - half, at - Up(.14f) + half, head, Moss, .26f);
+            var leaf = at + Up(.13f);
+            Tri(leaf, leaf + half * 6f + Up(.084f), leaf + Up(.075f), Moss, .22f);
+            for (int k = 0; k < 5; k++)
+            {
+                var d = Radial(k * Tau / 5) * .081f;
+                var w = d.Cross(Vector3.Up) * .51f;
+                var tip = head + d + Up(.038f);
+                Tri(head, tip - w, tip + w, petals, .26f);
+                Tri(head + Up(.021f), head + d * .41f, head + Radial((k + 1) * Tau / 5) * .033f, Gold, .26f);
+            }
+        }
+    }
+
+    public void Rushes()
+    {
+        for (int i = 0; i < 23; i++)
+        {
+            var d = Radial(i * 2.4f);
+            var p = d * Range(.06f, .48f);
+            var tip = p + Up(Range(.56f, 1.31f)) + d * Range(.04f, .32f);
+            var w = d.Cross(Vector3.Up) * .045f;
+            Tri(p - w - Up(.27f), p + w - Up(.27f), tip, i % 2 == 0 ? Paint("a5b450") : Moss, i % 6 == 0 ? 0 : .26f);
+            if (i % 6 == 0)
+            {
+                Shaft(p - Up(.24f), tip, .019f, .013f, Moss, 4);
+                Shaft(tip - Up(.08f), tip + Up(.15f), .042f, .026f, Paint("964e28"), 5);
+            }
+        }
+    }
+
+    public void Gravel()
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            float r = Range(.08f, .26f);
+            Boulder(Radial(i * 2.4f) * Range(.08f, .85f), r, Shade(Stone, Range(.54f, 1.1f)), .59f, 0f, 1, 5);
+        }
+    }
+
+    public void Driftwood()
+    {
+        var bone = Paint("b69a73");
+        var end = new Vector3(1.28f, .09f, .14f);
+        Shaft(-end, end, .17f, .089f, bone, 7);
+        for (int i = 0; i < 4; i++)
+        {
+            var p = end * Range(-.74f, .78f);
+            Shaft(p, p + new Vector3(.35f, Range(.12f, .33f), i % 2 == 0 ? .45f : -.34f), .084f, .03f, bone, 5);
         }
     }
 }

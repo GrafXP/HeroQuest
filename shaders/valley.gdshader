@@ -1,9 +1,13 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+#include "res://shaders/brush.gdshaderinc"
 // A stores wind weight. All colours are baked per vertex in linear space.
 uniform bool meadow = false;
+uniform bool weathered = false;
+varying vec3 world;
 void vertex(){
 	vec3 p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	world = p;
 	float wave = sin(p.x*.86+p.z*.37-TIME*2.35)+.44*sin(p.z*1.6+p.x*.41-TIME*3.8);
 	if(meadow){
 		float d = distance(CAMERA_POSITION_WORLD,p);
@@ -23,5 +27,12 @@ void fragment(){
 		EMISSION = COLOR.rgb*.04;
 	} else {
 		ALBEDO *= .96+.04*float(FRONT_FACING);
+		if (weathered) {
+			vec2 plane = vec2(world.x + .73 * world.z, world.y + .53 * world.z);
+			float near = 1. - smoothstep(18., 65., distance(CAMERA_POSITION_WORLD, world));
+			float patch = brush(plane * 2.6) + .36 * brush(plane * vec2(17., 24.));
+			ALBEDO *= 1. + near * (.25 * (patch - .68) + .08 * smoothstep(.94, 1., patch)
+				- .11 * (1. - smoothstep(.34, .4, patch)));
+		}
 	}
 }

@@ -131,7 +131,7 @@ What this asks of the map:
 - The lighthouse is only the top of its dungeon; the rest goes down into the rock below the sea. The mill continues under its lake, the monastery inside its cliff.
 - The view reaches 600 m today. The island measures 1560 m corner to corner, so far things need simple versions, and haze helps.
 
-**Measured** on 22 December 2026 with the whole island and the first section in place: 210 to 340 pictures per second at 1600 by 900 on a GTX 1070 Ti, and half a second to build the land. There is room for much more.
+**Measured on a GTX 1070 Ti at 1600 by 900.** After the scenery pass, 24 fixed views in `tools/look_world.gd` ran at 176 to 300 frames per second with VSync off. The land took 0.97 seconds to build. The earlier tour used different views and recorded 210 to 340 frames per second and a half-second build.
 
 ### How far it is
 
@@ -140,15 +140,15 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | Section | State |
 |---|---|
 | 1. Home Meadows | Done: the five stones at the start, Home fire, barrow, old oak, wreck and jetty, two Gnarl dens, field walls, lookout |
-| 2. High Cliffs | Next: Pilgrims' rest, the climb in stages, the monastery from outside, the terrace, the lighthouse |
-| 3. The Sink | Open |
-| 4. Mill Water | Open |
-| 5. Rootwood | Open |
-| 6. Forge Peaks | Open |
-| 7. Grey Moor | Open |
-| 8. Salt Coast | Open |
+| 2. High Cliffs | Pilgrims' rest and cliff lookout. The monastery climb and buildings still need work |
+| 3. The Sink | Edge camp, dead trees and outcrops. The five seals are still missing |
+| 4. Mill Water | Ferry house, walkable landing, moored skiff and reed beds |
+| 5. Rootwood | Woodcutters' camp, watchtower, hunting stones and east lookout |
+| 6. Forge Peaks | Miners' hut, beacon and summit lookout |
+| 7. Grey Moor | Moor fire and stone circle |
+| 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
-Still simplified until its mechanic exists: deep water carries the hero back to the shore instead of letting them swim, the Home fire is only a return point, it is always day, and the hero owns every weapon from the start.
+The toll house and old farm also stand along the inland routes. Deep water still carries the hero back to shore. Campfires set a return point, the huts have closed doors, the boat stays moored, it is always day, and the hero owns every weapon from the start.
 
 ## 7. What we have and what is missing
 
@@ -160,7 +160,7 @@ Still simplified until its mechanic exists: deep water carries the hero back to 
 
 **Missing:**
 
-- seven of the eight sections of the island
+- local encounters outside the Home Meadows and thirteen of the fifteen secrets
 - enemies that find their way over longer distances (Gnarls now walk around trees, rocks and tents)
 - everything in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land

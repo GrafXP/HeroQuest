@@ -101,7 +101,8 @@ PLACE = {name: at_ for _, at_, name in plan.LANDMARKS}
 FOES = [p for _, p in plan.FOES]
 level(plan.START, 9)
 for name, p, _ in plan.CAMPS:
-    if name != "Pilgrims' rest": level(p, 9)               # that one stands at the cliff, whose steps belong to their own section
+    level(p, 6.5 if name == "Pilgrims' rest" else 9)
+for p in plan.VIEWS[:2]: level(p, 3.5)                    # shelves for the cliff and summit lookouts
 for kind, p, _ in plan.LANDMARKS:
     if kind in ('stones', 'ruin', 'mast'): level(p, 9)
 for p in FOES[:3]: level(p, 8)
@@ -219,6 +220,13 @@ grass = (1 - smooth(.62, .95, slope)) * (1 - smooth(.12, .5, path)) * (1 - smoot
 grass *= (1 - .45 * moor) * (coast > 4) * (lake < -3) * ~wet * (1 - smooth(70, 105, high))
 for p, r in clear: grass *= smooth(r * .75, r * 1.35, np.hypot(X - p[0], Y - p[1]) + 1.6 * rough)
 grass[binary_dilation(dug, iterations=2)] = 0
+# The salt pans are turned thirteen degrees from the world grid.
+sx, sy = PLACE['Salt works']
+angle = math.radians(13)
+u = (X - sx) * math.cos(angle) + (Y - sy) * math.sin(angle)
+v = (Y - sy) * math.cos(angle) - (X - sx) * math.sin(angle)
+pans = (np.abs(u) < 8) & (np.abs(v) < 6.8)
+grass[pans] = 0
 
 # ---- regions, for the name that appears when the hero arrives ------------------------------------
 REGIONS = ['', 'Home Meadows', 'High Cliffs', 'Grey Moor', 'Forge Peaks', 'Rootwood', 'Mill Water', 'Salt Coast', 'The Sink']
@@ -234,7 +242,8 @@ region[pit < plan.SINK_R + 50] = 8
 region[coast < 0] = 0
 
 # ---- plants -------------------------------------------------------------------------------------
-LEAF, FIR, BUSH, ROCK, SNAG = range(5)
+KINDS = ('leaf', 'fir', 'bush', 'rock', 'snag', 'fern', 'flowers', 'rushes', 'gravel', 'driftwood')
+LEAF, FIR, BUSH, ROCK, SNAG, FERN, FLOWERS, RUSHES, GRAVEL, DRIFTWOOD = range(len(KINDS))
 busy = [(d_[2], 40) for d_ in plan.DUNGEONS] + [(d_[3], 14) for d_ in plan.DUNGEONS] + [(p, 15) for _, p, _ in plan.CAMPS] + [(p, 11) for _, p, _ in plan.SECRETS] + [(p, 11) for p in FOES] \
     + [(p, 10) for p in plan.VIEWS] + [(plan.START, 20)] + [(p, 19) for _, p, _ in plan.LANDMARKS] + [((b['x'], b['z']), 14) for b in bridges]
 rich = np.clip(1.25 * smooth(.2, .7, wood) + .03 + .75 * smooth(.42, .8, fbm(110, 3, 21)) + .5 * peaks * (high < 92), 0, 1)
@@ -259,14 +268,67 @@ def tree(i, j):
 
 
 alive = (pit > plan.SINK_R + 44) & (high < 112)
-sow(7, rich * alive * .8, tree, (.85, 1.3), 9, 4.5, .9)
-sow(9, np.clip(.10 + .55 * rich, 0, .6) * alive * (1 - snow) * (high < 90), lambda i, j: BUSH, (.7, 1.35), 7, 2.6, .8, .6)
-sow(11, np.clip(.05 + .22 * moor + .5 * smooth(.45, .9, slope) + .25 * peaks + .16 * dead, 0, .7), lambda i, j: ROCK, (.5, 1.9), 3, 3, 1.3, .7)
-plants = np.array(plants, np.float32)
+# Leave open fields between copses. Smaller groves frame bends in the roads and the foot of the hills.
+grove = smooth(.05, .69, fbm(43, 3, 71)) * (1 - .8 * moor)
+verge = smooth(2, 6, way) * (1 - smooth(8, 22, way))
+canopy = np.clip(.83 * rich + .05 + grove * (.39 + .32 * verge) + .09 * verge, 0, .94)
+sow(6, canopy * alive, tree, (.72, 1.43), 8, 4.6, .86)
+sow(9, .33 * smooth(.45, .85, dead) * (pit > plan.SINK_R + 8), lambda i, j: SNAG, (.64, 1.25), 6, 4, .8)
+sow(6, (.15 + .38 * canopy + .19 * verge + .16 * moor) * alive * (1 - snow) * (high < 95), lambda i, j: BUSH, (.58, 1.55), 5, 2.4, .8, .62)
+
+# Outcrops gather on steep ground, around the rim of the Sink and on headlands.
+crags = smooth(.12, .72, fbm(36, 3, 72))
+outcrop = np.clip(.05 + .17 * crags + .22 * moor + .49 * smooth(.32, .85, slope) + .19 * peaks + .30 * dead + .16 * sand, 0, .87)
+sow(7, outcrop, lambda i, j: ROCK, (.52, 2.16), 1, 3.9, 1.5, .76)
+sow(12, crags * (.14 + .56 * smooth(.4, 1.1, slope) + .21 * peaks), lambda i, j: ROCK, (2.2, 4.8), 2, 7, 1.8)
+
+# The jetty, fence and field walls are narrower than the clearings in the plan.
+boundaries = [((634, 824), (622, 846), 2), ((523, 775), (435, 743), .45), ((498, 742), (556, 722), .45),
+              ((556, 722), (566, 678), .45), ((498, 742), (488, 772), .45), ((620, 742), (646, 802), .45),
+              ((400, 800), (452, 786), .45), ((400, 800), (392, 836), .45)]
+
+
+def clear_of_walls(plant):
+    kind, x, y, _, s = plant
+    radius = (1.5 if kind == ROCK else .72) * s
+    for (u, v), (a, b), half_width in boundaries:
+        dx, dy = a - u, b - v
+        t = min(1, max(0, ((x - u) * dx + (y - v) * dy) / (dx * dx + dy * dy)))
+        if math.hypot(x - u - dx * t, y - v - dy * t) < radius + half_width: return False
+    return True
+
+
+plants = list(filter(clear_of_walls, plants))
 shade = np.zeros((H, W), np.float32)
 for kind, x, y, _, s in plants:
     if kind in (LEAF, FIR): shade[int(y), int(x)] += s
+    elif kind == ROCK: shade[int(y), int(x)] += s * .53
 shade = np.clip(gaussian_filter(shade, 2.6) * 34, 0, 1)
+
+# Small plants and fragments have no collision. Use patches at two scales so these follow the
+# habitat even at a distance. Keep floors, man-made clearings and the middle of the road bare.
+patch = smooth(-.12, .52, fbm(12, 3, 73))
+bank = np.minimum(-lake, stream)
+edge = (way > 1.5) & (way < 3.5)
+dry = (coast > .35) & (bank > .4) & (slope < .72) & ~dug
+open_air = ~binary_dilation(dug, iterations=3) & ~pans
+
+
+def scatter(kind, cell, chance, scale):
+    y, x = np.mgrid[0:H:cell, 0:W:cell]
+    x, y = x + rng.random(x.shape) * cell, y + rng.random(y.shape) * cell
+    i, j = y.astype(int).clip(max=H - 1), x.astype(int).clip(max=W - 1)
+    keep = open_air[i, j] & (rng.random(x.shape) < chance[i, j])
+    for a, b in zip(x[keep], y[keep]):
+        plants.append((kind, a, b, rng.uniform(0, math.tau), rng.uniform(*scale)))
+
+
+scatter(FERN, 3, grass * patch * (.10 + .97 * shade + .77 * wood + .13 * verge), (.55, 1.55))
+scatter(FLOWERS, 3, grass * (.024 + .26 * patch + .29 * edge + .18 * moor) * (1 - .8 * shade), (.62, 1.43))
+scatter(RUSHES, 1, (bank > -.16) * (bank < 2.5) * (coast > 3) * (slope < .74) * (way > 3) * (1 - dead) * (.16 + .66 * patch), (.65, 1.42))
+scatter(GRAVEL, 3, dry * (way > .9) * (.045 + .45 * edge + .34 * sand + .5 * outcrop + .4 * shade), (.35, 1.28))
+scatter(DRIFTWOOD, 4, dry * (way > 3) * (slope < .31) * (.22 * sand + .067 * wood), (.48, 1.17))
+plants = np.array(plants, np.float32)
 
 # ---- write --------------------------------------------------------------------------------------
 wide, deep_ = CELLS[0] + 1, CELLS[1] + 1
@@ -292,7 +354,7 @@ places = dict(start=plan.START, sink=[*plan.SINK, plan.SINK_R], regions=REGIONS,
               dungeons={d_[1]: dict(at=d_[2], door=d_[3]) for d_ in plan.DUNGEONS}, secrets={n: dict(at=p, needs=i) for i, p, n in plan.SECRETS})
 (OUT / 'island.json').write_text(json.dumps(places, separators=(',', ':')), encoding='utf-8')
 
-counts = {n: int((plants[:, 0] == k).sum()) for k, n in enumerate(('leaf', 'fir', 'bush', 'rock', 'snag'))}
+counts = {n: int((plants[:, 0] == k).sum()) for k, n in enumerate(KINDS)}
 print(f'island.bin {len(data) / 1e6:.1f} MB, packed {(OUT / "island.bin").stat().st_size / 1e6:.1f} MB; heights {high.min():.0f} to {high.max():.0f} m; plants {counts}')
 for b in bridges: print(f"bridge at {b['x']:.0f},{b['z']:.0f}: {math.dist(b['a'], b['b']):.0f} m long, {min(b['a'][1], b['b'][1]) - b['water']:.1f} m over the water")
 for (p, _, _), line in zip(plan.RIVERS, rivers): print(f'river from {line[0][1]:.1f} m to {line[-1][1]:.1f} m, {len(line) * 2} m')

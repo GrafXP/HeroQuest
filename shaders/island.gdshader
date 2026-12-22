@@ -13,15 +13,7 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	up = NORMAL;
 }
-float hash(vec2 p) {
-	vec3 a = fract(p.xyx * vec3(.113, .121, .097));
-	a += dot(a, a.yzx + 19.19);
-	return fract((a.x + a.y) * a.z);
-}
-float brush(vec2 p) {
-	vec2 a = floor(p), u = smoothstep(vec2(0.), vec2(1.), fract(p));
-	return mix(mix(hash(a), hash(a + vec2(1, 0)), u.x), mix(hash(a + vec2(0, 1)), hash(a + 1.), u.x), u.y);
-}
+#include "res://shaders/brush.gdshaderinc"
 // Distance to the nearest border between the plates of cracked ground.
 float crack(vec2 p) {
 	vec2 cell = floor(p);
@@ -70,7 +62,8 @@ void fragment() {
 	// Between the blades near the eye the ground is darker than a meadow seen as a whole.
 	col *= mix(1., mix(.80, 1.06, smoothstep(18., 44., far)), b.a);
 	float worn = smoothstep(.30, .62, b.r + .34 * (tone - .5) + .1 * (chips - .5));
-	col = mix(col, vec3(.60, .40, .205) * (.78 + .32 * tone + .1 * chips) * mix(vec3(1.), vec3(.8, .84, .92), a.r), worn);
+	float grit = smoothstep(.68, .81, chips) - smoothstep(.72, .85, 1. - chips);
+	col = mix(col, vec3(.60, .40, .205) * (.73 + .36 * tone + .14 * chips + .16 * grit) * mix(vec3(1.), vec3(.8, .84, .92), a.r), worn);
 	float shore = smoothstep(.34, .62, b.g + .24 * (tone - .5));
 	col = mix(col, vec3(.86, .70, .43) * (.86 + .16 * tone + .08 * chips) * mix(1., .72, 1. - smoothstep(-.1, .55, world.y)), shore);
 
@@ -81,7 +74,7 @@ void fragment() {
 	float steep = 1. - smoothstep(.60, .78, lie);
 	vec2 q = vec2(world.x + .72 * world.z, world.y);
 	float vein = mix(.55, brush(q * vec2(3.7, 6.)) + brush(q * 16.) * .36, fine);
-	float strata = q.y + .55 * sin(q.x * .21) + .21 * sin(q.x * 1.2) + .18 * tone + .026 * vein;
+	float strata = q.y + 1.33 * sin(q.x * .13) + .21 * sin(q.x * 1.2) + .49 * tone + .041 * vein;
 	float trace = fract(strata * .62);
 	float shelf = smoothstep(.02, .10, trace) * (1. - smoothstep(.9, .99, trace));
 	float layer = hash(vec2(floor(strata * .62), 1.));
@@ -89,7 +82,9 @@ void fragment() {
 	rock = mix(rock, vec3(.17, .115, .135), smoothstep(.2, .8, a.a));
 	rock *= .70 + mix(.14, .30 * layer, broad) + .26 * tone + .095 * chips;
 	float seam = abs(fract(q.x * mix(.13, .34, layer) + 3.7 * layer + .5 * brush(q * .3) + .058 * vein) - .5);
-	rock *= mix(1., .74 + .26 * shelf, broad) * mix(1., .78 + .22 * smoothstep(0., .02, seam), fine);
+	float cleft = brush(q * vec2(.26, .065));
+	rock *= mix(.88, .78 + .26 * shelf, broad * (.45 + .55 * cleft)) * mix(1., .78 + .22 * smoothstep(0., .02, seam), fine);
+	rock *= .82 + .35 * smoothstep(.15, .83, cleft);
 	rock *= .9 + .13 * vein;
 	rock = mix(rock, col * .8, smoothstep(.80, 1.05, up.y + .29 * vein + .36 * tone) * (1. - a.a));
 	col = mix(col, rock, steep);

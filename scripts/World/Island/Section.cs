@@ -1,5 +1,6 @@
 using Godot;
 using HeroQuest.Combat;
+using static HeroQuest.World.Painter;
 
 namespace HeroQuest.World.Island;
 
@@ -13,7 +14,16 @@ public abstract partial class Section : Node3D
     protected Island Island { get; private set; }
     protected Painter Paint { get; private set; }
     private static ShaderMaterial _paint;
-    private static ShaderMaterial Material => _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
+    private static ShaderMaterial Material
+    {
+        get
+        {
+            if (_paint != null) return _paint;
+            _paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
+            _paint.SetShaderParameter("weathered", true);
+            return _paint;
+        }
+    }
 
     public void Build(Island island)
     {
@@ -51,6 +61,20 @@ public abstract partial class Section : Node3D
         node.Transform = at;
         AddChild(node);
         return node;
+    }
+
+    /// <summary>A ring of stones with crossed logs and a fire.</summary>
+    protected void Hearth(Transform3D at, float size)
+    {
+        Paint.At = at;
+        for (int i = 0; i < 9; i++) Paint.Boulder(Radial(i * Mathf.Tau / 9f) * .82f * size + Up(.04f), .22f * size, Paint("77797a"), .8f, .1f, 2, 6);
+        for (int i = 0; i < 3; i++)
+        {
+            var d = Radial(i * Mathf.Pi / 3f + .3f) * .62f * size;
+            Paint.Shaft(-d + Up(.08f), d + Up(.24f), .09f, .08f, Paint("4b3a2f"), 6);
+        }
+        Paint.Ring(Up(.02f), .8f * size, .8f * size, Paint("3a322d"), 14);
+        Put(new Campfire { Size = size }, at);
     }
 
     /// <summary>The surface over a hollow in the ground, in the same paint as the land around it.</summary>

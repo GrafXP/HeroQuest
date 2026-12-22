@@ -9,15 +9,7 @@ uniform vec3 sink; // x, z, radius: no sea under the dead ground
 varying vec3 world;
 
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
-float hash(vec2 p) {
-	vec3 a = fract(p.xyx * vec3(.113, .121, .097));
-	a += dot(a, a.yzx + 19.19);
-	return fract((a.x + a.y) * a.z);
-}
-float brush(vec2 p) {
-	vec2 a = floor(p), u = smoothstep(vec2(0.), vec2(1.), fract(p));
-	return mix(mix(hash(a), hash(a + vec2(1, 0)), u.x), mix(hash(a + vec2(0, 1)), hash(a + 1.), u.x), u.y);
-}
+#include "res://shaders/brush.gdshaderinc"
 void fragment() {
 	vec2 at = (world.xz + .5) / land_size;
 	bool inside = all(greaterThan(at, vec2(0.))) && all(lessThan(at, vec2(1.)));

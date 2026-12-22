@@ -13,7 +13,8 @@ namespace HeroQuest.World.Island;
 public sealed class Land
 {
     public enum Region { None, HomeMeadows, HighCliffs, GreyMoor, ForgePeaks, Rootwood, MillWater, SaltCoast, Sink }
-    public enum Plant { Leaf, Fir, Bush, Rock, Snag }
+    // Order matches KINDS in tools/gen_world.py.
+    public enum Plant { Leaf, Fir, Bush, Rock, Snag, Fern, Flowers, Rushes, Gravel, Driftwood }
 
     public readonly record struct Sprout(Plant Kind, Vector3 At, float Yaw, float Scale);
     public readonly record struct Bridge(Vector3 From, Vector3 To, float Water);
@@ -97,6 +98,7 @@ public sealed class Land
     public Vector3 Start => Spot(_places.GetProperty("start"));
     public Vector3 Landmark(string name) => Spot(_places.GetProperty("landmarks").GetProperty(name));
     public Vector3 Camp(string name) => Spot(_places.GetProperty("camps").GetProperty(name));
+    public Vector3 View(int index) => Spot(_places.GetProperty("views")[index]);
 
     /// <summary>Height of a grid point. Outside the grid lies the floor of the sea.</summary>
     public float Point(int x, int z) => x < 0 || z < 0 || x >= Width || z >= Depth ? -13f : Heights[z * Width + x];

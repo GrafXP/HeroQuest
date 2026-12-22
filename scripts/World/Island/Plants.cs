@@ -34,13 +34,18 @@ public partial class Plants : Node3D
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
         _paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/foliage.gdshader") };
         var leaf = Paint("7fa63a");
-        var sorts = new (Land.Plant Kind, int Shapes, Action<Painter, int> Draw, float[] Reach)[]
+        var sorts = new (Land.Plant Kind, int Shapes, Action<Painter, int, int> Draw, float[] Reach)[]
         {
-            (Land.Plant.Leaf, 5, (p, k) => p.Broadleaf(k, leaf), new[] { 46f, 170f, 1e9f }),
-            (Land.Plant.Fir, 3, (p, k) => p.Fir(k, Paint("3d6b4c")), new[] { 46f, 170f, 1e9f }),
-            (Land.Plant.Snag, 2, (p, k) => p.Snag(k), new[] { 60f, 500f }),
-            (Land.Plant.Bush, 3, (p, k) => p.Bush(k, Paint("5f8f38")), new[] { 38f, 190f }),
-            (Land.Plant.Rock, 4, (p, k) => p.Boulder(Up(.25f), 1f, Paint("a7a395"), .72f, .45f, k == 0 ? 3 : 2, k == 0 ? 8 : 6), new[] { 90f, 420f }),
+            (Land.Plant.Leaf, 10, (p, k, s) => p.Broadleaf(k, leaf, s), new[] { 46f, 170f, 1e9f }),
+            (Land.Plant.Fir, 6, (p, k, s) => p.Fir(k, Paint("407956"), s), new[] { 46f, 170f, 1e9f }),
+            (Land.Plant.Snag, 4, (p, k, _) => p.Snag(k), new[] { 60f, 500f }),
+            (Land.Plant.Bush, 4, (p, k, _) => p.Bush(k, Paint("5f8f38")), new[] { 38f, 165f }),
+            (Land.Plant.Rock, 8, (p, k, s) => p.Outcrop(k, s), new[] { 65f, 480f }),
+            (Land.Plant.Fern, 3, (p, _, _) => p.Fern(), new[] { 47f }),
+            (Land.Plant.Flowers, 4, (p, _, s) => p.Wildflowers(s), new[] { 54f }),
+            (Land.Plant.Rushes, 3, (p, _, _) => p.Rushes(), new[] { 108f }),
+            (Land.Plant.Gravel, 3, (p, _, _) => p.Gravel(), new[] { 38f }),
+            (Land.Plant.Driftwood, 3, (p, _, _) => p.Driftwood(), new[] { 85f }),
         };
         foreach (var (kind, count, draw, reach) in sorts)
         {
@@ -58,7 +63,7 @@ public partial class Plants : Node3D
                 for (int k = 0; k < reach.Length; k++)
                 {
                     var painter = new Painter(911 + 31 * s + 7 * (int)kind);
-                    draw(painter, k);
+                    draw(painter, k, s);
                     if (kind == Land.Plant.Rock && k == 1) hull = painter.Points();
                     shape.Buffers[k] = new float[shape.Rows.Length];
                     shape.Levels[k] = new MultiMeshInstance3D
@@ -69,32 +74,43 @@ public partial class Plants : Node3D
                             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = painter.Bake(_paint), InstanceCount = some.Count,
                             CustomAabb = new Aabb(new Vector3(0, -60, 0), new Vector3(land.Width, 340, land.Depth)),
                         },
-                        // Bushes and far trees throw no shadow; the ground below them is already painted darker.
-                        CastShadow = k == 0 || k == 1 && kind is Land.Plant.Leaf or Land.Plant.Fir ? GeometryInstance3D.ShadowCastingSetting.DoubleSided : GeometryInstance3D.ShadowCastingSetting.Off,
+                        // The smallest tufts and the distant silhouettes use the shade baked into the ground.
+                        CastShadow = k == 0 && kind is not (Land.Plant.Fern or Land.Plant.Flowers or Land.Plant.Gravel)
+                            || k == 1 && kind is Land.Plant.Leaf or Land.Plant.Fir ? GeometryInstance3D.ShadowCastingSetting.DoubleSided : GeometryInstance3D.ShadowCastingSetting.Off,
                     };
                     AddChild(shape.Levels[k]);
                 }
                 _shapes.Add(shape);
-                Collide(kind, some, hull);
+                Collide(kind, some, hull, land);
             }
         }
         Sort(eye);
+    }
+
+    private static Transform3D Placement(Land.Sprout plant, Land land)
+    {
+        var at = plant.At;
+        var basis = new Basis(Vector3.Up, plant.Yaw);
+        if (plant.Kind is Land.Plant.Rock or Land.Plant.Fern or Land.Plant.Flowers or Land.Plant.Gravel or Land.Plant.Driftwood)
+        {
+            var normal = land.NormalAt(at.X, at.Z);
+            if (plant.Kind == Land.Plant.Rock)
+            {
+                normal = Vector3.Up.Lerp(normal, .7f).Normalized();
+                at.Y -= .16f * plant.Scale;
+            }
+            basis = new Basis(new Quaternion(Vector3.Up, normal)) * basis;
+        }
+        return new Transform3D(basis, at);
     }
 
     private static void Row(Shape shape, int i, Land.Sprout plant, Land land)
     {
         var rng = new System.Random(i * 31 + (int)(plant.At.X * 7) + (int)(plant.At.Z * 131));
         float Range(float a, float b) => Mathf.Lerp(a, b, rng.NextSingle());
-        float s = plant.Scale;
-        var at = plant.At;
-        var basis = new Basis(Vector3.Up, plant.Yaw);
-        if (plant.Kind == Land.Plant.Rock)
-        {
-            // Rocks follow the slope and sit in the ground.
-            basis = new Basis(new Quaternion(Vector3.Up, Vector3.Up.Lerp(land.NormalAt(at.X, at.Z), .7f).Normalized())) * basis;
-            at.Y -= .16f * s;
-        }
-        basis = basis.Scaled(Vector3.One * s);
+        var frame = Placement(plant, land);
+        var at = frame.Origin;
+        var basis = frame.Basis.Scaled(Vector3.One * plant.Scale);
         float wood = land.Sample(land.A, 1, at.X, at.Z), moor = land.Sample(land.A, 0, at.X, at.Z), peaks = land.Sample(land.A, 2, at.X, at.Z), dead = land.Sample(land.A, 3, at.X, at.Z);
         var tint = new Color(1, 1, 1) * Range(.86f, 1.12f);
         if (plant.Kind == Land.Plant.Leaf)
@@ -105,31 +121,35 @@ public partial class Plants : Node3D
             tint *= hue;
             tint = tint.Lerp(new Color(.52f, .74f, .62f) * Range(.8f, 1.15f), wood * .85f);
         }
-        else if (plant.Kind == Land.Plant.Rock)
+        else if (plant.Kind is Land.Plant.Rock or Land.Plant.Gravel)
         {
             tint = tint.Lerp(new Color(.72f, .82f, 1f) * .92f, Mathf.Max(peaks, moor * .5f));
             tint = tint.Lerp(new Color(.52f, .42f, .47f), dead);
         }
         else if (plant.Kind == Land.Plant.Bush) tint = tint.Lerp(new Color(1.5f, .95f, .9f), moor * .8f).Lerp(new Color(.7f, .85f, .8f), wood * .7f);
+        else if (plant.Kind == Land.Plant.Flowers) tint = tint.Lerp(new Color(.96f, .54f, 2.6f), moor);
+        else if (plant.Kind == Land.Plant.Fern) tint = tint.Lerp(new Color(.62f, .85f, .89f), wood);
+        // The last channel carries snow cover on stone and enables camera clearing for tall crowns.
+        float special = plant.Kind is Land.Plant.Rock or Land.Plant.Gravel ? land.Sample(land.B, 2, at.X, at.Z)
+            : plant.Kind is Land.Plant.Leaf or Land.Plant.Fir ? 1f : 0f;
         shape.Spots[i] = at;
         var row = new[]
         {
-            basis.X.X, basis.Y.X, basis.Z.X, at.X, basis.X.Y, basis.Y.Y, basis.Z.Y, at.Y, basis.X.Z, basis.Y.Z, basis.Z.Z, at.Z, tint.R, tint.G, tint.B, 1f,
+            basis.X.X, basis.Y.X, basis.Z.X, at.X, basis.X.Y, basis.Y.Y, basis.Z.Y, at.Y, basis.X.Z, basis.Y.Z, basis.Z.Z, at.Z, tint.R, tint.G, tint.B, special,
         };
         row.CopyTo(shape.Rows, i * Stride);
     }
 
     /// <summary>Trunks and rocks stop the hero. Bushes do not.</summary>
-    private void Collide(Land.Plant kind, List<Land.Sprout> plants, Vector3[] hull)
+    private void Collide(Land.Plant kind, List<Land.Sprout> plants, Vector3[] hull, Land land)
     {
-        if (kind == Land.Plant.Bush) return;
-        var rock = kind == Land.Plant.Rock ? new ConvexPolygonShape3D { Points = hull } : null;
+        if (kind is not (Land.Plant.Leaf or Land.Plant.Fir or Land.Plant.Snag or Land.Plant.Rock)) return;
         foreach (var plant in plants)
         {
             var body = new StaticBody3D { CollisionLayer = Layers.World, CollisionMask = 0 };
-            if (rock != null)
+            if (hull != null)
             {
-                body.Transform = new Transform3D(new Basis(Vector3.Up, plant.Yaw), plant.At + Vector3.Down * .16f * plant.Scale);
+                body.Transform = Placement(plant, land);
                 var points = Array.ConvertAll(hull, p => p * plant.Scale);
                 body.AddChild(new CollisionShape3D { Shape = new ConvexPolygonShape3D { Points = points } });
             }
