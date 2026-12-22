@@ -267,6 +267,9 @@ grass = (1 - smooth(.62, .95, slope)) * (1 - smooth(.12, .5, path)) * (1 - smoot
 grass *= (1 - .45 * moor) * (coast > 4) * (lake < -3) * ~wet * (1 - smooth(70, 105, high))
 for p, r in clear: grass *= smooth(r * .75, r * 1.35, np.hypot(X - p[0], Y - p[1]) + 1.6 * rough)
 grass[binary_dilation(dug, iterations=2)] = 0
+# Leave room for the windblown tips of tufts around the skerry's vent and seal, and the Whistler ring.
+for x, y in [(109.4, 706), (114.4, 706), (292, 470)]:
+    grass[np.hypot(X - x, Y - y) < 2.9] = 0
 # The salt pans are turned thirteen degrees from the world grid.
 sx, sy = PLACE['Salt works']
 angle = math.radians(13)

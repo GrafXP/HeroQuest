@@ -13,6 +13,8 @@ public partial class HighCliffs
     private const float Rock = 22f, Hall = 22.6f, LampFloor = 64.6f;
     private const int Sides = 24;
     private const float Bore = 4.5f;                       // inner radius
+    private const int Rows = 26;
+    private const float CourseHeight = (LampFloor - Hall) / Rows;
     /// <summary>The stairs begin where they have to so that they arrive behind the lamp, away from the way out.</summary>
     private const float StairIn = 2.55f, StairStart = 2.7f, Rise = .21f, Going = .1f;
     private static int Steps => RoundToInt((LampFloor - Hall) / Rise);
@@ -27,6 +29,7 @@ public partial class HighCliffs
         Paint.At = new Transform3D(Basis.Identity, foot);
         Shell();
         Stairs();
+        Detail("TowerJoinery", 86f, TowerJoinery);
         LampRoom();
         Flush("Lighthouse", 2200f, climbable: false);
 
@@ -71,7 +74,7 @@ public partial class HighCliffs
     }
 
     /// <summary>One piece of a ring wall between two angles, two radii and two heights.</summary>
-    private void Arc(float a, float b, float r0, float r1, float y0, float y1, Color col, float r1Top = -1f)
+    private void Arc(float a, float b, float r0, float r1, float y0, float y1, Color col, float r1Top = -1f, Color? lining = null)
     {
         if (r1Top < 0f) r1Top = r1;
         Vector3 P(float k, float r, float y) => Radial(k) * r + Up(y);
@@ -82,7 +85,7 @@ public partial class HighCliffs
             Paint.Face(p, r, s, c, tint);
         }
         Side(P(a, r1, y0), P(b, r1, y0), P(b, r1Top, y1), P(a, r1Top, y1), col);
-        Side(P(a, r0, y0), P(b, r0, y0), P(b, r0, y1), P(a, r0, y1), col * .86f);
+        Side(P(a, r0, y0), P(b, r0, y0), P(b, r0, y1), P(a, r0, y1), lining ?? col * .86f);
         Side(P(a, r0, y1), P(b, r0, y1), P(b, r1Top, y1), P(a, r1Top, y1), col * 1.08f);
         Side(P(a, r0, y0), P(b, r0, y0), P(b, r1, y0), P(a, r1, y0), col * .7f);
         Side(P(a, r0, y0), P(a, r1, y0), P(a, r1Top, y1), P(a, r0, y1), col * .92f);
@@ -91,28 +94,30 @@ public partial class HighCliffs
 
     private static float Turn(int i) => (i + .5f) * Tau / Sides;
 
+    private static bool HasWindow(int i, int row)
+    {
+        float stair = StairStart + (row * CourseHeight - 1.3f) / Rise * Going;
+        return row > 2 && row < Rows - 2 && row % 3 == 0 && Abs(AngleDifference(Turn(i), stair)) < Pi / Sides;
+    }
+
     private void Shell()
     {
         Paint.Firm = true;
         // Plinth with steps up to the door in the east.
         Paint.Shaft(Up(Rock - 1.5f), Up(Hall), 7.4f, 7.2f, Slate, Sides);
         for (int i = 0; i < 2; i++) Paint.Block(new Vector3(7.35f + i * .42f, Rock - .1f, 0), new Vector3(.9f, .42f - i * .2f, 2.6f), Pale, rough: .01f);
-        const float course = 1.6f;
-        int rows = RoundToInt((LampFloor - Hall) / course);
-        float high = (LampFloor - Hall) / rows;
-        for (int j = 0; j < rows; j++)
+        for (int j = 0; j < Rows; j++)
         {
-            float y0 = Hall + j * high, y1 = y0 + high;
+            float y0 = Hall + j * CourseHeight, y1 = y0 + CourseHeight;
             // Two broad red bands, like on the map.
             bool red = j is >= 7 and < 11 || j is >= 17 and < 21;
             for (int i = 0; i < Sides; i++)
             {
                 // The door: two pieces wide, two courses high. Windows follow the stairs.
-                bool door = j < 2 && i is 23 or 0 && j < 2;
-                float stair = StairStart + (y0 - 1.3f - Hall) / Rise * Going;
-                bool window = j > 2 && j < rows - 2 && j % 3 == 0 && Abs(AngleDifference(Turn(i), stair)) < Tau / Sides / 2f;
-                if (door || window) continue;
-                Arc(Turn(i) - Pi / Sides, Turn(i) + Pi / Sides, Bore, Outer(y0), y0, y1, (red ? Red : Paint("efe6d2")) * Paint.Range(.9f, 1.04f), Outer(y1));
+                if ((j < 2 && i is 23 or 0) || HasWindow(i, j)) continue;
+                float tint = Paint.Range(.9f, 1.04f);
+                var lining = j < 2 ? Dark : j is 5 or 13 or 22 ? Indigo : Pale;
+                Arc(Turn(i) - Pi / Sides, Turn(i) + Pi / Sides, Bore, Outer(y0), y0, y1, (red ? Red : Paint("efe6d2")) * tint, Outer(y1), lining * tint);
             }
         }
         Paint.Firm = false;
@@ -160,6 +165,129 @@ public partial class HighCliffs
         Paint.Shaft(Up(Hall + 9f), Up(LampFloor - .3f), .05f, .05f, Iron, 5);
         Paint.Shaft(Up(Hall + 7.2f), Up(Hall + 9f), .5f, .42f, Bronze, 10);
         Paint.Shaft(Up(Hall + 6.9f), Up(Hall + 7.25f), .2f, .52f, Iron, 10);
+    }
+
+    private void TowerJoinery()
+    {
+        var tower = Paint.At;
+        for (int i = 0; i < Sides; i++)
+        {
+            float angle = Turn(i);
+            var wall = tower * new Transform3D(new Basis(Vector3.Up, -angle - Pi / 2f), Radial(angle) * (Bore * Cos(Pi / Sides)));
+            Paint.At = wall;
+            if (i is not (0 or 23))
+            {
+                Paint.Block(new Vector3(0, Hall + 2 * CourseHeight - .12f, 0), new Vector3(1.18f, .14f, .18f), Tar, rough: .004f);
+                Paint.Block(new Vector3(0, Hall + 2 * CourseHeight - .24f, .01f), new Vector3(1.18f, .06f, .08f), Bronze, rough: 0);
+            }
+            for (int j = 3; j < Rows; j++)
+            {
+                float sill = Hall + j * CourseHeight;
+                if (HasWindow(i, j))
+                {
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Paint.Block(new Vector3(side * .59f, sill, .025f), new Vector3(.14f, CourseHeight, .19f), Tar, rough: .005f);
+                        Paint.Block(new Vector3(side * .59f, sill + .22f, .04f), new Vector3(.18f, .18f, .2f), Bronze, rough: .003f);
+                    }
+                    Paint.Block(new Vector3(0, sill - .12f, .02f), new Vector3(1.56f, .15f, .43f), Slate, rough: .01f);
+                    Paint.Block(new Vector3(0, sill + CourseHeight, .02f), new Vector3(1.53f, .18f, .33f), Pine, rough: .01f);
+                    Paint.Block(new Vector3(0, sill + 1.16f, 0), new Vector3(1.14f, .06f, .08f), Iron, rough: 0);
+                }
+                else if ((j is 7 or 10 or 16 or 19 or 24) && (i + j) % 8 < 5)
+                {
+                    // Flocks rising above the sea, with an occasional gold sun behind a wing.
+                    float y = sill + .78f + .26f * ((i + j) % 8);
+                    Paint.At = wall * Panel(new Vector3(0, y, .018f));
+                    if ((i + j) % 8 == 2)
+                        Paint.Ring(new Vector3(0, 0, -.31f), .48f, .48f, Bronze, 20);
+                    int gulls = 1 + Paint.Pick(3);
+                    for (int k = 0; k < gulls; k++)
+                    {
+                        var p = new Vector3(Paint.Range(-.13f, .13f), .015f, k * .51f + Paint.Range(-.25f, .03f));
+                        float w = Paint.Range(.24f, .45f);
+                        foreach (int side in new[] { -1, 1 })
+                        {
+                            var bend = p + new Vector3(w * side * .54f, 0, -w * .52f);
+                            var tail = p + new Vector3(w * side * .44f, 0, -w * .2f);
+                            Paint.Tri(p, bend, tail, Indigo);
+                            Paint.Tri(tail, bend, p + new Vector3(w * side, 0, -w * .3f), Teal);
+                        }
+                    }
+                    Paint.At = wall;
+                }
+                if (j is not (5 or 13 or 22)) continue;
+                // Painted courses of waves, with a wind rose at each quarter turn.
+                foreach (float y in new[] { sill, sill + CourseHeight - .12f })
+                {
+                    Paint.Block(new Vector3(0, y, 0), new Vector3(1.19f, .12f, .14f), Tar, rough: .003f);
+                    Paint.Block(new Vector3(0, y + .04f, .07f), new Vector3(1.16f, .035f, .02f), Bronze, rough: 0);
+                }
+                Paint.At = wall * Panel(new Vector3(0, sill + CourseHeight / 2f, .024f));
+                if (i % 6 == 0)
+                {
+                    Paint.Ring(Vector3.Zero, .56f, .56f, Teal, 24);
+                    Paint.Seal(Up(.01f), .56f, true);
+                }
+                else
+                {
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float y = k * .36f;
+                        Paint.Tri(new Vector3(-.58f, y * .03f, .26f + y), new Vector3(.58f, y * .03f, .26f + y),
+                            new Vector3(.31f, y * .03f, -.37f + y), k == 0 ? Teal : Jade);
+                        Paint.Tri(new Vector3(.31f, .025f, -.37f + y), new Vector3(.06f, .025f, -.19f + y),
+                            new Vector3(.38f, .025f, -.2f + y), Chalk);
+                    }
+                }
+                Paint.At = wall;
+            }
+        }
+        Paint.At = tower;
+        // Coils of spare line wound round wooden drums by the door.
+        foreach (var (angle, h) in new[] { (.64f, 1.22f), (.91f, .76f), (2f, .94f) })
+        {
+            var p = Radial(angle) * 3.93f + Up(Hall);
+            Paint.Shaft(p, p + Up(h), .28f, .28f, Tar, 12);
+            foreach (float y in new[] { 0f, h - .1f })
+                Paint.Shaft(p + Up(y), p + Up(y + .1f), .48f, .48f, Pine, 14);
+            for (float y = .1f; y < h - .12f; y += .09f)
+                Paint.Shaft(p + Up(y), p + Up(y + .089f), .414f, .39f, Rope * Paint.Range(.72f, .96f), 12);
+        }
+        for (int i = 0; i < Steps; i += 5)
+        {
+            float a = StairStart + i * Going, top = Hall + (i + 1) * Rise;
+            var ray = Radial(a);
+            var post = ray * (StairIn + .1f) + Up(top);
+            Paint.Shaft(post, post + Up(.14f), .105f, .085f, Bronze, 6);
+            Paint.Shaft(post + Up(.91f), post + Up(1.08f), .072f, .078f, Bronze, 6);
+            if (i < 10 || i % 10 != 0) continue;
+            var bracket = ray * (Bore - .03f) + Up(top - .45f);
+            Paint.Beam(bracket, bracket - ray * 1.77f, .22f, .17f, Wood);
+            Paint.Beam(bracket - Up(1.42f), bracket - ray * 1.53f, .17f, .19f, Pine);
+            Paint.Beam(bracket - Up(1.58f), bracket, .24f, .19f, Tar, ray);
+        }
+        for (int i = 14; i < Steps; i += 31)
+        {
+            var ray = Radial(StairStart + i * Going);
+            var hook = ray * (Bore - .35f) + Up(Hall + i * Rise + 3f);
+            Paint.Beam(hook - ray * .08f, hook + ray * .48f, .09f, .09f, Iron);
+            Paint.Beam(hook, hook + ray * .41f + Up(.32f), .05f, .05f, Bronze);
+        }
+        // The winding drum, cable ferrules and the iron cage around the weight.
+        Paint.Shaft(Up(LampFloor - .82f), Up(LampFloor - .28f), .53f, .74f, Dark, 16);
+        foreach (float y in new[] { .39f, .58f, .79f })
+            Paint.Shaft(Up(LampFloor - y), Up(LampFloor - y + .08f), .82f, .82f, Bronze, 16);
+        for (float y = Hall + 9f; y < LampFloor - 1f; y += 1.45f)
+            Paint.Shaft(Up(y), Up(y + .16f), .085f, .085f, Bronze, 6);
+        foreach (float y in new[] { 7.25f, 7.54f, 8.58f, 8.87f })
+            Paint.Shaft(Up(Hall + y), Up(Hall + y + .14f), .54f, .54f, Dark, 12);
+        for (int i = 0; i < 6; i++)
+        {
+            var ray = Radial(i * Tau / 6f);
+            Paint.Shaft(ray * .5f + Up(Hall + 7.3f), ray * .44f + Up(Hall + 8.96f), .046f, .046f, Iron, 5);
+            Paint.Shaft(ray * .44f + Up(Hall + 8.96f), Up(Hall + 9.53f), .05f, .05f, Bronze, 5);
+        }
     }
 
     private void LampRoom()
@@ -215,21 +343,129 @@ public partial class HighCliffs
         Paint.Firm = true;
         Paint.Shaft(Up(LampFloor), Up(LampFloor + 1f), .95f, .7f, Bronze, 12);
         Paint.Firm = false;
-        for (int i = 0; i < 7; i++)
+        Paint.Shaft(Up(LampFloor + 2.95f), Up(LampFloor + 3.5f), .64f, .1f, Bronze, 12);
+        Paint.Shaft(Up(LampFloor + 3.45f), Up(LampFloor + 3.9f), .1f, .14f, Iron);
+        for (int i = 0; i < 9; i++)
         {
-            float t = i / 6f, r = .55f + .42f * Sin(t * Pi);
-            Paint.Shaft(Up(LampFloor + 1.05f + i * .27f), Up(LampFloor + 1.25f + i * .27f), r, r * .94f, i % 2 == 0 ? Paint("9fc4c9") : Paint("d9efe9"), 14);
+            var brass = Bronze * Paint.Range(.82f, 1.15f);
+            float a = i * Tau / 9f;
+            Paint.Shaft(Mirror(a, 1.18f), Mirror(a + Pi / 9f, 1.18f), .085f, .085f, brass);
+            Paint.Shaft(Mirror(a + Pi / 9f, 1.18f), Mirror(a + Tau / 9f, 1.18f), .085f, .085f, brass);
         }
-        Paint.Shaft(Up(LampFloor + 2.95f), Up(LampFloor + 3.5f), .6f, .1f, Bronze, 12);
-        var face = Radial(Home + Pi);
-        var side = face.Cross(Vector3.Up);
-        for (int i = 0; i < 10; i++)
+        Detail("LampFittings", 135f, LampFittings);
+        Detail("Optics", 600f, Optics).MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/beacon_glass.gdshader") };
+    }
+
+    // A shallow silver dish, cupped towards the shore.
+    private static Vector3 Mirror(float a, float r)
+    {
+        var back = Radial(Home + Pi);
+        return back * (1.72f - .24f * r * r) + back.Cross(Vector3.Up) * (r * Cos(a)) + Up(LampFloor + 2f + r * Sin(a));
+    }
+
+    private void Optics()
+    {
+        // Each prism returns to the foot of the next one. The facets share their edges all the way round.
+        var glass = Paint("72d2d8");
+        void Course(float y, float height, float bottom, float top, Color tint)
         {
-            float a = i * Tau / 10f, b = a + Tau / 10f;
-            Vector3 M(float k, float r) => face * (1.7f - .25f * r) + (side * Cos(k) + Up(Sin(k))) * r + Up(LampFloor + 2f);
-            if (i != 7) Paint.Face(M(0, 0), M(a, 1.15f), M(b, 1.15f), face * 3f + Up(LampFloor + 2f), Paint("cfe3e6") * Paint.Range(.7f, 1.1f));
-            Paint.Shaft(M(a, 1.18f), M(b, 1.18f), .06f, .06f, Bronze, 5);
+            var axis = Up(LampFloor + y);
+            for (int i = 0; i < Sides; i++)
+            {
+                var a = Radial(i * Tau / Sides);
+                var b = Radial((i + 1) * Tau / Sides);
+                var p = axis + a * bottom;
+                var q = axis + b * bottom;
+                var r = axis + Up(height) + b * top;
+                var s = axis + Up(height) + a * top;
+                Paint.Face(p, q, r, axis, tint);
+                Paint.Face(p, r, s, axis, tint);
+            }
         }
-        Paint.Shaft(face * 1.75f + Up(LampFloor), face * 1.75f + Up(LampFloor + .9f), .1f, .08f, Iron, 6);
+        float Radius(int i) => .54f + .36f * Sin(i * Pi / 9f);
+        for (int i = 0; i < 9; i++)
+        {
+            float y = 1.1f + i * .2f, lip = Max(Radius(i), Radius(i + 1)) + .085f;
+            Course(y, .045f, Radius(i), lip, Paint("428e9f"));
+            Course(y + .045f, .13f, lip, lip - .02f, glass);
+            Course(y + .175f, .025f, lip - .02f, Radius(i + 1), Paint("c7fcf9"));
+        }
+        // The lower left sector broke away. The fracture changes direction at each bevel.
+        var inside = Radial(Home + Pi) * 3f + Up(LampFloor + 2f);
+        for (int i = 0; i < 18; i++)
+        {
+            if (i == 10) continue;
+            Vector3 Point(int edge, float r)
+            {
+                float chip = edge is 10 or 11 ? (r < .5f ? .11f : r < 1f ? -.13f : .04f) : 0;
+                return Mirror(edge * Tau / 18f + chip, r);
+            }
+            float from = 0f;
+            foreach (float to in new[] { .42f, .85f, 1.15f })
+            {
+                var colour = Paint("c1e3f0") * Paint.Range(.8f, 1f);
+                Paint.Face(Point(i, from), Point(i, to), Point(i + 1, to), inside, colour);
+                Paint.Face(Point(i, from), Point(i + 1, to), Point(i + 1, from), inside, colour);
+                from = to;
+            }
+        }
+    }
+
+    private void LampFittings()
+    {
+        var floor = Up(LampFloor);
+        var back = Radial(Home + Pi);
+        var side = back.Cross(Vector3.Up);
+        Paint.Shaft(floor, floor + Up(.18f), 1.18f, 1.12f, Iron, 24);
+        Paint.Shaft(floor + Up(.17f), floor + Up(.26f), 1.04f, 1f, Gold, 24);
+        Paint.Shaft(floor + Up(.28f), floor + Up(.78f), .92f, .8f, Dark, 16);
+        Paint.Shaft(floor + Up(.77f), floor + Up(.88f), .87f, .85f, Gold, 16);
+        foreach (float y in new[] { .95f, 2.87f })
+        {
+            Paint.Shaft(floor + Up(y), floor + Up(y + .17f), 1.04f, 1.04f, Iron, Sides);
+            Paint.Shaft(floor + Up(y + .04f), floor + Up(y + .09f), 1.06f, 1.06f, Bronze, Sides);
+        }
+        for (int i = 0; i < 24; i++)
+        {
+            var ray = Radial(i * Tau / 24f);
+            var foot = floor + ray * 1.09f;
+            Paint.Block(foot + Up(.1f), new Vector3(.25f, .11f, .14f), Bronze, -i * Tau / 24f, rough: .002f);
+            if (i % 4 != 0) continue;
+            Paint.Shaft(foot + Up(.99f), foot + Up(2.99f), .038f, .038f, Bronze, 6);
+            foreach (float y in new[] { .92f, 2.82f })
+                Paint.Shaft(foot + Up(y), foot + Up(y + .2f), .085f, .085f, Gold, 6);
+            Paint.Shaft(floor + ray * .9f + Up(.24f), floor + ray * .76f + Up(.8f), .048f, .048f, Bronze, 6);
+        }
+        for (int i = 0; i < 18; i++)
+        {
+            float a = i * Tau / 18f;
+            var stud = Mirror(a, 1.18f);
+            Paint.Shaft(stud + back * .1f, stud - back * .1f, .046f, .046f, Gold, 6);
+            if (i % 3 != 0) continue;
+            var brace = Mirror(a, .65f) + back * .15f;
+            Paint.Beam(stud + back * .06f, brace, .07f, .08f, Bronze);
+            Paint.Beam(brace, Mirror(0, 0) + back * .12f, .07f, .08f, Bronze);
+        }
+        foreach (int sign in new[] { -1, 1 })
+        {
+            var axle = floor + back * 1.39f + side * (sign * 1.26f);
+            Paint.Shaft(axle, axle + Up(.2f), .22f, .19f, Bronze);
+            Paint.Shaft(axle + Up(.19f), axle + Up(2f), .09f, .065f, Iron);
+            Paint.Shaft(axle + Up(2f) - side * sign * .14f, axle + Up(2f) + side * sign * .14f, .18f, .18f, Gold, 10);
+        }
+        // The exposed ribs under the copper cap and the brackets of the twelve gallery posts.
+        Paint.Shaft(floor + Up(3.77f), floor + Up(4.02f), .72f, .86f, Bronze, 12);
+        for (int i = 0; i < 12; i++)
+        {
+            float a = Home + (i + .5f) * Tau / 12f;
+            var ray = Radial(a);
+            var post = floor + ray * 4.6f;
+            Paint.Beam(floor + Up(3.91f), post + ray * .8f + Up(3.91f), .16f, .2f, Pine);
+            Paint.Beam(post + Up(3.22f), post - ray * .74f + Up(3.91f), .11f, .12f, Bronze);
+            foreach (float y in new[] { .64f, 3.2f, 3.69f })
+                Paint.Block(post + Up(y), new Vector3(.36f, .13f, .36f), Bronze, -a, rough: .004f);
+            if (i is not (11 or 5))
+                Paint.Beam(post + Up(.71f), floor + Radial(a + Tau / 12f) * 4.6f + Up(.71f), .34f, .1f, Tar);
+        }
     }
 }

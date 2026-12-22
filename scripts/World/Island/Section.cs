@@ -39,6 +39,19 @@ public abstract partial class Section : Node3D
     protected Transform3D Stand(float x, float z, float yawDeg = 0f, float lift = 0f) =>
         new(new Basis(Vector3.Up, Mathf.DegToRad(yawDeg)), On(x, z) + Vector3.Up * lift);
 
+    /// <summary>Keep close-up ornament in its own mesh, without advancing the builder's random sequence.</summary>
+    protected MeshInstance3D Detail(string name, float sight, System.Action draw)
+    {
+        var building = Paint;
+        Paint = new Painter(name.Length * 101) { At = building.At };
+        try
+        {
+            draw();
+            return Flush(name, sight);
+        }
+        finally { Paint = building; }
+    }
+
     /// <summary>Bakes what has been painted since the last call into one mesh and one body.</summary>
     protected MeshInstance3D Flush(string name, float sight = 0f, bool climbable = true)
     {

@@ -13,7 +13,8 @@ namespace HeroQuest.World.Island;
 public partial class HighCliffs : Section
 {
     private static readonly Color Grey = Paint("a49f90"), Pale = Paint("cfc7ae"), Slate = Paint("6b6e76"), Lime = Paint("e6d3a8"), Pine = Paint("996439"), Tar = Paint("4b3a2f"),
-        Iron = Paint("463b3f"), Tile = Paint("a5492f"), Red = Paint("b83c2c"), Teal = Paint("257475"), Rope = Paint("c4ac7c");
+        Iron = Paint("463b3f"), Tile = Paint("a5492f"), Red = Paint("b83c2c"), Teal = Paint("257475"), Rope = Paint("c4ac7c"),
+        Ink = Paint("142133"), Indigo = Paint("214457"), Jade = Paint("38998b");
 
     private const float Court = 55f, Crown = 113f, Landing = 106f, Terrace = 66f;
 
@@ -46,6 +47,9 @@ public partial class HighCliffs : Section
 
     /// <summary>A frame whose +Z looks east, out of the wall. Local +X points north.</summary>
     private static Transform3D East(float x, float y, float z) => new(new Basis(Vector3.Up, Pi / 2f), new Vector3(x, y, z));
+
+    // Turn the painter's horizontal rings and seals to face out from a wall.
+    private static Transform3D Panel(Vector3 center) => new(new Basis(Vector3.Right, Pi / 2f), center);
 
     /// <summary>Coursed stone from a to b. open(s, y) tells where a window or a door is, s metres along the wall.</summary>
     private void Masonry(Vector3 a, Vector3 b, float height, float thick, Color col, System.Func<float, float, bool> open = null)
@@ -266,6 +270,7 @@ public partial class HighCliffs : Section
         }
         Paint.Shaft(new Vector3(0, 6.02f, .12f), new Vector3(0, 6.02f, .24f), .3f, .27f, Bronze, 12);
         Paint.Shaft(new Vector3(0, 6.02f, .24f), new Vector3(0, 6.02f, .28f), .14f, .12f, Dark, 8);
+        Detail("VotiveChamber", 48f, VotiveChamber);
 
         bool taken = Core.GameState.Done.Contains("two_lamps");
         var gate = new Gate { Name = "LampGate", StartOpen = taken };
@@ -286,6 +291,79 @@ public partial class HighCliffs : Section
         Flush("LampShrine", 320f);
         Put(new Pickup { Name = "LampTreasure", Kind = Pickup.Treasure.HeartVessel, Id = "two_lamps" }, East(275.2f, floor + .06f, 572f) * new Transform3D(Basis.Identity, new Vector3(0, 0, -6.2f)));
         VaultKit.Light(this, East(275.2f, floor, 572f) * new Vector3(0, 3.4f, -4f), VaultKit.Flame, 7f, 1.3f);
+    }
+
+    /// <summary>The two lines in the pavement end at the two flames painted below the watching eye.</summary>
+    private void VotiveChamber()
+    {
+        var room = Paint.At;
+        for (int i = -1; i <= 1; i++)
+            for (int j = 0; j < 9; j++)
+                Paint.Block(new Vector3(i * 1.12f, .045f, -1.2f - j), new Vector3(1.1f, .03f, .98f), Slate * Paint.Range(.77f, 1.2f), rough: .003f);
+        foreach (int side in new[] { -1, 1 })
+        {
+            float x = side * 1.62f;
+            foreach (float y in new[] { .16f, 3.35f })
+            {
+                Paint.Block(new Vector3(x, y, -5.2f), new Vector3(.26f, .26f, 9f), Ink, rough: .004f);
+                Paint.Block(new Vector3(x, y + .1f, -5.2f), new Vector3(.28f, .04f, 9f), Bronze, rough: 0);
+            }
+            foreach (float z in new[] { -1.35f, -4.65f, -7.95f })
+            {
+                Paint.Block(new Vector3(x, .08f, z), new Vector3(.38f, 3.4f, .44f), Indigo, rough: .006f);
+                foreach (float y in new[] { .16f, 3.08f })
+                {
+                    Paint.Block(new Vector3(x, y, z), new Vector3(.55f, .32f, .64f), Pale, rough: .006f);
+                    Paint.Block(new Vector3(x, y + .13f, z), new Vector3(.58f, .065f, .66f), Bronze, rough: 0);
+                }
+                Paint.Beam(new Vector3(x, 3.38f, z), new Vector3(side * .72f, 4.13f, z), .4f, .25f, Pale, Vector3.Back);
+                if (side > 0) Paint.Block(new Vector3(0, 4.04f, z), new Vector3(1.65f, .32f, .44f), Dark);
+            }
+            foreach (float z in new[] { -3f, -6.3f })
+            {
+                // A pair of suspended oil lamps in each bay.
+                var hook = new Vector3(side * 1.35f, 3.18f, z);
+                Paint.Beam(hook, new Vector3(x, 3.46f, z), .09f, .1f, Bronze);
+                VaultKit.Make("Lantern", this, room * hook).Scale = Vector3.One * .72f;
+                Paint.Block(new Vector3(x, .45f, z), new Vector3(.18f, 2.86f, 1.7f), Teal, rough: .004f);
+                for (int i = -2; i <= 2; i++)
+                {
+                    var p = new Vector3(side * 1.51f, .98f, z + i * .32f);
+                    Paint.Tri(p - Vector3.Back * .13f, p + Vector3.Back * .13f, p + Up(1.2f - Abs(i) * .31f), Gold);
+                }
+            }
+            Paint.Block(new Vector3(side * .65f, .08f, -4.2f), new Vector3(.18f, .009f, 6.8f), Teal, rough: 0);
+            Paint.Block(new Vector3(side * .65f, .09f, -4.2f), new Vector3(.032f, .006f, 6.8f), Gold, rough: 0);
+            Put(new VaultProp { Prop = "Candles", Size = .7f, LightRange = 3f, LightEnergy = .85f },
+                room * new Transform3D(Basis.Identity, new Vector3(side * .72f, .56f, -8.2f)));
+        }
+        Paint.Block(new Vector3(0, .12f, -8.3f), new Vector3(2.15f, .15f, 1.44f), Indigo, rough: .004f);
+        Paint.Block(new Vector3(0, .48f, -8.3f), new Vector3(2.18f, .08f, 1.46f), Bronze, rough: .004f);
+        Paint.Block(new Vector3(0, .1f, -8.26f), new Vector3(.67f, .47f, 1.58f), Teal, rough: 0);
+        Paint.Ring(new Vector3(0, .099f, -6.2f), 1.13f, 1.13f, Indigo, 48);
+        Paint.Seal(new Vector3(0, .105f, -6.2f), 1.13f, false);
+
+        Paint.Block(new Vector3(0, .2f, -9.66f), new Vector3(3.49f, 4f, .2f), Ink, rough: 0);
+        Paint.At = room * Panel(new Vector3(0, 2.62f, -9.54f));
+        Paint.Ring(Vector3.Zero, 1.45f, 1.45f, Indigo, 36);
+        Paint.Ring(Up(.01f), 1.44f, .06f, Bronze, 36, .17f);
+        Paint.Ring(Up(.01f), .94f, .9f, Teal, 36);
+        for (int i = 0; i < 24; i++)
+        {
+            var d = Radial(i * Tau / 24f);
+            var w = d.Cross(Vector3.Up) * .095f;
+            Paint.Tri(d * .98f - w + Up(.02f), d * .98f + w + Up(.02f), d * (i % 2 == 0 ? 1.35f : 1.2f) + Up(.02f), Gold);
+        }
+        foreach (int side in new[] { -1, 1 })
+        {
+            var corner = Vector3.Right * side * .99f;
+            Paint.Tri(corner + Up(.03f), new Vector3(0, .03f, -.55f), new Vector3(0, .03f, .55f), Chalk);
+            var flame = new Vector3(side * 1.13f, .04f, 1.78f);
+            Paint.Tri(flame - Vector3.Right * .31f, flame + Vector3.Right * .31f, flame + new Vector3(side * .16f, 0, -1.02f), Gold);
+            Paint.Tri(flame + new Vector3(-.16f, .01f, 0), flame + new Vector3(.16f, .01f, 0), flame + new Vector3(0, .01f, -.58f), Red);
+        }
+        Paint.Ring(Up(.04f), .44f, .44f, Ink, 24);
+        Paint.Ring(Up(.05f), .36f, .11f, Gold, 24);
     }
 
     /// <summary>A crane on the southern edge. Its rope is tied up on the plateau; only an axe parts it.</summary>
@@ -346,6 +424,10 @@ public partial class HighCliffs : Section
             Paint.Boulder(new Vector3(-2.6f, 0, 0) + Radial(a) * 1.55f, Paint.Range(.3f, .5f), Slate, .6f, .1f, 2, 6);
         }
         Paint.Ring(new Vector3(-2.6f, .05f, 0), 1.4f, 1.4f, Paint("0c1a24"), 18);
+        Paint.Ring(new Vector3(-2.6f, .055f, 0), 1.22f, .18f, Indigo, 18);
+        Paint.Ring(new Vector3(-2.6f, .06f, 0), 1.08f, .045f, Jade, 18, .2f);
+        Paint.Shaft(new Vector3(2.4f, -.08f, 0), new Vector3(2.4f, .045f, 0), 1.86f, 1.78f, Slate, 24);
+        Paint.Ring(new Vector3(2.4f, .05f, 0), 1.57f, 1.57f, Indigo, 24);
         Paint.Seal(new Vector3(2.4f, .06f, 0), 1.7f, false);
         Flush("SkerryStones", 420f);
         Put(new Pickup { Name = "SkerryTreasure", Kind = Pickup.Treasure.HeartVessel, Id = "skerry" }, new Transform3D(Basis.Identity, top + new Vector3(2.4f, .05f, 0)));
@@ -359,7 +441,19 @@ public partial class HighCliffs : Section
         Paint.Firm = true;
         for (int i = 0; i < 6; i++) Paint.Menhir(Radial(i * Tau / 6f + .4f) * 5.4f, new Vector3(1.2f, i % 3 == 1 ? .9f : Paint.Range(2f, 3.6f), .8f), i * 1.1f, Slate, .16f, .3f);
         Paint.Firm = false;
-        Paint.Ring(Up(.04f), 1.6f, .5f, Dark, 20, .2f);
+        // The heath slopes down to the north-west. Bed the disc into the slope.
+        Paint.At = new Transform3D(new Basis(new Quaternion(Vector3.Up, Land.NormalAt(at.Origin.X, at.Origin.Z))) * at.Basis, at.Origin);
+        Paint.Shaft(Up(-.08f), Up(.06f), 1.8f, 1.7f, Slate, 20);
+        Paint.Ring(Up(.07f), 1.6f, .5f, Dark, 20, .2f);
+        Paint.Ring(Up(.075f), 1.54f, .04f, Chalk, 20, .2f);
+        Paint.Ring(Up(.075f), .33f, .12f, Bronze, 16);
+        for (int i = 0; i < 6; i++)
+        {
+            var ray = Radial(i * Tau / 6f + .4f);
+            var cross = ray.Cross(Vector3.Up);
+            Paint.Tri(Up(.08f) + ray * .36f, Up(.08f) + ray * 1.04f, Up(.08f) + ray * .75f + cross * .36f, Jade);
+            Paint.Tri(Up(.08f) + ray * .36f, Up(.08f) + ray * .75f + cross * .36f, Up(.08f) + ray * .5f + cross * .36f, Chalk);
+        }
         Flush("WhistlerRing", 260f);
         Put(new Urn(), at * new Transform3D(Basis.Identity, new Vector3(1.2f, 0, 2.6f)));
         Put(new Den { Name = "WhistlerFoes", Foe = GD.Load<PackedScene>("res://scenes/Whistler.tscn"), Spots = new[] { On(289.5f, 468.5f), On(294.6f, 471.8f) } }, new Transform3D(Basis.Identity, at.Origin));
