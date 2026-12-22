@@ -1,0 +1,142 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Text.Json;
+using Godot;
+
+namespace HeroQuest.World.Island;
+
+/// <summary>
+/// The numbers of the island: heights, water, ground colours, plants and named places, as
+/// tools/gen_world.py writes them. One grid point per metre. x and z are those of docs/world_plan.py.
+/// </summary>
+public sealed class Land
+{
+    public enum Region { None, HomeMeadows, HighCliffs, GreyMoor, ForgePeaks, Rootwood, MillWater, SaltCoast, Sink }
+    public enum Plant { Leaf, Fir, Bush, Rock, Snag }
+
+    public readonly record struct Sprout(Plant Kind, Vector3 At, float Yaw, float Scale);
+    public readonly record struct Bridge(Vector3 From, Vector3 To, float Water);
+    /// <summary>Ground over a hollow: heights of the undisturbed surface around it, one per metre.</summary>
+    public readonly record struct Roof(string Name, int X, int Z, int Width, int Depth, float Floor, float[] Heights);
+
+    /// <summary>The land of the scene that is open, or null.</summary>
+    public static Land Current { get; internal set; }
+
+    public readonly int Width, Depth;
+    public readonly float[] Heights;
+    /// <summary>Height of the water surface, NaN where there is none.</summary>
+    public readonly float[] Water;
+    /// <summary>A: moor, wood, peaks, dead ground. B: path, sand, snow, grass. C: distance to the shore, shade of trees, cliffs, region.</summary>
+    public readonly byte[] A, B, C;
+    public readonly Sprout[] Plants;
+    /// <summary>Along each river: x, surface, z and half the width.</summary>
+    public readonly Vector4[][] Rivers;
+    public readonly Bridge[] Bridges;
+    public readonly Roof[] Roofs;
+    public readonly Vector2 SinkCenter;
+    public readonly float SinkRadius;
+    private readonly JsonElement _places;
+
+    public Land()
+    {
+        using var packed = new MemoryStream(Godot.FileAccess.GetFileAsBytes("res://assets/world/island.bin"));
+        using var zip = new GZipStream(packed, CompressionMode.Decompress);
+        using var all = new MemoryStream(24_000_000);
+        zip.CopyTo(all);
+        var data = all.GetBuffer();
+        if (BitConverter.ToInt32(data, 0) != 0x314C5148) throw new InvalidDataException("island.bin: run uv run tools/gen_world.py");
+        Width = BitConverter.ToInt32(data, 4);
+        Depth = BitConverter.ToInt32(data, 8);
+        int plants = BitConverter.ToInt32(data, 12), size = Width * Depth, at = 24;
+        float low = BitConverter.ToSingle(data, 16), step = BitConverter.ToSingle(data, 20);
+
+        Heights = new float[size];
+        Water = new float[size];
+        for (int i = 0; i < size; i++)
+        {
+            Heights[i] = low + (BitConverter.ToUInt16(data, at + i * 2) - 1) * step;
+            ushort wet = BitConverter.ToUInt16(data, at + (size + i) * 2);
+            Water[i] = wet == 0 ? float.NaN : low + (wet - 1) * step;
+        }
+        at += size * 4;
+        byte[] Map()
+        {
+            var map = new byte[size * 4];
+            Array.Copy(data, at, map, 0, map.Length);
+            at += map.Length;
+            return map;
+        }
+        (A, B, C) = (Map(), Map(), Map());
+        Plants = new Sprout[plants];
+        for (int i = 0; i < plants; i++, at += 20)
+        {
+            float x = BitConverter.ToSingle(data, at + 4), z = BitConverter.ToSingle(data, at + 8);
+            Plants[i] = new Sprout((Plant)(int)BitConverter.ToSingle(data, at), new Vector3(x, HeightAt(x, z), z), BitConverter.ToSingle(data, at + 12), BitConverter.ToSingle(data, at + 16));
+        }
+
+        _places = JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://assets/world/island.json")).RootElement;
+        static float F(JsonElement e) => e.GetSingle();
+        Rivers = Array.ConvertAll(Items(_places.GetProperty("rivers")), river => Array.ConvertAll(Items(river), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))));
+        Vector3 End(JsonElement e) => new(F(e[0]), F(e[1]), F(e[2]));
+        Bridges = Array.ConvertAll(Items(_places.GetProperty("bridges")), b => new Bridge(End(b.GetProperty("a")), End(b.GetProperty("b")), F(b.GetProperty("water"))));
+        Roofs = Array.ConvertAll(Items(_places.GetProperty("roofs")), r => new Roof(r.GetProperty("name").GetString(), r.GetProperty("x").GetInt32(), r.GetProperty("z").GetInt32(),
+            r.GetProperty("w").GetInt32(), r.GetProperty("h").GetInt32(), F(r.GetProperty("floor")), Array.ConvertAll(Items(r.GetProperty("heights")), F)));
+        var sink = _places.GetProperty("sink");
+        (SinkCenter, SinkRadius) = (new Vector2(F(sink[0]), F(sink[1])), F(sink[2]));
+    }
+
+    private static JsonElement[] Items(JsonElement list)
+    {
+        var items = new JsonElement[list.GetArrayLength()];
+        for (int i = 0; i < items.Length; i++) items[i] = list[i];
+        return items;
+    }
+
+    private Vector3 Spot(JsonElement p) => On(p[0].GetSingle(), p[1].GetSingle());
+    public Vector3 Start => Spot(_places.GetProperty("start"));
+    public Vector3 Landmark(string name) => Spot(_places.GetProperty("landmarks").GetProperty(name));
+    public Vector3 Camp(string name) => Spot(_places.GetProperty("camps").GetProperty(name));
+
+    /// <summary>Height of a grid point. Outside the grid lies the floor of the sea.</summary>
+    public float Point(int x, int z) => x < 0 || z < 0 || x >= Width || z >= Depth ? -13f : Heights[z * Width + x];
+
+    /// <summary>Height of the ground, on the same triangles as the mesh and the collision.</summary>
+    public float HeightAt(float x, float z)
+    {
+        int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(z);
+        float u = x - i, v = z - j;
+        float b = Point(i + 1, j), c = Point(i, j + 1);
+        return u + v < 1f
+            ? Point(i, j) * (1f - u - v) + b * u + c * v
+            : Point(i + 1, j + 1) * (u + v - 1f) + b * (1f - v) + c * (1f - u);
+    }
+
+    /// <summary>The point of the ground at x, z.</summary>
+    public Vector3 On(float x, float z) => new(x, HeightAt(x, z), z);
+
+    public Vector3 NormalAt(float x, float z) => new Vector3(HeightAt(x - .5f, z) - HeightAt(x + .5f, z), 1f, HeightAt(x, z - .5f) - HeightAt(x, z + .5f)).Normalized();
+
+    private int Cell(float x, float z) => Mathf.Clamp(Mathf.RoundToInt(z), 0, Depth - 1) * Width + Mathf.Clamp(Mathf.RoundToInt(x), 0, Width - 1);
+
+    /// <summary>Height of the water surface at x, z, or a value far below everything.</summary>
+    public float WaterAt(float x, float z)
+    {
+        if (x < 0 || z < 0 || x > Width - 1 || z > Depth - 1) return 0f;
+        float level = Water[Cell(x, z)];
+        return float.IsNaN(level) ? -999f : level;
+    }
+
+    /// <summary>One channel (0 to 3) of a colour map, 0..1.</summary>
+    public float Sample(byte[] map, int channel, float x, float z) => map[Cell(x, z) * 4 + channel] / 255f;
+    public Region RegionAt(float x, float z) => (Region)C[Cell(x, z) * 4 + 3];
+
+    public ImageTexture Texture(byte[] map) => ImageTexture.CreateFromImage(Image.CreateFromData(Width, Depth, false, Image.Format.Rgba8, map));
+
+    public ImageTexture HeightTexture()
+    {
+        var bytes = new byte[Heights.Length * 4];
+        Buffer.BlockCopy(Heights, 0, bytes, 0, bytes.Length);
+        return ImageTexture.CreateFromImage(Image.CreateFromData(Width, Depth, false, Image.Format.Rf, bytes));
+    }
+}

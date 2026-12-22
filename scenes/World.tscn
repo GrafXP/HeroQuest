@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/highland_sky.gdshader" id="sky"]
+[ext_resource type="Script" path="res://scripts/World/Island/Island.cs" id="island"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/UI/Hud.cs" id="hud"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("sky")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.8, 0.99, 1)
+ambient_light_energy = 0.67
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.05
+ssao_intensity = 2.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.009
+fog_enabled = true
+fog_light_color = Color(0.53, 0.76, 1, 1)
+fog_density = 0.00062
+fog_aerial_perspective = 0.35
+fog_sky_affect = 0.0
+
+[node name="World" type="Node3D"]
+script = ExtResource("island")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-40, -38, 0)
+light_color = Color(1, 0.919, 0.786, 1)
+light_energy = 1.52
+shadow_enabled = true
+directional_shadow_max_distance = 150.0
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector3(540, 14, 790)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")

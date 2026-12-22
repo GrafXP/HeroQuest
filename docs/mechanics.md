@@ -1,6 +1,6 @@
 # Mechanics to build
 
-Draft 1, 22 December 2026. Planning only. This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
+Draft 1, 22 December 2026. Of this list, only a start menu and a simple pause exist so far (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
 
 ## What the hero can do today
 

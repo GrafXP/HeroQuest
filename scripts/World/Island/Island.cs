@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using Godot;
+using HeroQuest.Audio;
+using HeroQuest.Dungeon;
+using HeroQuest.Player;
+
+namespace HeroQuest.World.Island;
+
+/// <summary>
+/// The island: one piece of land without loading screens. The ground, the plants and the water are
+/// complete; the regions are furnished one after the other (see Section). Start the scene with
+/// "-- --at=474,730" to begin at another place of the map.
+/// </summary>
+public partial class Island : Node3D
+{
+    /// <summary>What appears below the name of a region on the first visit.</summary>
+    private static readonly Dictionary<Land.Region, (string Name, string Line)> Names = new()
+    {
+        [Land.Region.HomeMeadows] = ("Home Meadows", "The wind has not turned here for a long time."),
+        [Land.Region.HighCliffs] = ("High Cliffs", "Two steps of rock above the sea."),
+        [Land.Region.GreyMoor] = ("Grey Moor", "Stones that stand, and ground that does not."),
+        [Land.Region.ForgePeaks] = ("Forge Peaks", "Snow over cold chimneys."),
+        [Land.Region.Rootwood] = ("Rootwood", "Paths go in."),
+        [Land.Region.MillWater] = ("Mill Water", "The wheel stands still."),
+        [Land.Region.SaltCoast] = ("Salt Coast", "White sand, white bones, white wood."),
+        [Land.Region.Sink] = ("The Sink", "Nothing grows towards it."),
+    };
+
+    public Land Land { get; private set; }
+    public Ground Ground { get; private set; }
+    public Grass Grass { get; private set; }
+    public Waters Waters { get; private set; }
+    /// <summary>Milliseconds the land took to build.</summary>
+    public double BuildTime { get; private set; }
+    public Land.Region Region { get; private set; }
+
+    private readonly HashSet<Land.Region> _visited = new();
+    private Land.Region _entering;
+    private float _stay, _listen;
+    private SoundLoop _surf, _brook;
+    private VaultHud _overlay;
+
+    /// <summary>Overlay without the emblems of the dungeons.</summary>
+    private sealed partial class IslandHud : VaultHud
+    {
+        protected override void DrawEmblems(Vector2 origin) { }
+    }
+
+    public override void _EnterTree()
+    {
+        AddToGroup("highland");
+        Land.Current = Land = new Land();
+    }
+
+    public override void _ExitTree()
+    {
+        if (Land.Current == Land) Land.Current = null;
+    }
+
+    public override void _Ready()
+    {
+        var clock = Stopwatch.StartNew();
+        var start = Land.Start;
+        float yaw = 0f;
+        foreach (string arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--at="))
+            {
+                var p = arg[5..].Split(',');
+                start = Land.On(float.Parse(p[0], CultureInfo.InvariantCulture), float.Parse(p[1], CultureInfo.InvariantCulture));
+                if (p.Length > 2) yaw = Mathf.DegToRad(float.Parse(p[2], CultureInfo.InvariantCulture));
+            }
+
+        AddChild(Ground = new Ground { Name = "Ground" });
+        Ground.Build(Land, start);
+        AddChild(Grass = new Grass { Name = "Grass" });
+        Grass.Build(Land, start);
+        var plants = new Plants { Name = "Plants" };
+        AddChild(plants);
+        plants.Build(Land, start);
+        AddChild(Waters = new Waters { Name = "Waters" });
+        Waters.Build(Land);
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows() })
+        {
+            section.Name = section.GetType().Name;
+            AddChild(section);
+            section.Build(this);
+        }
+        BuildTime = clock.Elapsed.TotalMilliseconds;
+
+        var layer = new CanvasLayer { Layer = 2 };
+        AddChild(layer);
+        layer.AddChild(_overlay = new IslandHud());
+        // They hang on nothing: Listen moves them to the nearest shore and stream.
+        _surf = SoundLoop.On(this, "surf", 0f, default, 1.5f);
+        _brook = SoundLoop.On(this, "brook", 0f, default, 1.2f);
+
+        if (DungeonDirector.Hero(this) is not { } hero) return;
+        // The floor of the Sink lies far below the depth at which falling ends elsewhere.
+        hero.KillHeight = -90f;
+        hero.GetNode<CameraRig>("CameraRig").Camera.Far = 2400f;
+        hero.SetCheckpoint(start + Vector3.Up * .05f, yaw);
+        hero.Teleport(start + Vector3.Up * .05f, yaw);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (DungeonDirector.Hero(this) is not { } hero) return;
+        float dt = (float)delta;
+        var at = hero.GlobalPosition;
+        var here = Land.RegionAt(at.X, at.Z);
+        if (here != _entering) (_entering, _stay) = (here, 0f);
+        _stay += dt;
+        if (_stay > 1.2f && here != Region)
+        {
+            Region = here;
+            if (here != Land.Region.None && _visited.Add(here)) _overlay.Announce(Names[here].Name, Names[here].Line);
+        }
+        if ((_listen -= dt) <= 0f)
+        {
+            _listen = .3f;
+            Listen(at);
+        }
+    }
+
+    // For the tests, which cannot see Land.
+    public float HeightAt(float x, float z) => Land.HeightAt(x, z);
+    public float WaterAt(float x, float z) => Land.WaterAt(x, z);
+    public string RegionName => Region.ToString();
+    public int GrassCount => Grass.Count;
+    public int[] TilesShown => Ground.Shown();
+    public int Rescues => Waters.Rescues;
+    public Vector3[] BridgeEnds(int i) => new[] { Land.Bridges[i].From, Land.Bridges[i].To, new Vector3(0, Land.Bridges[i].Water, 0) };
+    public int BridgeCount => Land.Bridges.Length;
+
+    /// <summary>Surf comes from the nearest piece of coast, the brook from the nearest running water.</summary>
+    private void Listen(Vector3 at)
+    {
+        float best = float.MaxValue;
+        for (float r = 0f; r <= 84f && best == float.MaxValue; r += 6f)
+            for (int i = 0; i < 16; i++)
+            {
+                var p = at + Painter.Radial(i * Mathf.Tau / 16f) * r;
+                if (Land.HeightAt(p.X, p.Z) > -.1f || Land.WaterAt(p.X, p.Z) != 0f) continue;
+                best = r;
+                _surf.GlobalPosition = p with { Y = Mathf.Max(0f, Mathf.Min(at.Y, 3f)) };
+                break;
+            }
+        _surf.Level = best < float.MaxValue ? 1f : 0f;
+
+        float near = 45f * 45f;
+        foreach (var river in Land.Rivers)
+            for (int i = 0; i < river.Length; i += 2)
+            {
+                var p = new Vector3(river[i].X, river[i].Y, river[i].Z);
+                float d = p.DistanceSquaredTo(at);
+                if (d < near) (near, _brook.GlobalPosition) = (d, p);
+            }
+        _brook.Level = near < 45f * 45f ? 1f : 0f;
+    }
+}

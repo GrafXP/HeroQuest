@@ -186,9 +186,45 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
                 Play("Guard", .18f);
             return;
         }
-        Steer(to, RunSpeed, dt);
-        Face(to, dt, TurnSharpness);
+        var way = Around(to / dist, dt);
+        Steer(way, RunSpeed, dt);
+        Face(way, dt, TurnSharpness);
         PlayMove(RunSpeed);
+    }
+
+    private float _detour, _side = 1f, _sideFor, _watch;
+    private Vector3 _mark;
+
+    /// <summary>
+    /// Past a tree, a rock or a tent in the way: along it for a moment, and on the same side until it is
+    /// behind. Whoever gets nowhere like that, in a corner between two things, tries the other side.
+    /// </summary>
+    private Vector3 Around(Vector3 way, float dt)
+    {
+        _detour -= dt;
+        _sideFor -= dt;
+        if ((_watch -= dt) <= 0f)
+        {
+            if (_sideFor > 0f && Flat(GlobalPosition - _mark).Length() < .7f) (_side, _detour, _sideFor) = (-_side, 1.5f, 4f);
+            (_watch, _mark) = (.9f, GlobalPosition);
+        }
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var hit = GetSlideCollision(i);
+            var normal = Flat(hit.GetNormal());
+            if (hit.GetCollider() is CharacterBody3D || normal.Length() < .7f || way.Dot(normal.Normalized()) > -.35f) continue;
+            if (_sideFor <= 0f)
+            {
+                // Whichever side leads more towards the hero.
+                float lean = way.Dot(normal.Cross(Vector3.Up));
+                _side = Mathf.Abs(lean) > .15f ? Mathf.Sign(lean) : _rng.Randf() < .5f ? -1f : 1f;
+                (_watch, _mark) = (.9f, GlobalPosition);
+            }
+            _sideFor = 3f;
+            _detour = Mathf.Max(_detour, .45f);
+            break;
+        }
+        return _detour > 0f ? way.Rotated(Vector3.Up, -_side * 1.35f) : way;
     }
 
     private void StartAttack()

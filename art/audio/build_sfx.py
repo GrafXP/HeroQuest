@@ -1265,6 +1265,52 @@ def _(rng, i):
     return room(rng, mix((0, 1, drop), (.02, .25, click(rng, .03, 2000, 7000, .01))), 1.8, .5, 3500)
 
 
+# ---- water -------------------------------------------------------------------------------------
+def bubbles(rng, seconds, density, low, high):
+    """Small drops of air: each one a short tone that rises as it closes."""
+    parts = []
+    for _ in range(int(seconds * density)):
+        n, f = rng.uniform(.03, .09), rng.uniform(low, high)
+        parts.append((rng.uniform(0, seconds - n), rng.uniform(.15, 1) ** 2, tone(f * (1 + rng.uniform(.2, .8) * clock(n) / n)) * decay(n, n * .8, .003)))
+    return mix(*parts, seconds=seconds)
+
+
+@sound('surf', loop=True)
+def _(rng, i):
+    # Three waves of different length: each rises, breaks and runs back over the sand.
+    n, x = 21., []
+    k = n + 4
+    for at, long, strength in ((.5, 6.5, 1.), (7.4, 5.6, .72), (13.2, 7.4, .9), (20.6, 4.2, .6)):
+        long = min(long, k - at)
+        body = sweep(noise(rng, long, -2), curve(long, (0, 170), (long * .38, 620), (long, 260), log=True), 1.3) * hump(long, .38, 1.5) * 2.4
+        hiss = bandpass(noise(rng, long, -.6), 1500, 7600) * curve(long, (0, 0), (long * .34, .05), (long * .42, .6), (long * .6, .3), (long, 0))
+        x.append((at, strength, body + hiss))
+    return seamless(mix((0, .34, breeze(rng, k, 260, .8, .4, .3, -3)), *x, seconds=k), 4.)
+
+
+@sound('brook', loop=True)
+def _(rng, i):
+    n = 9.
+    k = n + 1.5
+    rush = bandpass(noise(rng, k, -1.4), 260, 2600) * (1 + .22 * wander(rng, k, 3)) * .8
+    return seamless(mix((0, 1, rush), (0, .3, bandpass(noise(rng, k, 0), 2600, 7000) * (1 + .4 * wander(rng, k, 7))), (0, .55, bubbles(rng, k, 26, 380, 1500))), 1.5)
+
+
+@sound('step_water', 4)
+def _(rng, i):
+    n = .42
+    slosh = sweep(noise(rng, n, -1), curve(n, (0, 420), (.1, 1500), (n, 700), log=True), 1.2) * hump(n, .22, 1.4) * 2
+    return mix((0, 1, slosh), (.02, .7, bubbles(rng, n - .03, 34, 500, 1900)), (0, .5, thump(.16, 150, 70, .1)), (.1, .4, grains(rng, .28, 120, 2400, 8000, (.001, .004), lambda x: 1 - x)))
+
+
+@sound('splash')
+def _(rng, i):
+    n = 1.5
+    burst = bandpass(noise(rng, n, -.8), 240, 5200) * decay(n, .7, .012) * 1.5
+    fallback = sweep(noise(rng, 1.1, -1), curve(1.1, (0, 500), (.3, 1700), (1.1, 600), log=True), 1.3) * hump(1.1, .3, 1.3) * 1.3
+    return mix((0, 1, burst), (0, 1, thump(.5, 130, 44, .32)), (.16, .8, fallback), (.1, .8, bubbles(rng, 1.3, 40, 260, 1300)), (.12, .7, grains(rng, 1., 150, 2200, 8500, (.001, .005), lambda x: (1 - x) ** 1.5)))
+
+
 # ---- build -------------------------------------------------------------------------------------
 def level(x):
     """Same loudness for every file, unless its peaks are in the way."""

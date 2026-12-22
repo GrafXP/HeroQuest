@@ -37,7 +37,7 @@ public partial class Ambience : Node
         }
         var hero = GetTree().GetFirstNodeInGroup("player") as PlayerController;
         // The wind freshens with the height above the meadow.
-        float height = hero == null ? 0f : Mathf.Clamp(hero.GlobalPosition.Y / 12f, 0f, 1f);
+        float height = hero == null ? 0f : World.Island.Land.Current != null ? Mathf.Clamp((hero.GlobalPosition.Y - 14f) / 90f, 0f, 1f) : Mathf.Clamp(hero.GlobalPosition.Y / 12f, 0f, 1f);
         _gust += dt;
         // Leave room for attack tells and for the rush of the glider.
         float space = Music.Fighting ? .42f : 1f;

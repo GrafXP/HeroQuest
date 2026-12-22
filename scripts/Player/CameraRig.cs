@@ -168,10 +168,6 @@ public partial class CameraRig : Node3D
                 ClampPitch();
             }
         }
-        else if (e.IsActionPressed(GameInput.ReleaseMouse))
-        {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
-        }
         else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && Input.MouseMode != Input.MouseModeEnum.Captured)
         {
             Input.MouseMode = Input.MouseModeEnum.Captured;

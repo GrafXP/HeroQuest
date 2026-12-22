@@ -1,0 +1,52 @@
+# Takes pictures of the island and measures the frame time at each place. Opens a window:
+#   godot --path . --resolution 1600x900 --disable-vsync --script tools/look_world.gd -- --to=<folder> start fire 474,730,3,180,-5
+# A place is a name from PLACES or x,z,metres above the ground,yaw (0 = north, 90 = west),pitch.
+extends SceneTree
+
+const PLACES := {
+    "start": [540, 799, 2.6, 0, -4], "startwest": [548, 792, 2.2, 70, -2], "fire": [513, 831, 2.6, 32, -8], "barrow": [474, 734, 2.2, 0, 2], "chamber": [474, 709.2, 1.7, 0, -8],
+    "oak": [668, 806, 3.5, 0, 14], "wreck": [584, 846, 3.4, -124, -2], "beach": [640, 822, 3, 160, -6], "den": [452, 674, 2.6, 25, -4], "sink": [612, 566, 6, 24, -10], "peaks": [560, 330, 5, 0, 6],
+    "cliffs": [420, 720, 3, 80, 5], "lake": [745, 640, 6, -60, -8], "gorge": [850, 775, 4, -50, -8], "wood": [900, 330, 2.2, -40, 2], "moor": [330, 420, 3, 40, -2], "air": [540, 960, 170, 0, -22], "top": [690, 128, 4, 180, -14],
+}
+
+func _initialize(): run.call_deferred()
+
+func run():
+    var folder := ""
+    var places := []
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--to="): folder = arg.substr(5)
+        elif not arg.begins_with("--"): places.append(arg)
+    if places.is_empty(): places = PLACES.keys()
+    var clock := Time.get_ticks_msec()
+    var world = load("res://scenes/World.tscn").instantiate()
+    root.add_child(world)
+    current_scene = world
+    print("world ready after %d ms, land built in %.0f ms" % [Time.get_ticks_msec() - clock, world.get("BuildTime")])
+    var hero: Node3D = get_first_node_in_group("player")
+    hero.process_mode = Node.PROCESS_MODE_DISABLED
+    for layer in world.find_children("*", "CanvasLayer", true, false): layer.visible = false
+    var eye := Camera3D.new()
+    eye.fov = 62
+    eye.near = .08
+    eye.far = 2400
+    root.add_child(eye)
+    var space := hero.get_world_3d().direct_space_state
+    await physics_frame
+    for place in places:
+        var p: Array = PLACES[place] if PLACES.has(place) else Array(place.split(",")).map(func(v): return float(v))
+        var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p[0], 400, p[1]), Vector3(p[0], -90, p[1]), 1))
+        var ground: float = max(hit.position.y if hit else 0., 0. if Vector2(p[0], p[1]).distance_to(Vector2(572, 478)) > 80 else -90.)
+        if place == "chamber": ground = 14.
+        eye.position = Vector3(p[0], ground + p[2], p[1])
+        eye.rotation = Vector3(deg_to_rad(p[4]), deg_to_rad(p[3]), 0)
+        eye.make_current()
+        for i in 40: await process_frame
+        var from := Time.get_ticks_usec()
+        for i in 60: await process_frame
+        var ms := (Time.get_ticks_usec() - from) / 60000.
+        print("%-10s %5.2f ms, %4d fps, %5.2f M triangles, %4d draw calls" % [str(place).left(10), ms, 1000. / ms, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6,
+            RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+        if folder != "":
+            root.get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, str(place).replace(",", "_")], .88)
+    quit()

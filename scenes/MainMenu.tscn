@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/highland_sky.gdshader" id="sky"]
+[ext_resource type="Script" path="res://scripts/UI/MainMenu.cs" id="menu"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat"]
+shader = ExtResource("sky")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.8, 0.99, 1)
+ambient_light_energy = 0.67
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.05
+ssao_intensity = 2.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.009
+fog_enabled = true
+fog_light_color = Color(0.53, 0.76, 1, 1)
+fog_density = 0.0016
+fog_aerial_perspective = 0.3
+fog_sky_affect = 0.0
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("menu")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34, 52, 0)
+light_color = Color(1, 0.919, 0.786, 1)
+light_energy = 1.52
+shadow_enabled = true
+directional_shadow_max_distance = 40.0

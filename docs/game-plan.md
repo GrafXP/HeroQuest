@@ -1,6 +1,6 @@
 # HeroQuest: game plan
 
-Draft 1, 22 December 2026. This is planning only; nothing here is built yet.
+Draft 2, 22 December 2026. The island is being built now, section by section; section 6 says how far it is.
 **Decided** means you said so. Everything else is a proposal to change or throw out. All names are working titles.
 
 ![World map](world-map.png)
@@ -13,7 +13,7 @@ Draft 1, 22 December 2026. This is planning only; nothing here is built yet.
 - One item per dungeon.
 - The story moves forward from dungeon to dungeon, so they have a fixed order.
 - Every dungeon entrance is blocked by something that needs an item from an earlier dungeon.
-- The island is one piece, without loading screens.
+- The island is one piece, without loading screens. It keeps the size of the map, 1200 by 1000 m.
 - The hero can swim and ride a horse.
 - Day and night pass, and monsters come in the night.
 - The hero has an inventory, with healing items and quest items.
@@ -131,7 +131,24 @@ What this asks of the map:
 - The lighthouse is only the top of its dungeon; the rest goes down into the rock below the sea. The mill continues under its lake, the monastery inside its cliff.
 - The view reaches 600 m today. The island measures 1560 m corner to corner, so far things need simple versions, and haze helps.
 
-**Not proven yet:** the frame rate. The first thing to build should be a bare island with its tiles, to measure it before anything is placed on it.
+**Measured** on 22 December 2026 with the whole island and the first section in place: 210 to 340 pictures per second at 1600 by 900 on a GTX 1070 Ti, and half a second to build the land. There is room for much more.
+
+### How far it is
+
+The ground, water, paths, bridges, forests and rocks of the whole island are there and can be walked. What makes a region a place is built section by section:
+
+| Section | State |
+|---|---|
+| 1. Home Meadows | Done: the five stones at the start, Home fire, barrow, old oak, wreck and jetty, two Gnarl dens, field walls, lookout |
+| 2. High Cliffs | Next: Pilgrims' rest, the climb in stages, the monastery from outside, the terrace, the lighthouse |
+| 3. The Sink | Open |
+| 4. Mill Water | Open |
+| 5. Rootwood | Open |
+| 6. Forge Peaks | Open |
+| 7. Grey Moor | Open |
+| 8. Salt Coast | Open |
+
+Still simplified until its mechanic exists: deep water carries the hero back to the shore instead of letting them swim, the Home fire is only a return point, it is always day, and the hero owns every weapon from the start.
 
 ## 7. What we have and what is missing
 
@@ -143,8 +160,8 @@ What this asks of the map:
 
 **Missing:**
 
-- the island itself, with tiles, grass that moves along and far views
-- enemies that find their way around obstacles
+- seven of the eight sections of the island
+- enemies that find their way over longer distances (Gnarls now walk around trees, rocks and tents)
 - everything in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land
 
@@ -153,7 +170,7 @@ What this asks of the map:
 1. **Story:** should the wardens turn out to be the lock, or be plain villains?
 2. **Chain:** would you change any theme, item or place in the order?
 3. **Old dungeons:** is it right to leave both out of the game?
-4. **Size:** with a horse the island is crossed in 100 seconds, on foot in 4 minutes. Proposal: stretch the land by half, to 1800 by 1500 m. That makes 6 minutes on foot and 2.5 at a gallop. The gorge and the other entrances keep their size.
+4. **What the secrets hold:** for now the barrow gives a heart vessel and the old oak a breath vessel. Is that right?
 5. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
 6. **The sea:** how far can the hero swim out? Proposal: a current turns swimmers back about 60 m from the coast.
 7. **Secrets at sea:** the skerry and the sea stack were meant for the glider. They need steep walls now, or a swimmer simply climbs out there.
@@ -162,10 +179,10 @@ What this asks of the map:
 ## 9. Next planning steps
 
 1. Answer the open questions and settle the story.
-2. Correct the map: regions, distances, secrets.
+2. Correct the map: regions, distances, secrets. (The path from the moor to the forge has moved inland; before, it ran through the sea and over a mountain spur.)
 3. Plan each dungeon on paper, one at a time: rooms, puzzles, how the item is taught, the warden.
 4. Build and try the mechanics in a test area, in the order given in [mechanics.md](mechanics.md).
 
 ## About the map
 
-`docs/world_map.py` draws `docs/world-map.png`. Every place is a line of numbers in metres at the top of that file. Changing them and running `uv run docs/world_map.py` redraws the map, and prints the distances and whether the glides still work. The game does not read either file.
+Every place is a line of numbers in metres in `docs/world_plan.py`, and the shape of the ground is computed there. `uv run docs/world_map.py` draws `docs/world-map.png` from it, and prints the distances and whether the glides still work. `uv run tools/gen_world.py` builds the ground of the game from the same numbers. So after changing a place, run both.

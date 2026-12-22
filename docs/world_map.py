@@ -2,177 +2,20 @@
 # requires-python = ">=3.11,<3.13"
 # dependencies = ["numpy", "scipy", "skia-python"]
 # ///
-"""Draws docs/world-map.png, the plan of the land. Nothing in the game reads this file.
+"""Draws docs/world-map.png, the plan of the land.
 
     uv run docs/world_map.py
 
-All places are in metres, x to the east and y to the south, from the north-west corner of the map.
-Move a number, run it again, and the map, the walking times and the checks at the end follow.
+The places and the shape of the ground are in world_plan.py. Move a number there, run this again,
+and the map, the walking times and the checks at the end follow. tools/gen_world.py builds the
+island of the game from the same numbers.
 """
-import math
-from pathlib import Path
-
-import numpy as np
-import skia
-from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates, zoom
+from world_plan import *
 
 HERE = Path(__file__).parent
-W, H = 1200, 1000                # metres
 S = 3                            # pixels per metre
 PAD, PANEL = 70, 860
 RUN, GLIDE, FALL, GLIDE_COST, STAMINA, CLIMB, CLIMB_COST = 5.0, 6.5, 1.7, 5.0, 100.0, .8, 5.5   # PlayerController.cs
-
-# ---- the plan ----------------------------------------------------------------------------------
-COAST = [(238, 132), (300, 84), (372, 94), (440, 58), (520, 68), (590, 48), (668, 72), (742, 58), (806, 98), (872, 74), (948, 86), (1010, 64), (1064, 106), (1050, 154), (1108, 190), (1138, 256),
-         (1102, 318), (1124, 372), (1074, 420), (1066, 464), (1118, 500), (1144, 560), (1094, 612), (1110, 668), (1060, 716), (1010, 744), (1018, 794), (1070, 840), (1042, 876), (976, 860), (930, 834),
-         (896, 884), (830, 918), (764, 894), (716, 914), (668, 880), (642, 838), (600, 842), (580, 886), (528, 928), (452, 912), (400, 874), (344, 894), (286, 850), (236, 824), (204, 770), (158, 730),
-         (144, 660), (170, 602), (166, 560), (177, 505), (172, 452), (208, 404), (182, 352), (216, 306), (198, 262), (166, 228), (190, 172)]
-SPIRE, SPIRE_R, SPIRE_TOP, TOWER = (72, 505), 17, 22, 45      # rock and lighthouse, metres
-LAKE, LAKE_R = (868, 596), (122, 88)
-SINK, SINK_R = (572, 478), 62
-START = (540, 790)
-TERRACE = (186, 505)             # where the glide to the lighthouse begins
-SWITCH = (806, 566)              # the gate switch in the lake
-ITEMS = {'glider': '#1f9488', 'bow': '#5f8f2c', 'axe': '#c9761f', 'greatsword': '#b23a32', 'spear': '#6350b8'}
-ITEM_NAMES = {'glider': 'Glider', 'bow': 'Bow', 'axe': 'Axe, throw and recall', 'greatsword': 'Greatsword', 'spear': 'Spear'}
-# number, name, place, entrance, what blocks it, item needed, item gained, label offset
-DUNGEONS = [
-    (1, 'Cliff Monastery', (236, 622), (262, 636), 'The door is broken open', None, 'glider', (12, 104)),
-    (2, 'Lighthouse', SPIRE, SPIRE, 'A gorge too wide to jump', 'glider', 'bow', (44, 118)),
-    (3, 'Drowned Mill', (886, 592), (828, 600), 'A gate switch far out over the water', 'bow', 'axe', (30, 104)),
-    (4, 'Overgrown Crypt', (988, 246), (988, 262), 'A door bound shut with roots', 'axe', 'greatsword', (0, 104)),
-    (5, 'Forge in the Snow', (536, 178), (536, 200), 'A walled-up tunnel', 'greatsword', 'spear', (0, 106)),
-    (6, 'Beneath the Land', SINK, (572, 428), 'Five seals in a row, one throw', 'spear', None, (0, 0)),
-]
-ROUTE = [   # the story route, leg by leg
-    ('Start', '1', [START, (492, 766), (430, 742), (372, 706), (326, 668), (286, 646), (262, 636)]),
-    ('1', '2', [(240, 600), (214, 556), TERRACE, (130, 505), (90, 505)]),
-    ('2', '3', [(90, 494), (136, 480), (184, 466), (226, 436), (290, 412), (366, 428), (440, 470), (486, 524), (560, 566), (640, 580), (712, 590), (752, 580)]),
-    ('3', '4', [(842, 504), (822, 446), (846, 386), (900, 338), (950, 300), (988, 262)]),
-    ('4', '5', [(950, 218), (880, 204), (800, 216), (720, 238), (640, 244), (576, 226), (536, 200)]),
-    ('5', '6', [(530, 226), (516, 286), (540, 344), (564, 396), (572, 428)]),
-]
-PATHS = [[(540, 790), (584, 740), (600, 670), (586, 600), (560, 566)], [(600, 700), (700, 730), (780, 750), (852, 760)], [(852, 760), (930, 742), (990, 700), (1040, 640), (1060, 560), (1030, 470), (1000, 380), (988, 300)],
-         [(196, 424), (230, 350), (250, 270), (300, 220), (380, 214), (450, 226), (536, 226)], [(752, 580), (760, 660), (800, 716), (852, 760)], [(372, 706), (400, 620), (440, 540), (450, 480)]]
-RIVERS = [([(700, 190), (742, 240), (770, 300), (812, 350), (800, 420), (842, 480), (858, 530)], 3.2, 9), ([(882, 676), (868, 720), (884, 772), (862, 826), (838, 894), (826, 936)], 9, 13),
-          ([(430, 206), (446, 262), (430, 320), (468, 366), (490, 412), (524, 446)], 2.6, 5.5)]
-CAMPS = [('Home fire', (506, 820), (0, 34)), ("Pilgrims' rest", (344, 692), (6, 36)), ('Moor fire', (246, 392), (0, 36)), ('Edge camp', (478, 556), (-14, 38)), ('Ferry house', (738, 622), (-12, 38)),
-         ("Woodcutters' camp", (880, 326), (-10, -24)), ("Miners' hut", (614, 262), (18, 36)), ('Salt huts', (984, 726), (0, 36))]
-VIEWS = [(204, 598), (690, 132), (1096, 262), (742, 872), (1040, 846)]
-FOES = [('G', (446, 660)), ('G', (690, 690)), ('G', (330, 330)), ('G', (930, 424)), ('G', (1054, 214)), ('C', (404, 500)), ('C', (640, 420)), ('C', (450, 150)), ('C', (1022, 556)), ('W', (292, 470)), ('W', (820, 140)),
-        ('W', (690, 520)), ('W', (1056, 366))]
-SECRETS = [('glider', (112, 706), 'Skerry below the high cliffs'), ('glider', (1180, 520), 'Sea stack in the east'), ('glider', (640, 116), 'Ledge below the summit'),
-           ('bow', (300, 572), 'Two lamps in the cliff wall'), ('bow', (704, 752), 'Chimes in the old oak'), ('bow', (770, 338), 'Bell across the river'),
-           ('axe', (860, 806), 'Raised rope bridge'), ('axe', (296, 292), 'Root cellar on the moor'), ('axe', (208, 704), 'Hanging basket at the cliff'),
-           ('greatsword', (506, 716), 'Barrow in the home meadow'), ('greatsword', (1060, 700), 'Cracked sea wall'), ('greatsword', (384, 168), 'Old gallery'),
-           ('spear', (1062, 312), 'Three knots in the wood'), ('spear', (252, 258), 'Row of moor stones'), ('spear', (728, 112), 'Three icicles in a row')]
-REGIONS = [('HOME MEADOWS', (372, 846), 34, 5, '#3d4a1c'), ('HIGH CLIFFS', (302, 752), 30, 4, '#4a4326'), ('GREY MOOR', (300, 348), 32, 5, '#4b4730'), ('FORGE PEAKS', (372, 122), 36, 7, '#35404a'),
-           ('ROOTWOOD', (972, 158), 36, 7, '#1f3a1c'), ('MILL WATER', (968, 492), 32, 5, '#20424a'), ('SALT COAST', (1012, 776), 26, 4, '#5d4a24'), ('THE SINK', (712, 470), 30, 6, '#4a2f28')]
-SEAS = [('Lantern Sound', (84, 366), -66), ('Southern Sea', (560, 972), 0), ('Eastern Sea', (1166, 730), 78), ('Quiet Bay', (626, 908), 0)]
-# Things to steer by, between the dungeons.
-LANDMARKS = [('stones', (330, 382), 'Moor circle'), ('oak', (668, 768), 'Old oak'), ('barrow', (474, 706), 'Barrow'), ('wreck', (608, 862), 'Wreck'), ('ruin', (420, 604), 'Toll house'), ('ruin', (936, 392), 'Watchtower'),
-             ('arch', (1092, 446), 'Sea arch'), ('stones', (1070, 176), 'Hunting stones'), ('ruin', (722, 372), 'Old farm'), ('mast', (786, 194), 'Beacon'), ('ruin', (926, 802), 'Salt works')]
-CHANGES = ['The wind is back: updrafts rise along the cliffs.', 'The light turns again and shows ways over the sea.', 'The river runs: the mill and its bridges work.', 'The wood draws back and opens its old roads.', 'The forge burns: ice melts, the high pass is free.']
-
-
-# ---- terrain -----------------------------------------------------------------------------------
-rng = np.random.default_rng(11)
-Y, X = np.mgrid[0:H, 0:W].astype(float)
-
-
-def fbm(scale, octaves=4, seed=0):
-    """Smooth noise, about -1..1. scale: metres of the largest lumps."""
-    r, out, total = np.random.default_rng(seed), np.zeros((H, W), np.float32), 0.
-    for k in range(octaves):
-        cell = scale / 2 ** k
-        grid = r.uniform(-1, 1, (int(H / cell) + 4, int(W / cell) + 4))
-        step = 4 if cell > 24 else 2 if cell > 10 else 1      # large lumps need few samples
-        part = map_coordinates(grid, [Y[::step, ::step] / cell + 1, X[::step, ::step] / cell + 1], order=3, mode='nearest', output=np.float32)
-        out += (zoom(part, step, order=1, mode='nearest', grid_mode=True) if step > 1 else part) * .5 ** k
-        total += .5 ** k
-    return out / total * 1.5
-
-
-def smooth(a, b, x):
-    t = np.clip((x - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def near(p, r):
-    return np.exp(-((X - p[0]) ** 2 + (Y - p[1]) ** 2) / (2 * r * r))
-
-
-WX, WY = fbm(120, 3, 5) * 26, fbm(120, 3, 6) * 26
-
-
-def blob(cx, cy, rx, ry, soft=.4, warp=1.):
-    d = np.hypot((X + WX * warp - cx) / rx, (Y + WY * warp - cy) / ry)
-    return 1 - smooth(1 - soft, 1 + soft * .4, d)
-
-
-def curve(points, closed=False, step=4):
-    """Catmull-Rom spline through points."""
-    p = np.array(points, float)
-    p = np.vstack([p[-1], p, p[:2]]) if closed else np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
-    out = []
-    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-        for t in np.linspace(0, 1, max(2, int(np.hypot(*(c - b)) / step)), endpoint=False):
-            out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return np.array(out if closed else out + [p[-2]])
-
-
-def path_of(points, closed=False, k=1., off=(0, 0)):
-    path = skia.Path()
-    path.moveTo(points[0][0] * k + off[0], points[0][1] * k + off[1])
-    for x, y in points[1:]: path.lineTo(x * k + off[0], y * k + off[1])
-    if closed: path.close()
-    return path
-
-
-def raster(points):
-    surface = skia.Surface(W, H)
-    surface.getCanvas().clear(skia.ColorBLACK)
-    surface.getCanvas().drawPath(path_of(points, True), skia.Paint(Color=skia.ColorWHITE, AntiAlias=False))
-    return surface.toarray()[..., 0] > 128
-
-
-def sdf(mask):
-    return distance_transform_edt(mask) - distance_transform_edt(~mask)
-
-
-calm = 1 - near((130, 505), 46) - .7 * near((112, 706), 40)          # the gorge keeps the width it was planned with
-coast = sdf(raster(curve(COAST, True))) + (9 * fbm(70, 4, 1) + 3 * fbm(18, 2, 2)) * calm
-isles = [(SPIRE, SPIRE_R, SPIRE_TOP), ((330, 942), 13, 9), ((1180, 520), 11, 9), ((352, 956), 6, 5), ((112, 706), 9, 14), ((128, 736), 5, 8), ((1160, 598), 7, 9), ((224, 76), 8, 12), ((706, 958), 6, 4)]
-for (x, y), r, _ in isles:
-    coast = np.maximum(coast, r - np.hypot(X - x, Y - y) + (1.6 * fbm(16, 2, 3) if r != SPIRE_R else 0))
-land = coast > 0
-
-plateau = blob(232, 634, 104, 128, .22) * (1 - .8 * blob(395, 640, 60, 120, .5))
-peaks = blob(520, 128, 330, 92, .6)
-wood = blob(972, 262, 178, 168, .45)
-moor = blob(270, 330, 130, 130, .5)
-ridge = 1 - np.abs(fbm(150, 5, 8)) * 1.5
-high = 9 + 7 * fbm(170, 4, 4) + 7 * smooth(0, 160, coast)
-high += 60 * plateau + 42 * np.exp(-(np.hypot(X - 226, Y - 622) / 46) ** 4) + 5 * plateau * fbm(40, 3, 9)
-high += peaks * (46 + 118 * np.clip(ridge, 0, 1) ** 1.4 + 22 * fbm(50, 3, 10)) + 90 * near((470, 116), 60) * peaks + 74 * near((690, 128), 46) * peaks
-high += 20 * wood + 9 * wood * fbm(60, 3, 12) + 17 * moor + 5 * moor * fbm(45, 3, 13) + 22 * blob(1090, 330, 60, 220, .5)
-high += 14 * near((560, 478), 120) + 27 * near((1110, 538), 36)
-# The way up to the forge, and gentler ground where people live.
-for spot, r, level in ((START, 60, 12), ((536, 214), 26, 74), ((742, 610), 26, 13), (TERRACE, 18, 66), ((988, 262), 22, 34)):
-    k = near(spot, r)
-    high = high * (1 - k) + level * k
-steep = np.clip(blob(160, 560, 90, 190, .5) + blob(1130, 420, 90, 260, .5) + .6 * blob(190, 300, 60, 160, .5) + .7 * peaks, 0, 1)
-high = np.minimum(high, np.where(coast > 0, coast * (.28 + 7 * steep), 0))
-for (x, y), r, top in isles:
-    d = r - np.hypot(X - x, Y - y)
-    high = np.where(d > 0, np.minimum(top + 2 * fbm(12, 2, 14), d * 9), high)
-water = np.hypot((X + .8 * WX - LAKE[0]) / LAKE_R[0], (Y + .8 * WY - LAKE[1]) / LAKE_R[1])
-lake = (1 - water) * 95
-lake = np.minimum(lake, np.hypot(X - 890, Y - 594) - 21)       # the mill stands on its own rock
-high = np.where(lake > -26, 12 + np.clip(-lake, 0, 26) / 26 * (high - 12), high)
-pit = np.hypot(X - SINK[0], (Y - SINK[1]) * 1.06) + 5 * fbm(40, 3, 15)
-high += 5 * np.exp(-((pit - SINK_R - 12) / 14) ** 2)
-high = np.where(pit < SINK_R, high - 78 * smooth(0, SINK_R * .62, SINK_R - pit), high)
 
 # ---- colour ------------------------------------------------------------------------------------
 def up(a, order=1):

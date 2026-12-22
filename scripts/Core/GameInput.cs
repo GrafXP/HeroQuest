@@ -39,7 +39,7 @@ public partial class GameInput : Node
     public const string DebugHit = "debug_hit";
     public const string PrevAnim = "debug_prev_anim";
     public const string NextAnim = "debug_next_anim";
-    public const string ReleaseMouse = "release_mouse";
+    public const string Pause = "pause";
 
     public override void _EnterTree()
     {
@@ -78,7 +78,7 @@ public partial class GameInput : Node
         Keys(DebugHit, Key.H);
         Keys(PrevAnim, Key.Z, Key.Bracketleft);
         Keys(NextAnim, Key.X, Key.Bracketright);
-        Keys(ReleaseMouse, Key.Escape);
+        Keys(Pause, Key.Escape); Button(Pause, JoyButton.Start);
     }
 
     // Actions that existed before this autoload ran (defined in project settings) are not touched.

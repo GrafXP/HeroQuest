@@ -1,0 +1,309 @@
+# /// script
+# requires-python = ">=3.11,<3.13"
+# dependencies = ["numpy", "scipy", "skia-python"]
+# ///
+"""
+Builds the ground of the island from the plan in docs/world_plan.py.
+
+    uv run tools/gen_world.py
+
+Writes assets/world/island.bin (heights, water, ground colours and plants, packed with gzip) and
+assets/world/island.json (rivers, bridges, roofs and named places). scripts/World/Island/Land.cs
+reads both. The game uses the numbers of the plan: x is x, the plan's y is z, the sea lies at 0.
+
+The plan gives the large shapes. This script adds what one needs to walk on it: level places,
+paths, river beds and gorges, a sea floor, the hollow under the barrow.
+"""
+import gzip
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, map_coordinates
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'docs'))
+import world_plan as plan                                                         # noqa: E402
+from world_plan import H, W, X, Y, curve, fbm, near, smooth                       # noqa: E402
+
+OUT = ROOT / 'assets/world'
+CELLS = (1216, 1024)            # 19 x 16 tiles of 64 m, a little more than the map
+DROP = 1.4                      # metres of ground under the water where it is too deep to wade
+rng = np.random.default_rng(23)
+
+
+def mix(a, b, k): return a * (1 - k) + b * k
+
+
+def at(field, x, y):
+    """Value of a map at a point, between the grid points."""
+    x, y = np.clip(x, 0, W - 1.001), np.clip(y, 0, H - 1.001)
+    i, j = np.floor(y).astype(int), np.floor(x).astype(int)
+    u, v = x - j, y - i
+    return (field[i, j] * (1 - u) + field[i, j + 1] * u) * (1 - v) + (field[i + 1, j] * (1 - u) + field[i + 1, j + 1] * u) * v
+
+
+def along(points, step=.5):
+    """Points every step metres along the spline of the plan."""
+    q = curve(points, step=1)
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
+    t = np.arange(0, s[-1], step)
+    return np.c_[np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])]
+
+
+def nearest(points):
+    """For every square metre: distance to the closest of the points, and its index."""
+    mark = np.full((H, W), -1)
+    i, j = np.clip(points[:, 1].round().astype(int), 0, H - 1), np.clip(points[:, 0].round().astype(int), 0, W - 1)
+    mark[i, j] = np.arange(len(points))
+    _, (a, b) = distance_transform_edt(mark < 0, return_indices=True)
+    index = mark[a, b]
+    return np.hypot(X - points[index, 0], Y - points[index, 1]), index
+
+
+coast, lake, pit, plateau, peaks, wood, moor = plan.coast, plan.lake, plan.pit, plan.plateau, plan.peaks, plan.wood, plan.moor
+
+# ---- large shapes -------------------------------------------------------------------------------
+high = gaussian_filter(plan.high, 1.2)
+open_land = np.clip(1 - peaks * 1.6, 0, 1) * np.clip(1 - plateau * 1.5, 0, 1) * smooth(8, 46, coast) * smooth(6, 46, -lake) * smooth(plan.SINK_R + 14, plan.SINK_R + 60, pit) \
+    * (1 - near(plan.DUNGEONS[4][3], 34))
+high += open_land * (3.4 * fbm(86, 3, 50) + .9 * fbm(27, 2, 51))
+high += smooth(4, 20, coast) * .16 * fbm(8, 2, 52)
+# The floor of the sea: shallow off the beaches, deep under the cliffs.
+deep = np.clip(-coast * (.2 + .9 * plan.steep), 0, 13)
+high = np.where(coast > 0, np.where(coast < 12, np.maximum(high, .02), high), -deep)
+high = np.where(lake > 0, 12 - np.minimum(6.5, lake * .24), high)
+
+# Rock: ridges on the mountains, buttresses and ledges on every cliff. The plan only knows smooth walls.
+high += np.clip(peaks * 1.5, 0, 1) * smooth(34, 90, high) * (12 * (1 - 2.2 * np.abs(fbm(58, 4, 64))) + 4 * fbm(17, 3, 65))
+gy, gx = np.gradient(high)
+crag = smooth(.55, 1.25, gaussian_filter(np.hypot(gx, gy), 2.5)) * (1 - near(plan.TERRACE, 15)) * (1 - .6 * smooth(plan.SINK_R + 20, plan.SINK_R - 4, pit))
+for spot in plan.DUNGEONS[:5]: crag *= 1 - near(spot[3], 13)
+push = crag * (coast > 2)
+high = map_coordinates(high, [Y + push * (7 * fbm(24, 3, 60) + 2 * fbm(8, 2, 61)), X + push * (7 * fbm(24, 3, 62) + 2 * fbm(8, 2, 63))], order=1, mode='nearest')
+tier = 7.2
+rung = (high + 2.6 * fbm(54, 3, 66)) / tier
+high = high + .62 * push * tier * (smooth(.22, .78, rung % 1) - rung % 1)
+
+
+# ---- level places -------------------------------------------------------------------------------
+def level(p, r, height=None):
+    global high
+    d = np.hypot(X - p[0], Y - p[1])
+    h = high[d < r].mean() if height is None else height
+    high = mix(high, h, 1 - smooth(r, r * 2.8, d))
+    return h
+
+
+PLACE = {name: at_ for _, at_, name in plan.LANDMARKS}
+FOES = [p for _, p in plan.FOES]
+level(plan.START, 9)
+for name, p, _ in plan.CAMPS:
+    if name != "Pilgrims' rest": level(p, 9)               # that one stands at the cliff, whose steps belong to their own section
+for kind, p, _ in plan.LANDMARKS:
+    if kind in ('stones', 'ruin', 'mast'): level(p, 9)
+for p in FOES[:3]: level(p, 8)
+oak = PLACE['Old oak']
+level(oak, 12)
+high += 1.6 * np.exp(-(np.hypot(X - oak[0], Y - oak[1]) / 9) ** 4)
+# A bank of sand carries the wreck and leads out to it.
+wreck = PLACE['Wreck']
+bank = near(wreck, 13) + near((596, 852), 9)
+high = np.where(coast < 3, np.maximum(high, -.42 - 14 * (1 - smooth(.05, .75, bank))), high)
+
+# ---- paths --------------------------------------------------------------------------------------
+def grade(points, most):
+    """Cuts and fills the ground along a path until it is nowhere steeper than most."""
+    global high
+    q = along(points)
+    h = at(gaussian_filter(high, 3), q[:, 0], q[:, 1])
+    s = np.arange(len(q)) * .5
+    fall = most * np.abs(s[:, None] - s[None, :])
+    h = gaussian_filter(((h[None, :] + fall).min(1) + (h[None, :] - fall).max(1)) / 2, 6, mode='nearest')
+    d, k = nearest(q)
+    off = np.maximum(0, d - 1.9 - .8 * fbm(9, 2, 56))
+    level_ = gaussian_filter(h[k], 1.)
+    high = np.where(d < 45, np.clip(high, level_ - off * .8, level_ + off * 1.35), high)
+
+
+grade(plan.PATHS[3], .46)       # through the rock step of the moor
+LEGS = [p for a, _, p in plan.ROUTE if a != '1'] + plan.PATHS
+LEGS[1] = LEGS[1][2:]           # the route from the lighthouse starts where the glider lands
+ways = np.vstack([along(p) for p in LEGS])
+way, _ = nearest(ways)
+even = gaussian_filter(high, 5)
+gy, gx = np.gradient(even)
+calm = 1 - smooth(.55, .95, np.hypot(gx, gy))
+high = mix(high, even, (1 - smooth(1.3, 5.5, way)) * calm * (coast > 4) * (lake < -4))
+path = (1 - smooth(.75, 1.7, way + .8 * fbm(6, 2, 53))) * calm * (coast > 5) * (lake < -2)
+
+# ---- rivers -------------------------------------------------------------------------------------
+water = np.where(coast < 6, 0., np.nan)                                            # height of the surface
+water[(pit < plan.SINK_R + 30)] = np.nan
+water[lake > -3] = 12
+rivers, wet, stream = [], np.zeros((H, W), bool), np.full((H, W), 1e9)
+COURSE = [dict(depth=.62, bank=.72), dict(depth=DROP + .5, bank=1.15), dict(depth=.62, bank=.95, more=[(541, 459), (553, 470)])]
+for (points, w0, w1), how in zip(plan.RIVERS, COURSE):
+    q = along(list(points) + how.get('more', []))
+    ground = gaussian_filter(high, 2.)
+    y = np.minimum.accumulate(at(ground, q[:, 0], q[:, 1]) - .55)
+    to_lake = np.flatnonzero((at(lake, q[:, 0], q[:, 1]) > 0)[len(q) // 2:])
+    out_of_lake = at(lake, q[0, 0], q[0, 1]) > -30
+    if out_of_lake: y = np.minimum(y, 12)
+    elif len(to_lake): y = np.maximum(y, 12)
+    y = np.maximum(np.minimum.accumulate(gaussian_filter(y, 6, mode='nearest')), 12 if len(to_lake) and not out_of_lake else -60)
+    if out_of_lake: y = np.maximum(y, 0)
+    half = np.linspace(w0, w1, len(q)) * .5
+    d, k = nearest(q)
+    d = d + (.9 * fbm(14, 2, 54) + .35 * fbm(5, 2, 55)) * smooth(.3, 2, d)
+    ys, hs = gaussian_filter(y[k], 1.), half[k]
+    dry = (lake < -1) & (coast > 0)
+    bed = ys - how['depth'] * np.sqrt(np.clip(1 - (d / (hs + .6)) ** 2, 0, 1))
+    reach = np.maximum(0, d - hs - 1.4)
+    side = ys + .3 + reach * how['bank'] + (reach / 11) ** 3 * 6        # further out the valley walls stand up steeply
+    carved = np.where(d < hs + .6, bed, np.minimum(high, side))
+    carved = np.where((d >= hs + .6) & (d < hs + 3), np.maximum(carved, ys + .3 * smooth(hs + .6, hs + 1.6, d)), carved)
+    high = np.where(dry & (d < hs + 60), np.minimum(np.maximum(carved, bed), np.where(d < hs + 3, 1e9, high)), high)
+    zone = dry & (d < hs + 1.2)
+    water = np.where(zone, ys, water)
+    wet |= zone
+    stream = np.minimum(stream, d - hs)
+    stop = len(q)
+    if len(to_lake) and not out_of_lake: stop = min(len(q), len(q) // 2 + to_lake[0] + 8)
+    rivers.append([[round(float(v), 3) for v in (q[i, 0], y[i], q[i, 1], half[i] + 1.3)] for i in range(0, stop, 4)])
+
+# ---- bridges, wherever a path meets a river ------------------------------------------------------
+bridges = []
+for points in LEGS:
+    a = along(points)
+    for line in rivers:
+        b = np.array(line)
+        d = np.hypot(a[:, None, 0] - b[None, :, 0], a[:, None, 1] - b[None, :, 2])
+        i, j = np.unravel_index(np.argmin(d), d.shape)
+        if d[i, j] > 3 or min(j, len(b) - j) < 3 or any(math.dist(a[i], (p['x'], p['z'])) < 14 for p in bridges): continue
+        t = a[min(i + 6, len(a) - 1)] - a[max(i - 6, 0)]
+        t = t / np.hypot(*t)
+        ends = []
+        for side in (-1, 1):
+            # Out from the water until the ground is as high as it was before the river cut through.
+            for s in np.arange(b[j, 3], 34, .5):
+                p = a[i] + t * side * s
+                if at(stream, *p) > 1.6 and at(high, *p) > b[j, 1] + .28 and (at(even, *p) - at(high, *p) < 1.1 or at(stream, *p) > 9): break
+            ends.append([float(p[0]), float(at(high, *p)), float(p[1])])
+        bridges.append(dict(x=float(a[i][0]), z=float(a[i][1]), a=ends[0], b=ends[1], water=float(b[j, 1])))
+
+# ---- the barrow: a mound over a stone chamber, dug from the south --------------------------------
+roofs = []
+bx, by = PLACE['Barrow']
+floor = float(level((bx, by), 17))
+d = np.hypot(X - bx, Y - by)
+mound = floor + 5.4 * np.clip(1 - (d / 15.5) ** 2, 0, 1) ** 1.3
+full = np.where(d < 15.5, np.maximum(high, mound), high)
+dug = ((np.abs(X - bx) <= 3) & (np.abs(Y - by) <= 3)) | ((np.abs(X - bx) <= 1) & (Y >= by) & (Y <= by + 16))
+high = np.where(dug, floor, full)
+x0, x1, y0, y1 = bx - 6, bx + 6, by - 6, by + 16
+roofs.append(dict(name='Barrow', x=x0, z=y0, w=x1 - x0 + 1, h=y1 - y0 + 1, floor=floor, heights=[round(float(v), 3) for v in full[y0:y1 + 1, x0:x1 + 1].ravel()]))
+
+# ---- colours ------------------------------------------------------------------------------------
+gy, gx = np.gradient(high)
+slope = np.hypot(gx, gy)
+rough = fbm(26, 4, 20)
+dead = np.clip((1 - smooth(plan.SINK_R + 6, plan.SINK_R + 78, pit + 10 * rough)), 0, 1)
+sand = (1 - smooth(6, 15, coast + 4 * rough)) * (1 - smooth(3.5, 6, high)) * (1 - smooth(.4, .8, slope))
+sand = np.maximum(sand, np.where(lake > -9, .75 * (1 - smooth(3, 8, -lake + 2 * rough)), 0))
+snow = smooth(96, 118, high + 16 * rough) * smooth(.25, .6, peaks)
+clear = [(plan.START, 5), (PLACE['Barrow'], 9)] + [(p, 5.5) for _, p, _ in plan.CAMPS] + [(p, 5) for p in FOES[:3]]
+grass = (1 - smooth(.62, .95, slope)) * (1 - smooth(.12, .5, path)) * (1 - smooth(.2, .7, sand)) * (1 - snow) * (1 - smooth(.25, .7, dead)) * (1 - .55 * wood)
+grass *= (1 - .45 * moor) * (coast > 4) * (lake < -3) * ~wet * (1 - smooth(70, 105, high))
+for p, r in clear: grass *= smooth(r * .75, r * 1.35, np.hypot(X - p[0], Y - p[1]) + 1.6 * rough)
+grass[binary_dilation(dug, iterations=2)] = 0
+
+# ---- regions, for the name that appears when the hero arrives ------------------------------------
+REGIONS = ['', 'Home Meadows', 'High Cliffs', 'Grey Moor', 'Forge Peaks', 'Rootwood', 'Mill Water', 'Salt Coast', 'The Sink']
+region = np.zeros((H, W), np.uint8)
+region[(Y > 690) & (X < 830)] = 1
+region[(X > 880) & (Y > 640)] = 7
+region[lake > -52] = 6
+region[plateau > .35] = 2
+region[(moor > .4) & (X < 430)] = 3
+region[wood > .4] = 5
+region[peaks > .45] = 4
+region[pit < plan.SINK_R + 50] = 8
+region[coast < 0] = 0
+
+# ---- plants -------------------------------------------------------------------------------------
+LEAF, FIR, BUSH, ROCK, SNAG = range(5)
+busy = [(d_[2], 40) for d_ in plan.DUNGEONS] + [(d_[3], 14) for d_ in plan.DUNGEONS] + [(p, 15) for _, p, _ in plan.CAMPS] + [(p, 11) for _, p, _ in plan.SECRETS] + [(p, 11) for p in FOES] \
+    + [(p, 10) for p in plan.VIEWS] + [(plan.START, 20)] + [(p, 19) for _, p, _ in plan.LANDMARKS] + [((b['x'], b['z']), 14) for b in bridges]
+rich = np.clip(1.25 * smooth(.2, .7, wood) + .03 + .75 * smooth(.42, .8, fbm(110, 3, 21)) + .5 * peaks * (high < 92), 0, 1)
+plants = []
+
+
+def sow(cell, chance, kind, scale, room, way_room, steepest, keep_off=1.):
+    """One try in every cell x cell metres. kind and chance are functions of the grid place."""
+    for gy_ in range(0, H, cell):
+        for gx_ in range(0, W, cell):
+            x, y = gx_ + rng.uniform(0, cell), gy_ + rng.uniform(0, cell)
+            i, j = min(H - 1, int(y)), min(W - 1, int(x))
+            if rng.random() > chance[i, j] or coast[i, j] < room or lake[i, j] > -room or slope[i, j] > steepest or way[i, j] < way_room or stream[i, j] < 3.3: continue
+            if any(math.dist((x, y), p) < r * keep_off for p, r in busy): continue
+            plants.append((kind(i, j), x, y, rng.uniform(0, math.tau), rng.uniform(*scale)))
+
+
+def tree(i, j):
+    if peaks[i, j] > .3 or (moor[i, j] > .4 and rng.random() < .55): return FIR
+    if moor[i, j] > .4: return SNAG
+    return FIR if wood[i, j] > .5 and rng.random() < .16 else LEAF
+
+
+alive = (pit > plan.SINK_R + 44) & (high < 112)
+sow(7, rich * alive * .8, tree, (.85, 1.3), 9, 4.5, .9)
+sow(9, np.clip(.10 + .55 * rich, 0, .6) * alive * (1 - snow) * (high < 90), lambda i, j: BUSH, (.7, 1.35), 7, 2.6, .8, .6)
+sow(11, np.clip(.05 + .22 * moor + .5 * smooth(.45, .9, slope) + .25 * peaks + .16 * dead, 0, .7), lambda i, j: ROCK, (.5, 1.9), 3, 3, 1.3, .7)
+plants = np.array(plants, np.float32)
+shade = np.zeros((H, W), np.float32)
+for kind, x, y, _, s in plants:
+    if kind in (LEAF, FIR): shade[int(y), int(x)] += s
+shade = np.clip(gaussian_filter(shade, 2.6) * 34, 0, 1)
+
+# ---- write --------------------------------------------------------------------------------------
+wide, deep_ = CELLS[0] + 1, CELLS[1] + 1
+
+
+def fit(a, fill): return np.pad(a, ((0, deep_ - H), (0, wide - W)), constant_values=fill)
+
+
+def byte(*maps): return np.dstack([fit(np.clip(m, 0, 1) * 255, 0).round().astype(np.uint8) for m in maps]).tobytes()
+
+
+low, step = -70., 360 / 65534
+pack = lambda a: ((a - low) / step + 1).round().astype('<u2')
+surface = fit(np.where(np.isnan(water), -999, water), 0.)
+data = np.array([0x314C5148, wide, deep_, len(plants)], '<i4').tobytes() + np.array([low, step], '<f4').tobytes()
+data += pack(fit(high, -13.)).tobytes() + np.where(surface < -900, 0, pack(np.maximum(surface, low))).astype('<u2').tobytes()
+data += byte(moor, wood, peaks, dead) + byte(path, sand, snow, grass) + byte(np.clip(-coast / 51, 0, 1), shade, plateau, region / 255.)
+data += plants.astype('<f4').tobytes()
+OUT.mkdir(parents=True, exist_ok=True)
+(OUT / 'island.bin').write_bytes(gzip.compress(data, 6, mtime=0))
+places = dict(start=plan.START, sink=[*plan.SINK, plan.SINK_R], regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
+              camps={n: p for n, p, _ in plan.CAMPS}, views=plan.VIEWS, landmarks=PLACE, foes=plan.FOES,
+              dungeons={d_[1]: dict(at=d_[2], door=d_[3]) for d_ in plan.DUNGEONS}, secrets={n: dict(at=p, needs=i) for i, p, n in plan.SECRETS})
+(OUT / 'island.json').write_text(json.dumps(places, separators=(',', ':')), encoding='utf-8')
+
+counts = {n: int((plants[:, 0] == k).sum()) for k, n in enumerate(('leaf', 'fir', 'bush', 'rock', 'snag'))}
+print(f'island.bin {len(data) / 1e6:.1f} MB, packed {(OUT / "island.bin").stat().st_size / 1e6:.1f} MB; heights {high.min():.0f} to {high.max():.0f} m; plants {counts}')
+for b in bridges: print(f"bridge at {b['x']:.0f},{b['z']:.0f}: {math.dist(b['a'], b['b']):.0f} m long, {min(b['a'][1], b['b'][1]) - b['water']:.1f} m over the water")
+for (p, _, _), line in zip(plan.RIVERS, rivers): print(f'river from {line[0][1]:.1f} m to {line[-1][1]:.1f} m, {len(line) * 2} m')
+if '--picture' in sys.argv:
+    import skia
+    light = np.clip(.62 + .75 * (gx * .6 + gy * .6) / np.sqrt(1 + slope ** 2), 0, 1.2)[..., None]
+    c = np.array([110, 150, 60.]) * np.ones((H, W, 1))
+    for m, rgb in ((moor, (120, 115, 80)), (wood, (60, 100, 45)), (shade, (45, 80, 35)), (dead, (95, 75, 70)), (smooth(.8, 1.2, slope), (130, 120, 105)), (snow, (235, 240, 245)), (sand, (215, 195, 140)), (path, (170, 130, 80))):
+        c = c * (1 - m[..., None]) + np.array(rgb) * m[..., None]
+    c = c * light
+    under = np.nan_to_num(water, nan=-999) > high
+    c[under] = c[under] * .35 + np.array([70, 140, 165]) * .65
+    rgba = np.dstack([np.clip(c, 0, 255).astype(np.uint8), np.full((H, W), 255, np.uint8)]).copy()
+    skia.Image.fromarray(rgba, skia.kRGBA_8888_ColorType).save(sys.argv[-1], skia.kPNG)

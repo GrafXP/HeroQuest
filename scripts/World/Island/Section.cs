@@ -1,0 +1,88 @@
+using Godot;
+using HeroQuest.Combat;
+
+namespace HeroQuest.World.Island;
+
+/// <summary>
+/// One furnished part of the island. A section paints its things with Paint, puts them down with Stand
+/// or On, and bakes them into the scene with Flush. Shapes painted while Paint.Firm is set are solid.
+/// </summary>
+public abstract partial class Section : Node3D
+{
+    protected Land Land { get; private set; }
+    protected Island Island { get; private set; }
+    protected Painter Paint { get; private set; }
+    private static ShaderMaterial _paint;
+    private static ShaderMaterial Material => _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
+
+    public void Build(Island island)
+    {
+        (Island, Land, Paint) = (island, island.Land, new Painter(GetType().Name.Length * 101));
+        Raise();
+    }
+
+    protected abstract void Raise();
+
+    protected Vector3 On(float x, float z) => Land.On(x, z);
+
+    /// <summary>A frame standing on the ground at x, z. Its -Z looks along yaw (0 = north).</summary>
+    protected Transform3D Stand(float x, float z, float yawDeg = 0f, float lift = 0f) =>
+        new(new Basis(Vector3.Up, Mathf.DegToRad(yawDeg)), On(x, z) + Vector3.Up * lift);
+
+    /// <summary>Bakes what has been painted since the last call into one mesh and one body.</summary>
+    protected MeshInstance3D Flush(string name, float sight = 0f, bool climbable = true)
+    {
+        Paint.At = Transform3D.Identity;
+        Paint.Firm = false;
+        if (Paint.TakeBody() is { } shape)
+        {
+            var body = new StaticBody3D { Name = name + "Body", CollisionLayer = Layers.World, CollisionMask = 0 };
+            body.AddChild(new CollisionShape3D { Shape = shape });
+            if (!climbable) body.AddToGroup("noclimb");
+            AddChild(body);
+        }
+        var mesh = new MeshInstance3D { Name = name, Mesh = Paint.Bake(Material), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided, VisibilityRangeEnd = sight };
+        AddChild(mesh);
+        return mesh;
+    }
+
+    protected T Put<T>(T node, Transform3D at) where T : Node3D
+    {
+        node.Transform = at;
+        AddChild(node);
+        return node;
+    }
+
+    /// <summary>The surface over a hollow in the ground, in the same paint as the land around it.</summary>
+    protected void Cover(string name, float headroom)
+    {
+        var roof = System.Array.Find(Land.Roofs, r => r.Name == name);
+        float Top(int i, int j) => roof.Heights[j * roof.Width + i];
+        bool Dug(int i, int j) => Top(i, j) - Land.Point(roof.X + i, roof.Z + j) > .3f;
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        var faces = new System.Collections.Generic.List<Vector3>();
+        for (int j = 0; j < roof.Depth - 1; j++)
+            for (int i = 0; i < roof.Width - 1; i++)
+            {
+                if (!Dug(i, j) && !Dug(i + 1, j) && !Dug(i, j + 1) && !Dug(i + 1, j + 1)) continue;
+                if (Mathf.Min(Mathf.Min(Top(i, j), Top(i + 1, j)), Mathf.Min(Top(i, j + 1), Top(i + 1, j + 1))) < roof.Floor + headroom) continue;
+                foreach (var (a, b) in new[] { (i, j), (i + 1, j), (i, j + 1), (i + 1, j), (i + 1, j + 1), (i, j + 1) })
+                {
+                    float West(int di, int dj) => Top(Mathf.Clamp(a + di, 0, roof.Width - 1), Mathf.Clamp(b + dj, 0, roof.Depth - 1));
+                    var p = new Vector3(roof.X + a, Top(a, b), roof.Z + b);
+                    tool.SetNormal(new Vector3(West(-1, 0) - West(1, 0), 2f, West(0, -1) - West(0, 1)).Normalized());
+                    tool.AddVertex(p);
+                    faces.Add(p);
+                }
+            }
+        tool.SetMaterial(Island.Ground.Paint);
+        AddChild(new MeshInstance3D { Name = name + "Roof", Mesh = tool.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided });
+        var shape = new ConcavePolygonShape3D { BackfaceCollision = true };
+        shape.SetFaces(faces.ToArray());
+        var body = new StaticBody3D { Name = name + "RoofBody", CollisionLayer = Layers.World, CollisionMask = 0 };
+        body.AddToGroup(Ground.Group);
+        body.AddChild(new CollisionShape3D { Shape = shape });
+        AddChild(body);
+    }
+}

@@ -50,6 +50,12 @@ public partial class PlayerController
         var hit = Ray(feet, feet + Vector3.Down);
         if (hit.Count == 0) return "step_stone";
         var ground = hit["collider"].AsGodotObject();
+        if (World.Island.Land.Current is { } land)
+        {
+            if (ground is not Node soil || !soil.IsInGroup(World.Island.Ground.Group) || ((Vector3)hit["normal"]).Y < .74f) return "step_stone";
+            float x = GlobalPosition.X, z = GlobalPosition.Z;
+            return land.Sample(land.B, 0, x, z) > .4f || land.Sample(land.B, 1, x, z) > .5f || land.Sample(land.A, 3, x, z) > .5f ? "step_earth" : "step_grass";
+        }
         var paint = (ground switch
         {
             CsgBox3D box => box.Material,

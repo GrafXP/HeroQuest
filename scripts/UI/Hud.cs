@@ -46,7 +46,7 @@ public partial class Hud : Control
         "H                   Simulate getting hit",
         "F2  Animation viewer (Z / X switch clip)",
         "F3  Slow motion   F4 / R  Respawn",
-        "F1  Toggle this help   Esc  Free mouse",
+        "F1  Toggle this help   Esc / Start  Pause, main menu",
     };
 
     public override void _Ready()
@@ -54,6 +54,7 @@ public partial class Hud : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(new ArmsHud { Name = "ArmsHud" });
+        AddChild(new PauseMenu { Name = "PauseMenu" });
     }
 
     public override void _Process(double delta)

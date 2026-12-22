@@ -1,0 +1,410 @@
+# Plays the island and the menus with real inputs. After dotnet build:
+#   godot --headless --path . --fixed-fps 60 --script tools/test_world.gd -- --only=ground,water
+# Scenarios are independent, so run several processes side by side. Without --only all run in turn.
+extends SceneTree
+
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "sink", "detail", "menu", "pause"]
+enum {SWORD, GREAT, SPEAR, AXE, BOW}
+enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
+
+var player: CharacterBody3D
+var camera: Node3D
+var world: Node3D
+var held := []
+var scenario := ""
+var checks := 0
+var failures := 0
+
+func _initialize():
+    run.call_deferred()
+
+func run():
+    var only := []
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--only="): only = Array(arg.trim_prefix("--only=").split(","))
+    for name in SCENARIOS:
+        if only.is_empty() or only.has(name):
+            scenario = name
+            if name not in ["menu", "pause"]: await load_world()
+            # A script error aborts a scenario without failing any check.
+            check(await call(name) == true, "scenario did not reach its end")
+            keys([])
+    print("World %s - %d checks, %d failures" % [",".join(PackedStringArray(only)) if only else "all", checks, failures])
+    if current_scene: current_scene.free()
+    if root.has_node("Audio"): root.get_node("Audio").free()
+    OS.delay_msec(75)
+    await process_frame
+    quit(1 if failures else 0)
+
+# ---- driving --------------------------------------------------------------------------------
+func load_world():
+    keys([])
+    if current_scene: current_scene.free()
+    world = load("res://scenes/World.tscn").instantiate()
+    root.add_child(world)
+    current_scene = world
+    bind()
+    await tick(5)
+
+func bind():
+    player = get_first_node_in_group("player")
+    camera = player.get_node("CameraRig")
+
+func check(ok: bool, message: String) -> bool:
+    checks += 1
+    if not ok:
+        failures += 1
+        var where := " at %.1v, state %d" % [player.global_position, player.get("Current")] if is_instance_valid(player) else ""
+        push_error("%s: %s%s" % [scenario, message, where])
+    return ok
+
+func keys(actions: Array):
+    for action in held:
+        if not actions.has(action): Input.action_release(action)
+    for action in actions:
+        if not held.has(action): Input.action_press(action)
+    held = actions
+
+func tick(count: int, actions = null):
+    if actions != null: keys(actions)
+    for i in count: await physics_frame
+
+func put(x: float, z: float, toward := Vector3.INF):
+    keys([])
+    var at_ := on(x, z)
+    var d := (toward - at_) if toward != Vector3.INF else Vector3.FORWARD
+    player.call("Teleport", at_ + Vector3.UP * .05, atan2(-d.x, -d.z))
+    await tick(3)
+
+func on(x: float, z: float) -> Vector3: return Vector3(x, world.call("HeightAt", x, z), z)
+func look(at_: Vector3):
+    var d := at_ - player.global_position
+    camera.call("SetYaw", atan2(-d.x, -d.z))
+func flat(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+func state() -> int: return player.get("Current")
+
+func walk(to: Vector3, limit := 400, near := .5, extra := []) -> bool:
+    for i in limit:
+        if flat(player.global_position, to) < near:
+            keys([])
+            return true
+        look(to)
+        await tick(1, ["move_forward"] + extra)
+    keys([])
+    return false
+
+func route(points: Array, what: String, near := 1.2) -> bool:
+    for p in points:
+        if not await walk(Vector3(p[0], 0, p[1]), 3000, near): return check(false, "%s: stuck on the way to %s" % [what, p])
+    return check(true, what)
+
+func equip(weapon: int):
+    if player.get("_weapon") != weapon or not player.get("Drawn"):
+        await tick(2, ["weapon_%d" % (weapon + 1)])
+        await tick(44, [])
+
+func shoot(target: Vector3):
+    await equip(BOW)
+    keys(["block"])
+    for i in 200:
+        var d: Vector3 = target + Vector3.UP * 4.5 * pow(target.distance_to(player.get("EyePosition")) / 54., 2) - player.get("EyePosition")
+        camera.call("SetYaw", atan2(-d.x, -d.z))
+        camera.call("SetPitch", atan2(d.y, Vector2(d.x, d.z).length()))
+        await tick(1, ["block", "attack"] if i > 14 else ["block"])
+        if player.get("DrawAmount") >= 1. and i > 60: break
+    await tick(2, ["block"])
+    await tick(70, [])
+
+func press(action: String):
+    for down in [true, false]:
+        var e := InputEventAction.new()
+        e.action = action
+        e.pressed = down
+        Input.parse_input_event(e)
+        await tick(2)
+
+# ---- scenarios --------------------------------------------------------------------------------
+## The numbers, the picture and the body of the ground agree.
+func ground() -> bool:
+    var space := player.get_world_3d().direct_space_state
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 5
+    var worst := 0.
+    var hits := 0
+    for i in 6000:
+        var x := rng.randf_range(150, 1140)
+        var z := rng.randf_range(60, 920)
+        var y: float = world.call("HeightAt", x, z)
+        if y < -6.5: continue
+        var query := PhysicsRayQueryParameters3D.create(Vector3(x, y + .5, z), Vector3(x, y - 1.5, z), 1)
+        var hit := space.intersect_ray(query)
+        if hit.is_empty():
+            check(false, "hole in the ground at %.1f, %.1f" % [x, z])
+            continue
+        if not hit.collider.is_in_group("island_ground"): continue
+        hits += 1
+        worst = max(worst, absf(hit.position.y - y))
+    check(hits > 4000, "enough ground was tested: %d" % hits)
+    check(worst < .03, "ground and body differ by %.3f m" % worst)
+    check(player.is_on_floor() and flat(player.global_position, Vector3(540, 0, 790)) < .2, "the hero stands at the start")
+    return true
+
+## Every path of the first region can be walked, in the time the plan says.
+func paths() -> bool:
+    await put(540, 790)
+    var from := Engine.get_physics_frames()
+    await route([[516, 778], [492, 766], [460, 756], [430, 742], [400, 722], [374, 707]], "start to the foot of the cliffs")
+    var seconds := (Engine.get_physics_frames() - from) / 60.
+    check(seconds < 45, "it takes %.0f s" % seconds)
+    check(world.get("RegionName") in ["HomeMeadows", "HighCliffs"], "region %s" % world.get("RegionName"))
+    await put(540, 790)
+    await route([[562, 768], [584, 740], [596, 706], [600, 670], [594, 630], [586, 600]], "start to the Sink road")
+    await put(600, 700)
+    await route([[650, 716], [700, 730], [740, 741], [780, 750]], "the eastern path")
+    await put(226, 436)
+    await route([[238, 404], [247, 366], [256, 300], [300, 246], [372, 254], [446, 258], [515, 276]], "from the moor to the forge road")
+    check(world.get("Rescues") == 0, "no path leads through deep water")
+    return true
+
+func bridges() -> bool:
+    for i in world.get("BridgeCount"):
+        var ends: PackedVector3Array = world.call("BridgeEnds", i)
+        var along := (ends[1] - ends[0])
+        along.y = 0
+        along = along.normalized()
+        for way in 2:
+            var a := ends[way] - along * (3. if way == 0 else -3.)
+            var b := ends[1 - way] + along * (3. if way == 0 else -3.)
+            await put(a.x, a.z, b)
+            var lowest := 1e9
+            for step in 1500:
+                if flat(player.global_position, b) < 1.: break
+                look(b)
+                await tick(1, ["move_forward"])
+                lowest = min(lowest, player.global_position.y)
+            keys([])
+            check(flat(player.global_position, b) < 1.2, "bridge %d can be crossed from side %d" % [i, way])
+            check(lowest > ends[2].y + .2, "bridge %d stays dry, lowest %.1f over the water" % [i, lowest - ends[2].y])
+    check(world.get("Rescues") == 0, "nobody fell in")
+    return true
+
+## Deep water brings the hero back, shallow water does not.
+func water() -> bool:
+    # From the eastern shore of the Quiet Bay straight into it.
+    await put(676, 862, Vector3(600, 0, 862))
+    var shore := player.global_position
+    var hearts: int = player.get("Hearts")
+    for i in 900:
+        look(player.global_position + Vector3(-10, 0, 0))
+        await tick(1, ["move_forward"])
+        if world.get("Rescues") > 0: break
+    keys([])
+    check(world.get("Rescues") == 1, "the sea carries the hero back")
+    await tick(30)
+    check(world.call("HeightAt", player.global_position.x, player.global_position.z) > 0., "to dry land")
+    check(player.is_on_floor() and state() == MOVE, "standing")
+    check(player.get("Hearts") == hearts, "without a wound")
+    check(flat(shore, player.global_position) < 60, "close to where they went in")
+    # A fall into the lake from above.
+    await put(740, 660)
+    await tick(40)
+    player.call("Teleport", Vector3(840, 30, 560), 0.)
+    for i in 300:
+        await tick(1)
+        if world.get("Rescues") > 1: break
+    await tick(20)
+    check(world.get("Rescues") == 2 and flat(player.global_position, Vector3(740, 0, 660)) < 3, "the lake too")
+    return true
+
+func wreck() -> bool:
+    await put(596, 838)
+    await walk(Vector3(602, 0, 852), 900, 2.5)
+    check(flat(player.global_position, Vector3(602, 0, 852)) < 3., "the hero can wade out to the wreck")
+    check(world.get("Rescues") == 0, "without being carried back")
+    # The jetty: a jump over each gap, dry to its end.
+    await put(634.6, 822.9)
+    var end := Vector3(622.6, 0, 844.8)
+    for i in 700:
+        if flat(player.global_position, end) < 1.: break
+        look(end)
+        var ahead: Vector3 = player.global_position + (end - player.global_position) * Vector3(1, 0, 1) / maxf(.1, flat(end, player.global_position)) * .55
+        var hit := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * .4, ahead + Vector3.DOWN * .6, 1))
+        await tick(1, ["move_forward", "jump"] if hit.is_empty() and player.is_on_floor() else ["move_forward"])
+    keys([])
+    check(flat(player.global_position, end) < 1.2 and player.global_position.y > .8, "the jetty leads to its end")
+    return true
+
+func barrow() -> bool:
+    var wall := world.get_node("HomeMeadows/BarrowSeal")
+    var gift := world.get_node("HomeMeadows/BarrowTreasure")
+    var middle: Vector3 = gift.global_position
+    await put(474, 727, middle)
+    await route([[474, 716.3]], "up to the wall", .6)
+    await tick(20, ["move_forward"])
+    check(player.global_position.z > 714.5, "the wall holds")
+    await equip(SWORD)
+    await tick(2, ["attack"])
+    await tick(60, [])
+    check(is_instance_valid(wall), "a sword does not break it")
+    await equip(GREAT)
+    for i in 6:
+        if not is_instance_valid(wall): break
+        look(middle)
+        await tick(2, ["attack"])
+        await tick(70, [])
+    check(not is_instance_valid(wall), "the greatsword does")
+    var most: int = player.get("MaxHearts")
+    await walk(Vector3(474, 0, 706.6), 500, .5)
+    await tick(30)
+    check(not is_instance_valid(gift), "the treasure is within reach")
+    check(player.get("MaxHearts") == most + 1, "one more heart")
+    # On the roof: grass, not a hole.
+    await put(474, 700)
+    player.call("Teleport", Vector3(474, middle.y + 7, 706), 0.)
+    await tick(90)
+    check(player.global_position.y > middle.y + 4., "the mound is closed above, hero at %.1f over the floor" % (player.global_position.y - middle.y))
+    await route([[474, 712.6]], "over the passage", .6)
+    check(player.global_position.y > middle.y + 2.6, "and above the passage")
+    return true
+
+func oak() -> bool:
+    var gift := world.get_node("HomeMeadows/OakGift")
+    check(not gift.visible, "the treasure is hidden")
+    for i in 3:
+        var chime: Node3D = world.get_node("HomeMeadows/Chime%d" % (i + 1))
+        var out: Vector3 = (chime.global_position - world.get_node("HomeMeadows/OakGift").global_position) * Vector3(1, 0, 1)
+        var root_at := Vector3(668, 0, 768)
+        out = ((chime.global_position - root_at) * Vector3(1, 0, 1)).normalized()
+        var stand := root_at + out * 21.
+        await put(stand.x, stand.z, root_at)
+        for shot in 4:
+            if chime.get("Rung"): break
+            await shoot(chime.global_position)
+        check(chime.get("Rung"), "chime %d sings, %.1f m above the ground" % [i + 1, chime.global_position.y - world.call("HeightAt", chime.global_position.x, chime.global_position.z)])
+    await tick(60)
+    check(gift.visible, "all three bring out the treasure")
+    var most: float = player.get("MaxStamina")
+    await put(668, 786)
+    await walk(gift.global_position, 600, .5)
+    await tick(30)
+    check(player.get("MaxStamina") > most, "more breath")
+    return true
+
+func dens() -> bool:
+    var den := world.get_node("HomeMeadows/TolldenFoes")
+    await tick(40)
+    check(den.get("Awake") == 0 and den.get_child_count() == 0, "nobody is there while the hero is far")
+    await put(446, 705)
+    await tick(50)
+    check(den.get("Awake") == 2, "two wake when he comes near: %d" % den.get("Awake"))
+    var foe: Node3D = den.get_child(0)
+    check(absf(foe.global_position.y - world.call("HeightAt", foe.global_position.x, foe.global_position.z)) < .3, "they stand on the ground")
+    # Once a Gnarl hunts the hero, hiding behind a tent does not help: it finds a way around.
+    var frame := Transform3D(Basis(Vector3.UP, deg_to_rad(35)), on(446, 660))
+    for tent in [Vector3(-3.6, 0, 2.6), Vector3(3.9, 0, 1.9)]:
+        var hide: Vector3 = frame * (tent * 1.55)
+        var foe_: Node3D = den.get_child(0)
+        foe_.global_position = frame * (tent * .3) + Vector3.UP * .1
+        var bait: Vector3 = frame * (tent * .3 + Vector3(0, 0, -3))
+        await put(bait.x, bait.z)
+        for i in 120:
+            await tick(1)
+            if foe_.get("Current") == 2: break
+        await put(hide.x, hide.z)
+        player.call("Heal", 5)
+        for i in 900:
+            await tick(1)
+            if player.get("Hearts") < 5: break
+        check(player.get("Hearts") < 5, "a Gnarl comes around the tent at %.1v" % (frame * tent))
+    await put(540, 790)
+    await tick(60)
+    check(den.get("Awake") == 0, "and are gone when he leaves")
+    await put(446, 705)
+    await tick(50)
+    check(den.get("Awake") == 2, "but return with him")
+    return true
+
+func fire() -> bool:
+    await put(506, 830)
+    await route([[507, 822.5]], "to the fire", 1.6)
+    await tick(10)
+    await put(540, 760)
+    player.call("FallBack", 1)
+    await tick(5)
+    check(flat(player.global_position, Vector3(506, 0, 820)) < 4., "who falls wakes at the Home fire")
+    await tick(80)
+    check(root.get_node("Audio/Music").call("Playing").contains("highland"), "the highland tune plays: %s" % root.get_node("Audio/Music").call("Playing"))
+    return true
+
+func sink() -> bool:
+    check(world.call("HeightAt", 572, 478) < -40, "it is deep")
+    player.call("Teleport", on(572, 480) + Vector3.UP * .1, 0.)
+    await tick(120)
+    check(player.global_position.y < -40 and player.is_on_floor() and state() == MOVE, "the hero can stand at its bottom")
+    check(world.get("RegionName") == "Sink", "the region is known")
+    check(world.get("Rescues") == 0, "there is no sea in it")
+    return true
+
+## Grass and tiles follow the camera.
+func detail() -> bool:
+    check(world.get("BuildTime") < 4000, "built in %.0f ms" % world.get("BuildTime"))
+    var near_: int = world.get("GrassCount")
+    check(near_ > 12000, "grass around the start: %d" % near_)
+    for spot in [[720, 720], [330, 330], [900, 300], [960, 800]]:
+        await put(spot[0], spot[1])
+        for i in 60: await process_frame
+        var shown: PackedInt32Array = world.get("TilesShown")
+        check(shown[0] >= 9 and shown[0] <= 30, "fine tiles near %s: %s" % [spot, shown])
+        check(world.get("GrassCount") > 1500, "grass at %s: %d" % [spot, world.get("GrassCount")])
+    return true
+
+# ---- menus --------------------------------------------------------------------------------------
+func open(scene: String):
+    if current_scene: current_scene.free()
+    var node: Node = load(scene).instantiate()
+    root.add_child(node)
+    current_scene = node
+    await tick(5)
+
+func arrive(scene: String, limit := 400) -> bool:
+    for i in limit:
+        await tick(1)
+        if current_scene and current_scene.scene_file_path == scene: return true
+    return false
+
+func menu() -> bool:
+    for choice in [["World", 0, "res://scenes/World.tscn"], ["TestArea", 1, "res://scenes/TestRoom.tscn"]]:
+        await open("res://scenes/MainMenu.tscn")
+        check(root.gui_get_focus_owner() != null and root.gui_get_focus_owner().name == "World", "the island is chosen first")
+        for i in choice[1]: await press("ui_down")
+        check(root.gui_get_focus_owner().name == choice[0], "down leads to %s" % choice[0])
+        await press("ui_accept")
+        check(await arrive(choice[2]), "%s opens" % choice[2])
+        await tick(20)
+        bind()
+        check(player != null and player.is_on_floor(), "with the hero in it")
+    return true
+
+func pause() -> bool:
+    await open("res://scenes/World.tscn")
+    world = current_scene
+    bind()
+    await tick(20)
+    await press("pause")
+    check(paused, "Esc stops the game")
+    var at_ := player.global_position
+    await tick(20, ["move_forward"])
+    keys([])
+    check(player.global_position.distance_to(at_) < .01, "the hero stands still")
+    await press("pause")
+    check(not paused, "Esc again goes on")
+    await tick(20, ["move_forward"])
+    keys([])
+    check(player.global_position.distance_to(at_) > .5, "and walks")
+    await press("pause")
+    await press("ui_down")
+    await press("ui_accept")
+    check(await arrive("res://scenes/MainMenu.tscn"), "back to the main menu")
+    check(not paused, "which is not paused")
+    player = null
+    return true
