@@ -36,11 +36,13 @@ public partial class Hud : Control
         "  LMB in air        Jump attack (slams the ground)",
         "RMB / Q / LB        Shield block (bow: aim in first person)",
         "1-5, T / D-pad      Choose a weapon",
-        "V / D-pad down      Sheathe or draw",
+        "V / hold D-pad down Sheathe or draw",
         "G / D-pad up        Throw (hold to aim), again: call back",
         "Bow: hold LMB / RT  Draw, release to shoot (wheel: zoom)",
-        "B / Back            Torch  (hold block: stretch it out)",
-        "R / Y               Use: rest at a fire",
+        "B / D-pad down      Torch  (hold block: stretch it out)",
+        "R / Y               Use: take, open, rest",
+        "X / Y               Eat what is at hand",
+        "I / Back            Satchel",
         "Walk into steep rock  Climb  (Space: climb jump,",
         "                    Space + back: kick off, Ctrl/B: let go)",
         "Space in the air    Open / close the glider",
@@ -57,6 +59,8 @@ public partial class Hud : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(new ArmsHud { Name = "ArmsHud" });
         AddChild(new SkyHud { Name = "SkyHud" });
+        AddChild(new PouchHud { Name = "PouchHud" });
+        AddChild(new SatchelMenu { Name = "Satchel" });
         AddChild(new PauseMenu { Name = "PauseMenu" });
     }
 

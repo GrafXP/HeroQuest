@@ -248,52 +248,7 @@ public partial class ArmsHud : Control
         }
     }
 
-    /// <summary>Weapon glyphs, pointing up and to the right.</summary>
-    private void Icon(WeaponId id, Vector2 c, float s, Color color)
-    {
-        Vector2 P(float x, float y) => c + new Vector2(x, y).Rotated(Mathf.Pi / 4f) * s;   // y up the weapon is negative
-        void Line(float x0, float y0, float x1, float y1, float w) => DrawLine(P(x0, y0), P(x1, y1), color, w * s, true);
-        void Shape(params Vector2[] points)
-        {
-            for (int i = 0; i < points.Length; i++) points[i] = P(points[i].X, points[i].Y);
-            DrawColoredPolygon(points, color);
-        }
-        switch (id)
-        {
-            case WeaponId.Sword:
-                Shape(new(-3, 8), new(-3, -18), new(0, -25), new(3, -18), new(3, 8));
-                Line(-9, 10, 9, 10, 4);
-                Line(0, 10, 0, 21, 4);
-                break;
-            case WeaponId.Greatsword:
-                Shape(new(-6, 7), new(-6.5f, -20), new(0, -31), new(6.5f, -20), new(6, 7));
-                Line(-13, 9, 13, 9, 5);
-                Line(0, 9, 0, 28, 5);
-                break;
-            case WeaponId.Spear:
-                Line(0, 30, 0, -18, 3);
-                Shape(new(0, -34), new(6, -21), new(0, -15), new(-6, -21));
-                Line(-5, -11, 5, -11, 3);
-                break;
-            case WeaponId.Axe:
-                Line(0, 26, 0, -22, 4);
-                Shape(new(-2, -20), new(-11, -25), new(-19, -14), new(-17, -3), new(-10, -7), new(-2, -9));
-                Shape(new(2, -18), new(11, -14), new(2, -10));
-                break;
-            case WeaponId.Bow:
-                var arc = new Vector2[13];
-                for (int i = 0; i < 13; i++)
-                {
-                    float t = i / 12f * 2f - 1f;
-                    arc[i] = P(-13f + 17f * t * t, t * 29f);
-                }
-                DrawPolyline(arc, color, 4f * s, true);
-                DrawLine(arc[0], arc[12], new Color(color, color.A * .8f), 1.5f * s, true);
-                Line(-20, 0, 16, 0, 2.5f);
-                Shape(new(-27, 0), new(-18, -4), new(-18, 4));
-                break;
-        }
-    }
+    private void Icon(WeaponId id, Vector2 c, float s, Color color) => Glyphs.Draw(this, id.ToString().ToLowerInvariant(), c, s, 1f, tone: color);
 
     private void Diamond(Vector2 c, float r, Color color) =>
         DrawColoredPolygon(new[] { c + Vector2.Up * r, c + Vector2.Right * r * .79f, c + Vector2.Down * r, c + Vector2.Left * r * .79f }, color);

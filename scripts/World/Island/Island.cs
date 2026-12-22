@@ -32,6 +32,7 @@ public partial class Island : Node3D
     public Ground Ground { get; private set; }
     public Grass Grass { get; private set; }
     public Waters Waters { get; private set; }
+    public Larder Larder { get; private set; }
     /// <summary>Milliseconds the land took to build.</summary>
     public double BuildTime { get; private set; }
     public Land.Region Region { get; private set; }
@@ -50,10 +51,6 @@ public partial class Island : Node3D
 
     public override void _EnterTree()
     {
-        // The scene before this one may still be waiting for .NET to clear it away. It shares models with this
-        // one, and the engine logs errors when both happen at the same time. So let it finish first.
-        System.GC.Collect();
-        System.GC.WaitForPendingFinalizers();
         AddToGroup("highland");
         Land.Current = Land = new Land();
     }
@@ -85,7 +82,9 @@ public partial class Island : Node3D
         plants.Build(Land, start);
         AddChild(Waters = new Waters { Name = "Waters" });
         Waters.Build(Land);
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new Camps(), new Landmarks() })
+        AddChild(Larder = new Larder { Name = "Larder" });
+        Larder.Build(Land);
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new Camps(), new Landmarks(), new Finds() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);
@@ -100,6 +99,9 @@ public partial class Island : Node3D
         _surf = SoundLoop.On(this, "surf", 0f, default, 1.5f);
         _brook = SoundLoop.On(this, "brook", 0f, default, 1.2f);
 
+        // A journey goes on at the place where the hero last rested.
+        if (Core.GameState.Return && Core.GameState.Resume is { } place) (start, yaw) = (place.At, place.Yaw);
+        Core.GameState.Return = false;
         if (DungeonDirector.Hero(this) is not { } hero) return;
         // The floor of the Sink lies far below the depth at which falling ends elsewhere.
         hero.KillHeight = -90f;

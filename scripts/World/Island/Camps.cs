@@ -30,6 +30,8 @@ public partial class Camps : Section
         Hearth(at, 1f);
         Put(new Checkpoint { Name = id + "Rest", Size = new Vector3(8, 4, 6) }, Local(0, 1.9f));
         Put(new ArrowRack { Fills = 30 }, Local(2.55f, -1.86f, -.6f));
+        // A loaf for whoever comes by, every day a new one.
+        Island.Larder.Add("bread", Local(-2.03f, .5f).Origin + Vector3.Up * .46f, 1f);
         Paint.At = Local(0, -4.3f);
         if (roof is { } tiles) Cottage(tiles, cloth);
         else Pavilion(cloth);

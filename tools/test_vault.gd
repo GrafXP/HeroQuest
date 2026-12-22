@@ -44,7 +44,10 @@ func load_vault():
     keys([])
     immortal = false
     if current_scene:
+        # Nothing carries over from the scenario before: Borrun lives again, and the vessels are back in their places.
+        current_scene.get_node("UI/Hud/Satchel").call("Begin", true)
         current_scene.free()
+        root.get_node("GameInput").call("Settle")
     vault = load(VAULT).instantiate()
     root.add_child(vault)
     current_scene = vault

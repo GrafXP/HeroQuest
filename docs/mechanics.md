@@ -1,17 +1,18 @@
 # Mechanics to build
 
-Draft 2, 22 December 2026. **Step 1 is built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6). It can be tried in the yard of the test meadow and works on the island. A start menu and a simple pause exist as well (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
+Draft 3, 22 December 2026. **Steps 1 and 2 are built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6), then the satchel, food and remedies, quest items and finding things (13 to 16). Both can be tried in the yard of the test meadow and work on the island. A start menu and a simple pause exist as well (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
 
 ## What the hero can do today
 
-Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with combos, spin and plunge, blocking, lock-on, bow, throwing and recall. Everything is owned from the first minute.
+Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with combos, spin and plunge, blocking, lock-on, bow, throwing and recall. In the test area everything is owned from the first minute; a new journey starts with sword and shield.
 
 **Since step 1:** a torch in the left hand, resting at a fire, and a key for using things.
+**Since step 2:** a satchel with four pages, eating from the hand, holding up what was found, coffers with and without a key.
 
 **Enemies:** Gnarl, Clinker, Whistler, the Umber at night, and five bosses in the test dungeons.
 **Machines:** gates, latches, vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, rising stones, cracked walls, pendulums.
-**Partly there:** hearts and arrows can be picked up, and two kinds of vessels raise hearts and stamina. They work at once and are never carried.
-**Not there at all:** swimming, riding, an inventory, carrying things, light as a tool, finding items, saving.
+**Partly there:** hearts and arrows can be picked up and work at once.
+**Not there at all:** swimming, riding, carrying heavy things, light as a tool, saving.
 
 ## The list
 
@@ -46,10 +47,10 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
-| 13 | **Finding items** | The hero starts with sword, shield and climbing and gets the rest one by one, with a proper moment for each | The chain |
-| 14 | **Inventory** | One screen that pauses the game, with four pages: arms, food and remedies, quest items, treasures. Works with keyboard, mouse and gamepad. Limited room for food, none of the rest can be lost. | Everything below |
-| 15 | **Healing items** | Fruit, herbs and bread restore hearts, other things restore stamina or help against cold and heat. One key uses the chosen item without opening the inventory; eating takes a moment, so it is a risk in a fight. They grow on the island, lie in jars and are dropped by monsters. | Long nights, longer dungeons |
-| 16 | **Quest items** | Dungeon keys, parts of the murals, things that belong to someone. Each has a short text and disappears when it is used. | The story, locked rooms, secrets |
+| 13 | **Finding items** (built) | The hero starts with sword, shield and climbing and gets the rest one by one, with a proper moment for each | The chain |
+| 14 | **Inventory** (built: the satchel) | One screen that pauses the game, with four pages: arms, food and remedies, quest items, treasures. Works with keyboard, mouse and gamepad. Limited room for food, none of the rest can be lost. | Everything below |
+| 15 | **Healing items** (built) | Fruit, herbs and bread restore hearts, other things restore stamina, fight fatigue or hide the hero from Umbers. (Built. Against cold and heat follows with 12.) One key uses the chosen item without opening the inventory; eating takes a moment, so it is a risk in a fight. They grow on the island, lie in jars and are dropped by monsters. | Long nights, longer dungeons |
+| 16 | **Quest items** (built: one key, three parts of a mural) | Dungeon keys, parts of the murals, things that belong to someone. Each has a short text and disappears when it is used. | The story, locked rooms, secrets |
 
 ### E. The frame that holds the story
 
@@ -77,7 +78,7 @@ Each step ends with something that can be played in the test area.
 | Step | Build | Why now |
 |---|---|---|
 | 1, done | Day and night, camps and fire, torch, monsters of the night (3 to 6) | The light changes how everything after it looks, so it should come first. |
-| 2 | Inventory, healing items, quest items, finding items (13 to 16) | Everything built later gives, uses or needs something the hero carries. The nights show at once whether healing is balanced. |
+| 2, done | Inventory, healing items, quest items, finding items (13 to 16) | Everything built later gives, uses or needs something the hero carries. The nights show at once whether healing is balanced. |
 | 3 | Swimming (1) | The island's coast and lake depend on it. |
 | 4 | Horse (2) | It needs a large open field, which is also the first trial of the island's ground and its frame rate. |
 | 5 | Carrying and weights (7, 8) | Enough to start planning dungeon 1 in detail. |

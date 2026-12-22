@@ -16,7 +16,7 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
-    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest }
+    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest, Find }
 
     [ExportGroup("Speeds")]
     [Export] public float WalkSpeed = 1.8f;
@@ -273,10 +273,12 @@ public partial class PlayerController : CharacterBody3D
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        _breathBefore = Stamina;
         ReadInput(dt);
         TickArms(dt);
         TickTorch(dt);
         TickUse();
+        TickSatchel(dt);
         TickSound(dt);
         if (Current is not (State.Aim or State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
             UpdateLock(dt);
@@ -304,6 +306,7 @@ public partial class PlayerController : CharacterBody3D
             case State.Dead: TickDead(dt); break;
             case State.Aim: TickAim(dt); break;
             case State.Rest: TickRest(dt); break;
+            case State.Find: TickFind(dt); break;
         }
 
         // Hands and boots follow the real rock while climbing.
@@ -320,6 +323,7 @@ public partial class PlayerController : CharacterBody3D
         // No stamina recovery while hanging on a wall or in the air under the glider.
         if (Current is not (State.Move or State.Climb or State.ClimbJump or State.Mantle or State.Glide))
             UpdateStamina(dt, false);
+        if (Tireless > 0f) (Stamina, Exhausted) = (Mathf.Max(Stamina, _breathBefore), false);
         if (Current is not (State.Move or State.Air))
             _camera.SetSprint(false);
 
@@ -375,7 +379,7 @@ public partial class PlayerController : CharacterBody3D
         if (Current == State.Aim && next != State.Aim)
             StopAim();
         InterruptHandling(next);
-        bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide;
+        bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide or State.Rest or State.Find;
         // Floating motion slides evenly over bumpy rock in any direction; walking needs floor logic.
         MotionMode = next is State.Climb or State.ClimbJump ? MotionModeEnum.Floating : MotionModeEnum.Grounded;
         _animator.SetGearStowed(handsBusy);
@@ -423,9 +427,9 @@ public partial class PlayerController : CharacterBody3D
 
         float speed = SelectGroundSpeed();
         bool throwing = _handling == Handling.Throw;
-        if (throwing)
+        if (throwing || _handling == Handling.Eat)
         {
-            speed = Mathf.Min(speed, 3f);
+            speed = Mathf.Min(speed, throwing ? 3f : 2.2f);
             Sprinting = false;
         }
         UpdateStamina(dt, Sprinting);
@@ -547,7 +551,7 @@ public partial class PlayerController : CharacterBody3D
         _coyote -= dt;
         _airRoll = _rollPressed ? AirRollWindow : Mathf.Max(0f, _airRoll - dt);
         if (_jumpBuffer > 0f && _coyote > 0f) { DoJump(); return; }
-        if (_jumpBuffer > 0f && _airTime > 0.12f && Stamina > 0f) { StartGlide(); return; }
+        if (_jumpBuffer > 0f && _airTime > 0.12f && Stamina > 0f && Satchel.Has("glider")) { StartGlide(); return; }
         if (_attackBuffer > 0f && !_jumpAttackUsed && Weapon.Plunge != null) { StartJumpAttack(); return; }
         if (_moveAmount > 0.3f && TryStartClimb(_moveDir)) return;
 
@@ -1776,6 +1780,7 @@ public partial class PlayerController : CharacterBody3D
     {
         _spawnPosition = position;
         _spawnYaw = yaw;
+        if (World.Island.Land.Current != null) GameState.Resume = (position, yaw);
     }
 
     /// <summary>Climb out of a pit at the last checkpoint, at the price of some hearts.</summary>

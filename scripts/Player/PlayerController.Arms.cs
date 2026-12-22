@@ -11,7 +11,7 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class PlayerController
 {
-    private enum Handling { None, Draw, Sheathe, Throw, Catch }
+    private enum Handling { None, Draw, Sheathe, Throw, Catch, Eat }
 
     [ExportGroup("Bow")]
     [Export] public float AimMoveSpeed = 2f;
@@ -55,6 +55,7 @@ public partial class PlayerController
     private void InitArms()
     {
         _weapon = Mathf.Clamp(GameState.Weapon, 0, Arsenal.All.Length - 1);
+        if (!Owns(_weapon)) _weapon = 0;
         Arrows = GameState.Arrows;
         ShowWeapon();
     }
@@ -74,9 +75,15 @@ public partial class PlayerController
     private void ReadArms(float dt)
     {
         for (int i = 0; i < Arsenal.All.Length; i++)
-            if (Input.IsActionJustPressed(GameInput.WeaponSlot + (i + 1))) Want(i);
+            if (Input.IsActionJustPressed(GameInput.WeaponSlot + (i + 1)) && Owns(i)) Want(i);
         int step = (Input.IsActionJustPressed(GameInput.WeaponNext) ? 1 : 0) - (Input.IsActionJustPressed(GameInput.WeaponPrev) ? 1 : 0);
-        if (step != 0) Want(Mathf.PosMod((_wanted >= 0 ? _wanted : _weapon) + step, Arsenal.All.Length));
+        if (step != 0)
+        {
+            int next = _wanted >= 0 ? _wanted : _weapon;
+            do next = Mathf.PosMod(next + step, Arsenal.All.Length);
+            while (!Owns(next));
+            Want(next);
+        }
         // A choice made in the middle of a swing or a roll waits for the hands.
         if (_wanted >= 0 && HandsFree) { Equip(_wanted); _wanted = -1; }
         else if ((_wantedFor -= dt) < 0f) _wanted = -1;
@@ -165,6 +172,7 @@ public partial class PlayerController
     private void EndHandling()
     {
         _handling = Handling.None;
+        StopEating();
         _strikeNext = false;
         AimingThrow = false;
         _animator.PinUpper(null);
@@ -217,6 +225,7 @@ public partial class PlayerController
                 if (t >= Arsenal.SheatheLength) EndHandling();
                 break;
             case Handling.Throw: TickThrow(); break;
+            case Handling.Eat: TickEating(t, dt); break;
             case Handling.Catch:
                 if (t >= Arsenal.CatchLength) EndHandling();
                 break;
@@ -227,7 +236,8 @@ public partial class PlayerController
     private void BeginThrow()
     {
         if (_thrown != null) { _thrown.Recall(); return; }
-        if (!Armed || Weapon.Throw == null || !HandsFree || Current == State.Aim) return;
+        // The axe brings the art of throwing with it.
+        if (!Armed || Weapon.Throw == null || !HandsFree || Current == State.Aim || !Satchel.Has("axe")) return;
         if (_handling != Handling.None) EndHandling();
         if (Current == State.Block) SetState(State.Move);
         Handle(Handling.Throw, Weapon.Throw.Clip);

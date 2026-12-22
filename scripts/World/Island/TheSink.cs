@@ -570,6 +570,7 @@ public partial class TheSink : Section
         }
         Flush("EdgeFence", 160f);
         Put(new Urn(), Facing(edge - Up(.1f), Middle) * new Transform3D(Basis.Identity, new Vector3(2.5f, .16f, -3.4f)));
+        Put(new Keepsake { Name = "Shard1", Id = "shard_1", Lift = .97f, Floats = false }, Facing(edge - Up(.1f), Middle) * new Transform3D(new Basis(Vector3.Up, .4f), new Vector3(1.1f, 0, -2.42f)));
     }
 
     /// <summary>Planks where a crack cuts through the road to the lake.</summary>

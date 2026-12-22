@@ -66,12 +66,14 @@ public partial class Pickup : Node3D
                 Sfx.Ui("arrows");
                 break;
             case Treasure.HeartVessel:
+                Satchel.Add("heart_vessel");
                 GameState.BonusHearts++;
                 player.MaxHearts++;
                 player.Heal(player.MaxHearts);
                 hud?.Announce("Heart Vessel", "You can bear one more wound.");
                 break;
             case Treasure.BreathVessel:
+                Satchel.Add("breath_vessel");
                 GameState.BonusStamina += 20f;
                 player.MaxStamina += 20f;
                 hud?.Announce("Breath Vessel", "Your stamina runs deeper.");

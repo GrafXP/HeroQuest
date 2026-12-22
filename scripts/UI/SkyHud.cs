@@ -1,4 +1,5 @@
 using Godot;
+using HeroQuest.Core;
 using HeroQuest.Player;
 using HeroQuest.World;
 
@@ -40,6 +41,7 @@ public partial class SkyHud : Control
         if (DayNight.Of(this) is { } clock) Dial(new Vector2(size.X - 74f, 66f), clock);
         if (_offer > .01f)
         {
+            string key_ = Keys.Of(GameInput.Use);
             float w = font.GetStringSize(_prompt, HorizontalAlignment.Left, -1, 19).X + 74f;
             var r = new Rect2(size.X / 2f - w / 2f, size.Y * .7f + 8f * (1f - _offer), w, 38f);
             DrawRect(r, new Color(Ink, .82f * _offer));
@@ -47,7 +49,7 @@ public partial class SkyHud : Control
             var key = r.Position + new Vector2(25f, 19f);
             Diamond(key, 15f, new Color(Gold, _offer));
             Diamond(key, 13f, new Color(Ink, _offer));
-            DrawString(font, key + new Vector2(-5.5f, 6f), "R", HorizontalAlignment.Left, -1, 16, new Color(Gold, _offer));
+            DrawString(font, key + new Vector2(-5.5f, 6f), key_, HorizontalAlignment.Left, -1, 16, new Color(Gold, _offer));
             DrawString(font, r.Position + new Vector2(52f, 26f), _prompt, HorizontalAlignment.Left, -1, 19, new Color(Gold, _offer));
         }
         if (_remark > .01f)

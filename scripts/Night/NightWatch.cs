@@ -48,7 +48,7 @@ public partial class NightWatch : Node3D
         if (Awake > 0) { _wait = Mathf.Max(_wait, Next(Pause) * .5f); return; }
         // On a wall, in the air, in a house or at a fire nobody is found.
         if (hero.Current is PlayerController.State.Climb or PlayerController.State.Glide or PlayerController.State.Mantle or PlayerController.State.Rest
-            || !hero.IsOnFloor() || Fires.Over(hero.GlobalPosition, 2f) != null || Roofed(hero)) return;
+            || hero.Unseen > 0f || !hero.IsOnFloor() || Fires.Over(hero.GlobalPosition, 2f) != null || Roofed(hero)) return;
         _wait -= .25f * (AtTheSink ? 1.8f : 1f);
         if (_wait > 0f) return;
         if (Music.Fighting) { _wait = 8f; return; }
@@ -75,7 +75,7 @@ public partial class NightWatch : Node3D
         if (sent > 0 && !_warned)
         {
             _warned = true;
-            hero.Remark("The ground is moving. They do not like fire.");
+            hero.Remark("The ground is moving. They will not like fire.");
         }
         return sent;
     }

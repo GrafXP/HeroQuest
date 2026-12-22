@@ -37,7 +37,7 @@ public partial class PlayerAnimator : Node
     public static readonly string[] LoopingClips = PhaseLockedClips.Concat(new[] {
         "Idle", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "LockIdle", "CrouchIdle", "ClimbIdle", "Glide",
         "GreatReady", "GreatCarry", "GreatGuard", "SpearReady", "SpearCarry", "SpearTrail", "SpearGuard", "AxeReady",
-        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun",
+        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun", "Sit",
     }).ToArray();
 
     private AnimationPlayer _player;
@@ -267,6 +267,13 @@ public partial class PlayerAnimator : Node
         Torch.GetParent().RemoveChild(Torch);
         place.AddChild(Torch);
         Torch.Position = stowed ? Skeleton.GetBoneGlobalRest(Skeleton.FindBone("Chest")).AffineInverse() * new Vector3(.2f, 1.42f, -.27f) : Vector3.Zero;
+    }
+
+    /// <summary>Put something small into the right fist.</summary>
+    public void Hold(Node3D thing)
+    {
+        _socket.AddChild(thing);
+        thing.Rotation = new Vector3(0, 0, -Mathf.Pi / 2f);
     }
 
     public void SetTorch(bool out_)

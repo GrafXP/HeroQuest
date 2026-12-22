@@ -268,6 +268,24 @@ public partial class TheSink
             Put(new VaultProp { Prop = "Candles", Size = .85f, LightRange = 5f, LightEnergy = 1.2f }, room * new Transform3D(new Basis(Vector3.Up, side), new Vector3(side * 1.7f, .53f, -10f)));
         }
         Flush("VeilCellar", 130f);
+        // The three missing pieces of the painting. They wait for whoever finds them.
+        var mural = new Mural { Name = "Mural" };
+        for (int i = 2; i < 5; i++)
+        {
+            Paint.Quad(new Vector3(-.61f, 0, -1.02f), new Vector3(.6f, 0, -1.05f), new Vector3(.62f, 0, 1.03f), new Vector3(-.6f, 0, 1.04f), Ink * 1.15f);
+            Paint.Quad(new Vector3(-.61f, -.004f, -1.05f), new Vector3(.63f, -.004f, -1.08f), new Vector3(.65f, -.004f, 1.06f), new Vector3(-.63f, -.004f, 1.07f), Grey * .7f);
+            float dark = .1f + i * .09f, ring = Max(.42f, dark + .13f);
+            for (int k = 0; k < 5 - i; k++) Paint.Ring(Radial(-Pi / 2f + k * Tau / 5f) * ring + Up(.004f), .065f, .065f, Gold, 8);
+            Paint.Ring(Up(.005f), dark, dark, Paint("8a72e8") * .55f, 24);
+            Paint.Ring(Up(.008f), dark - .03f, dark - .03f, Night * .4f, 24);
+            if (i == 4) Paint.Quad(new Vector3(-.3f, .012f, 0), new Vector3(0, .012f, -.07f), new Vector3(.3f, .012f, 0), new Vector3(0, .012f, .07f), Paint("b9a2ff"));
+            mural.Pieces[i - 2] = new MeshInstance3D
+            {
+                Name = $"Piece{i - 1}", Mesh = Paint.Bake(Material), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Transform = new Transform3D(new Basis(Vector3.Up, -Pi / 2f), new Vector3(.62f, 2.2f, 0)) * Panel(Vector3.Zero) * new Transform3D(Basis.Identity, new Vector3((i - 2) * 1.26f, .03f, 0)),
+            };
+        }
+        Put(mural, room * new Transform3D(Basis.Identity, new Vector3(1.79f, 0, -6.4f)));
         Put(new Tablet { Name = "VeilWord", Text = "Five in a circle. None of them looks out." }, room * new Transform3D(Basis.Identity, new Vector3(0, .05f, -9.6f)));
         Put(new Checkpoint { Name = "VeilRest", Size = new Vector3(5, 4, 5) }, room * new Transform3D(new Basis(Vector3.Up, Pi), new Vector3(0, .06f, -4.4f)));
         Put(new Urn(), room * new Transform3D(Basis.Identity, new Vector3(-1.9f, .06f, -8.2f)));

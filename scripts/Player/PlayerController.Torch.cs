@@ -26,7 +26,7 @@ public partial class PlayerController
     public float RemarkTime { get; private set; }
 
     private TorchModel _torch;
-    private float _torchWait, _sear;
+    private float _torchWait, _torchHeld = -1f;
     private bool _torchNext;
     private Node3D _restFire;
     private float _restHour;
@@ -41,8 +41,19 @@ public partial class PlayerController
         RemarkTime = Mathf.Max(0f, RemarkTime - dt);
         _torch.Forward = Facing;
         _torch.Reach = Mathf.MoveToward(_torch.Reach, Current == State.Block && TorchOut ? 1f : 0f, dt * 5f);
-        if (Current is State.Dead or State.Viewer or State.Rest) return;
-        if (Input.IsActionJustPressed(GameInput.Torch)) ToggleTorch();
+        if (Current is State.Dead or State.Viewer or State.Rest or State.Find) return;
+        // A tap for the torch. Held down, it is the weapon that comes or goes: the gamepad has no button left for that.
+        if (Input.IsActionJustPressed(GameInput.Torch)) _torchHeld = 0f;
+        else if (Input.IsActionPressed(GameInput.Torch) && _torchHeld >= 0f && (_torchHeld += dt) > .42f)
+        {
+            _torchHeld = -1f;
+            if (HandsFree && _thrown == null) { if (_drawn) BeginSheathe(); else BeginDraw(); }
+        }
+        if (Input.IsActionJustReleased(GameInput.Torch) && _torchHeld >= 0f)
+        {
+            _torchHeld = -1f;
+            ToggleTorch();
+        }
         // A weapon for two hands has to go on the back first.
         if (_torchNext && !_drawn && _handling == Handling.None) TakeTorch();
         if (_torchWait > 0f && (_torchWait -= dt) <= 0f && TorchOut) _torch.Light(true);
@@ -63,7 +74,7 @@ public partial class PlayerController
             return;
         }
         if (TorchOut) { StowTorch(); return; }
-        if (!HandsFree) return;
+        if (!HandsFree || !Satchel.Has("torch")) return;
         if (_drawn && !Weapon.Shield)
         {
             _torchNext = true;
@@ -120,13 +131,13 @@ public partial class PlayerController
     /// <summary>Sit down at a fire until this hour. Heals, and makes the place one to return to.</summary>
     public void RestUntil(float hour, Node3D fire)
     {
-        if (DayNight.Of(this) is not { } clock || Current is State.Dead or State.Viewer) return;
+        if (DayNight.Of(this) == null || Current is State.Dead or State.Viewer) return;
         SetLock(null);
         (_restFire, _restHour) = (fire, hour);
+        CutHandling();
         SetState(State.Rest);
         _camera.SetSprint(false);
-        float span = Mathf.PosMod(hour - clock.Hour, 24f);
-        clock.SkipTo(hour, Mathf.Lerp(2.6f, 5.5f, Mathf.Min(1f, span / 12f)));
+        _animator.Play("SitDown", .15f, 1.15f, true);
         Say("camp_rest");
     }
 
@@ -137,10 +148,18 @@ public partial class PlayerController
         Accelerate(Vector3.Zero, GroundDeceleration, dt);
         ApplyGravity(dt);
         MoveBody(dt, true);
-        _animator.PlayLoco("CrouchIdle", .8f, .4f);
         // The view wanders slowly while the shadows run.
         _camera.SetYaw(_camera.Yaw + dt * .11f);
-        if (_stateTime < .3f || DayNight.Of(this) is { Skipping: true }) return;
+        if (_stateTime < .95f) return;
+        _animator.PlayLoco("Sit", 1f, .2f);
+        if (DayNight.Of(this) is not { } clock) return;
+        if (_stateTime - dt < .95f)
+        {
+            float span = Mathf.PosMod(_restHour - clock.Hour, 24f);
+            clock.SkipTo(_restHour, Mathf.Lerp(2.6f, 5.5f, Mathf.Min(1f, span / 12f)));
+            return;
+        }
+        if (clock.Skipping) return;
         Hearts = MaxHearts;
         Stamina = MaxStamina;
         Exhausted = false;

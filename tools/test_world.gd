@@ -29,6 +29,7 @@ func run():
             # A script error aborts a scenario without failing any check.
             check(await call(name) == true, "scenario did not reach its end")
             keys([])
+            forget()
     print("World %s - %d checks, %d failures" % [",".join(PackedStringArray(only)) if only else "all", checks, failures])
     if current_scene: current_scene.free()
     if root.has_node("Audio"): root.get_node("Audio").free()
@@ -37,9 +38,18 @@ func run():
     quit(1 if failures else 0)
 
 # ---- driving --------------------------------------------------------------------------------
+## Nobody inherits the satchel, the hearts or the last fire of the scenario before.
+func forget():
+    var bag := current_scene.get_node_or_null("UI/Hud/Satchel") if current_scene else null
+    if bag: bag.call("Begin", true)
+
+func leave():
+    if current_scene: current_scene.free()
+    root.get_node("GameInput").call("Settle")
+
 func load_world():
     keys([])
-    if current_scene: current_scene.free()
+    leave()
     world = load("res://scenes/World.tscn").instantiate()
     root.add_child(world)
     current_scene = world
@@ -822,7 +832,7 @@ func detail() -> bool:
 
 # ---- menus --------------------------------------------------------------------------------------
 func open(scene: String):
-    if current_scene: current_scene.free()
+    leave()
     var node: Node = load(scene).instantiate()
     root.add_child(node)
     current_scene = node
@@ -835,9 +845,10 @@ func arrive(scene: String, limit := 400) -> bool:
     return false
 
 func menu() -> bool:
-    for choice in [["World", 0, "res://scenes/World.tscn"], ["TestArea", 1, "res://scenes/TestRoom.tscn"]]:
+    # After a visit to the island one can go on there: that card comes first then.
+    for choice in [["Journey", 0, "res://scenes/World.tscn"], ["World", 2, "res://scenes/World.tscn"], ["TestArea", 3, "res://scenes/TestRoom.tscn"]]:
         await open("res://scenes/MainMenu.tscn")
-        check(root.gui_get_focus_owner() != null and root.gui_get_focus_owner().name == "World", "the island is chosen first")
+        check(root.gui_get_focus_owner() != null and root.gui_get_focus_owner().name == ("Journey" if choice[1] == 0 else "GoOn"), "the journey is chosen first")
         for i in choice[1]: await press("ui_down")
         check(root.gui_get_focus_owner().name == choice[0], "down leads to %s" % choice[0])
         await press("ui_accept")

@@ -31,6 +31,8 @@ public partial class Urn : StaticBody3D, IHittable
             Pickup.Drop(GetParent(), GlobalPosition);
         else if (player is { Arrows: < 15 } && GD.Randf() < .5f)
             Pickup.Drop(GetParent(), GlobalPosition, Pickup.Treasure.Arrows);
+        else if (GD.Randf() < .34f)
+            World.Forage.Lay(GetParent(), new[] { "apple", "berries", "bread", "ringcap" }[GD.Randi() % 4], GlobalPosition);
         QueueFree();
         return true;
     }

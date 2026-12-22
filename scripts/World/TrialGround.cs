@@ -64,6 +64,17 @@ public partial class TrialGround : Node3D
         Put(new ArrowRack { Fills = 30 }, new Vector3(4.4f, .02f, 5.2f));
         Put(new Tablet { Name = "Word", Text = "Turn the dial, and the hours pass. B takes out the torch, and blocking stretches it out. What comes at night does not like fire." }, new Vector3(-6.6f, 0, 1.4f), -Mathf.Pi / 2f);
 
+        // Provisions, a locked coffer, and its key behind the thorns.
+        int n = 0;
+        foreach (string id in new[] { "apple", "berries", "bread", "honey", "sunwort", "ringcap", "nightbulb", "fish" })
+        {
+            var at = Radial(2.05f + n * .16f) * 6.4f;
+            Put(new Forage { Name = "Sample_" + id, Id = id }, at);
+            n++;
+        }
+        Put(new Keepsake { Name = "YardKey", Id = "yard_key", Lift = .3f }, new Vector3(-2.4f, 0, -10.6f));
+        Put(new Coffer { Name = "YardCoffer", Id = "yard_coffer", Key = "yard_key", Holds = new[] { "bread:2", "pocket" } }, new Vector3(-1.2f, 0, 6.6f), Mathf.Pi);
+
         var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
         stone.SetShaderParameter("weathered", true);
         AddChild(new MeshInstance3D { Name = "Yard", Mesh = _paint.Bake(stone), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided });

@@ -43,9 +43,14 @@ public partial class GameInput : Node
     public const string Torch = "torch";
     /// <summary>Rest at a fire, and later: take, read, talk.</summary>
     public const string Use = "use";
+    /// <summary>Eat what is at hand. Shares its gamepad button with Use, which comes first.</summary>
+    public const string Eat = "eat";
+    public const string Satchel = "satchel";
 
     public override void _EnterTree()
     {
+        // A new level follows an old one: see Settle.
+        GetTree().Root.ChildEnteredTree += child => { if (child is Node3D) Settle(); };
         Keys(MoveForward, Key.W, Key.Up); Axis(MoveForward, JoyAxis.LeftY, -1);
         Keys(MoveBack, Key.S, Key.Down); Axis(MoveBack, JoyAxis.LeftY, 1);
         Keys(MoveLeft, Key.A, Key.Left); Axis(MoveLeft, JoyAxis.LeftX, -1);
@@ -63,7 +68,7 @@ public partial class GameInput : Node
         Keys(LockOn, Key.E, Key.Tab); Mouse(LockOn, MouseButton.Middle); Button(LockOn, JoyButton.RightStick);
         Mouse(Attack, MouseButton.Left); Keys(Attack, Key.F); Button(Attack, JoyButton.X);
         Axis(Attack, JoyAxis.TriggerRight, 1);
-        Keys(Sheathe, Key.V); Button(Sheathe, JoyButton.DpadDown);
+        Keys(Sheathe, Key.V);
         Keys(Throw, Key.G); Button(Throw, JoyButton.DpadUp);
         Keys(WeaponNext, Key.T); Button(WeaponNext, JoyButton.DpadRight);
         Button(WeaponPrev, JoyButton.DpadLeft);
@@ -78,19 +83,37 @@ public partial class GameInput : Node
         Keys(AnimViewer, Key.F2);
         Keys(SlowMo, Key.F3);
         Keys(Respawn, Key.F4);
-        Keys(Torch, Key.B); Button(Torch, JoyButton.Back);
+        // Holding it puts the weapon on the back or draws it.
+        Keys(Torch, Key.B); Button(Torch, JoyButton.DpadDown);
         Keys(Use, Key.R); Button(Use, JoyButton.Y);
+        Keys(Eat, Key.X); Button(Eat, JoyButton.Y);
+        Keys(Satchel, Key.I); Button(Satchel, JoyButton.Back);
         Keys(DebugHit, Key.H);
         Keys(PrevAnim, Key.Z, Key.Bracketleft);
         Keys(NextAnim, Key.X, Key.Bracketright);
         Keys(Pause, Key.Escape); Button(Pause, JoyButton.Start);
     }
 
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventJoypadButton or InputEventJoypadMotion { AxisValue: > .5f or < -.5f }) Core.Keys.Pad = true;
+        else if (e is InputEventKey or InputEventMouseButton or InputEventMouseMotion { Relative: { X: > 3f or < -3f } }) Core.Keys.Pad = false;
+    }
+
     public override void _Notification(int what)
     {
         // This node is the first one in the tree and so the last one to go. When the game ends, .NET may still be
         // clearing away what the others held, and the engine crashes if it closes in the middle of that.
-        if (what != NotificationPredelete) return;
+        if (what == NotificationPredelete) Settle();
+    }
+
+    /// <summary>
+    /// Lets .NET finish clearing away what a level has left behind. It does that on its own thread, and levels share
+    /// models: the engine logs errors when it takes one up again at the same moment. Tests that change levels
+    /// themselves call this in between.
+    /// </summary>
+    public void Settle()
+    {
         System.GC.Collect();
         System.GC.WaitForPendingFinalizers();
     }

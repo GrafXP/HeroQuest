@@ -86,7 +86,8 @@ public static class SoundBank
         ["bird"] = new(7, -10, 13, .06f), ["drip"] = new(5, -17, 5, .12f),
         ["umber_rise"] = new(1, -3, 12), ["umber_dive"] = new(1, -5, 9), ["umber_dig"] = new(3, -10, 9, .07f), ["umber_growl"] = new(3, -6, 11, .06f), ["umber_fear"] = new(2, -7, 9, .06f),
         ["umber_swipe"] = new(2, -6), ["umber_step"] = new(4, -12, 6, .08f), ["umber_hurt"] = new(3, -7, 8, .06f), ["umber_death"] = new(1, -4, 12),
-        ["torch_light"] = new(1, -8, 8), ["torch_out"] = new(1, -12, 6), ["camp_rest"] = new(1, -10, Vary: 0),
+        ["satchel_open"] = new(1, -13, Vary: 0), ["satchel_shut"] = new(1, -14, Vary: 0), ["page_turn"] = new(1, -16, Vary: 0), ["satchel_put"] = new(1, -15), ["item_take"] = new(2, -12), ["eat"] = new(3, -10, 6),
+        ["coffer_open"] = new(1, -6, 9), ["coffer_locked"] = new(1, -9, 7), ["torch_light"] = new(1, -8, 8), ["torch_out"] = new(1, -12, 6), ["camp_rest"] = new(1, -10, Vary: 0),
         ["crickets"] = new(1, -24, Vary: 0), ["owl"] = new(3, -13, 16, .03f), ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -5, 10), ["waterfall"] = new(1, -6, 14, 0), ["sink_inhale"] = new(1, -5, 34, 0), ["sink_exhale"] = new(1, -2, 38, 0), ["step_water"] = new(4, -9, Vary: .08f),
     };
 

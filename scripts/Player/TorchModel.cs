@@ -19,6 +19,7 @@ public partial class TorchModel : Node3D
     public Vector3 Forward = Vector3.Forward;
 
     private static Mesh _mesh;
+    public static Mesh Shape => _mesh ??= Build();
     private CpuParticles3D _fire;
     private OmniLight3D _light;
     private MeshInstance3D _halo, _core;
@@ -29,7 +30,7 @@ public partial class TorchModel : Node3D
     public override void _Ready()
     {
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
-        AddChild(new MeshInstance3D { Mesh = _mesh ??= Build() });
+        AddChild(new MeshInstance3D { Mesh = Shape });
         _fire = Campfire.Flames(.4f);
         _fire.Position = Vector3.Up * Head;
         _fire.Emitting = false;

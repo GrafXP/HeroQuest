@@ -185,7 +185,7 @@ public partial class Umber : Creature
     // ---- hunting --------------------------------------------------------------------------------
     private void Hunt(float dt)
     {
-        if (!HeroAlive || ToHero.Length() > 42f) { Leave(); return; }
+        if (!HeroAlive || ToHero.Length() > 42f || Hero.Unseen > 0f) { Leave(); return; }
         if (Threatened()) { Quail(); return; }
         var to = ToHero;
         float dist = to.Length();
@@ -407,6 +407,7 @@ public partial class Umber : Creature
             Enter(Mode.Dead);
             Play("Death", .06f, true);
             Say("umber_death");
+            if (Rng.Randf() < .25f) Forage.Lay(GetParent(), "nightbulb", GlobalPosition);
             return;
         }
         Say("umber_hurt");

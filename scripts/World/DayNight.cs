@@ -49,6 +49,7 @@ public partial class DayNight : Node3D
     private float _tick;
     private float _skip, _skipTotal, _skipSpan, _skipFrom, _drift;
     private bool _wasNight;
+    private float _before;
 
     public static DayNight Of(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup(Group) as DayNight : null;
     /// <summary>0 where it is dark outside, 1 by day and in every scene without a sky.</summary>
@@ -72,6 +73,7 @@ public partial class DayNight : Node3D
         foreach (string arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--hour=")) Hour = float.Parse(arg[7..], System.Globalization.CultureInfo.InvariantCulture);
         _wasNight = Night;
+        _before = Hour;
         Paint();
         AddChild(new Night.NightWatch { Name = "NightWatch", Active = Monsters });
     }
@@ -100,6 +102,9 @@ public partial class DayNight : Node3D
         }
         else if (Running) Hour += dt * 24f / (Minutes * 60f);
         _drift += dt * .0011f;
+        // A new day begins at midnight, also while the hours fly.
+        if (Hour < _before - 12f) GameState.Day++;
+        _before = Hour;
         if ((_tick -= dt) <= 0f)
         {
             _tick = .4f;

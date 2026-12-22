@@ -48,6 +48,8 @@ DRAFT = '--draft' in ARGS   # bake and preview only the --only clips, export not
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / 'assets' / 'characters' / 'hero' / 'hero.glb'
+if '--out' in ARGS:
+    OUT_GLB = Path(ARGS[ARGS.index('--out') + 1])      # to compare a build with the one in the game
 OUT_BLEND = ROOT / 'art' / 'blender' / 'hero.blend'
 PREVIEW_DIR = ROOT / 'art' / 'previews'
 FPS = 30
@@ -2698,6 +2700,56 @@ action('SheatheBow', 26)(stow_bow)
 action('DrawBow', 18)(lambda f: drawn(f, 18, stow_bow))
 
 
+# ---- between the fights ------------------------------------------------------------------
+def right_hand(p, x, height, forward, weight=1.0, down=.55):
+    return P(p, {'handR.x': x, 'handR.height': height, 'handR.forward': forward, 'handR.w': weight, 'handR.down': down, 'armR.aim': 0})
+
+
+@action('Eat', 40)            # upper body only. Bites on 13 and 24, swallowed on 33
+def eat(f):
+    rest = right_hand(P(empty_handed(CALM, CALM)), -.24, .92, .1, 0)
+    reach = right_hand(P(CALM, torso(0, 6, 3)), -.2, 1.16, .26, .9, .8)
+    mouth = right_hand(P(CALM, torso(0, 9, 6), {'head.pitch': 9, 'head.yaw': -4, 'armR.flex': 34, 'armR.htwist': -40}), -.035, 1.405, .175, 1, .7)
+    away = right_hand(P(CALM, torso(0, 5, 1), {'head.pitch': -5, 'armR.flex': 20, 'armR.htwist': -30}), -.12, 1.27, .27, 1, .75)
+    return sample([(0, rest), (6, reach), (12, mouth), (15, P(mouth, {'head.pitch': 4})), (19, away), (23, mouth), (26, P(mouth, {'head.pitch': 3})), (31, P(away, {'head.pitch': -9})), (40, rest)], f)
+
+
+@action('Behold', 70)         # both hands lift it over the head by frame 18, and stay there
+def behold(f):
+    low = hands(stance(P(CALM, {'armR.aim': 0, 'spine.pitch': 12, 'head.pitch': 12}), .10, 0, 0, (.17, .05, 0, 0, 10), (-.17, -.03, 0, 0, -10)), (.13, 1.02, .3), (-.13, 1.02, .3), 1, .5)
+    high = hands(stance(P(CALM, {'armR.aim': 0, 'spine.pitch': -5, 'chest.pitch': -7, 'neck.pitch': -10, 'head.pitch': -16, 'shL.up': 18, 'shR.up': 18,
+                                 'armL.flex': -58, 'armR.flex': -58, 'armL.htwist': 20, 'armR.htwist': 20}), .015, 0, -.01, (.17, .05, 0, 0, 10), (-.17, -.03, 0, 0, -10)),
+                 (.15, 1.83, .1), (-.15, 1.83, .1), 1, -.35)
+    start = hands(stance(P(empty_handed(CALM, CALM)), .046, 0, 0, (.17, .05, 0, 0, 10), (-.17, -.03, 0, 0, -10)), (.13, 1.02, .3), (-.13, 1.02, .3), 0, .5)
+    a = TAU*(f-18)/52
+    p = sample([(0, start), (7, low), (18, high), (22, P(high, {'hips.z': -.03})), (70, high)], f)
+    return add(p, {'chest.pitch': -1.4*math.sin(a), 'hips.z': .006*math.sin(a)}) if f > 22 else p
+
+
+def seated(breath=0.0, look=0.0):
+    """On the ground, boots in front of the body, the forearms on the knees."""
+    p = P(CALM, {'hips.ground': 0, 'armR.aim': 0, 'hips.pitch': -14, 'spine.pitch': 24 - breath, 'chest.pitch': 13 - breath, 'neck.pitch': -8, 'head.pitch': -9 + breath, 'head.yaw': look,
+                 'neck.yaw': look*.4, 'shL.up': 3+2*breath, 'shR.up': 3+2*breath, 'armL.flex': 22, 'armR.flex': 22, 'armL.htwist': 30, 'armR.htwist': 30})
+    p.update({'hips.z': -.775, 'hips.y': .21, 'hips.x': 0})
+    plant(p, 'L', .185, .335, 0, 0, 12)
+    plant(p, 'R', -.18, .395, 0, 0, -9)
+    return hands(p, (.13, .50+.006*breath, .39), (-.10, .49+.006*breath, .42), 1, .35)
+
+
+@action('SitDown', 30)
+def sit_down(f):
+    stand = hands(stance(P(empty_handed(CALM, CALM)), .046, 0, 0, (.17, .05, 0, 0, 10), (-.17, -.03, 0, 0, -10)), (.13, .5, .39), (-.10, .49, .42), 0, .35)
+    squat = hands(P(stance(P(CALM, {'armR.aim': 0, 'hips.ground': 0, 'spine.pitch': 34, 'chest.pitch': 14, 'neck.pitch': -14, 'head.pitch': -14}), .5, 0, -.06, (.18, .19, 0, 0, 12), (-.18, .22, 0, 12, -9))),
+                  (.2, .62, .42), (-.18, .6, .44), .8, .4)
+    return sample([(0, stand), (12, squat), (22, P(seated(), {'hips.z': -.79, 'spine.pitch': 30})), (30, seated())], f)
+
+
+@action('Sit', 100, loop=True)
+def sit(f):
+    a = TAU*f/100
+    return seated(1.6*math.sin(2*a), 9*math.sin(a))
+
+
 # ----------------------------------------------------------------------------
 # Bake actions
 # ----------------------------------------------------------------------------
@@ -2709,7 +2761,7 @@ ANIMATED = [n for n, *_ in SKELETON if n not in ('Root', 'WeaponR', 'ShieldL', '
 BLINKS = {'Idle': (54, 56, 57, 60), 'BlockIdle': (22, 24, 25, 28), 'Hit': (0, 1, 6, 10),
           'RollChain': (1, 3, 10, 13), 'Roll': (3, 5, 12, 15), 'Land': (1, 3, 4, 6), 'BlockImpact': (0, 2, 3, 6),
           'LockIdle': (28, 30, 31, 34), 'CrouchIdle': (40, 42, 43, 46), 'JumpAttack': (12, 13, 15, 18),
-          'ClimbIdle': (40, 42, 43, 46), 'Glide': (30, 32, 33, 36), 'Death': (20, 26, 200, 201)}
+          'ClimbIdle': (40, 42, 43, 46), 'Glide': (30, 32, 33, 36), 'Death': (20, 26, 200, 201), 'Behold': (3, 5, 7, 10), 'Sit': (60, 62, 64, 68)}
 
 
 def bake(name, frames, fn):

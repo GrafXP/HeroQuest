@@ -1,0 +1,483 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using HeroQuest.Audio;
+using HeroQuest.Combat;
+using HeroQuest.Core;
+using HeroQuest.Dungeon;
+using HeroQuest.Player;
+using HeroQuest.World;
+
+namespace HeroQuest.UI;
+
+/// <summary>
+/// The open satchel: arms, provisions, keepsakes and treasures. The game waits meanwhile. The hero himself stands on
+/// the left, as he is at this moment. Mouse, keyboard and gamepad share one highlight.
+/// </summary>
+public partial class SatchelMenu : CanvasLayer
+{
+    private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2"), Pale = new(.93f, .98f, .95f), Red = new("ff5d56");
+    private static readonly string[] Titles = { "Arms", "Provisions", "Keepsakes", "Treasures" };
+    private const float Wide = 1240f, High = 700f;
+    private const int Columns = 5;
+
+    public bool Open { get; private set; }
+    public Shelf Page { get; private set; } = Shelf.Arms;
+    /// <summary>The thing under the highlight, or "".</summary>
+    public string Chosen { get; private set; } = "";
+
+    private PlayerController _player;
+    private Control _screen, _board;
+    private GridContainer _grid;
+    private Leaf _leaf;
+    private Ledger _ledger;
+    private readonly List<Tab> _tabs = new();
+    private Camera3D _mirror;
+    private string _note = "";
+    private float _noteTime;
+
+    public override void _Ready()
+    {
+        Layer = 13;
+        ProcessMode = ProcessModeEnum.Always;
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!Open)
+        {
+            if (!e.IsActionPressed(GameInput.Satchel) || GetTree().Paused) return;
+            _player = DungeonDirector.Hero(this);
+            if (_player == null || _player.Current is PlayerController.State.Dead or PlayerController.State.Viewer or PlayerController.State.Aim or PlayerController.State.Rest or PlayerController.State.Find) return;
+            Show(true);
+        }
+        else if (e.IsActionPressed(GameInput.Satchel) || e.IsActionPressed(GameInput.Pause) || e.IsActionPressed("ui_cancel")) Show(false);
+        else if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Q } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftShoulder }) Turn(-1);
+        else if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.E } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.RightShoulder }) Turn(1);
+        else if (e.IsActionPressed(GameInput.Eat)) AtHand();
+        else if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.G } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X }) Drop();
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
+
+    // For the tests, which cannot see the satchel itself.
+    public int Count(string id) => Satchel.Count(id);
+    public bool Has(string id) => Satchel.Has(id);
+    public int Put(string id, int count) => Satchel.Add(id, count);
+    public int Room => Satchel.Room;
+    public string AtHandNow => Satchel.Quick;
+    public int Places => _grid?.GetChildCount() ?? 0;
+    public string PageName => Page.ToString();
+    public void Begin(bool full) => GameState.Begin(full);
+
+    // ---- opening and turning ----------------------------------------------------------------------
+    private void Show(bool open)
+    {
+        Open = open;
+        GetTree().Paused = open;
+        Sfx.Ui(open ? "satchel_open" : "satchel_shut");
+        if (DisplayServer.GetName() != "headless") Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        if (!open)
+        {
+            _screen.QueueFree();
+            (_screen, _mirror) = (null, null);
+            return;
+        }
+        Build();
+        Fill();
+    }
+
+    public void Turn(int by)
+    {
+        Page = (Shelf)Mathf.PosMod((int)Page + by, 4);
+        Sfx.Ui("page_turn");
+        Fill();
+    }
+
+    private void Build()
+    {
+        AddChild(_screen = new Control());
+        _screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var shade = new ColorRect { Color = new Color("0d1622", .66f) };
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _screen.AddChild(shade);
+        _screen.AddChild(_board = new Board { AnchorLeft = .5f, AnchorRight = .5f, AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = -Wide / 2f, OffsetRight = Wide / 2f, OffsetTop = -High / 2f, OffsetBottom = High / 2f });
+        _tabs.Clear();
+        for (int i = 0; i < 4; i++)
+        {
+            int page = i;
+            var tab = new Tab { Name = Titles[i], Title = Titles[i], Position = new Vector2(392f + i * 196f, 26f), Size = new Vector2(190f, 50f) };
+            tab.Pressed += () => { if ((int)Page != page) Turn(page - (int)Page); };
+            _board.AddChild(tab);
+            _tabs.Add(tab);
+        }
+        // The hero, seen from the front by a second camera in the same world.
+        var frame = new SubViewportContainer { Position = new Vector2(28f, 92f), Size = new Vector2(330f, 520f), Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var view = new SubViewport { Msaa3D = Viewport.Msaa.Msaa2X, HandleInputLocally = false };
+        frame.AddChild(view);
+        _board.AddChild(frame);
+        view.AddChild(_mirror = new Camera3D { Fov = 30f, Near = .1f, Far = 160f, PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off });
+        var facing = _player.Facing;
+        var center = _player.GlobalPosition + Vector3.Up * .93f;
+        var eye = center + facing.Rotated(Vector3.Up, -.32f) * 4.3f + Vector3.Up * .35f;
+        var ray = PhysicsRayQueryParameters3D.Create(center, eye, Layers.World, new() { _player.GetRid() });
+        var hit = _player.GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        if (hit.Count > 0)
+        {
+            // No room for a step back: closer, with a wider view.
+            eye = center.Lerp((Vector3)hit["position"], .9f);
+            _mirror.Fov = Mathf.Clamp(30f * 4.3f / Mathf.Max(.8f, eye.DistanceTo(center)), 30f, 80f);
+        }
+        _mirror.GlobalTransform = new Transform3D(Basis.Identity, eye).LookingAt(center);
+        _mirror.MakeCurrent();
+
+        _grid = new GridContainer { Columns = Columns, Position = new Vector2(392f, 104f) };
+        _grid.AddThemeConstantOverride("h_separation", 10);
+        _grid.AddThemeConstantOverride("v_separation", 10);
+        _board.AddChild(_grid);
+        _board.AddChild(_ledger = new Ledger { Menu = this, Position = new Vector2(392f, 330f), Size = new Vector2(500f, 282f) });
+        _board.AddChild(_leaf = new Leaf { Menu = this, Position = new Vector2(914f, 92f), Size = new Vector2(298f, 520f) });
+    }
+
+    /// <summary>Lays the things of the page out again. The highlight stays where it was, if it can.</summary>
+    private void Fill()
+    {
+        int at = 0;
+        foreach (var card in _grid.GetChildren())
+        {
+            if (card is Slot { } s && s.HasFocus()) at = s.GetIndex();
+            _grid.RemoveChild(card);
+            card.QueueFree();
+        }
+        foreach (var tab in _tabs) tab.On = tab.Title == Titles[(int)Page];
+        var things = new List<(string Id, int Count, bool Have)>();
+        switch (Page)
+        {
+            case Shelf.Arms:
+                foreach (var item in Items.All.Where(i => i.Shelf == Shelf.Arms)) things.Add((item.Id, 1, Satchel.Has(item.Id)));
+                break;
+            case Shelf.Provisions:
+                foreach (var slot in Satchel.Food) things.Add((slot.Id, slot.Count, true));
+                while (things.Count < Satchel.Room) things.Add(("", 0, false));
+                break;
+            default:
+                foreach (var slot in Satchel.Kept.Where(k => Items.Of(k.Id).Shelf == Page)) things.Add((slot.Id, slot.Count, true));
+                while (things.Count < Columns) things.Add(("", 0, false));
+                break;
+        }
+        foreach (var (id, count, have) in things)
+        {
+            var slot = new Slot { Menu = this, Id = id, Count = count, Have = have, Edible = Page == Shelf.Provisions };
+            slot.FocusEntered += () => Choose(slot);
+            slot.Pressed += Act;
+            _grid.AddChild(slot);
+        }
+        var first = (Slot)_grid.GetChild(Mathf.Min(at, _grid.GetChildCount() - 1));
+        first.GrabFocus();
+        Choose(first);
+        _ledger.QueueRedraw();
+    }
+
+    private void Choose(Slot slot)
+    {
+        Chosen = slot.Have ? slot.Id : "";
+        _note = "";
+        _leaf.QueueRedraw();
+    }
+
+    // ---- doing something with it --------------------------------------------------------------------
+    private static int WeaponOf(string id) => System.Array.FindIndex(Arsenal.All, w => w.Id.ToString().ToLowerInvariant() == id);
+    internal bool Worn(string id) => WeaponOf(id) is >= 0 and var i && _player.Weapon.Id == Arsenal.All[i].Id || id == "torch" && _player.TorchOut;
+
+    private void Say(string text)
+    {
+        (_note, _noteTime) = (Keys.Fill(text), 3f);
+        _leaf.QueueRedraw();
+    }
+
+    /// <summary>The main thing one does with what is chosen: carry it, or eat it.</summary>
+    private void Act()
+    {
+        if (Chosen == "") return;
+        if (WeaponOf(Chosen) is >= 0 and var weapon)
+        {
+            if (_player.WeaponAway) { Say("First call your weapon back."); return; }
+            _player.Take(weapon);
+            Sfx.Ui("satchel_put");
+            foreach (var card in _grid.GetChildren()) ((Slot)card).QueueRedraw();
+            _leaf.QueueRedraw();
+            return;
+        }
+        if (Page != Shelf.Provisions) return;
+        if (Music.Fighting) { Say("Not in a fight. {eat} eats what is at hand, if there is time."); return; }
+        if (!_player.Useful(Chosen)) { Say("It would do nothing for you now."); return; }
+        string id = Chosen;
+        if (!Satchel.Remove(id)) return;
+        _player.Digest(id);
+        Sfx.Ui("eat");
+        Fill();
+    }
+
+    /// <summary>Puts a provision where one key reaches it.</summary>
+    private void AtHand()
+    {
+        if (Page != Shelf.Provisions || Chosen == "") return;
+        Satchel.Quick = Chosen;
+        Sfx.Ui("satchel_put");
+        foreach (var card in _grid.GetChildren()) ((Slot)card).QueueRedraw();
+        _leaf.QueueRedraw();
+    }
+
+    /// <summary>Lays one of them on the ground.</summary>
+    private void Drop()
+    {
+        if (Page != Shelf.Provisions || Chosen == "") return;
+        string id = Chosen;
+        if (!Satchel.Remove(id)) return;
+        Forage.Lay(_player.GetParent(), id, _player.GlobalPosition + _player.Facing * .8f);
+        Sfx.Ui("satchel_put");
+        Fill();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Open || _noteTime <= 0f) return;
+        if ((_noteTime -= (float)delta) > 0f) return;
+        _note = "";
+        _leaf.QueueRedraw();
+    }
+
+    public override void _ExitTree()
+    {
+        if (Open) GetTree().Paused = false;
+    }
+
+    // ---- parts of the screen --------------------------------------------------------------------------
+    /// <summary>The leather of it all: panel, lines and the row of keys below.</summary>
+    private sealed partial class Board : Control
+    {
+        public override void _Draw()
+        {
+            var font = ThemeDB.FallbackFont;
+            DrawRect(new Rect2(Vector2.Zero, Size), new Color(Ink, .95f));
+            DrawLine(Vector2.Zero, Vector2.Right * Size.X, Gold, 2.5f, true);
+            DrawLine(Vector2.Down * Size.Y, Size, new Color(Gold, .5f), 1.5f, true);
+            foreach (var c in new[] { Vector2.Zero, new Vector2(Size.X, 0), new Vector2(0, Size.Y), Size }) { Rhomb(this, c, 11f, Gold); Rhomb(this, c, 7f, Jade); }
+            DrawString(font, new Vector2(28f, 62f), "Satchel", HorizontalAlignment.Left, -1, 34, Gold);
+            DrawLine(new Vector2(28f, 80f), new Vector2(Size.X - 28f, 80f), new Color(Gold, .35f), 1.5f, true);
+            DrawRect(new Rect2(27f, 91f, 332f, 522f), new Color(Gold, .35f), false, 1.5f, true);
+            DrawLine(new Vector2(28f, 628f), new Vector2(Size.X - 28f, 628f), new Color(Gold, .35f), 1.5f, true);
+            int hour = Mathf.FloorToInt(GameState.Hour), minute = Mathf.FloorToInt(GameState.Hour % 1f * 6f) * 10;
+            DrawString(font, new Vector2(28f, 664f), $"Day {GameState.Day + 1},  {hour}:{minute:00}", HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
+            DrawString(font, new Vector2(392f, 664f), $"{Keys.Of("page")}   turn the page          {Keys.Of("ui_cancel")}   close", HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
+        }
+
+        public override void _Process(double delta) => QueueRedraw();
+    }
+
+    private static void Rhomb(CanvasItem c, Vector2 at, float r, Color color) =>
+        c.DrawColoredPolygon(new[] { at + Vector2.Up * r, at + Vector2.Right * r * .79f, at + Vector2.Down * r, at + Vector2.Left * r * .79f }, color);
+
+    private abstract partial class Bare : Button
+    {
+        protected Bare()
+        {
+            Flat = true;
+            foreach (string look in new[] { "normal", "hover", "pressed", "focus", "disabled", "hover_pressed" }) AddThemeStyleboxOverride(look, MenuCard.Bare);
+        }
+    }
+
+    private sealed partial class Tab : Bare
+    {
+        public string Title = "";
+        private bool _on;
+        public bool On { set { _on = value; QueueRedraw(); } }
+
+        public Tab() => FocusMode = FocusModeEnum.None;
+        public override void _Ready() { MouseEntered += QueueRedraw; MouseExited += QueueRedraw; }
+
+        public override void _Draw()
+        {
+            var font = ThemeDB.FallbackFont;
+            var tone = _on ? Gold : new Color(Pale, IsHovered() ? .85f : .5f);
+            float w = font.GetStringSize(Title, HorizontalAlignment.Left, -1, 21).X;
+            DrawString(font, new Vector2(Size.X / 2f - w / 2f, 34f), Title, HorizontalAlignment.Left, -1, 21, tone);
+            if (!_on) return;
+            DrawLine(new Vector2(Size.X / 2f - w / 2f - 12f, 54f), new Vector2(Size.X / 2f + w / 2f + 12f, 54f), Gold, 3f, true);
+            Rhomb(this, new Vector2(Size.X / 2f, 54f), 7f, Jade);
+        }
+    }
+
+    private sealed partial class Slot : Bare
+    {
+        public SatchelMenu Menu;
+        public string Id = "";
+        public int Count;
+        public bool Have, Edible;
+        private float _lit;
+
+        public override void _Ready()
+        {
+            CustomMinimumSize = new Vector2(92f, 92f);
+            MouseEntered += GrabFocus;
+            FocusEntered += () => Sfx.Ui("lock_on");
+            _lit = HasFocus() ? 1f : 0f;
+        }
+
+        public override void _Process(double delta)
+        {
+            float before = _lit;
+            _lit = Mathf.MoveToward(_lit, HasFocus() ? 1f : 0f, (float)delta * 8f);
+            if (!Mathf.IsEqualApprox(before, _lit)) QueueRedraw();
+        }
+
+        public override void _Draw()
+        {
+            var font = ThemeDB.FallbackFont;
+            var r = new Rect2(Vector2.Zero, Size);
+            DrawRect(r, new Color(.045f, .085f, .13f, .9f));
+            if (_lit > 0f) DrawRect(r, new Color(Gold, .13f * _lit));
+            DrawRect(r.Grow(-1f), new Color(Gold, Mathf.Lerp(.22f, 1f, _lit)), false, Mathf.Lerp(1.2f, 2.5f, _lit), true);
+            var c = Size / 2f;
+            if (Id == "")
+            {
+                Rhomb(this, c, 5f, new Color(Gold, .16f));
+                return;
+            }
+            if (!Have)
+            {
+                Glyphs.Draw(this, Id, c, 1.05f, .8f, shadow: true);
+                return;
+            }
+            Glyphs.Draw(this, Id, c - new Vector2(0, Edible ? 3f : 0f), 1.05f + .1f * _lit);
+            if (Count > 1 || Edible)
+            {
+                string n = Count.ToString();
+                float w = font.GetStringSize(n, HorizontalAlignment.Left, -1, 18).X;
+                DrawString(font, new Vector2(Size.X - w - 7f, Size.Y - 8f) + Vector2.One * 1.5f, n, HorizontalAlignment.Left, -1, 18, new Color(0, 0, 0, .7f));
+                DrawString(font, new Vector2(Size.X - w - 7f, Size.Y - 8f), n, HorizontalAlignment.Left, -1, 18, Gold);
+            }
+            // In the hand, or at hand.
+            if (Edible ? Satchel.Quick == Id : Menu.Worn(Id)) { Rhomb(this, new Vector2(14f, 16f), 9f, Gold); Rhomb(this, new Vector2(14f, 16f), 6f, Jade); }
+        }
+    }
+
+    /// <summary>How the hero is, and below the treasures how far the gifts of the wardens have come together.</summary>
+    private sealed partial class Ledger : Control
+    {
+        public SatchelMenu Menu;
+
+        public override void _Draw()
+        {
+            var font = ThemeDB.FallbackFont;
+            var hero = Menu._player;
+            float w = Size.X, y = Size.Y - 118f;
+            if (Menu.Page == Shelf.Treasures)
+            {
+                // The gifts, in the order in which the doors ask for them.
+                DrawString(font, new Vector2(0, 4f), "The five gifts", HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
+                string[] gifts = { "glider", "bow", "axe", "greatsword", "spear" };
+                for (int i = 0; i < 5; i++)
+                {
+                    bool have = Satchel.Has(gifts[i]);
+                    var c = new Vector2(46f + i * 102f, 66f);
+                    var tone = World.Island.TheSink.Signs[i];
+                    DrawCircle(c, 41f, new Color(.045f, .085f, .13f, .9f), true, -1f, true);
+                    DrawArc(c, 41f, 0, Mathf.Tau, 48, new Color(have ? tone : Gold, have ? 1f : .2f), 2.5f, true);
+                    Glyphs.Draw(this, gifts[i], c, .92f, have ? 1f : .7f, shadow: !have, tone: tone.Lightened(.25f));
+                    if (i < 4) DrawLine(c + Vector2.Right * 45f, c + Vector2.Right * 57f, new Color(Gold, .4f), 2f, true);
+                }
+            }
+            DrawLine(new Vector2(0, y - 26f), new Vector2(w, y - 26f), new Color(Gold, .22f), 1.5f, true);
+            void Row(string name, float at) => DrawString(font, new Vector2(0, at + 6f), name, HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
+            Row("Hearts", y);
+            float step = Mathf.Min(33f, (w - 104f) / Mathf.Max(1, hero.MaxHearts));
+            for (int i = 0; i < hero.MaxHearts; i++) Glyphs.Draw(this, "heart", new Vector2(110f + i * step, y), .44f, 1f, shadow: i >= hero.Hearts);
+            y += 42f;
+            Row("Breath", y);
+            float full = Mathf.Min(w - 100f, hero.MaxStamina * 2.2f);
+            DrawRect(new Rect2(96f, y - 6f, full, 12f), new Color(.045f, .085f, .13f, .95f));
+            DrawRect(new Rect2(96f, y - 6f, full * hero.Stamina / hero.MaxStamina, 12f), Jade);
+            DrawRect(new Rect2(96f, y - 6f, full, 12f), new Color(Gold, .5f), false, 1.2f, true);
+            y += 42f;
+            Row("Arrows", y);
+            for (int i = 0; i < hero.MaxArrows; i++)
+            {
+                var p = new Vector2(100f + i * 11.5f, y);
+                var c = new Color(Gold, i < hero.Arrows ? .95f : .18f);
+                DrawLine(p + Vector2.Down * 9f, p + Vector2.Up * 7f, c, 1.8f, true);
+                DrawColoredPolygon(new[] { p + new Vector2(-3f, -6f), p + new Vector2(0, -12f), p + new Vector2(3f, -6f) }, c);
+            }
+        }
+    }
+
+    /// <summary>What there is to say about the chosen thing.</summary>
+    private sealed partial class Leaf : Control
+    {
+        public SatchelMenu Menu;
+
+        public override void _Draw()
+        {
+            var font = ThemeDB.FallbackFont;
+            float w = Size.X;
+            void Text(ref float y, string text, int points, Color color, float gap = 6f)
+            {
+                foreach (string line in PouchHud.Wrap(font, text, w, points))
+                {
+                    DrawString(font, new Vector2(0, y), line, HorizontalAlignment.Left, -1, points, color);
+                    y += points + gap;
+                }
+            }
+            float at = 214f;
+            if (Menu.Chosen == "")
+            {
+                string empty = Menu.Page switch
+                {
+                    Shelf.Arms => "Something is missing here. Others have carried it before you.",
+                    Shelf.Provisions => "Room for more.",
+                    Shelf.Keepsakes => "Things that belong somewhere else find their place here.",
+                    _ => "What stays with you for good.",
+                };
+                Text(ref at, empty, 17, new Color(Pale, .55f));
+                return;
+            }
+            var item = Items.Of(Menu.Chosen);
+            DrawRect(new Rect2(0, 0, w, 168f), new Color(.045f, .085f, .13f, .9f));
+            DrawArc(new Vector2(w / 2f, 84f), 72f, 0, Mathf.Tau, 60, new Color(Gold, .2f), 1.5f, true);
+            Glyphs.Draw(this, item.Id, new Vector2(w / 2f, 84f), 2f);
+            Text(ref at, item.Name, 25, Gold, 8f);
+            at += 2f;
+            string effect = item.Edible ? "Restores " + item.Effect : Blows(item.Id);
+            if (item.Edible && item.Hearts + item.Mending == 0 && item.Breath <= 0f || item.Unseen > 0f) effect = char.ToUpperInvariant(item.Effect[0]) + item.Effect[1..];
+            if (effect != "") { Text(ref at, effect + ".", 16, Jade); at += 6f; }
+            Text(ref at, item.Line, 17, new Color(Pale, .92f), 7f);
+            if (item.Hint != "") { at += 6f; Text(ref at, Keys.Fill(item.Hint), 15, new Color(Pale, .62f)); }
+
+            // What can be done with it, at the bottom.
+            float foot = Size.Y - 8f;
+            var acts = new List<string>();
+            if (Menu.Page == Shelf.Provisions)
+            {
+                acts.Add($"{Keys.Of("ui_accept")}   eat it now");
+                acts.Add(Satchel.Quick == item.Id ? $"at hand:  {Keys.Of(GameInput.Eat)}" : $"{Keys.Of(GameInput.Eat)}   keep it at hand");
+                acts.Add($"{Keys.Of("drop")}   put one down");
+            }
+            else if (WeaponOf(item.Id) >= 0) acts.Add(Menu.Worn(item.Id) ? "in your hand" : $"{Keys.Of("ui_accept")}   take it");
+            for (int i = 0; i < acts.Count; i++) DrawString(font, new Vector2(0, foot - (acts.Count - 1 - i) * 23f), acts[i], HorizontalAlignment.Left, -1, 16, new Color(Gold, .85f));
+            if (Menu._note == "") return;
+            float y = foot - acts.Count * 23f - 26f;
+            foreach (string line in Enumerable.Reverse(PouchHud.Wrap(font, Menu._note, w, 16))) { DrawString(font, new Vector2(0, y), line, HorizontalAlignment.Left, -1, 16, Red); y -= 21f; }
+        }
+
+        /// <summary>The strength of a weapon in a few numbers.</summary>
+        private static string Blows(string id)
+        {
+            if (WeaponOf(id) is not (>= 0 and var i)) return "";
+            var weapon = Arsenal.All[i];
+            if (weapon.Id == WeaponId.Bow) return "Arrows do one to three, twice that in the head";
+            string text = "Blows of " + string.Join(", ", weapon.Combo.Select(a => a.Damage));
+            if (weapon.Throw != null && Satchel.Has("axe")) text += $", thrown {weapon.Throw.Damage}";
+            return text + (weapon.Shield ? "" : ", both hands");
+        }
+    }
+}

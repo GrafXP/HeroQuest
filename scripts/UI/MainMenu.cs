@@ -54,7 +54,7 @@ public partial class MainMenu : Node3D
         };
         _screen.AddChild(shade);
 
-        var column = new VBoxContainer { AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = 96, OffsetTop = -250, OffsetBottom = 250, OffsetRight = 580 };
+        var column = new VBoxContainer { AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = 96, OffsetTop = -330, OffsetBottom = 330, OffsetRight = 580 };
         column.AddThemeConstantOverride("separation", 14);
         _screen.AddChild(column);
         var title = new Label { Text = "HeroQuest" };
@@ -72,8 +72,13 @@ public partial class MainMenu : Node3D
             column.AddChild(card);
             return card;
         }
-        var first = Card("World", "The island", "The world of the game, built region by region", () => Open(WorldScene));
-        Card("TestArea", "Test area", "The practice meadow and both test dungeons", () => Open(TestScene));
+        // There are no save files yet: a journey lasts as long as the game runs.
+        MenuCard first = null;
+        if (GameState.Resume != null) first = Card("GoOn", "Go on", "Back to the place where you last rested", () => { GameState.Return = true; Open(WorldScene); });
+        var anew = Card("Journey", "A new journey", "Sword and shield. Everything else has to be found", () => { GameState.Begin(false); Open(WorldScene); });
+        first ??= anew;
+        Card("World", "The island, fully equipped", "To look around with every weapon and tool", () => { GameState.Begin(true); Open(WorldScene); });
+        Card("TestArea", "Test area", "The practice meadow and both test dungeons", () => { GameState.Begin(true); Open(TestScene); });
         Card("Quit", "Quit", "", () => GetTree().Quit());
         Callable.From(first.GrabFocus).CallDeferred();
 

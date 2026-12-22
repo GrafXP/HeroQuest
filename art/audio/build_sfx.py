@@ -1382,6 +1382,51 @@ def _(rng, i):
     return room(rng, mix((0, 1, hollow(rng, 1.3, [(0, 88), (.25, 140), (1.3, 34)], .7, .18)), (.45, 1, soil(rng, 1.6, 180, 90, 1600, 1.3)), (.62, .9, thump(.6, 70, 32, .35)), (0, .6, fallen), seconds=n), .8, .14)
 
 
+# ---- the satchel -------------------------------------------------------------------------------
+@sound('satchel_open')
+def _(rng, i):
+    return mix((0, .9, cloth(rng, .32, 300, 2100)), (.05, .5, wood(rng, 340, .05, .16)), (.13, .7, cloth(rng, .22, 500, 3200)))
+
+
+@sound('satchel_shut')
+def _(rng, i):
+    return mix((0, .8, cloth(rng, .24, 400, 2600)), (.12, .8, thump(.2, 150, 90, .08)), (.13, .5, wood(rng, 300, .05, .16)))
+
+
+@sound('page_turn')
+def _(rng, i):
+    return mix((0, 1, sweep(noise(rng, .24, -.6), curve(.24, (0, 1100), (.12, 3600), (.24, 1700), log=True), 1.1) * hump(.24, .42, 1.5) * 2), (.15, .3, click(rng, .1, 1500, 5000, .012)))
+
+
+@sound('satchel_put')
+def _(rng, i):
+    return mix((0, .8, cloth(rng, .16, 500, 3000)), (.04, .8, glass(D5, .5, .32) * .6))
+
+
+@sound('item_take', 2)
+def _(rng, i):
+    return mix((0, .7, cloth(rng, .16, 600, 3600)), (.03, .7, glass((D5, E5)[i % 2], .6, .3)), (.10, .6, glass((A5, A5)[i % 2], .6, .3)))
+
+
+@sound('eat', 3)
+def _(rng, i):
+    # A bite, and two quick ones after it.
+    bite = lambda k: mix((0, k, grains(rng, .12, 260, 900, 5200, (.002, .009), lambda x: (1 - x) ** 1.2)), (0, .4 * k, thump(.09, 190, 120, .04)))
+    return mix((0, 1, bite(1.)), (.17 + .02 * i, .55, bite(.8)), (.31 + .02 * i, .4, bite(.7)))
+
+
+@sound('coffer_open')
+def _(rng, i):
+    n = 1.1
+    creak = sum(np.sin(2 * np.pi * np.cumsum(curve(.6, (0, f), (.6, f * 1.35)) * (1 + .03 * wander(rng, .6, 24))) / SR) / (k + 1) for k, f in enumerate((210, 430, 655))) * hump(.6, .4, 1.2) * .22
+    return room(rng, mix((0, .9, click(rng, .1, 1200, 5000, .02)), (.03, .5, steel(rng, 620, .12, .3)), (.10, .8, creak), (.55, .9, wood(rng, 170, .12, .3)), (.56, .6, thump(.3, 110, 60, .12)), seconds=n), .7, .16)
+
+
+@sound('coffer_locked')
+def _(rng, i):
+    return mix(*[(t, k, mix((0, .8, steel(rng, 540 + 60 * j, .07, .2)), (0, .6, wood(rng, 240, .05, .2)))) for j, (t, k) in enumerate(((0, 1.), (.11, .7), (.2, .85)))])
+
+
 @sound('torch_light')
 def _(rng, i):
     # Flint, then the cloth catches.

@@ -10,7 +10,7 @@ public partial class MenuCard : Button
     private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2");
     private float _lit;
     /// <summary>One for all cards: hundreds of small ones could still be waiting for .NET when the game ends, and that crashed it.</summary>
-    private static readonly StyleBoxEmpty Bare = new();
+    internal static readonly StyleBoxEmpty Bare = new();
 
     public MenuCard()
     {

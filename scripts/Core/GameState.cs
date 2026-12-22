@@ -26,4 +26,27 @@ public static class GameState
     }
     /// <summary>One-time events: treasures taken, bosses beaten.</summary>
     public static readonly HashSet<string> Done = new();
+    /// <summary>Things that grow again: when they were taken, in days since the beginning.</summary>
+    public static readonly Dictionary<string, float> Taken = new();
+    /// <summary>Where the hero last rested on the island, to go on from there after a visit to the menu.</summary>
+    public static (Godot.Vector3 At, float Yaw)? Resume;
+    /// <summary>The next visit to the island begins there.</summary>
+    public static bool Return;
+    /// <summary>A journey from the beginning is on its way.</summary>
+    public static bool Journey;
+    /// <summary>Whole days since the beginning.</summary>
+    public static int Day;
+    /// <summary>Days and hours as one number.</summary>
+    public static float Now => Day + Hour / 24f;
+
+    /// <summary>A new beginning. full: with every weapon and tool in the satchel.</summary>
+    public static void Begin(bool full)
+    {
+        (BonusHearts, BonusStamina, Weapon, Arrows, Arrival, Hour, Day) = (0, 0f, 0, full ? 30 : 0, null, 9f, 0);
+        (Resume, Return, Journey) = (null, false, !full);
+        Done.Clear();
+        Taken.Clear();
+        if (full) Satchel.Fill();
+        else Satchel.Empty();
+    }
 }

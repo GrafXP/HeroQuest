@@ -376,6 +376,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
         CollisionMask = Layers.World;
         Play("Death", 0.08f, true);
         Sfx.Play("gnarl_death", LockPoint);
+        if (GD.Randf() < .4f) World.Forage.Lay(GetParent().GetParent() ?? GetParent(), "jerky", GlobalPosition);
     }
 
     private void Respawn()

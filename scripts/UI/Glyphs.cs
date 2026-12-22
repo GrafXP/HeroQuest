@@ -1,0 +1,243 @@
+using Godot;
+using static Godot.Mathf;
+
+namespace HeroQuest.UI;
+
+/// <summary>
+/// Flat drawings of everything that can be carried, shared by the satchel, the HUD and the cards of finds. At scale
+/// 1 they fill a square of about 64 pixels. Weapons are drawn in one colour like on the medallion, food in its own.
+/// </summary>
+public static class Glyphs
+{
+    private static readonly Color Pale = new(.93f, .98f, .95f);
+
+    /// <summary>tone: the colour of weapons and tools. alpha dims everything; shadow draws only the outline shape.</summary>
+    public static void Draw(CanvasItem c, string id, Vector2 at, float s, float alpha = 1f, bool shadow = false, Color? tone = null)
+    {
+        Color Ink(string hex) => shadow ? new Color("0b1420", .9f * alpha) : new Color(new Color(hex), alpha);
+        var arm = shadow ? new Color("0b1420", .9f * alpha) : new Color(tone ?? Pale, (tone ?? Pale).A * alpha);
+        Vector2 P(float x, float y) => at + new Vector2(x, y) * s;
+        void Dot(float x, float y, float r, Color col) => c.DrawCircle(P(x, y), r * s, col, true, -1f, true);
+        void Oval(float x, float y, float rx, float ry, Color col, float turn = 0f)
+        {
+            var p = new Vector2[26];
+            for (int i = 0; i < 26; i++) p[i] = P(x, y) + (new Vector2(Cos(i * Tau / 26f) * rx, Sin(i * Tau / 26f) * ry) * s).Rotated(turn);
+            c.DrawColoredPolygon(p, col);
+        }
+        void Shape(Color col, params float[] xy)
+        {
+            var p = new Vector2[xy.Length / 2];
+            for (int i = 0; i < p.Length; i++) p[i] = P(xy[i * 2], xy[i * 2 + 1]);
+            c.DrawColoredPolygon(p, col);
+        }
+        void Line(Color col, float w, params float[] xy)
+        {
+            var p = new Vector2[xy.Length / 2];
+            for (int i = 0; i < p.Length; i++) p[i] = P(xy[i * 2], xy[i * 2 + 1]);
+            c.DrawPolyline(p, col, w * s, true);
+        }
+        // Weapons point up and to the right.
+        Vector2 W(float x, float y) => at + new Vector2(x, y).Rotated(Pi / 4f) * s;
+        void Edge(float x0, float y0, float x1, float y1, float w) => c.DrawLine(W(x0, y0), W(x1, y1), arm, w * s, true);
+        void Blade(params Vector2[] p)
+        {
+            for (int i = 0; i < p.Length; i++) p[i] = W(p[i].X, p[i].Y);
+            c.DrawColoredPolygon(p, arm);
+        }
+
+        switch (id)
+        {
+            case "sword":
+                Blade(new(-3, 8), new(-3, -18), new(0, -25), new(3, -18), new(3, 8));
+                Edge(-9, 10, 9, 10, 4);
+                Edge(0, 10, 0, 21, 4);
+                break;
+            case "greatsword":
+                Blade(new(-6, 7), new(-6.5f, -20), new(0, -31), new(6.5f, -20), new(6, 7));
+                Edge(-13, 9, 13, 9, 5);
+                Edge(0, 9, 0, 28, 5);
+                break;
+            case "spear":
+                Edge(0, 30, 0, -18, 3);
+                Blade(new(0, -34), new(6, -21), new(0, -15), new(-6, -21));
+                Edge(-5, -11, 5, -11, 3);
+                break;
+            case "axe":
+                Edge(0, 26, 0, -22, 4);
+                Blade(new(-2, -20), new(-11, -25), new(-19, -14), new(-17, -3), new(-10, -7), new(-2, -9));
+                Blade(new(2, -18), new(11, -14), new(2, -10));
+                break;
+            case "bow":
+                var arc = new Vector2[13];
+                for (int i = 0; i < 13; i++)
+                {
+                    float t = i / 12f * 2f - 1f;
+                    arc[i] = W(-13f + 17f * t * t, t * 29f);
+                }
+                c.DrawPolyline(arc, arm, 4f * s, true);
+                c.DrawLine(arc[0], arc[12], new Color(arm, arm.A * .8f), 1.5f * s, true);
+                Edge(-20, 0, 16, 0, 2.5f);
+                Blade(new(-27, 0), new(-18, -4), new(-18, 4));
+                break;
+            case "torch":
+                Line(shadow ? arm : Ink("9a6a42"), 6, -13, 27, 5, -4);
+                Line(shadow ? arm : Ink("d9a35a"), 8, 1, 3, 7, -8);
+                Shape(shadow ? arm : Ink("ff7a26"), 6, -6, -5, -14, 1, -21, 0, -28, 9, -23, 14, -33, 21, -19, 17, -8);
+                Shape(shadow ? arm : Ink("ffd25e"), 8, -8, 3, -14, 8, -18, 11, -24, 16, -15, 14, -9);
+                break;
+            case "glider":
+                Shape(arm, 0, -10, -31, 4, -25, 10, -9, 5, 0, 2);
+                Shape(arm, 0, -10, 31, 4, 25, 10, 9, 5, 0, 2);
+                Line(arm, 2.5f, -12, 6, 0, 22, 12, 6);
+                Line(arm, 4, -9, 22, 9, 22);
+                break;
+
+            case "apple":
+                Line(Ink("6b4630"), 4, 1, -14, 4, -25);
+                Oval(13, -21, 9, 4.5f, Ink("7fae3e"), -.5f);
+                Oval(-7, 4, 17, 20, Ink("c93a2e"));
+                Oval(8, 4, 16, 20, Ink("b02a2b"));
+                Oval(-1, 5, 18, 18, Ink("d9473a"));
+                Oval(-10, -4, 4, 7, Ink("f7a08c"), .4f);
+                break;
+            case "berries":
+                Line(Ink("5b7a35"), 3, 0, -25, -3, -8, -10, 2);
+                Line(Ink("5b7a35"), 3, -3, -10, 9, 0);
+                Oval(12, -19, 12, 6, Ink("7fae3e"), .35f);
+                Oval(-13, -20, 11, 5.5f, Ink("5f8f38"), -.35f);
+                foreach (var (x, y) in new[] { (-14f, 6f), (0f, 2f), (14f, 7f), (-7f, 19f), (8f, 20f) })
+                {
+                    Dot(x, y, 10, Ink("3b2a63"));
+                    Dot(x - 1, y - 1, 8, Ink("5a3f94"));
+                    Dot(x - 3.5f, y - 3.5f, 2.6f, Ink("c9b4ff"));
+                }
+                break;
+            case "bread":
+                Oval(0, 5, 30, 18, Ink("8f5a2c"));
+                Oval(0, 1, 29, 17, Ink("cf8f4a"));
+                Oval(-3, -4, 23, 10, Ink("e6b46c"));
+                foreach (float x in new[] { -15f, -2f, 11f }) Line(Ink("8f5a2c"), 3.5f, x - 4, 7, x + 5, -12);
+                break;
+            case "jerky":
+                Line(Ink("c4ac7c"), 2.5f, -4, -31, 0, -22, 4, -31);
+                Shape(Ink("6b2a22"), -9, -21, 9, -23, 14, -6, 10, 8, 15, 22, 4, 30, -10, 26, -8, 10, -14, -4);
+                Shape(Ink("93402f"), -6, -18, 6, -20, 10, -6, 6, 8, 10, 20, 2, 26, -6, 23, -4, 9, -9, -4);
+                Line(Ink("d99a7a"), 2.5f, -2, -14, 1, -2, -1, 8, 3, 20);
+                Line(Ink("d99a7a"), 2, 5, -15, 6, -5);
+                break;
+            case "fish":
+                Shape(Ink("9a5a26"), 16, 0, 31, -14, 27, 0, 31, 14);
+                Oval(-4, 0, 25, 12, Ink("b8712f"));
+                Oval(-4, 3, 24, 9, Ink("d99a4e"));
+                foreach (float x in new[] { -4f, 4f, 12f }) c.DrawArc(P(x, 0), 7 * s, -1.1f, 1.1f, 10, Ink("9a5a26"), 1.8f * s, true);
+                Line(Ink("7d441a"), 2.5f, -15, -9, -12, 0, -15, 9);
+                Dot(-20, -3, 2.6f, Ink("1b1420"));
+                Shape(Ink("9a5a26"), -4, -11, 8, -18, 10, -8);
+                break;
+            case "honey":
+                foreach (var (x, y, k) in new[] { (-12f, -10f, 0), (12f, -10f, 1), (0f, 11f, 2), (-24f, 11f, 1), (24f, 11f, 0) })
+                {
+                    var hex = new Vector2[6];
+                    var core = new Vector2[6];
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var d = Vector2.Up.Rotated(i * Tau / 6f);
+                        hex[i] = P(x, y) + d * 13.6f * s;
+                        core[i] = P(x, y) + d * 9.5f * s;
+                    }
+                    c.DrawColoredPolygon(hex, Ink("b8691c"));
+                    c.DrawColoredPolygon(core, Ink(new[] { "ffbe3a", "ffd25e", "f7a823" }[k]));
+                }
+                Shape(Ink("ffd25e"), -4, 20, 5, 20, 3, 31, 0, 34, -3, 31);
+                break;
+            case "sunwort":
+                Line(Ink("4f7a34"), 4, 0, 31, 1, 8, 0, -6);
+                Oval(-12, 17, 12, 5, Ink("6f9f42"), .5f);
+                Oval(13, 12, 12, 5, Ink("5f8f38"), -.55f);
+                for (int i = 0; i < 9; i++)
+                {
+                    var d = Vector2.Up.Rotated(i * Tau / 9f);
+                    Oval(d.X * 13, -11 + d.Y * 13, 5, 9.5f, Ink(i % 2 == 0 ? "ffd44a" : "ffbf2e"), i * Tau / 9f);
+                }
+                Dot(0, -11, 7.5f, Ink("a8581e"));
+                Dot(-1.5f, -12.5f, 3, Ink("d98a3c"));
+                break;
+            case "ringcap":
+                Shape(Ink("e9dcc0"), -7, 28, -5, -2, 6, -2, 9, 28);
+                Shape(Ink("cdb994"), 3, 28, 2, -2, 6, -2, 9, 28);
+                Oval(0, 6, 12, 4, Ink("f4ead2"));
+                var cap = new Vector2[18];
+                for (int i = 0; i < 18; i++) cap[i] = P(-Cos(i * Pi / 17f) * 27, -2 - Sin(i * Pi / 17f) * 25);
+                c.DrawColoredPolygon(cap, Ink("8c2f56"));
+                Oval(0, -1, 27, 6, Ink("6d2144"));
+                Oval(-5, -13, 15, 7, Ink("b14a76"), -.15f);
+                c.DrawArc(P(0, -2), 19 * s, Pi + .25f, Tau - .25f, 20, Ink("ffd9e6"), 3 * s, true);
+                break;
+            case "nightbulb":
+                Line(Ink("5f8f38"), 4, 0, -14, -5, -25, -12, -30);
+                Line(Ink("7fae3e"), 3.5f, 1, -14, 7, -26, 14, -27);
+                Shape(Ink("3d2f6e"), 0, -20, 11, -9, 21, 8, 16, 22, 0, 29, -16, 22, -21, 8, -11, -9);
+                Shape(Ink("6a52b8"), 0, -16, 7, -7, 13, 8, 9, 19, 0, 24, -11, 19, -15, 8, -8, -7);
+                Oval(-1, 9, 6.5f, 10, Ink("b9a2ff"));
+                Oval(-1, 11, 3, 5.5f, Ink("f1eaff"));
+                foreach (float x in new[] { -9f, 0f, 9f }) Line(Ink("8d7355"), 2, x * .5f, 27, x, 34);
+                break;
+
+            case "den_key" or "yard_key":
+                var metal = id == "den_key" ? Ink("b8894a") : Ink("ffd27a");
+                c.DrawArc(P(-14, -14), 10 * s, 0, Tau, 28, metal, 5.5f * s, true);
+                Line(metal, 5.5f, -7, -7, 8, id == "den_key" ? 4 : 8, 22, 22);
+                Line(metal, 5, 12, 12, 19, 5);
+                Line(metal, 5, 18, 18, 26, 10);
+                if (id == "den_key") Shape(Ink("e9dcc0"), -26, 2, -14, -4, -9, 8, -21, 14);
+                break;
+            case "shard_1" or "shard_2" or "shard_3":
+                float turn = id[^1] - '1';
+                var piece = new Vector2[7];
+                float[] radii = { 29, 24, 31, 25, 30, 22, 28 };
+                for (int i = 0; i < 7; i++) piece[i] = at + Vector2.Right.Rotated(i * Tau / 7f + turn * .7f) * radii[(i + (int)turn * 2) % 7] * s;
+                c.DrawColoredPolygon(piece, Ink("8d8578"));
+                for (int i = 0; i < 7; i++) piece[i] = at + (piece[i] - at) * .86f;
+                c.DrawColoredPolygon(piece, Ink("142133"));
+                float hole = 6 + 4 * turn;
+                c.DrawArc(P(0, 2), hole * s, 0, Tau, 26, Ink("8a72e8"), 3 * s, true);
+                for (int i = 0; i < 3 - (int)turn; i++) Dot(Sin(i * 2.1f - 1) * 17, 2 - Cos(i * 2.1f - 1) * 17, 3.2f, Ink("ffd27a"));
+                break;
+
+            case "heart_vessel" or "heart":
+                var heart = new Vector2[40];
+                for (int k = 0; k < 2; k++)
+                {
+                    for (int i = 0; i < 40; i++)
+                    {
+                        float a = i * Tau / 40f, r = k == 0 ? 28 : 23.5f;
+                        heart[i] = P(r * Pow(Abs(Sin(a)), 3) * Sign(Sin(a)), r * (-13 * Cos(a) + 5 * Cos(2 * a) + 2 * Cos(3 * a) + Cos(4 * a) - 2) / 16);
+                    }
+                    c.DrawColoredPolygon(heart, Ink(k == 0 ? "ffd27a" : "ef4245"));
+                }
+                Oval(-10, -9, 4, 6, Ink("ffd3c6"), .5f);
+                break;
+            case "breath_vessel" or "breath":
+                var drop = new Vector2[30];
+                for (int k = 0; k < 2; k++)
+                {
+                    for (int i = 0; i < 30; i++)
+                    {
+                        float a = i * Tau / 30f, r = k == 0 ? 21 : 16.5f;
+                        drop[i] = P(Sin(a) * r * (1 - .42f * Max(0, Cos(a))), 6 - Cos(a) * r * (Cos(a) > 0 ? 1.65f : 1));
+                    }
+                    c.DrawColoredPolygon(drop, Ink(k == 0 ? "ffd27a" : "1f9c93"));
+                }
+                Oval(-5, 7, 5, 9, Ink("60f5d2"), .3f);
+                Oval(-6, 4, 2.2f, 4, Ink("eafff8"), .3f);
+                break;
+            case "pocket":
+                Shape(Ink("6b4630"), -22, -12, 22, -12, 26, 20, 16, 29, -16, 29, -26, 20);
+                Shape(Ink("8f6242"), -19, -9, 19, -9, 22, 19, 14, 26, -14, 26, -22, 19);
+                Shape(Ink("7a5037"), -24, -18, 24, -18, 20, 2, 0, 8, -20, 2);
+                Line(Ink("c4ac7c"), 2, -20, -15, 20, -15);
+                Dot(0, 5, 4.5f, Ink("ffd27a"));
+                break;
+        }
+    }
+}
