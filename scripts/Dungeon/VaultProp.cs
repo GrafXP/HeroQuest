@@ -5,7 +5,7 @@ using HeroQuest.Combat;
 namespace HeroQuest.Dungeon;
 
 /// <summary>Places one prop of the vault kit, with collision and fire where it needs them.</summary>
-public partial class VaultProp : Node3D
+public partial class VaultProp : Node3D, World.IFire, World.IBurns
 {
     /// <summary>A mesh name in vault.glb or belfry.glb, or "Column" or "Pier" for a full column of the given Height.</summary>
     [Export] public string Prop = "Column";
@@ -16,8 +16,19 @@ public partial class VaultProp : Node3D
 
     /// <summary>Scale of the mesh, for props without collision.</summary>
     [Export] public float Size = 1f;
+    /// <summary>A brazier may wait for somebody with a torch.</summary>
+    [Export] public bool Cold;
     /// <summary>Turns a cog, in degrees per second.</summary>
     [Export] public float Turn;
+
+    public bool Burning => Prop == "Brazier" && !Cold;
+    public Vector3 Hearth => GlobalPosition;
+    public float Reach => 7.5f;
+    public bool CanBurn => Prop == "Brazier" && Cold;
+    public Vector3 Tinder => GlobalPosition + Vector3.Up * 1.15f;
+    public float Touch => 1.1f;
+    /// <summary>A cold brazier has been lit.</summary>
+    public event System.Action Lit;
 
     private OmniLight3D _light;
     private float _time;
@@ -44,7 +55,9 @@ public partial class VaultProp : Node3D
         {
             case "Brazier":
                 Body(.42f, 1.1f);
-                Ignite();
+                World.Fires.Add(this);
+                if (Cold) AddToGroup(World.IBurns.Group);
+                else Burn();
                 break;
             case "Guardian": Body(.75f, 3.2f); break;
             case "Rubble" or "Rubble2": Body(.8f, .7f); break;
@@ -81,7 +94,19 @@ public partial class VaultProp : Node3D
         VaultKit.Cylinder(body, radius, height);
     }
 
-    private void Ignite()
+    public override void _ExitTree() => World.Fires.Remove(this);
+
+    public void Ignite()
+    {
+        if (!CanBurn) return;
+        Cold = false;
+        Sfx.Play("torch_light", Tinder);
+        VaultKit.Shatter(GetParent(), Tinder, VaultKit.Flame, 14, 3f, true);
+        Burn();
+        Lit?.Invoke();
+    }
+
+    private void Burn()
     {
         SetProcess(true);
         _time = GD.Randf() * 10f;
@@ -111,6 +136,6 @@ public partial class VaultProp : Node3D
         _wheel?.RotateObjectLocal(Vector3.Back, Mathf.DegToRad(Turn) * (float)delta);
         if (_hand != null) _hand.Rotation = new Vector3(0, 0, Mathf.LerpAngle(_hand.Rotation.Z, HandAngle, 1f - Mathf.Exp(-3f * (float)delta)));
         if (_light == null) return;
-        _light.LightEnergy = LightEnergy * (1f + .09f * Mathf.Sin(_time * 9f) + .07f * Mathf.Sin(_time * 14.3f + 1f));
+        _light.LightEnergy = LightEnergy * (Prop == "Brazier" ? 1f + 1.1f * (1f - World.DayNight.LightAt(this)) : 1f) * (1f + .09f * Mathf.Sin(_time * 9f) + .07f * Mathf.Sin(_time * 14.3f + 1f));
     }
 }

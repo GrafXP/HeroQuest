@@ -12,16 +12,18 @@ public partial class Ambience : Node
     public static Area AreaOf(SceneTree tree) =>
         tree.GetFirstNodeInGroup("vault") != null ? Area.Vault : tree.GetFirstNodeInGroup("highland") != null ? Area.Highland : Area.Nowhere;
 
-    private readonly AudioStreamPlayer _wind = new() { Bus = "Ambience", VolumeDb = -80f }, _air = new() { Bus = "Ambience", VolumeDb = -80f };
+    private readonly AudioStreamPlayer _wind = new() { Bus = "Ambience", VolumeDb = -80f }, _air = new() { Bus = "Ambience", VolumeDb = -80f }, _night = new() { Bus = "Ambience", VolumeDb = -80f };
     private Area _area = (Area)(-1);
-    private float _windLevel, _airLevel, _next = 2f, _beat, _gust;
+    private float _windLevel, _airLevel, _nightLevel, _next = 2f, _beat, _gust;
 
     public override void _Ready()
     {
         AddChild(_wind);
         AddChild(_air);
+        AddChild(_night);
         _wind.Stream = Sfx.Stream("wind_highland");
         _air.Stream = Sfx.Stream("vault_air");
+        _night.Stream = Sfx.Stream("crickets");
     }
 
     public override void _Process(double delta)
@@ -45,6 +47,9 @@ public partial class Ambience : Node
         if (hero?.Current == PlayerController.State.Glide) wind *= .55f;
         Bed(_wind, "wind_highland", ref _windLevel, area == Area.Highland ? wind * space : 0f, dt);
         Bed(_air, "vault_air", ref _airLevel, area == Area.Vault ? space : 0f, dt);
+        // Crickets sing low in the grass, not on the cliffs. They fall silent when something hunts.
+        float dark = 1f - World.DayNight.LightAt(this);
+        Bed(_night, "crickets", ref _nightLevel, area == Area.Highland && !Music.Fighting ? dark * (1f - .85f * height) : 0f, dt);
         if (hero == null) return;
 
         _next -= dt;
@@ -79,6 +84,11 @@ public partial class Ambience : Node
     private static float Bird(PlayerController hero)
     {
         // They keep quiet while something is hunting.
+        if (World.DayNight.LightAt(hero) < .4f)
+        {
+            if (!Music.Fighting) Sfx.Play("owl", Around(hero, 22f, 45f, 5f, 12f));
+            return Mathf.Lerp(16f, 38f, GD.Randf());
+        }
         if (!Music.Fighting) Sfx.Play("bird", Around(hero, 14f, 30f, 3f, 9f));
         return Mathf.Lerp(6f, 14f, GD.Randf());
     }

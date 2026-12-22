@@ -9,12 +9,14 @@ public partial class MenuCard : Button
     public string Title = "", Line = "";
     private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2");
     private float _lit;
+    /// <summary>One for all cards: hundreds of small ones could still be waiting for .NET when the game ends, and that crashed it.</summary>
+    private static readonly StyleBoxEmpty Bare = new();
 
     public MenuCard()
     {
         Flat = true;
         FocusMode = FocusModeEnum.All;
-        foreach (string look in new[] { "normal", "hover", "pressed", "focus", "disabled", "hover_pressed" }) AddThemeStyleboxOverride(look, new StyleBoxEmpty());
+        foreach (string look in new[] { "normal", "hover", "pressed", "focus", "disabled", "hover_pressed" }) AddThemeStyleboxOverride(look, Bare);
     }
 
     public override void _Ready()

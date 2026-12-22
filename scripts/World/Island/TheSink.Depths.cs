@@ -166,13 +166,15 @@ public partial class TheSink
         var grow = new Curve();
         grow.AddPoint(new Vector2(0, .35f));
         grow.AddPoint(new Vector2(1, 1f));
-        AddChild(new CpuParticles3D
+        var mist = new CpuParticles3D
         {
             Name = name, Position = at, Amount = amount, Lifetime = 3.4f, Preprocess = 3.4f, ColorRamp = fade, ScaleAmountCurve = grow, Mesh = new QuadMesh { Size = Vector2.One * size, Material = haze },
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = radius, EmissionRingInnerRadius = 0f, EmissionRingHeight = .4f,
             Direction = Vector3.Up, Spread = 60f, InitialVelocityMin = .5f, InitialVelocityMax = 1.8f, Gravity = Vector3.Up * .12f, ScaleAmountMin = .6f, ScaleAmountMax = 1.2f,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = sight,
-        });
+        };
+        mist.AddToGroup(DayNight.Pale);
+        AddChild(mist);
     }
 
     /// <summary>A cellar of the wardens in the rock behind the water. Someone has painted down what they knew.</summary>

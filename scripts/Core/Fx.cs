@@ -19,8 +19,10 @@ public static class Fx
         var mesh = new SphereMesh { Radius = 0.09f, Height = 0.18f, RadialSegments = 8, Rings = 4 };
         mesh.SurfaceSetMaterial(0, _dustMaterial);
         var ramp = new Gradient();
-        ramp.SetColor(0, new Color(0.93f, 0.86f, 0.7f, 0.85f));
-        ramp.SetColor(1, new Color(0.93f, 0.86f, 0.7f, 0f));
+        // Dust has no light of its own.
+        var tint = new Color(.17f, .20f, .29f).Lerp(new Color(0.93f, 0.86f, 0.7f), World.DayNight.LightAt(parent));
+        ramp.SetColor(0, new Color(tint, 0.85f));
+        ramp.SetColor(1, new Color(tint, 0f));
         var shrink = new Curve();
         shrink.AddPoint(new Vector2(0, 1f));
         shrink.AddPoint(new Vector2(1, 0.35f));

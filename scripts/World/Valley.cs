@@ -82,6 +82,8 @@ public partial class Valley : Node3D
             float a = _paint.Range(0, Tau), r = _paint.Range(50, 81);
             var p = Radial(a) * r;
             if (p.X > 31 && Abs(p.Z) < 24 && p.X < 64) continue;
+            // The yard needs their place. Under the ground they still take their turn, so all others stay as they are.
+            if (new Vector2(p.X - 40, p.Z - 24).Length() < 14.5f) p -= Up(60);
             float h = _paint.Range(3.8f, 12) * (r / 78);
             _paint.Shaft(p - Up(.4f), p + Up(h * .56f), h * .028f, .08f, Wood, 5);
             Color needles = Paint(i % 3 == 0 ? "23605a" : "386955") * _paint.Range(.76f, 1.35f);
@@ -226,7 +228,7 @@ public partial class Valley : Node3D
                         float x = 16 * i + _paint.Range(0, 16), z = 16 * j + _paint.Range(0, 16);
                         float patch = Sin(x * .81f + z * .58f) + Cos(z * 1.29f) + Sin(x * 2 - z * .43f);
                         if (Clearing(x, z) || patch < _paint.Range(-3, type == 1 ? 7 : .6f)) continue;
-                        positions.Add(new(x, .002f, z));
+                        positions.Add(new(x, new Vector2(x - 40, z - 23).Length() < 5.3f ? -4f : .002f, z));
                     }
                     if (positions.Count == 0) continue;
                     var mm = new MultiMesh
@@ -251,38 +253,6 @@ public partial class Valley : Node3D
                 }
     }
 
-    private void Hearth()
-    {
-        var fire = new StandardMaterial3D
-        {
-            VertexColorUseAsAlbedo = true,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            EmissionEnabled = true,
-            Emission = new Color(1, .15f, .005f)
-        };
-        var ramp = new Gradient();
-        ramp.SetColor(0, new Color(1, .94f, .34f));
-        ramp.SetColor(1, new Color(.9f, .14f, .02f));
-        var scale = new Curve();
-        scale.AddPoint(new(0, 1)); scale.AddPoint(new(1, 0));
-        var center = new Vector3(0, .21f, 37);
-        AddChild(new CpuParticles3D
-        {
-            Amount = 36,
-            Lifetime = .7f,
-            Position = center,
-            ColorRamp = ramp,
-            ScaleAmountCurve = scale,
-            Mesh = new SphereMesh { Radius = .19f, Height = .69f, RadialSegments = 6, Rings = 4, Material = fire },
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere,
-            EmissionSphereRadius = .31f,
-            Direction = Vector3.Up,
-            Spread = 16,
-            Gravity = Vector3.Up,
-            InitialVelocityMin = .62f,
-            InitialVelocityMax = 1.32f
-        });
-        SoundLoop.On(this, "fire", 1.4f, center);
-        AddChild(new OmniLight3D { Position = center + Up(.51f), LightColor = new Color("ff883b"), LightEnergy = 3, OmniRange = 3 });
-    }
+    /// <summary>The fire of the Gnarls.</summary>
+    private void Hearth() => AddChild(new Island.Campfire { Position = new Vector3(0, .01f, 37), Smoke = false });
 }

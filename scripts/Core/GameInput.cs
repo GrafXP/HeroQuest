@@ -40,6 +40,9 @@ public partial class GameInput : Node
     public const string PrevAnim = "debug_prev_anim";
     public const string NextAnim = "debug_next_anim";
     public const string Pause = "pause";
+    public const string Torch = "torch";
+    /// <summary>Rest at a fire, and later: take, read, talk.</summary>
+    public const string Use = "use";
 
     public override void _EnterTree()
     {
@@ -74,11 +77,22 @@ public partial class GameInput : Node
         Keys(ToggleHelp, Key.F1);
         Keys(AnimViewer, Key.F2);
         Keys(SlowMo, Key.F3);
-        Keys(Respawn, Key.F4, Key.R);
+        Keys(Respawn, Key.F4);
+        Keys(Torch, Key.B); Button(Torch, JoyButton.Back);
+        Keys(Use, Key.R); Button(Use, JoyButton.Y);
         Keys(DebugHit, Key.H);
         Keys(PrevAnim, Key.Z, Key.Bracketleft);
         Keys(NextAnim, Key.X, Key.Bracketright);
         Keys(Pause, Key.Escape); Button(Pause, JoyButton.Start);
+    }
+
+    public override void _Notification(int what)
+    {
+        // This node is the first one in the tree and so the last one to go. When the game ends, .NET may still be
+        // clearing away what the others held, and the engine crashes if it closes in the middle of that.
+        if (what != NotificationPredelete) return;
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
     }
 
     // Actions that existed before this autoload ran (defined in project settings) are not touched.

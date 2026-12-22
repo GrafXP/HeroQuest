@@ -87,7 +87,7 @@ public abstract partial class Section : Node3D
             Paint.Shaft(-d + Up(.08f), d + Up(.24f), .09f, .08f, Paint("4b3a2f"), 6);
         }
         Paint.Ring(Up(.02f), .8f * size, .8f * size, Paint("3a322d"), 14);
-        Put(new Campfire { Size = size }, at);
+        Put(new Campfire { Size = size, Camp = true }, at);
     }
 
     /// <summary>The surface over a hollow in the ground, in the same paint as the land around it.</summary>

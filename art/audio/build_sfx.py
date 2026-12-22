@@ -1311,6 +1311,134 @@ def _(rng, i):
     return mix((0, 1, burst), (0, 1, thump(.5, 130, 44, .32)), (.16, .8, fallback), (.1, .8, bubbles(rng, 1.3, 40, 260, 1300)), (.12, .7, grains(rng, 1., 150, 2200, 8500, (.001, .005), lambda x: (1 - x) ** 1.5)))
 
 
+# ---- the monsters of the night: earth that moves, with a hollow voice in it ---------------------
+def soil(rng, seconds, amount=130, low=110, high=1500, fall=1.2):
+    """Loose earth: many soft, dull grains over a low scrape."""
+    return grains(rng, seconds, lambda x: amount * (1 - x) ** fall + 4, low, high, (.006, .03), lambda x: (1 - x) ** .8) * .9 \
+        + bandpass(noise(rng, seconds, -3), 60, 420) * hump(seconds, .3, 1.2) * (1 + .5 * wander(rng, seconds, 14)) * 1.6
+
+
+def hollow(rng, seconds, path, rough=.5, peak=.3):
+    """A voice like wind in a burrow: a rough low tone, and the resonances of the hole it comes from."""
+    glide = curve(seconds, *path, log=True) * 2 ** (.05 * wander(rng, seconds, 9))
+    phase = 2 * np.pi * np.cumsum(glide) / SR
+    buzz = sum(np.sin(k * phase + k * k) / k ** .8 for k in range(1, 12)) * (1 + rough * wander(rng, seconds, 34))
+    body = bandpass(buzz, 90, 420) + .7 * bandpass(buzz, 620, 980) + .35 * bandpass(buzz, 1700, 2500)
+    breath = sweep(noise(rng, seconds, -1.4), curve(seconds, *((t, f * 7) for t, f in path), log=True), .9) * 1.1
+    return (body * .42 + breath * .8) * hump(seconds, peak, 1.3)
+
+
+@sound('umber_rise')
+def _(rng, i):
+    n = 1.9
+    crackle = mix(*[(rng.uniform(0, .8), rng.uniform(.3, .7), stone(rng, rng.uniform(1.6, 2.6))) for _ in range(5)])
+    return mix((0, .9, soil(rng, 1.7, 170, 90, 1300, .7)), (0, .8, thump(.7, 62, 30, .4)), (.05, .6, crackle), (.55, .8, hollow(rng, 1.2, [(0, 48), (.5, 86), (1.2, 60)])), seconds=n)
+
+
+@sound('umber_dive')
+def _(rng, i):
+    return mix((0, .7, hollow(rng, .7, [(0, 92), (.7, 50)])), (.22, 1, soil(rng, .9, 190, 100, 1500, 1.6)), (.42, 1, thump(.5, 80, 34, .3)), seconds=1.2)
+
+
+@sound('umber_dig', 3)
+def _(rng, i):
+    return soil(rng, .5 + .06 * i, 120, 130, 1700, 1.4)
+
+
+@sound('umber_growl', 3)
+def _(rng, i):
+    lift = (1., 1.12, .9)[i % 3]
+    return room(rng, hollow(rng, 1.05, [(0, 58 * lift), (.35, 96 * lift), (1.05, 52 * lift)], .7, .35), .7, .14)
+
+
+@sound('umber_fear', 2)
+def _(rng, i):
+    # A thin whine, drawn back through the hole.
+    n = .8
+    glide = curve(n, (0, 190), (.18, 330 + 30 * (i % 2)), (n, 150), log=True) * 2 ** (.06 * wander(rng, n, 18))
+    phase = 2 * np.pi * np.cumsum(glide) / SR
+    return room(rng, (np.sin(phase) + .5 * np.sin(2 * phase + 1) + .3 * np.sin(3.01 * phase)) * hump(n, .28, 1.4) * .4 + hollow(rng, n, [(0, 90), (n, 60)]) * .5, .7, .16)
+
+
+@sound('umber_swipe', 2)
+def _(rng, i):
+    return mix((0, 1, whoosh(rng, .42, 240, 1500, .42)), (.12, .5, soil(rng, .4, 90, 200, 2200, 2.)))
+
+
+@sound('umber_step', 4)
+def _(rng, i):
+    return mix((0, 1, thump(.2, 88, 46, .1)), (0, .5, soil(rng, .22, 70, 160, 1500, 2.4)))
+
+
+@sound('umber_hurt', 3)
+def _(rng, i):
+    return mix((0, .8, hollow(rng, .5, [(0, 130 + 12 * i), (.12, 170), (.5, 80)], .8, .16)), (0, .7, soil(rng, .4, 130, 200, 2400, 2.2)), (0, .5, stone(rng, 1.5)))
+
+
+@sound('umber_death')
+def _(rng, i):
+    n = 2.3
+    fallen = mix(*[(.5 + rng.random() ** 1.5 * 1., rng.uniform(.3, .8), stone(rng, rng.uniform(1.3, 2.4))) for _ in range(9)])
+    return room(rng, mix((0, 1, hollow(rng, 1.3, [(0, 88), (.25, 140), (1.3, 34)], .7, .18)), (.45, 1, soil(rng, 1.6, 180, 90, 1600, 1.3)), (.62, .9, thump(.6, 70, 32, .35)), (0, .6, fallen), seconds=n), .8, .14)
+
+
+@sound('torch_light')
+def _(rng, i):
+    # Flint, then the cloth catches.
+    n = 1.3
+    strike = click(rng, .2, 2500, 9000, .02) * 1.2 + grains(rng, .2, 300, 3000, 9000, (.001, .004), lambda x: 1 - x) * .6
+    catch = sweep(noise(rng, 1.1, -1.6), curve(1.1, (0, 260), (.22, 1500), (1.1, 420), log=True), 1.2) * hump(1.1, .2, 1.3) * 3
+    crackle = grains(rng, 1., 46, 900, 5200, (.002, .012), lambda x: (1 - x) ** .6)
+    return mix((0, .6, strike), (.1, 1, catch), (.12, .8, thump(.4, 120, 60, .25)), (.25, .6, crackle), seconds=n)
+
+
+@sound('torch_out')
+def _(rng, i):
+    n = .8
+    hiss = bandpass(noise(rng, n, 0), 1800, 9000) * decay(n, .5, .02)
+    puff = sweep(noise(rng, .5, -2), curve(.5, (0, 700), (.5, 170), log=True), 1.) * hump(.5, .15, 1.4) * 2.4
+    return mix((0, .5, hiss), (0, 1, puff))
+
+
+@sound('camp_rest')
+def _(rng, i):
+    # Three soft notes of the call, as if somebody hummed them into the fire: A D E.
+    n = 5.
+    voice = lambda f, t: modes(n - t, [(f, 2.6, 1), (f * 2.002, 1.7, .3), (f * 3.01, .9, .12), (f * .5, 2.2, .35)], rng, .001) * .4
+    return room(rng, mix((0, .8, voice(A4 / 2, 0)), (.55, .9, voice(D5 / 2, .55)), (1.15, 1., voice(E5 / 2, 1.15)), seconds=n), 2.2, .35)
+
+
+@sound('crickets', loop=True)
+def _(rng, i):
+    # Four of them, each with its own pace and place, over the still air of the night.
+    n = 16.
+    k = n + 1
+    parts = [(0, .16, bandpass(noise(rng, k, -2.5), 120, 900) * (1 + .4 * wander(rng, k, .7)))]
+    for f, rate, gap, level in ((4300, 34, .92, 1.), (3850, 29, 1.23, .7), (4750, 40, .71, .55), (3300, 23, 1.7, .5)):
+        t = rng.uniform(0, gap)
+        while t < k - .5:
+            m = rng.uniform(.28, .42)
+            c = np.arange(int(m * SR)) / SR
+            chirp = np.sin(2 * np.pi * f * (1 + .004 * rng.uniform(-1, 1)) * c) * np.clip(np.sin(2 * np.pi * rate * c), 0, 1) ** 1.5 * np.sin(np.pi * c / m) ** .5
+            parts.append((t, level * rng.uniform(.7, 1.) * .32, chirp))
+            t += gap * rng.uniform(.85, 1.3)
+    return seamless(mix(*parts, seconds=k), 1.)
+
+
+@sound('owl', 3)
+def _(rng, i):
+    # Hoo, hu-hu, hooo.
+    def hoot(f, m):
+        c = np.arange(int(m * SR)) / SR
+        pitch = f * (1 + .05 * np.exp(-c * 14) - .03 * c / m)
+        phase = 2 * np.pi * np.cumsum(pitch) / SR
+        shape = np.minimum(1, c / .05) * np.minimum(1, (m - c) / .12)
+        return (np.sin(phase) + .16 * np.sin(2 * phase) + .06 * np.sin(3 * phase)) * shape * .5
+    f = (392, 370, 415)[i % 3]
+    calls = ((0, .34), (.72, .13), (.92, .13), (1.2, .62)) if i % 3 != 1 else ((0, .5), (.95, .7))
+    return room(rng, mix(*[(t, 1., hoot(f * (1 if m > .2 else 1.02), m)) for t, m in calls]), 1.8, .4)
+
+
 @sound('waterfall', loop=True)
 def _(rng, i):
     # A river that falls sixty metres: a deep steady rumble, a broad roar, and gusts of spray.

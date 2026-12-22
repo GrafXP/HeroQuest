@@ -12,10 +12,12 @@
 [ext_resource type="Script" path="res://scripts/World/MovingPlatform.cs" id="10_movingplatform"]
 [ext_resource type="Shader" path="res://shaders/highland_sky.gdshader" id="11_highland_sky"]
 [ext_resource type="Script" path="res://scripts/World/Valley.cs" id="12_valley"]
-[ext_resource type="Script" path="res://scripts/Dungeon/VaultProp.cs" id="13_vaultprop"]
-[ext_resource type="Script" path="res://scripts/Dungeon/Portal.cs" id="14_portal"]
-[ext_resource type="Script" path="res://scripts/Dungeon/ArrivalPoint.cs" id="15_arrivalpoint"]
-[ext_resource type="Script" path="res://scripts/World/ArcheryTarget.cs" id="16_archerytarget"]
+[ext_resource type="Script" path="res://scripts/World/DayNight.cs" id="13_daynight"]
+[ext_resource type="Script" path="res://scripts/World/TrialGround.cs" id="14_trialground"]
+[ext_resource type="Script" path="res://scripts/Dungeon/VaultProp.cs" id="15_vaultprop"]
+[ext_resource type="Script" path="res://scripts/Dungeon/Portal.cs" id="16_portal"]
+[ext_resource type="Script" path="res://scripts/Dungeon/ArrivalPoint.cs" id="17_arrivalpoint"]
+[ext_resource type="Script" path="res://scripts/World/ArcheryTarget.cs" id="18_archerytarget"]
 
 [sub_resource type="ShaderMaterial" id="Mat_grass"]
 shader = ExtResource("1_proto_grid")
@@ -120,6 +122,11 @@ light_color = Color(1, 0.919, 0.786, 1.0)
 light_energy = 1.52
 shadow_enabled = true
 directional_shadow_max_distance = 85.0
+
+[node name="DayNight" type="Node3D" parent="."]
+script = ExtResource("13_daynight")
+Running = false
+StartHour = 15.76
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0, 0)
@@ -1131,7 +1138,7 @@ material = SubResource("Mat_earth")
 
 [node name="Target1" type="AnimatableBody3D" parent="ArcheryRange"]
 position = Vector3(-2.4, 0, -10)
-script = ExtResource("16_archerytarget")
+script = ExtResource("18_archerytarget")
 
 [node name="Sign36" type="Label3D" parent="ArcheryRange" groups=["course_sign"]]
 visible = false
@@ -1147,7 +1154,7 @@ text = "10 m"
 
 [node name="Target2" type="AnimatableBody3D" parent="ArcheryRange"]
 position = Vector3(2.2, 0, -18)
-script = ExtResource("16_archerytarget")
+script = ExtResource("18_archerytarget")
 
 [node name="Sign37" type="Label3D" parent="ArcheryRange" groups=["course_sign"]]
 visible = false
@@ -1163,7 +1170,7 @@ text = "18 m"
 
 [node name="Target3" type="AnimatableBody3D" parent="ArcheryRange"]
 position = Vector3(-1, 0, -28)
-script = ExtResource("16_archerytarget")
+script = ExtResource("18_archerytarget")
 Slide = 3.2
 
 [node name="Sign38" type="Label3D" parent="ArcheryRange" groups=["course_sign"]]
@@ -1180,7 +1187,7 @@ text = "28 m"
 
 [node name="Target4" type="AnimatableBody3D" parent="ArcheryRange"]
 position = Vector3(2, 0, -40)
-script = ExtResource("16_archerytarget")
+script = ExtResource("18_archerytarget")
 
 [node name="Sign39" type="Label3D" parent="ArcheryRange" groups=["course_sign"]]
 visible = false
@@ -1264,33 +1271,33 @@ material = SubResource("Mat_limestone")
 
 [node name="VaultArch" type="Node3D" parent="VaultEntrance"]
 position = Vector3(0, 0, -1)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Arch"
 Solid = false
 
 [node name="VaultGuardian" type="Node3D" parent="VaultEntrance"]
 position = Vector3(4.3, 0, 1.5)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Guardian"
 
 [node name="VaultGuardian2" type="Node3D" parent="VaultEntrance"]
 position = Vector3(-4.3, 0, 1.5)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Guardian"
 
 [node name="VaultBrazier" type="Node3D" parent="VaultEntrance"]
 position = Vector3(2.6, 0, 2.4)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Brazier"
 
 [node name="VaultBrazier2" type="Node3D" parent="VaultEntrance"]
 position = Vector3(-2.6, 0, 2.4)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Brazier"
 
 [node name="VaultRubble" type="Node3D" parent="VaultEntrance"]
 position = Vector3(7.4, 0, 0.6)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Rubble"
 
 [node name="GateGlow" type="OmniLight3D" parent="VaultEntrance"]
@@ -1301,14 +1308,14 @@ omni_range = 4.5
 
 [node name="WayIn" type="Node3D" parent="VaultEntrance"]
 position = Vector3(0, 0, -3)
-script = ExtResource("14_portal")
+script = ExtResource("16_portal")
 Scene = "res://scenes/BreathlessVault.tscn"
 Size = Vector3(3, 4, 1.4)
 
 [node name="VaultGate" type="Marker3D" parent="VaultEntrance"]
 position = Vector3(0, 0, 3.4)
 rotation_degrees = Vector3(0, 180, 0)
-script = ExtResource("15_arrivalpoint")
+script = ExtResource("17_arrivalpoint")
 
 [node name="BelfryEntrance" type="Node3D" parent="."]
 position = Vector3(-44, 0, 5)
@@ -1444,52 +1451,52 @@ mesh = SubResource("Mesh_dark")
 
 [node name="BelfryGothArch" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(0, 0, -1)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "GothArch"
 Solid = false
 
 [node name="BelfryRinger" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(4.4, 0, 2)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Ringer"
 
 [node name="BelfryRinger2" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(-4.4, 0, 2)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Ringer"
 
 [node name="BelfryCandles" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(2.5, 0, 1.6)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Candles"
 
 [node name="BelfryCandles2" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(-2.6, 0, 1.8)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Candles"
 
 [node name="BelfryRubble2" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(7.6, 0, -1)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Rubble2"
 
 [node name="BelfryClockDial" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(0, 18.4, -0.3)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "ClockDial"
 Solid = false
 Size = 1.4
 
 [node name="BelfryClockHand" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(0, 18.4, -0.2)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "ClockHand"
 Solid = false
 Size = 1.4
 
 [node name="BelfryBell" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(0, 28.2, -5)
-script = ExtResource("13_vaultprop")
+script = ExtResource("15_vaultprop")
 Prop = "Bell"
 Solid = false
 Size = 3.6
@@ -1502,14 +1509,14 @@ omni_range = 4.5
 
 [node name="WayIn" type="Node3D" parent="BelfryEntrance"]
 position = Vector3(0, 0, -3)
-script = ExtResource("14_portal")
+script = ExtResource("16_portal")
 Scene = "res://scenes/HourlessBelfry.tscn"
 Size = Vector3(3, 4, 1.4)
 
 [node name="BelfryGate" type="Marker3D" parent="BelfryEntrance"]
 position = Vector3(0, 0, 3.4)
 rotation_degrees = Vector3(0, 180, 0)
-script = ExtResource("15_arrivalpoint")
+script = ExtResource("17_arrivalpoint")
 
 [node name="Scenery" type="Node3D" parent="."]
 
@@ -1697,3 +1704,8 @@ material = SubResource("Mat_rock")
 
 [node name="Valley" type="Node3D" parent="."]
 script = ExtResource("12_valley")
+
+[node name="TrialGround" type="Node3D" parent="."]
+script = ExtResource("14_trialground")
+position = Vector3(40, 0, 23)
+rotation_degrees = Vector3(0, -90, 0)

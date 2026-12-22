@@ -1,7 +1,7 @@
 # Takes pictures of the island and measures the frame time at each place. Opens a window:
 #   godot --path . --resolution 1600x900 --disable-vsync --script tools/look_world.gd -- --to=<folder> start fire 474,730,3,180,-5
 # A place is a name from PLACES or x,z,metres above the ground,yaw (0 = north, 90 = west),pitch. With a
-# sixth number the third one is the height above the sea.
+# sixth number the third one is the height above the sea. Put an hour in front to see it at another time: 22.5@start
 extends SceneTree
 
 const PLACES := {
@@ -28,6 +28,9 @@ func run():
     var world = load("res://scenes/World.tscn").instantiate()
     root.add_child(world)
     current_scene = world
+    var clock_: Node = world.get_node("DayNight")
+    clock_.set("Running", false)
+    if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--hour=")): clock_.set("Hour", 15.76)
     print("world ready after %d ms, land built in %.0f ms" % [Time.get_ticks_msec() - clock, world.get("BuildTime")])
     var hero: Node3D = get_first_node_in_group("player")
     # Settle onto the pavement and enter the idle pose before freezing the simulation.
@@ -41,7 +44,11 @@ func run():
     root.add_child(eye)
     var space := hero.get_world_3d().direct_space_state
     await physics_frame
-    for place in places:
+    for entry in places:
+        var place: String = entry
+        if "@" in entry:
+            clock_.set("Hour", float(entry.split("@")[0]))
+            place = entry.split("@")[1]
         var p: Array = PLACES[place] if PLACES.has(place) else Array(place.split(",")).map(func(v): return float(v))
         var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p[0], 400, p[1]), Vector3(p[0], -90, p[1]), 1))
         var ground: float = max(hit.position.y if hit else 0., world.call("WaterAt", p[0], p[1]))
@@ -55,8 +62,8 @@ func run():
         var from := Time.get_ticks_usec()
         for i in 60: await process_frame
         var ms := (Time.get_ticks_usec() - from) / 60000.
-        print("%-10s %5.2f ms, %4d fps, %5.2f M triangles, %4d draw calls" % [str(place).left(10), ms, 1000. / ms, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6,
+        print("%-10s %5.2f ms, %4d fps, %5.2f M triangles, %4d draw calls" % [str(entry).left(10), ms, 1000. / ms, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6,
             RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
         if folder != "":
-            root.get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, str(place).replace(",", "_")], .88)
+            root.get_texture().get_image().save_jpg("%s/%s.jpg" % [folder, str(entry).replace(",", "_").replace("@", "h_")], .88)
     quit()

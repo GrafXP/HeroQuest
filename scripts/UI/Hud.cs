@@ -39,13 +39,15 @@ public partial class Hud : Control
         "V / D-pad down      Sheathe or draw",
         "G / D-pad up        Throw (hold to aim), again: call back",
         "Bow: hold LMB / RT  Draw, release to shoot (wheel: zoom)",
+        "B / Back            Torch  (hold block: stretch it out)",
+        "R / Y               Use: rest at a fire",
         "Walk into steep rock  Climb  (Space: climb jump,",
         "                    Space + back: kick off, Ctrl/B: let go)",
         "Space in the air    Open / close the glider",
         "  LMB while gliding Drop into a plunging strike",
         "H                   Simulate getting hit",
         "F2  Animation viewer (Z / X switch clip)",
-        "F3  Slow motion   F4 / R  Respawn",
+        "F3  Slow motion   F4  Respawn",
         "F1  Toggle this help   Esc / Start  Pause, main menu",
     };
 
@@ -54,6 +56,7 @@ public partial class Hud : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(new ArmsHud { Name = "ArmsHud" });
+        AddChild(new SkyHud { Name = "SkyHud" });
         AddChild(new PauseMenu { Name = "PauseMenu" });
     }
 

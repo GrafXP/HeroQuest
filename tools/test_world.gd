@@ -43,6 +43,8 @@ func load_world():
     world = load("res://scenes/World.tscn").instantiate()
     root.add_child(world)
     current_scene = world
+    # Every scenario starts by day.
+    world.get_node("DayNight").set("Hour", 10.)
     bind()
     await tick(5)
 

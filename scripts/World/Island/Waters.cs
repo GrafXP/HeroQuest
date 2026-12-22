@@ -112,6 +112,7 @@ public partial class Waters : Node3D
             Spray(new Vector3(feet.X, level + .05f, feet.Z), dive ? 1.4f : .5f);
         }
         _wet = wet;
+        if (under > .8f) hero.DouseTorch();
         if (under > Wade)
         {
             Rescue(hero, new Vector3(feet.X, level, feet.Z));

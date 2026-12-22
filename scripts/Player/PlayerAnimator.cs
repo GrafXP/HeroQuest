@@ -55,7 +55,11 @@ public partial class PlayerAnimator : Node
     private Node3D _shieldInHand, _shieldOnBack, _quiver;
     private WeaponDef _weapon = Arsenal.All[0];
     private bool _drawn = true, _away, _stowed, _acting;
-    private UpperBody _upper;
+    private UpperBody _upper, _lantern;
+    private bool _torchOut;
+    private Node3D _leftFist;
+    /// <summary>The torch, in the left fist or on the back.</summary>
+    public TorchModel Torch { get; private set; }
     private Footfall _gait;
 
     /// <summary>A boot meets the ground in a walking cycle, or a hand the rock in a climbing one.</summary>
@@ -111,6 +115,10 @@ public partial class PlayerAnimator : Node
         _upper = new UpperBody { Name = "UpperBody", Source = _player };
         Skeleton.AddChild(_upper);
         Skeleton.MoveChild(_upper, 0);   // before the climbing IK and the scarf
+        // The arm with the torch is raised whatever the rest of the body does.
+        _lantern = new UpperBody { Name = "TorchArm", Source = _player };
+        Skeleton.AddChild(_lantern);
+        Skeleton.MoveChild(_lantern, 1);
         ShowGear();
         Play("Idle", 0f);
     }
@@ -212,6 +220,9 @@ public partial class PlayerAnimator : Node
         Skeleton.AddChild(left);
         Bow = new BowModel { Transform = Skeleton.GetBoneGlobalRest(Skeleton.FindBone("LeftHand")).AffineInverse() * new Transform3D(Basis.Identity, new Vector3(.695f, 1.345f, -.005f)) };
         left.AddChild(Bow);
+        _leftFist = new Node3D { Name = "Fist", Transform = Bow.Transform };
+        left.AddChild(_leftFist);
+        _leftFist.AddChild(Torch = new TorchModel { Name = "Torch", Visible = false });
         var slung = new BowModel { Transform = chest * new Transform3D(new Basis(Vector3.Back, new Vector3(-.866f, -.5f, 0), new Vector3(-.5f, .866f, 0)), new Vector3(.09f, 1.3f, -.2f)) };
         _pack.AddChild(slung);
         (_inHand[(int)WeaponId.Bow], _onBack[(int)WeaponId.Bow]) = (Bow, slung);
@@ -240,7 +251,7 @@ public partial class PlayerAnimator : Node
             _inHand[i].Visible = used && inHand;
             _onBack[i].Visible = used && !_away && !inHand;
         }
-        _shieldInHand.Visible = _weapon.Shield && _drawn && !_stowed;
+        _shieldInHand.Visible = _weapon.Shield && _drawn && !_stowed && !_torchOut;
         _shieldOnBack.Visible = !_shieldInHand.Visible;
         _quiver.Visible = _weapon.Id == WeaponId.Bow;
     }
@@ -249,6 +260,18 @@ public partial class PlayerAnimator : Node
     public void SetGearStowed(bool stowed)
     {
         _stowed = stowed;
+        ShowGear();
+        // While both hands climb or hold the glider it burns on over the shoulder.
+        Node3D place = stowed ? _pack : _leftFist;
+        if (Torch.GetParent() == place) return;
+        Torch.GetParent().RemoveChild(Torch);
+        place.AddChild(Torch);
+        Torch.Position = stowed ? Skeleton.GetBoneGlobalRest(Skeleton.FindBone("Chest")).AffineInverse() * new Vector3(.2f, 1.42f, -.27f) : Vector3.Zero;
+    }
+
+    public void SetTorch(bool out_)
+    {
+        _torchOut = Torch.Visible = out_;
         ShowGear();
     }
 
@@ -298,6 +321,9 @@ public partial class PlayerAnimator : Node
     /// <summary>Choose how the arms carry the current weapon through the current full-body clip.</summary>
     private void Carry()
     {
+        bool raise = _torchOut && !_stowed && (Current is "Idle" or "Walk" or "Run" or "Sprint" or "JumpStart" or "JumpAir" or "Fall" or "Land" or "LockIdle" || Current.StartsWith("Strafe") || Current.StartsWith("Crouch"));
+        if (raise) _lantern.Play("BlockIdle", UpperBody.Mask.LeftArm, .2f);
+        else _lantern.Release(.18f);
         if (_acting) return;
         bool standing = Current is "Idle", walking = Current is "Walk", running = Current is "Run" or "Sprint";
         bool sneaking = Current.StartsWith("Crouch") && Current != "CrouchAttack", airborne = Current is "JumpStart" or "JumpAir" or "Fall" or "Land";

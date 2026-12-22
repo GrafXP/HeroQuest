@@ -16,7 +16,7 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
-    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim }
+    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest }
 
     [ExportGroup("Speeds")]
     [Export] public float WalkSpeed = 1.8f;
@@ -245,6 +245,7 @@ public partial class PlayerController : CharacterBody3D
         AddChild(_trail);
         CallDeferred(MethodName.InitTrail);
         InitArms();
+        InitTorch();
         InitSound();
 
         foreach (var arg in OS.GetCmdlineUserArgs())
@@ -274,6 +275,8 @@ public partial class PlayerController : CharacterBody3D
         float dt = (float)delta;
         ReadInput(dt);
         TickArms(dt);
+        TickTorch(dt);
+        TickUse();
         TickSound(dt);
         if (Current is not (State.Aim or State.Viewer or State.Climb or State.ClimbJump or State.Mantle))
             UpdateLock(dt);
@@ -300,6 +303,7 @@ public partial class PlayerController : CharacterBody3D
             case State.Glide: TickGlide(dt); break;
             case State.Dead: TickDead(dt); break;
             case State.Aim: TickAim(dt); break;
+            case State.Rest: TickRest(dt); break;
         }
 
         // Hands and boots follow the real rock while climbing.
@@ -1565,7 +1569,7 @@ public partial class PlayerController : CharacterBody3D
     {
         var to = origin - GlobalPosition;
         to.Y = 0f;
-        return Current == State.Block && (to.LengthSquared() < 1e-4f || Facing.Dot(to.Normalized()) > 0.25f);
+        return Current == State.Block && !TorchOut && (to.LengthSquared() < 1e-4f || Facing.Dot(to.Normalized()) > 0.25f);
     }
 
     /// <summary>Invulnerable right now (mid-roll or just hit).</summary>

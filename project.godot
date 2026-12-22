@@ -58,3 +58,19 @@ vault_wake={
 "type": "float",
 "value": 0.0
 }
+day_sun={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+day_moon={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+day_sky={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+day_fill={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}

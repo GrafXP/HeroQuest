@@ -40,6 +40,8 @@ MOVER = ext_res('Script', 'res://scripts/World/MovingPlatform.cs')
 
 SKY = ext_res('Shader', 'res://shaders/highland_sky.gdshader')
 VALLEY = ext_res('Script', 'res://scripts/World/Valley.cs')
+CLOCK = ext_res('Script', 'res://scripts/World/DayNight.cs')
+TRIALS = ext_res('Script', 'res://scripts/World/TrialGround.cs')
 VAULT = {n: ext_res('Script', f'res://scripts/Dungeon/{n}.cs') for n in ('VaultProp', 'Portal', 'ArrivalPoint')}
 TARGET = ext_res('Script', 'res://scripts/World/ArcheryTarget.cs')
 
@@ -121,6 +123,8 @@ node('WorldEnvironment', 'WorldEnvironment', environment='SubResource("Env")')
 node('Sun', 'DirectionalLight3D', rotation_degrees=vec3(-38, -44, 0), light_color=color(1, 0.919, 0.786),
      light_energy=1.52, shadow_enabled='true', directional_shadow_max_distance=85.0)
 
+# The clock stands still until somebody turns the sundial in the yard.
+node('DayNight', 'Node3D', script=f'ExtResource("{CLOCK}")', Running='false', StartHour=15.76)
 node('Player', parent='.', instance=PLAYER, position=vec3(0, 0, 0))
 node('UI', 'CanvasLayer')
 node('Hud', 'Control', 'UI', layout_mode=3, anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0,
@@ -309,5 +313,6 @@ for x, zz, r in rocks:
          use_collision='true', radius=r, radial_segments=10, rings=6, material=f'SubResource("{M_ROCK}")')
 
 node('Valley', 'Node3D', script=f'ExtResource("{VALLEY}")')
+node('TrialGround', 'Node3D', script=f'ExtResource("{TRIALS}")', position=vec3(40, 0, 23), rotation_degrees=vec3(0, -90, 0))
 
 write(ROOT / 'scenes' / 'TestRoom.tscn')

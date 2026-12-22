@@ -31,9 +31,11 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Throw the weapon. Tap for a quick throw or hold to aim, then press again (or attack) to call it back. | G | D-pad up |
 | Bow: raise it and aim in first person. Hold attack to draw, release to shoot. The wheel zooms. | hold RMB or Q | hold LB or LT |
 | Block, with the shield or a two-handed weapon | RMB or Q | LB or LT |
+| Torch: take it out or put it away. It takes the place of the shield. Holding block stretches it out: that lights things and keeps the monsters of the night away. | B | Back |
+| Use: rest at a fire, turn the sundial | R | Y |
 | Simulate getting hit | H | |
 | Animation viewer (Z / X switch clips) | F2 | |
-| Slow motion ×0.25 / respawn / help | F3 / F4 or R / F1 | |
+| Slow motion ×0.25 / respawn / help | F3 / F4 / F1 | |
 
 Esc (Start on a gamepad) pauses the game, frees the mouse and leads back to the main menu. Bindings are registered in `scripts/Core/GameInput.cs`. Any action you define in Project Settings takes precedence.
 
@@ -56,6 +58,7 @@ The stone pillars along the north jump course and on the tower are climbable. Th
 | West | The gate of the Hourless Belfry, the second dungeon: the clock tower at the end of the western path |
 | North-east | The archery range: scoring targets at 10, 18, 28 and 40 m, one of them moving |
 | Near spawn | A crouch tunnel with 1.3 m clearance; standing up inside is blocked |
+| South-east | The yard for new mechanics: a sundial that moves the hours, a fire to rest at, cold braziers in front of a gate, a thorn hedge. The clock stands still here until the dial is turned |
 | Far south | The Gnarl camp: two enemies to lock on to, block and fight. They respawn 8 s after dying. |
 | Far east | The climbing hill: a 12 m ribbed cliff facing west with narrow ledges every 3 m, a walkable ramp on the south side, boulders to climb, and an updraft west of the cliff for gliding off the summit |
 
@@ -109,6 +112,29 @@ The cottages have closed doors and the boat stays moored. The island dungeons, r
 - In the Sink, `SealRow` counts how many seals one throw goes through, `GreatSeal` drops the chains and sinks with whoever stands on its eye, `Breath` is the wind that comes and goes, and `Gloom` darkens light and air on the way down.
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_world.gd` checks ground against collision, walks the paths and bridges, wades, breaks into the barrow, rings the oak, wakes the dens, checks the camps and lookouts, walks down into the Sink and rides its wind out again, and goes through the menus. Add `-- --only=ascent,lift,crossing` to choose scenarios. `godot --path . --resolution 1600x900 --disable-vsync --script tools/look_world.gd -- --to=<folder> start wood chamber mural ferry tower salt` saves pictures and prints frame times. Omit the place names for a full tour.
+
+## Day and night
+
+A day lasts 24 minutes, one for every hour. The sun rises at 5 and sets at 21. `DayNight` moves the light and colours the sky, the haze and the shade. At 15:46 the light is exactly the one the scenes were painted in. Time stands still in dungeons.
+
+- **Resting.** Every camp fire offers a rest until morning, noon or evening. The hours fly past, all hearts and stamina come back, and the fire becomes the place to return to. It is refused while something is hunting the hero.
+- **Fire** is safe ground. No monster of the night enters the circle of a camp fire (10.5 m) or of a burning brazier (7.5 m).
+- **The torch** lights 15 m around the hero. It works with the sword and the axe. Other weapons go on the back for it, and drawing them puts it away. It burns on over the shoulder while the hero climbs or glides. Deep water puts it out; press B to light it again.
+- **The Umber** climbs out of the ground after dusk, wherever the hero walks in the dark: one or two at a time in the beginning, one more for every finished dungeon, and sooner near the Sink. It has 4 health, swipes for one heart and slams for two (both can be blocked), and digs itself in to come up behind the hero. A stretched-out torch makes it cower and burns it. At dawn it turns to earth.
+
+| File | |
+|---|---|
+| `scripts/World/DayNight.cs` | The clock and the light. `DayNight.Of(node)`, `.LightAt(node)`, `SkipTo(hour, seconds)` |
+| `scripts/World/Fires.cs` | Everything that burns (`IFire`) or can be lit (`IBurns`) |
+| `scripts/World/IUsable.cs` | Things for the use key |
+| `scripts/Night/NightWatch.cs`, `Umber.cs` | When and where they come, and what they do |
+| `scripts/Player/PlayerController.Torch.cs`, `TorchModel.cs` | Torch, use key and resting |
+| `scripts/UI/RestMenu.cs`, `SkyHud.cs` | The choice at the fire; the dial, prompts and remarks |
+| `scripts/World/TrialGround.cs`, `Sundial.cs`, `Bramble.cs` | The yard in the test meadow |
+
+Shaders read the time from the global values `day_sun`, `day_moon`, `day_sky` and `day_fill`. A paint with light of its own has to be multiplied by `day_fill`, or it glows in the dark. `--hour=22.5` starts at another time, and `tools/look_world.gd` takes places with an hour: `22.5@start`.
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_mechanics.gd` plays all of it. `-- --only=clock,rest,torch,burning,hunt,fear,watch,dawn,island` chooses scenarios.
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -332,6 +358,7 @@ art/blender/build_enemy.py  -->  assets/characters/gnarl/gnarl.glb
                             -->  art/previews/gnarl/*.png           (with --previews)
 art/blender/arsenal.py      -->  assets/props/weapons.glb           (weapons, arrow, quiver, first-person arms)
 art/blender/build_vault_creatures.py  -->  assets/characters/{clinker,whistler,borrun}/*.glb
+art/blender/build_night_creatures.py  -->  assets/characters/umber/umber.glb
                             -->  art/previews/{clinker,whistler,borrun}/*.png  (with --previews)
 art/blender/build_vault_props.py      -->  assets/props/vault.glb  (one mesh per prop, looked up by name)
 art/blender/build_belfry_creatures.py -->  assets/characters/{tocsin,vesper,verger,curfew,curfewhand}/*.glb
@@ -344,7 +371,7 @@ art/blender/build_props.py  -->  assets/props/glider.glb            (hinged sail
 The audio sources in `art/audio/foley` and the recorded FLAC files in `art/audio/samples` are checked in. The builds use these files locally. The audio scripts need [uv](https://docs.astral.sh/uv/), which fetches their Python packages, and `build_music.py` needs SoundCraft 0.21:
 
 ```
-art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (277 recordings)
+art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (311 recordings)
 art/audio/instruments.py    maps the recorded zones and renders the synthetic FLACs
 art/audio/score.py          the notes of every piece
 art/audio/build_music.py    -->  art/audio/sessions/*.scraft  -->  assets/audio/music/*.ogg
@@ -363,6 +390,7 @@ blender --background --factory-startup --python art/blender/arsenal.py
 blender --background --factory-startup --python art/blender/build_props.py
 blender --background --factory-startup --python art/blender/build_vault_creatures.py -- --only Borrun --previews
 blender --background --factory-startup --python art/blender/build_vault_props.py
+blender --background --factory-startup --python art/blender/build_night_creatures.py -- --previews
 blender --background --factory-startup --python art/blender/build_belfry_creatures.py -- --only Tocsin --previews
 blender --background --factory-startup --python art/blender/build_belfry_props.py
 ```

@@ -97,7 +97,7 @@ public partial class Music : Node
         public bool Sounds => Deck.Player.Playing && Deck.Level > .01f;
     }
 
-    private Deck _highland, _battle;
+    private Deck _highland, _night, _battle;
     private Score _vault, _belfry;
     /// <summary>By Boss.Theme. The first layer plays from the start, one more with every stage of the fight.</summary>
     private readonly Dictionary<string, Score> _themes = new();
@@ -126,6 +126,7 @@ public partial class Music : Node
     {
         _it = this;
         _highland = new Deck(this, Load("highland", false)) { Resumes = true, In = .65f, Out = .85f };
+        _night = new Deck(this, Load("night", false)) { Resumes = true, In = 1.2f, Out = 1.6f };
         _battle = new Deck(this, Load("battle", true)) { In = .6f };
         _vault = new Score(this, "vault_deep", "vault_breath", "vault_awake");
         _belfry = new Score(this, "belfry_dusk", "belfry_tongues", "belfry_peal");
@@ -159,6 +160,7 @@ public partial class Music : Node
     {
         var names = new List<string>();
         if (_highland.Player.Playing && _highland.Level > .01f) names.Add("highland");
+        if (_night.Player.Playing && _night.Level > .01f) names.Add("night");
         if (_battle.Player.Playing && _battle.Level > .01f) names.Add("battle");
         foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry) })
             for (int i = 0; i < place.Levels.Length && place.Sounds; i++)
@@ -183,7 +185,7 @@ public partial class Music : Node
             _foes.Clear();
             if (area != _area)
             {
-                _highland.Resumes = area == Area.Highland;
+                _highland.Resumes = _night.Resumes = area == Area.Highland;
                 if (_highland.Resumes) _rest = 1.4f;
                 if (_area != Area.Nowhere) _stings[_sting].Want = 0f;
             }
@@ -223,6 +225,7 @@ public partial class Music : Node
         }
         _duck = Mathf.MoveToward(_duck, sting ? .2f : 1f, dt / (sting ? .22f : 2.2f));
         _highland.Tick(dt, _duck);
+        _night.Tick(dt, _duck);
         _battle.Tick(dt, _duck);
         _vault.Deck.Tick(dt, _duck);
         _belfry.Deck.Tick(dt, _duck);
@@ -298,12 +301,17 @@ public partial class Music : Node
         // It also greets the sun on the roof of the belfry.
         var dungeon = _area == Area.Vault ? GetTree().GetFirstNodeInGroup("vault") : null;
         bool roam = free && (_area == Area.Highland || dungeon is BelfryDirector { Ended: true });
-        if (roam && !_highland.Busy && (_rest -= dt) <= 0f)
+        // In the dark another one takes its place. Whichever is playing when the light changes fades and is over.
+        bool dark = World.DayNight.LightAt(this) < .35f;
+        var (tune, other) = dark ? (_night, _highland) : (_highland, _night);
+        (tune.Resumes, tune.Out) = (_area == Area.Highland, .85f);
+        (other.Resumes, other.Out, other.Want) = (false, 6f, 0f);
+        if (roam && !tune.Busy && !other.Busy && (_rest -= dt) <= 0f)
         {
-            _rest = Mathf.Lerp(25f, 45f, GD.Randf());
-            _highland.Start();
+            _rest = dark ? Mathf.Lerp(35f, 70f, GD.Randf()) : Mathf.Lerp(25f, 45f, GD.Randf());
+            tune.Start();
         }
-        _highland.Want = roam && _highland.Busy ? 1f : 0f;
+        tune.Want = roam && tune.Busy ? 1f : 0f;
 
         if (dungeon is VaultDirector vault) Fill(_vault, free, vault.Awake ? 2 : vault.Seeds, 2, vault.Awake, dt);
         else Hush(_vault);

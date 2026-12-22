@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 global uniform float vault_wake;
+global uniform vec3 day_fill;
 uniform vec4 pigment : source_color = vec4(1.);
 uniform float polish = 0.;
 uniform float glow = 0.;       // constant emission
@@ -19,9 +20,9 @@ void fragment() {
 	ALBEDO = pigment.rgb;
 	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.)).y;
 	float rim = smoothstep(.68, .94, 1. - max(dot(NORMAL, VIEW), 0.));
-	EMISSION = pigment.rgb * (fill * (.8 + .4 * up) + glow + wake_glow * vault_wake) + rim * .05 * vec3(.6, .85, 1.);
+	EMISSION = pigment.rgb * (fill * (.8 + .4 * up) * day_fill + glow + wake_glow * vault_wake) + rim * .05 * vec3(.6, .85, 1.) * day_fill;
 	float horizon = reflect(-VIEW, NORMAL).y;
-	EMISSION += polish * pigment.rgb * .22 * smoothstep(.2, .34, horizon);
+	EMISSION += polish * pigment.rgb * .22 * smoothstep(.2, .34, horizon) * day_fill;
 	ROUGHNESS = 1.;
 }
 void light() {

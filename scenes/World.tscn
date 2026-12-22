@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/World/Island/Island.cs" id="island"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="player"]
 [ext_resource type="Script" path="res://scripts/UI/Hud.cs" id="hud"]
+[ext_resource type="Script" path="res://scripts/World/DayNight.cs" id="clock"]
 
 [sub_resource type="ShaderMaterial" id="SkyMat"]
 shader = ExtResource("sky")
@@ -43,6 +44,9 @@ light_color = Color(1, 0.919, 0.786, 1)
 light_energy = 1.52
 shadow_enabled = true
 directional_shadow_max_distance = 150.0
+
+[node name="DayNight" type="Node3D" parent="."]
+script = ExtResource("clock")
 
 [node name="Player" parent="." instance=ExtResource("player")]
 position = Vector3(540, 14, 790)

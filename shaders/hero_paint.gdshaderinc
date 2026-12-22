@@ -1,4 +1,5 @@
 // Cel shading of the hero and the creatures, shared by hero.gdshader and viewmodel.gdshader.
+global uniform vec3 day_fill; // white by day and in dungeons, dark blue at night
 uniform vec4 pigment : source_color = vec4(1.0);
 uniform float polish = 0.0;
 uniform float glow = 0.0;
@@ -14,13 +15,13 @@ void fragment() {
 	fill = mix(fill, vec3(0.84, 0.68, 0.68), softness);
 	float grazing = 1.0 - max(dot(NORMAL, VIEW), 0.0);
 	float rim = smoothstep(0.64, 0.92, grazing) * smoothstep(-0.55, 0.55, up);
-	EMISSION = ALBEDO * (fill + glow) + rim * (0.155 + 0.34 * polish) * vec3(0.84, 0.95, 1.0);
+	EMISSION = ALBEDO * (fill * day_fill + glow) + rim * (0.155 + 0.34 * polish) * vec3(0.84, 0.95, 1.0) * mix(vec3(1.0), day_fill, 0.7);
 	// Warm ribbon of reflected light where the crown curves toward the sky.
 	float sheen = 1.-smoothstep(.042,.146,abs(up-.42+.12*grazing));
-	EMISSION += hair*sheen*vec3(.133,.044,.014);
+	EMISSION += hair*sheen*vec3(.133,.044,.014) * day_fill;
 	float horizon = reflect(-VIEW,NORMAL).y;
 	EMISSION += polish * ALBEDO * (.18*smoothstep(.25,.37,horizon)
-		+.34*(1.-smoothstep(.015,.09,abs(horizon+.16))));
+		+.34*(1.-smoothstep(.015,.09,abs(horizon+.16)))) * day_fill;
 }
 
 void light() {

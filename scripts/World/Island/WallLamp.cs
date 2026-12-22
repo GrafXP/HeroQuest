@@ -6,11 +6,15 @@ using HeroQuest.Dungeon;
 namespace HeroQuest.World.Island;
 
 /// <summary>An old lamp high on a wall. The spark of an arrow is enough to light it.</summary>
-public partial class WallLamp : StaticBody3D, IHittable, INamed
+public partial class WallLamp : StaticBody3D, IHittable, INamed, IBurns
 {
     public IMechanism Target;
     public bool Lit { get; private set; }
     public string Label => "Cold Lamp";
+    public bool CanBurn => !Lit;
+    public Vector3 Tinder => GlobalPosition;
+    public float Touch => 1.1f;
+    public void Ignite() => TakeHit(default);
     private OmniLight3D _light;
     private ShaderMaterial _glass;
     private float _time;
@@ -27,6 +31,7 @@ public partial class WallLamp : StaticBody3D, IHittable, INamed
         CollisionMask = 0;
         AddToGroup("noclimb");
         AddToGroup("hittable");
+        AddToGroup(IBurns.Group);
         var lantern = VaultKit.Make("Lantern", this, Vector3.Up * .95f);
         lantern.Scale = Vector3.One * 1.9f;
         // The prop burns. This one has been out for a long time.

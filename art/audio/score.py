@@ -186,6 +186,50 @@ def highland():
 
 
 # ================================================================================================
+# The highland by night. The call is still there, but it never finds its last note.
+def night():
+    p = Piece('night', 56, 28, (3, 4), loop=False, tail=8, loud=-22.)
+    piano = p.part('Upright', 'piano', -25, pan=.1, hall=-7, loose=1.6)
+    stars = p.part('Glockenspiel', 'crystal', -35, pan=.34, hall=-5)
+    strings = p.part('Strings', 'strings', -31, pan=-.1, hall=-9)
+    bass = p.part('Cellos', 'strings', -31, pan=.2, hall=-11)
+    flute = p.part('Flute', 'whistle', -29, pan=-.2, hall=-6)
+
+    b = 'B2 F#3 A3 D4 F#4 A4'
+    g = 'G2 D3 A3 B3 D4 F#4'
+    e = 'E3 B3 D4 F#4 G4 B4'
+    a = 'A2 E3 A3 B3 D4 E4'
+    f = 'F#2 C#3 A3 C#4 E4 A4'
+    slow = [0, 2, None, 3, None, None]
+    drip = [0, None, 1, 3, None, 4]
+
+    p.mark(1, 'After the last light')
+    arpeggio(piano, 1, [b, b, g, g, e, e, a, a], [slow, [None, None, 1, None, 3, None]], .5, 58, 3.4)
+    pads(bass, 3, ['B2', 'G2', 'E3'], 2, velocity=54)
+    stars.line(2, "r:2 F#6:1 | r:3 | r:1 D6:2 | r:3 | r:2.5 E6:.5 | r:3 | r:1.5 A5:1.5", 50)
+
+    p.mark(9, 'Something listens')
+    piano.line(9, "A4:1 D5:2 | E5:3 | r:3 | r:1 F#4:1 A4 | A4:1 D5:2 | F#5:2 E5':1 | r:3 | r:3", 66, tie=1.35)
+    arpeggio(piano, 9, [b, g, g, a, b, f, e, a], [drip, slow], .5, 50, 3.2)
+    pads(strings, 9, ['D4 F#4', 'B3 D4', 'D4 E4', 'A3 C#4', 'B3 D4', 'A3 E4'][:4], 2, velocity=56)
+    pads(bass, 9, ['B2', 'G2', 'B2', 'E3'], 2, velocity=58)
+    stars.line(15, "r:1 B5:2 | r:2 E6:1", 48)
+
+    p.mark(17, 'Far away')
+    flute.line(17, "A4:1 D5:2 | E5:2.5 r:.5 | r:3 | A4:1 D5:1 C#5' | B4:2.5 r:.5 | r:3 | G4:1 B4:2 | A4:2.5 r:.5", 62, tie=.95)
+    arpeggio(piano, 17, [g, a, b, f, g, e, e, a], [slow, drip], .5, 52, 3.4)
+    pads(strings, 17, ['B3 D4', 'D4 F#4', 'B3 D4', 'B3 E4'], 2, velocity=58)
+    pads(bass, 17, ['G2', 'B2', 'G2', 'E3'], 2, velocity=60)
+
+    p.mark(25, 'And falls silent')
+    piano.line(25, "A4:1 D5:2 | E5:3 | r:3 | r:3", 56, tie=1.6)
+    arpeggio(piano, 25, [b, g, b, b], [slow, [0, None, None, 2, None, None]], .5, 46, 4)
+    pads(strings, 25, ['D4 F#4', 'B3 F#4'], 2, velocity=50)
+    stars.line(27, "r:1 F#6:2 | r:3", 44)
+    return p
+
+
+# ================================================================================================
 # Battle: the call in minor, over groups of three, three and two.
 # ================================================================================================
 def battle():
@@ -797,4 +841,4 @@ def belfry_entered():
     return p
 
 
-PIECES = {build.__name__: build for build in (highland, battle, vault, borrun, belfry, keeper, curfew, fight_won, boss_won, breath_taken, solved, treasure, defeat, vault_entered, belfry_entered)}
+PIECES = {build.__name__: build for build in (highland, night, battle, vault, borrun, belfry, keeper, curfew, fight_won, boss_won, breath_taken, solved, treasure, defeat, vault_entered, belfry_entered)}

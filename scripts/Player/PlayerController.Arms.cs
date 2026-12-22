@@ -50,7 +50,7 @@ public partial class PlayerController
     private bool HasBow => Weapon.Id == WeaponId.Bow;
     private bool HandsFree => Current is State.Move or State.Air or State.Land or State.Block or State.Aim;
     /// <summary>Raise the guard: with the shield, or with the shaft or blade of a two-handed weapon.</summary>
-    private bool BlockHeld => Input.IsActionPressed(GameInput.Block) && _drawn && !HasBow && _handling != Handling.Throw && (_thrown == null || Weapon.Shield);
+    private bool BlockHeld => Input.IsActionPressed(GameInput.Block) && (TorchOut || _drawn && !HasBow && _handling != Handling.Throw && (_thrown == null || Weapon.Shield));
 
     private void InitArms()
     {
@@ -88,7 +88,7 @@ public partial class PlayerController
             else BeginDraw();
         }
         if (Input.IsActionJustPressed(GameInput.Throw)) BeginThrow();
-        if (Input.IsActionJustPressed(GameInput.Block) && !_drawn && HandsFree) BeginDraw();
+        if (Input.IsActionJustPressed(GameInput.Block) && !_drawn && !TorchOut && HandsFree) BeginDraw();
         if (Input.IsActionJustPressed(GameInput.Attack)) StrikeUnarmed();
     }
 
@@ -106,6 +106,7 @@ public partial class PlayerController
         else if (!_drawn && Current is State.Air or State.Glide && Weapon.Plunge != null)
         {
             _drawn = true;   // no time for ceremony in the air
+            if (!Weapon.Shield) StowTorch();
             EndHandling();
         }
         else if (!_drawn)
@@ -136,6 +137,8 @@ public partial class PlayerController
     private void BeginDraw(bool strike = false)
     {
         _strikeNext |= strike;
+        _torchNext = false;
+        if (!Weapon.Shield) StowTorch();      // both hands are needed
         if (_drawn && _handling != Handling.Sheathe || _handling == Handling.Draw) return;
         if (_drawn) { EndHandling(); return; }   // still in hand: just stop putting it away
         Handle(Handling.Draw, Weapon.DrawClip);

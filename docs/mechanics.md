@@ -1,15 +1,17 @@
 # Mechanics to build
 
-Draft 1, 22 December 2026. Of this list, only a start menu and a simple pause exist so far (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
+Draft 2, 22 December 2026. **Step 1 is built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6). It can be tried in the yard of the test meadow and works on the island. A start menu and a simple pause exist as well (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
 
 ## What the hero can do today
 
 Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with combos, spin and plunge, blocking, lock-on, bow, throwing and recall. Everything is owned from the first minute.
 
-**Enemies:** Gnarl, Clinker, Whistler, and five bosses in the test dungeons.
+**Since step 1:** a torch in the left hand, resting at a fire, and a key for using things.
+
+**Enemies:** Gnarl, Clinker, Whistler, the Umber at night, and five bosses in the test dungeons.
 **Machines:** gates, latches, vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, rising stones, cracked walls, pendulums.
 **Partly there:** hearts and arrows can be picked up, and two kinds of vessels raise hearts and stamina. They work at once and are never carried.
-**Not there at all:** water, riding, time of day, an inventory, carrying things, fire, light as a tool, finding items, saving, a pause menu.
+**Not there at all:** swimming, riding, an inventory, carrying things, light as a tool, finding items, saving.
 
 ## The list
 
@@ -24,10 +26,10 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
-| 3 | **Day and night** | Sun, moon, stars, colours of the sky, light and music that follow. Proposal: one day lasts 24 minutes, 8 of them night. | The whole land |
-| 4 | **Monsters of the night** | They climb out of the ground near the hero after dusk and crumble at dawn. They keep away from fire. A new kind of enemy. Every finished dungeon makes the nights harder. | The story: they come from the Sink |
-| 5 | **Camps and fire** | Resting until morning, healing, return point. The light of the fire is safe ground. | Camps on the map |
-| 6 | **Torch** | Lights the way, sets things on fire, keeps monsters at a distance. It takes the place of the shield. | Night, dungeons 4 and 5 |
+| 3 | **Day and night** (built) | Sun, moon, stars, colours of the sky, light and music that follow. Proposal: one day lasts 24 minutes, 8 of them night. | The whole land |
+| 4 | **Monsters of the night** (built: the Umber) | They climb out of the ground near the hero after dusk and crumble at dawn. They keep away from fire. A new kind of enemy. Every finished dungeon makes the nights harder. | The story: they come from the Sink |
+| 5 | **Camps and fire** (built) | Resting until morning, healing, return point. The light of the fire is safe ground. | Camps on the map |
+| 6 | **Torch** (built) | Lights the way, sets things on fire, keeps monsters at a distance. It takes the place of the shield. | Night, dungeons 4 and 5 |
 
 ### C. Things for the dungeons
 
@@ -74,7 +76,7 @@ Each step ends with something that can be played in the test area.
 
 | Step | Build | Why now |
 |---|---|---|
-| 1 | Day and night, camps and fire, torch, monsters of the night (3 to 6) | The light changes how everything after it looks, so it should come first. |
+| 1, done | Day and night, camps and fire, torch, monsters of the night (3 to 6) | The light changes how everything after it looks, so it should come first. |
 | 2 | Inventory, healing items, quest items, finding items (13 to 16) | Everything built later gives, uses or needs something the hero carries. The nights show at once whether healing is balanced. |
 | 3 | Swimming (1) | The island's coast and lake depend on it. |
 | 4 | Horse (2) | It needs a large open field, which is also the first trial of the island's ground and its frame rate. |
