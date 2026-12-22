@@ -115,6 +115,7 @@ public partial class Island : Node3D
         if (DungeonDirector.Hero(this) is not { } hero) return;
         float dt = (float)delta;
         var at = hero.GlobalPosition;
+        _overlay.Visible = hero.Current != PlayerController.State.Find;
         var here = Land.RegionAt(at.X, at.Z);
         if (here != _entering) (_entering, _stay) = (here, 0f);
         _stay += dt;

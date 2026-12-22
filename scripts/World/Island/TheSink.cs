@@ -44,6 +44,7 @@ public partial class TheSink : Section
         Bottom();
         Shaft();
         Lid();
+        Detail("RimDebris", 260f, RimDebris);
         Foes();
         AddChild(new Gloom { Name = "Gloom", Land = Land });
     }
@@ -232,6 +233,30 @@ public partial class TheSink : Section
         Paint.Ring(Up(.055f), .93f, .07f, Gold, 32, .2f);
         Emblem(i, .66f, sign, .06f);
 
+        Detail($"Mantle{i + 1}", 320f, () =>
+        {
+            Paint.At = frame;
+            // Folded shoulder capes, clasp and a different crest for each order.
+            float spread = new[] { 1.94f, 1.79f, 2.08f, 1.88f, 2.12f }[i];
+            float drop = new[] { .42f, .16f, .67f, .31f, .56f }[i];
+            Loft(stone * .78f, 32, 8, (7f - drop, spread, 1.17f, .03f, .055f), (7.4f, spread * .94f, 1.09f, .03f, .04f), (7.96f, .94f, .91f, .12f, .01f));
+            Loft(sign * .58f, 32, 8, (6.86f - drop, spread, 1.18f, .03f, .055f), (7.03f - drop, spread + .03f, 1.19f, .03f, .055f));
+            Paint.At = frame * Panel(new(0, 7.11f, 1.24f));
+            Paint.Shaft(Up(-.17f), Up(.025f), .39f, .34f, Bronze, 12);
+            Paint.Ring(Up(.03f), .3f, .3f, Ink, 16);
+            Emblem(i, .22f, sign, .046f);
+            Paint.At = frame * Panel(new(0, 8.83f, 1.13f));
+            for (int k = -i - 1; k <= i + 1; k++)
+            {
+                var d = Radial(-Pi / 2f + k * 1.45f / (i + 1));
+                var w = d.Cross(Vector3.Up) * Min(.19f, .47f / (i + 1));
+                var root = d * .74f;
+                var peak = d * (k % 2 == 0 ? 1.31f : 1.08f) - Up(.21f);
+                Paint.Tri(root - w, peak, root + Up(.06f), stone * .83f);
+                Paint.Tri(root + w, peak, root + Up(.06f), sign * .78f);
+            }
+        });
+
         Paint.At = frame;
         // Two hands at chest height; one of them may lie on the heart.
         bool both = i is 2 or 3;
@@ -239,11 +264,23 @@ public partial class TheSink : Section
         void Arm(int side, Vector3 hand)
         {
             var shoulder = new Vector3(side * 1.42f, 7.05f, .15f);
-            var elbow = new Vector3(side * 1.62f, 5.35f, .85f);
-            Paint.Shaft(shoulder, elbow, .5f, .46f, stone * .97f, 9);
-            Paint.Shaft(elbow, elbow.Lerp(hand, .82f), .45f, .56f, stone * .9f, 9);
-            Paint.Shaft(elbow.Lerp(hand, .8f), hand, .24f, .22f, stone * 1.08f, 7);
-            Paint.Block(hand - Up(.24f), new Vector3(.44f, .5f, .46f), stone * 1.1f, rough: .04f);
+            var elbow = new Vector3(side * (1.56f + .09f * (i % 3)), 5.24f + .14f * (i % 2), .79f);
+            Paint.Shaft(shoulder, elbow, .57f, .48f, stone * .97f, 10);
+            Paint.Shaft(elbow, elbow.Lerp(hand, .72f), .47f, .54f, stone * .9f, 10);
+            Paint.Shaft(elbow.Lerp(hand, .68f), elbow.Lerp(hand, .76f), .56f, .57f, sign * .66f, 10);
+            Paint.Shaft(elbow.Lerp(hand, .76f), elbow.Lerp(hand, .8f), .57f, .51f, Bronze, 10);
+            Paint.Shaft(elbow.Lerp(hand, .78f), hand, .25f, .215f, stone * 1.08f, 8);
+            // Bend four fingers around the haft. The thumb lies across the knuckles.
+            Paint.Block(hand - Up(.22f), new(.39f, .43f, .35f), stone, taper: .14f, rough: .022f);
+            Paint.Shaft(hand - Up(.2f), hand + Up(.21f), .244f, .25f, stone, 8);
+            for (int k = 0; k < 4; k++)
+            {
+                var knuckle = hand + new Vector3(side * .124f, .158f - k * .105f, .188f);
+                var curl = knuckle + new Vector3(-side * (.246f - .012f * k), -.017f, .052f);
+                Paint.Shaft(knuckle, curl, .075f, .064f, stone * 1.12f, 6);
+                Paint.Shaft(curl, curl + new Vector3(-side * .098f, -.03f, -.096f), .065f, .046f, stone * .92f, 6);
+            }
+            Paint.Shaft(hand + new Vector3(side * .18f, .17f, .115f), hand + new Vector3(-side * .05f, .065f, .292f), .106f, .078f, stone * 1.16f, 7);
         }
         var grip = new Vector3(hold, 5.35f, 1.86f);
         Arm(1, i == 0 ? new Vector3(.36f, 5.6f, 1.5f) : both ? grip + Vector3.Right * .2f + Up(.32f) : grip);
@@ -554,6 +591,54 @@ public partial class TheSink : Section
         Paint.Block(new Vector3(1.1f, .85f, -2.3f), new Vector3(1.7f, .1f, .95f), Pine * 1.1f, .12f);
         foreach (float x in new[] { .7f, 1.5f }) Paint.Shaft(new Vector3(x, .95f, -2.2f), new Vector3(x, 1.02f, -2.2f), .12f, .16f, Chalk, 8);
         Paint.Block(new Vector3(.2f, .15f, -2.9f), new Vector3(.5f, .48f, .5f), Pine * .8f, .5f);
+        Detail("BrokenGable", 220f, () =>
+        {
+            // Lime plaster between the timbers and a shutter hanging from one hinge.
+            Paint.Tri(new(-x1, high, back), new(x1, high, back), new(0, high + 2.44f, back), Lime * .78f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Paint.Beam(new(side * x1, high, back - .22f), new(0, high + 2.52f, back - .22f), .18f, .2f, Tar);
+                Paint.Beam(new(side * 1.68f, high, back - .22f), new(0, high + 1.84f, back - .22f), .11f, .12f, Pine);
+                for (int j = 0; j < 5; j++)
+                {
+                    float z = back + j * .84f;
+                    var foot = new Vector3(side * 3.58f, .02f, z);
+                    float h = j == 4 ? (side > 0 ? 1.96f : 2.78f) : 3f;
+                    if (j != 3 || side < 0) Paint.Beam(foot, foot + Up(h), .14f, .15f, Tar);
+                    if ((side < 0 || j != 2 && j != 3) && j < 4) Paint.Beam(foot + Up(.44f), foot + new Vector3(0, h - .2f, .78f), .1f, .11f, Pine);
+                }
+                // Broken coping follows the crumbling plaster down to the edge.
+                for (int j = 5; j < 9; j++)
+                {
+                    float z = back + (j + .5f) * (side < 0 ? 7.4f / 9 : .76f);
+                    float t = (j + .5f) / (side < 0 ? 9 : 10);
+                    float y = side < 0 ? Lerp(high, .5f, Clamp(t * 1.9f - .8f, 0, 1)) : Lerp(high, .3f, Clamp(t * 1.6f - .5f, 0, 1));
+                    var start = new Vector3(side * x1, y + .05f, z - .32f);
+                    Paint.Beam(start + Up(.24f), start + new Vector3(.03f, -.12f, .72f), .41f, .21f, Lime * .73f, Vector3.Right);
+                    for (int n = 0; n < 4; n++)
+                        Paint.Block(new(side * (x1 + .17f), Paint.Range(.16f, y - .07f), z + Paint.Range(-.3f, .3f)),
+                            new(.075f, .11f, .26f), Tile * Paint.Range(.79f, 1.32f), rough: .02f);
+                }
+                for (int j = 0; j < 7; j++)
+                {
+                    float t = (j + .5f) / 7;
+                    var a = new Vector3(side * t * 3.85f, high + 2.47f - t * 2.65f, back - .54f);
+                    Paint.Beam(a, a + new Vector3(0, -.29f, Paint.Range(2.56f, 4.42f)), .65f, .064f, Pine * Paint.Range(.56f, .94f), new Vector3(side, -.69f, 0));
+                }
+                Paint.Beam(new(side * 3.42f, .86f, -.38f), new(side * 3.4f, 1.66f, 1.54f), .18f, .22f, Tar);
+            }
+            Paint.Beam(new(0, high, back - .22f), new(0, high + 2.41f, back - .22f), .18f, .18f, Tar);
+            foreach (float x in new[] { -1.94f, -.35f })
+                Paint.Block(new(x, .9f, back), new(.14f, 2.13f, .48f), Tar, rough: .008f);
+            Paint.Block(new(-1.14f, .88f, back), new(1.83f, .13f, .59f), Pine, rough: .012f);
+            for (int j = 0; j < 4; j++)
+            {
+                var foot = new Vector3(-1.88f + j * .19f, .93f - j * .022f, back - .29f);
+                Paint.Beam(foot, foot + new Vector3(.13f, 1.65f, -.15f), .18f, .07f, Paint("38625a") * Paint.Range(.72f, 1.1f));
+            }
+            for (int k = 0; k < 7; k++)
+                Paint.Block(new(-2.39f, 3.1f + k * .45f, back + .38f), new(1.02f - k * .02f, .08f, .89f - k * .02f), Basalt);
+        });
         Flush("EdgeHouse", 480f);
         // The fence goes on where the garden no longer does.
         Paint.At = Transform3D.Identity;
@@ -592,6 +677,32 @@ public partial class TheSink : Section
                 Paint.Shaft(p + side * k * 1.5f + Up(1.45f), p + side * k * 1.5f + Up(1.62f), .12f, .1f, Paint("b83c2c"), 6);
             }
         Flush("Crossing", 220f);
+    }
+
+    private void RimDebris()
+    {
+        // Fallen boundary stones and roots exposed by the cracks, in clumps between the statues.
+        for (int i = 0; i < 42; i++)
+        {
+            float angle = i * 360f / 42 + Paint.Range(-2f, 2f);
+            var at = OnRim(angle, Paint.Range(5f, 23f));
+            if (Abs(at.X - Middle.X) < 7 || at.DistanceTo(Hollow.Lip) < 12 || at.DistanceTo(Hollow.Ledges[0][0]) < 10 ||
+                System.Array.Exists(Hollow.Wardens, w => w.DistanceTo(at) < 9)) continue;
+            for (int k = 0; k < 9; k++)
+            {
+                var q = at + Radial(angle + k * 2.4f) * Paint.Range(.3f, 4.3f);
+                var base_ = On(q.X, q.Z);
+                if (Abs(base_.Y - at.Y) > 1.2f) continue;
+                Paint.Boulder(base_, Paint.Range(.16f, .69f), Grey * Paint.Range(.49f, .86f), .48f, 0, 2, 6);
+                if (k % 3 == 0)
+                {
+                    var rise = base_ + Up(Paint.Range(.25f, .7f));
+                    Paint.Shaft(base_, rise, .11f, .075f, Tar, 5);
+                    Paint.Shaft(rise, rise + Radial(k + angle) * .62f + Up(.21f), .08f, .008f, Tar, 5);
+                }
+            }
+            if (i % 3 == 0) Paint.Menhir(at, new(1.16f, Paint.Range(1.1f, 2.36f), .62f), angle, Grey * .75f, .48f, 0f);
+        }
     }
 
     private void Foes()

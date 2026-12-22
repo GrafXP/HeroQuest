@@ -32,6 +32,6 @@ public partial class Gloom : Node3D
         air.AmbientLightEnergy *= 1f - .42f * _deep;
         air.AmbientLightColor = air.AmbientLightColor.Lerp(new Color(.62f, .58f, .95f) * Mathf.Lerp(.55f, 1f, day), .7f * _deep);
         air.FogDensity = Mathf.Lerp(air.FogDensity, .0058f, _deep);
-        air.FogLightColor = air.FogLightColor.Lerp(new Color(.30f, .28f, .47f) * Mathf.Lerp(.2f, 1f, day), _deep);
+        air.FogLightColor = air.FogLightColor.Lerp(new Color(.30f, .28f, .47f) * Mathf.Lerp(.37f, 1f, day), _deep);
     }
 }

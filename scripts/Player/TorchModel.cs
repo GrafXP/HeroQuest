@@ -39,7 +39,7 @@ public partial class TorchModel : Node3D
         AddChild(_fire);
         AddChild(_core = new MeshInstance3D
         {
-            Mesh = new SphereMesh { Radius = .075f, Height = .26f, RadialSegments = 7, Rings = 4, Material = VaultKit.Pigment(new Color("ffb94a"), 2.6f) },
+            Mesh = Campfire.Tongue(.46f, VaultKit.Pigment(new Color("ffb331"), 1.75f)),
             Position = Vector3.Up * (Head + .07f), Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         AddChild(_light = new OmniLight3D

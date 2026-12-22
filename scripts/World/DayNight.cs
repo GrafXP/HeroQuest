@@ -43,7 +43,7 @@ public partial class DayNight : Node3D
 
     private DirectionalLight3D _light;
     private Environment _air;
-    private (Color Sun, float Power, Color Ambient, float Shade, Color Fog, float Density, float Aerial) _day;
+    private (Color Sun, float Power, Color Ambient, float Shade, Color Fog, float Density, float Aerial, float Scatter) _day;
     /// <summary>Mist and spray: they are painted in the colours of the day and thin out in the dark.</summary>
     public const string Pale = "pale";
     private float _tick;
@@ -68,7 +68,7 @@ public partial class DayNight : Node3D
         var sky = GetNode<WorldEnvironment>("../WorldEnvironment");
         // The scene file shares its environment with every later copy of the scene.
         _air = sky.Environment = (Environment)sky.Environment.Duplicate();
-        _day = (_light.LightColor, _light.LightEnergy, _air.AmbientLightColor, _air.AmbientLightEnergy, _air.FogLightColor, _air.FogDensity, _air.FogAerialPerspective);
+        _day = (_light.LightColor, _light.LightEnergy, _air.AmbientLightColor, _air.AmbientLightEnergy, _air.FogLightColor, _air.FogDensity, _air.FogAerialPerspective, _air.FogSunScatter);
         if (StartHour >= 0f) Hour = StartHour;
         foreach (string arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--hour=")) Hour = float.Parse(arg[7..], System.Globalization.CultureInfo.InvariantCulture);
@@ -151,13 +151,15 @@ public partial class DayNight : Node3D
         _light.LightEnergy = bySun ? _day.Power * Mathf.SmoothStep(-1.5f, 13f, e) : .62f * night * Mathf.SmoothStep(4f, 20f, moon.High);
         _light.Visible = _light.LightEnergy > .004f;
 
-        _air.AmbientLightColor = new Color(.33f, .43f, .84f).Lerp(_day.Ambient, day).Lerp(new Color(.86f, .62f, .74f), warm * .55f);
+        _air.AmbientLightColor = new Color(.33f, .43f, .84f).Lerp(_day.Ambient, day).Lerp(new Color(.52f, .55f, .85f), warm * .6f);
         _air.AmbientLightEnergy = Mathf.Lerp(.40f, _day.Shade, day);
-        _air.FogLightColor = new Color(.045f, .085f, .20f).Lerp(_day.Fog, day).Lerp(new Color(.98f, .60f, .44f), warm * .62f);
+        _air.FogLightColor = new Color(.145f, .225f, .37f).Lerp(_day.Fog, day).Lerp(new Color(.46f, .47f, .73f), warm * .72f);
+        // Leave the shadow side cool. Only the low sun catches the mist in front of it.
+        _air.FogSunScatter = _day.Scatter + (bySun ? .75f * warm * (1f - day * .6f) : 0f);
         _air.FogDensity = _day.Density * Mathf.Lerp(1.5f, 1f, day);
         // The haze takes a part of its colour from a picture of the sky that is only taken once, by day.
         _air.FogAerialPerspective = _day.Aerial * day * (1f - warm);
-        var fill = new Color(.17f, .225f, .42f).Lerp(Colors.White, day).Lerp(new Color(.92f, .70f, .66f), warm * .55f);
+        var fill = new Color(.17f, .225f, .42f).Lerp(Colors.White, day).Lerp(new Color(.70f, .63f, .83f), warm * .42f);
         Tell(Aim(sun).Z, Aim(moon).Z, new Vector4(night, warm, _drift, day), fill);
     }
 

@@ -37,7 +37,7 @@ void sky() {
 	col *= light;
 	// Dusk: warm along the horizon, most of all where the sun is, and violet above.
 	float side = dot(normalize(d.xz + 1e-4), normalize(to_sun.xz + 1e-4)) * .5 + .5;
-	vec3 evening = mix(mix(vec3(.62,.36,.52), vec3(1.5,.56,.20), side), vec3(.26,.20,.50), smoothstep(-.02,.34,h));
+	vec3 evening = mix(mix(vec3(.18,.29,.57), vec3(1.75,.57,.14), side * side), vec3(.26,.20,.50), smoothstep(-.02,.34,h));
 	evening = mix(evening, vec3(.045,.08,.27), smoothstep(.2,.9,h)) * mix(.62, 1., day_sky.w);
 	col = mix(col, evening, glow * .92);
 	vec3 dark = mix(vec3(.034,.078,.19), vec3(.0075,.017,.062), smoothstep(-.02,.55,h));
@@ -48,7 +48,7 @@ void sky() {
 	float flecks = smoothstep(.51,.56,n) * smoothstep(.01,.12,h);
 	vec3 cloud_color = mix(vec3(.82,1.,1.23),vec3(1.7,1.65,1.5),
 							smoothstep(.56,.63,n+.09*cloud(p+vec2(.18,.3)))) * light;
-	cloud_color = mix(cloud_color, mix(vec3(.42,.27,.45), vec3(1.75,.78,.42), smoothstep(.55,.63,n) * (.25 + .75 * side)) * mix(.5, 1., day_sky.w), glow * .9);
+	cloud_color = mix(cloud_color, mix(vec3(.26,.26,.51), vec3(1.75,.78,.42), (.26 + .74 * smoothstep(.55,.63,n)) * side * side) * mix(.5, 1., day_sky.w), glow * .9);
 	float moonlit = dot(day_moon, day_moon) > .1 ? max(0., dot(d, day_moon)) : 0.;
 	vec3 veil = mix(vec3(.018,.034,.085), vec3(.10,.15,.28), smoothstep(.56,.65,n) * (.3 + .7 * pow(moonlit, 3.)));
 	cloud_color = mix(cloud_color, veil, night * (1. - .75 * glow));

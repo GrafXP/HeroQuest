@@ -62,12 +62,14 @@ public partial class Umber : Creature
         var shrink = new Curve();
         shrink.AddPoint(new Vector2(0, 1f));
         shrink.AddPoint(new Vector2(1, .2f));
+        var earth = new Painter(74);
+        earth.Boulder(Vector3.Zero, .096f, Painter.Paint("755043"), .84f, 0, 2, 6, true);
         return new CpuParticles3D
         {
-            Emitting = false, Amount = 40, Lifetime = .7f, LocalCoords = false, ScaleAmountCurve = shrink,
-            Mesh = new BoxMesh { Size = new Vector3(.17f, .13f, .15f), Material = new StandardMaterial3D { AlbedoColor = new Color("5a4236"), Roughness = 1f } },
+            Emitting = false, Amount = 58, Lifetime = .78f, LocalCoords = false, ScaleAmountCurve = shrink,
+            Mesh = earth.Bake(new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1f }),
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = .5f, EmissionRingInnerRadius = .1f, EmissionRingHeight = .05f,
-            Direction = Vector3.Up, Spread = 38f, InitialVelocityMin = 1.2f, InitialVelocityMax = 3.1f, Gravity = Vector3.Down * 11f, AngularVelocityMin = -400f, AngularVelocityMax = 400f, AngleMax = 360f,
+            Direction = Vector3.Up, Spread = 38f, InitialVelocityMin = 1.2f, InitialVelocityMax = 4.2f, Gravity = Vector3.Down * 11f, AngularVelocityMin = -400f, AngularVelocityMax = 400f, AngleMax = 360f,
             ScaleAmountMin = .5f, ScaleAmountMax = 1.5f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
     }
@@ -147,7 +149,11 @@ public partial class Umber : Creature
             case Mode.Rise:
                 Steer(Vector3.Zero, 0f, dt);
                 float pace = _fast ? 1.5f : 1f;
-                if (StateTime * pace >= RiseFree && _shape.Disabled) Solid(true);
+                if (StateTime * pace >= RiseFree && _shape.Disabled)
+                {
+                    Solid(true);
+                    VaultKit.Shatter(GetParent(), GlobalPosition + Vector3.Up * .27f, new Color("7e5840"), 26, 5.1f);
+                }
                 if (StateTime * pace > RiseFree + .15f) _furrow.Emitting = false;
                 Face(ToHero, dt, 5f);
                 if (StateTime * pace >= RiseLength)
@@ -177,6 +183,13 @@ public partial class Umber : Creature
                 break;
             case Mode.Crumble:
                 Steer(Vector3.Zero, 0f, dt, 7f);
+                // The torso hits the ground on frame 20 of Death.
+                if (!_struck && StateTime >= 20 * F / .8f)
+                {
+                    _struck = true;
+                    VaultKit.Shatter(GetParent(), GlobalPosition + Vector3.Up * .38f, new Color("805743"), 32, 4.4f);
+                    Fx.Dust(GetParent(), GlobalPosition + Vector3.Up * .18f, 1.3f);
+                }
                 if (StateTime > DeathLength / .8f) Scatter();
                 break;
         }

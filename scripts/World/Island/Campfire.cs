@@ -48,29 +48,65 @@ public partial class Campfire : Node3D, IFire, IUsable
         if (Camp) AddToGroup(IUsable.Group);
         AddChild(Flames(Size));
         if (Smoke) Column();
+        AddChild(new CpuParticles3D
+        {
+            Position = Vector3.Up * Size * .5f, Amount = 13, Lifetime = 1.12f,
+            Mesh = Tongue(.062f * Size, new StandardMaterial3D { AlbedoColor = new Color("ffac36"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }),
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = .3f * Size,
+            Direction = Vector3.Up, Spread = 22f, Gravity = Vector3.Right * .32f, InitialVelocityMin = 1f, InitialVelocityMax = 2.1f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 32f,
+        });
         _light = VaultKit.Light(this, Vector3.Up * .8f, VaultKit.Flame, 9f * Size, 2f);
         AddChild(_halo = Halo(Size));
         SoundLoop.On(this, "fire", 1.3f, Vector3.Up * .3f);
         _time = GD.Randf() * 10f;
     }
 
+    /// <summary>A folded tongue of fire. A slight twist carries the narrow tip off to one side.</summary>
+    internal static Mesh Tongue(float size, Material material)
+    {
+        var shape = new Painter(1) { At = new Transform3D(Basis.Identity.Scaled(Vector3.One * size), Vector3.Zero) };
+        var waist = Vector3.Up * .012f;
+        var neck = new Vector3(-.048f, .194f, .044f);
+        var tip = new Vector3(.094f, .55f, -.044f);
+        for (int i = 0; i < 6; i++)
+        {
+            var a = Painter.Radial(i * Mathf.Tau / 6f);
+            var b = Painter.Radial((i + 1) * Mathf.Tau / 6f);
+            var lo = waist + a * .15f;
+            var next = waist + b * .15f;
+            var hi = neck + a * .086f;
+            var other = neck + b * .086f;
+            shape.Face(lo, next, Vector3.Down * .156f, waist, Colors.White);
+            shape.Face(lo, next, hi, waist, Colors.White);
+            shape.Face(next, hi, other, waist, Colors.White);
+            shape.Face(hi, other, tip, neck, new Color(1f, .53f, .22f));
+        }
+        return shape.Bake(material);
+    }
+
     /// <summary>Tongues of flame for a fire of this size.</summary>
     internal static CpuParticles3D Flames(float size)
     {
         var heat = new Gradient();
-        heat.SetColor(0, new Color("ffe27a"));
-        heat.SetColor(1, new Color("b3260c"));
-        heat.AddPoint(.4f, new Color("ff8a24"));
+        heat.SetColor(0, new Color("ffbc28").SrgbToLinear());
+        heat.SetColor(1, new Color("ad1806").SrgbToLinear());
+        heat.AddPoint(.14f, new Color("ffdb4a").SrgbToLinear());
+        heat.AddPoint(.40f, new Color("ff5e09").SrgbToLinear());
+        heat.AddPoint(.7f, new Color("ed3104").SrgbToLinear());
         var shrink = new Curve();
         shrink.AddPoint(new Vector2(0, 1f));
+        shrink.AddPoint(new Vector2(.32f, .9f));
+        shrink.AddPoint(new Vector2(.73f, .22f));
         shrink.AddPoint(new Vector2(1, 0f));
-        var ember = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
+        var ember = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         return new CpuParticles3D
         {
             Position = Vector3.Up * .22f * size, Amount = 34, Lifetime = .75f, ColorRamp = heat, ScaleAmountCurve = shrink,
-            Mesh = new SphereMesh { Radius = .18f * size, Height = .7f * size, RadialSegments = 6, Rings = 4, Material = ember },
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = .3f * size,
-            Direction = Vector3.Up, Spread = 15f, Gravity = Vector3.Up, InitialVelocityMin = .6f * size, InitialVelocityMax = 1.4f * size,
+            Mesh = Tongue(size, ember), ScaleAmountMin = .68f, ScaleAmountMax = 1.32f,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up,
+            EmissionRingRadius = .285f * size, EmissionRingHeight = .09f * size, EmissionRingInnerRadius = 0f,
+            Direction = Vector3.Up, Spread = 13f, Gravity = Vector3.Up * size, InitialVelocityMin = .66f * size, InitialVelocityMax = 1.62f * size,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 160f,
         };
     }

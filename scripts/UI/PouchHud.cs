@@ -92,8 +92,12 @@ public partial class PouchHud : Control
             float w = 74f + Mathf.Max(font.GetStringSize(line, HorizontalAlignment.Left, -1, 18).X, more == "" ? 0f : font.GetStringSize(more, HorizontalAlignment.Left, -1, 14).X) + 18f;
             var r = new Rect2(at.X - 26f * (1f - Mathf.Min(1f, note.Age * 6f)), at.Y - i * 62f, w, 54f);
             DrawRect(r, new Color(Ink, .84f * a));
-            DrawRect(new Rect2(r.Position, new Vector2(3f, r.Size.Y)), new Color(Gold, a));
-            Glyphs.Draw(this, note.Id, r.Position + new Vector2(36f, 27f), .62f, a);
+            var stamp = r.Position + new Vector2(36f, 27f);
+            DrawLine(r.Position, r.Position + Vector2.Down * r.Size.Y, new Color(Gold, a), 2.5f);
+            Diamond(r.Position + Vector2.Down * 27f, 6f, new Color(Gold, a));
+            DrawCircle(stamp, 23f, new Color("0d1c2b", .82f * a));
+            DrawArc(stamp, 23f, 0, Mathf.Tau, 32, new Color(Gold, .48f * a), 1.4f, true);
+            Glyphs.Draw(this, note.Id, stamp, .62f, a);
             Shadowed(font, r.Position + new Vector2(72f, more == "" ? 33f : 24f), line, 18, new Color(Gold, a));
             if (more != "") Shadowed(font, r.Position + new Vector2(72f, 43f), more, 14, new Color(Jade, .9f * a));
         }
@@ -122,12 +126,19 @@ public partial class PouchHud : Control
     private void Card(Font font, Vector2 size, Item item)
     {
         float a = _card;
-        var lines = Wrap(font, item.Line, 640f, 18);
+        // Keep the centre clear during Behold. On narrow screens use the lower edge.
+        bool beside = size.X >= 980f;
+        float width = beside ? Mathf.Clamp(size.X * .32f, 320, 465) : Mathf.Min(size.X - 32f, 720f);
+        var lines = Wrap(font, item.Line, width - 48f, 18);
         string hint = Keys.Fill(item.Hint);
-        var more = hint == "" ? new List<string>() : Wrap(font, hint, 640f, 17);
+        var more = hint == "" ? new List<string>() : Wrap(font, hint, width - 48f, 17);
         float h = 78f + lines.Count * 25f + (more.Count > 0 ? 12f + more.Count * 24f : 0f) + 34f;
-        var r = new Rect2(size.X / 2f - 370f, size.Y - h - 58f + 18f * (1f - a), 740f, h);
-        DrawRect(r, new Color(Ink, .9f * a));
+        var r = beside ? new Rect2(size.X - width - 36f + (1f - a) * 28f, (size.Y - h) * .54f, width, h)
+            : new Rect2((size.X - width) / 2, size.Y - h - 14f, width, h);
+        DrawRect(r.Grow(5), new Color("0d1725", .56f * a));
+        DrawRect(r, new Color(Ink, .94f * a));
+        foreach (var x in new[] { r.Position.X + 9, r.End.X - 9 })
+            DrawDashedLine(new(x, r.Position.Y + 8), new(x, r.End.Y - 8), new Color(Gold, .34f * a), 1.5f, 6f);
         DrawLine(r.Position, r.Position + Vector2.Right * r.Size.X, new Color(Gold, a), 2f, true);
         DrawLine(r.End - Vector2.Right * r.Size.X, r.End, new Color(Gold, .35f * a), 1.5f, true);
         Diamond(r.Position + Vector2.Right * r.Size.X / 2f, 7f, new Color(Jade, a));

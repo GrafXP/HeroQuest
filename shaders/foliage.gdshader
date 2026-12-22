@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/brush.gdshaderinc"
 // Leaves closer to the camera than this thin out, so that a treetop never covers the hero.
 uniform vec2 clearing = vec2(2.6, 6.);
+global uniform vec4 day_sky;
 varying float gap;
 varying vec3 pos;
 varying flat float weight;
@@ -27,6 +28,8 @@ void vertex() {
 			if (INSTANCE_CUSTOM.a > .5) gap = distance(CAMERA_POSITION_WORLD, p);
 			float sun = clamp(.35 + .45 * NORMAL.y + .2 * sin(p.x * 1.9 + p.z * 1.4), 0., 1.);
 			COLOR.rgb *= mix(vec3(.72, .88, 1.06), vec3(1.23, 1.1, .84), sun);
+			float value = dot(COLOR.rgb, vec3(.27, .59, .14));
+			COLOR.rgb = mix(COLOR.rgb, value * vec3(.46, .64, .62), .57 * day_sky.x);
 		}
 	}
 	VERTEX.xz += vec2(.098, .076) * COLOR.a * sin(p.x * .76 + p.y * 1.9 + p.z * .43 - TIME * 3.12);

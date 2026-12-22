@@ -174,10 +174,12 @@ public partial class PlayerController
         // Never through a wall.
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(head, spot, Combat.Layers.World, new() { GetRid() }));
         if (hit.Count > 0) spot = head.Lerp((Vector3)hit["position"], .85f);
-        var goal = new Transform3D(Basis.Identity, spot).LookingAt(head + side * .1f);
+        // Leave headroom for a long haft or a wing turning towards the lens.
+        float lift = Beheld switch { "spear" => .75f, "greatsword" => .52f, "glider" => .42f, "bow" => .25f, _ => 0f };
+        var goal = new Transform3D(Basis.Identity, spot).LookingAt(head + side * .1f + Vector3.Up * lift);
         float t = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, _stateTime / .6f));
         _eye.GlobalTransform = _eyeFrom.InterpolateWith(goal, t);
-        _eye.Fov = Mathf.Lerp(_camera.Camera.Fov, 50f, t);
+        _eye.Fov = Mathf.Lerp(_camera.Camera.Fov, 50f + lift * 15f, t);
         if (_stateTime < 1.1f) return;
         bool on = Input.IsActionJustPressed(GameInput.Use) || Input.IsActionJustPressed(GameInput.Attack) || Input.IsActionJustPressed(GameInput.Jump) || Input.IsActionJustPressed(GameInput.Roll);
         if (!on) return;

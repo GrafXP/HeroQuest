@@ -37,7 +37,51 @@ public partial class Finds : Section
         foreach (var (x, z) in new[] { (741.2f, 616.8f), (742.2f, 617.9f) }) Island.Larder.Add("fish", On(x, z), 2f);
     }
 
-    private void Tool(string id, Vector3 at, float lift) => Put(new Keepsake { Name = "Find_" + id, Id = id, Lift = lift }, new Transform3D(Basis.Identity, at));
+    private void Tool(string id, Vector3 at, float lift)
+    {
+        var frame = new Transform3D(Basis.Identity, at);
+        Put(new Keepsake { Name = "Find_" + id, Id = id, Lift = lift }, frame);
+        // A low rest remains after the tool has gone. Keep the way past it clear.
+        Detail("Rest_" + id, 80f, () =>
+        {
+            Paint.At = frame;
+            if (id == "torch")
+            {
+                for (int i = -1; i <= 1; i++)
+                {
+                    var q = new Vector3(i * .18f, .035f, .04f * i);
+                    Paint.Shaft(q + Vector3.Forward * .36f, q + Vector3.Back * .42f, .095f, .079f, Painter.Wood, 7);
+                }
+                foreach (int s in new[] { -1, 1 })
+                    Paint.Block(new(0, .096f, .24f * s), new(.55f, .039f, .052f), Painter.Paint("ad8654"), rough: .004f);
+                return;
+            }
+            int gift = id switch { "glider" => 0, "bow" => 1, "axe" => 2, "greatsword" => 3, _ => 4 };
+            var color = TheSink.Signs[gift].SrgbToLinear();
+            var base_ = Painter.Paint("645e5d");
+            var top = Painter.Up(lift - .046f);
+            Paint.Shaft(Painter.Up(-.38f), top - Painter.Up(.12f), .8f, .68f, base_, 10);
+            Paint.Shaft(top - Painter.Up(.12f), top, .72f, .63f, Painter.Stone, 10);
+            Paint.Ring(top + Painter.Up(.005f), .59f, .59f, Painter.Dark, 20);
+            Paint.Ring(top + Painter.Up(.01f), .54f, .045f, Painter.Gold, 30, .14f);
+            Paint.Ring(top + Painter.Up(.012f), .4f, .28f, color, 10, .1f);
+            for (int k = 0; k < 5; k++)
+            {
+                var d = Painter.Radial(k * Mathf.Tau / 5f);
+                var w = d.Cross(Vector3.Up);
+                if (gift == 0)
+                    Paint.Tri(top + d * .29f, top + d * .93f + w * .24f - Painter.Up(.12f), top + d * .59f - w * .11f, color);
+                else if (gift == 1)
+                {
+                    var arrow = d * .66f;
+                    Paint.Shaft(arrow, arrow * 1.36f + Painter.Up(.58f), .018f, .013f, Painter.Wood, 5);
+                    Paint.Tri(arrow * 1.26f + Painter.Up(.44f), arrow * 1.39f + Painter.Up(.6f), arrow * 1.34f + Painter.Up(.58f) + w * .066f, color);
+                }
+                else
+                    Paint.Boulder(d * .8f, Paint.Range(.12f, .27f), gift == 4 ? Painter.Dark : base_, .56f, 0, 2, 6, true);
+            }
+        });
+    }
 
     /// <summary>A coffer lies the way the ground does, so that no corner of it hangs in the air.</summary>
     private void Chest(string name, float x, float z, float yaw, string key, int arrows, params string[] holds)

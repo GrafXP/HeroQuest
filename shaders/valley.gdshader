@@ -2,8 +2,10 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "res://shaders/brush.gdshaderinc"
 // A stores wind weight. All colours are baked per vertex in linear space.
+global uniform vec3 day_fill;
 uniform bool meadow = false;
 uniform bool weathered = false;
+uniform bool bulb = false;
 varying vec3 world;
 void vertex(){
 	vec3 p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -24,9 +26,13 @@ void fragment(){
 	ALBEDO = COLOR.rgb;
 	if(meadow) {
 		NORMAL = mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
-		EMISSION = COLOR.rgb*.04;
+		EMISSION = COLOR.rgb*.04*day_fill;
 	} else {
 		ALBEDO *= .96+.04*float(FRONT_FACING);
+		if (bulb) {
+			// Violet light escapes through the pale seams between the lobes.
+			EMISSION = vec3(.58, .28, 1.) * smoothstep(.21, .54, COLOR.r) * day_fill;
+		}
 		if (weathered) {
 			vec2 plane = vec2(world.x + .73 * world.z, world.y + .53 * world.z);
 			float near = 1. - smoothstep(18., 65., distance(CAMERA_POSITION_WORLD, world));

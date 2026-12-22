@@ -18,6 +18,8 @@ public partial class Updraft : Area3D
     [Export] public float Gather;
     /// <summary>Whether the air is rising. Change it at runtime with SetActive.</summary>
     [Export] public bool Active = true;
+    /// <summary>Thickness of the long streamers, in metres.</summary>
+    public float RibbonWidth = .14f;
 
     private PlayerController _rider;
     private CpuParticles3D _streaks;
@@ -101,7 +103,7 @@ public partial class Updraft : Area3D
                 mesh.SurfaceSetColor(new Color(.53f, 1, 1, .48f * extent));
                 mesh.SurfaceAddVertex(pos);
                 mesh.SurfaceSetColor(new Color(.3f, .9f, .82f, .04f * extent));
-                mesh.SurfaceAddVertex(pos + Vector3.Up * extent * (i < 3 ? .24f : .14f));
+                mesh.SurfaceAddVertex(pos + Vector3.Up * extent * (i < 3 ? .24f : RibbonWidth));
             }
             mesh.SurfaceEnd();
         }

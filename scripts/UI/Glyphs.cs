@@ -5,7 +5,7 @@ namespace HeroQuest.UI;
 
 /// <summary>
 /// Flat drawings of everything that can be carried, shared by the satchel, the HUD and the cards of finds. At scale
-/// 1 they fill a square of about 64 pixels. Weapons are drawn in one colour like on the medallion, food in its own.
+/// 1 they fill a square of about 64 pixels. The medallion can give a weapon a single tint.
 /// </summary>
 public static class Glyphs
 {
@@ -38,34 +38,43 @@ public static class Glyphs
         }
         // Weapons point up and to the right.
         Vector2 W(float x, float y) => at + new Vector2(x, y).Rotated(Pi / 4f) * s;
-        void Edge(float x0, float y0, float x1, float y1, float w) => c.DrawLine(W(x0, y0), W(x1, y1), arm, w * s, true);
-        void Blade(params Vector2[] p)
+        Color Metal(string hex) => tone.HasValue || shadow ? arm : Ink(hex);
+        var steel = Metal("a2c9db");
+        var gold = Metal("ffcb63");
+        var grip = Metal("b96a40");
+        void Edge(float x0, float y0, float x1, float y1, float w, Color color) => c.DrawLine(W(x0, y0), W(x1, y1), color, w * s, true);
+        void Blade(Color color, params Vector2[] p)
         {
             for (int i = 0; i < p.Length; i++) p[i] = W(p[i].X, p[i].Y);
-            c.DrawColoredPolygon(p, arm);
+            c.DrawColoredPolygon(p, color);
         }
 
         switch (id)
         {
-            case "sword":
-                Blade(new(-3, 8), new(-3, -18), new(0, -25), new(3, -18), new(3, 8));
-                Edge(-9, 10, 9, 10, 4);
-                Edge(0, 10, 0, 21, 4);
-                break;
-            case "greatsword":
-                Blade(new(-6, 7), new(-6.5f, -20), new(0, -31), new(6.5f, -20), new(6, 7));
-                Edge(-13, 9, 13, 9, 5);
-                Edge(0, 9, 0, 28, 5);
+            case "sword" or "greatsword":
+                bool great = id == "greatsword";
+                float width = great ? 6 : 3.6f, reach = great ? -31 : -25, guard = great ? 13 : 9, end = great ? 28 : 21;
+                Blade(steel, new(-width, 8), new(-width, reach + 9), new(0, reach), new(width, reach + 9), new(width, 8));
+                Blade(Metal("efffff"), new(-width, 8), new(-width, reach + 9), new(0, reach), new(0, 8));
+                Edge(0, 9, 0, end, 5, grip);
+                Edge(-guard, 9, guard, 9, 5, gold);
+                Edge(-3, end, 3, end, 4, gold);
+                Edge(-2, 9, 2, 9, 4, Metal("21958d"));
                 break;
             case "spear":
-                Edge(0, 30, 0, -18, 3);
-                Blade(new(0, -34), new(6, -21), new(0, -15), new(-6, -21));
-                Edge(-5, -11, 5, -11, 3);
+                Edge(0, 30, 0, -18, 4, grip);
+                Blade(steel, new(0, -34), new(7, -21), new(0, -15), new(-7, -21));
+                Blade(Metal("efffff"), new(0, -34), new(0, -15), new(-7, -21));
+                Edge(-5, -12, 5, -12, 3, gold);
+                Edge(0, 28, 0, 31, 5, gold);
                 break;
             case "axe":
-                Edge(0, 26, 0, -22, 4);
-                Blade(new(-2, -20), new(-11, -25), new(-19, -14), new(-17, -3), new(-10, -7), new(-2, -9));
-                Blade(new(2, -18), new(11, -14), new(2, -10));
+                Edge(0, 26, 0, -22, 5, grip);
+                Blade(steel, new(-2, -20), new(-11, -25), new(-19, -14), new(-17, -3), new(-10, -7), new(-2, -9));
+                Blade(Metal("efffff"), new(-11, -25), new(-19, -14), new(-17, -3), new(-14, -13));
+                Blade(steel, new(2, -18), new(11, -14), new(2, -10));
+                Edge(0, -21, 0, -8, 6, gold);
+                Edge(0, 22, 0, 27, 6, gold);
                 break;
             case "bow":
                 var arc = new Vector2[13];
@@ -74,10 +83,11 @@ public static class Glyphs
                     float t = i / 12f * 2f - 1f;
                     arc[i] = W(-13f + 17f * t * t, t * 29f);
                 }
-                c.DrawPolyline(arc, arm, 4f * s, true);
+                c.DrawPolyline(arc, grip, 5f * s, true);
+                foreach (int k in new[] { 0, 5, 10 }) c.DrawLine(arc[k], arc[k + 2], gold, 4f * s, true);
                 c.DrawLine(arc[0], arc[12], new Color(arm, arm.A * .8f), 1.5f * s, true);
-                Edge(-20, 0, 16, 0, 2.5f);
-                Blade(new(-27, 0), new(-18, -4), new(-18, 4));
+                Edge(-20, 0, 16, 0, 2.5f, gold);
+                Blade(steel, new(-27, 0), new(-18, -4), new(-18, 4));
                 break;
             case "torch":
                 Line(shadow ? arm : Ink("9a6a42"), 6, -13, 27, 5, -4);
@@ -86,10 +96,11 @@ public static class Glyphs
                 Shape(shadow ? arm : Ink("ffd25e"), 8, -8, 3, -14, 8, -18, 11, -24, 16, -15, 14, -9);
                 break;
             case "glider":
-                Shape(arm, 0, -10, -31, 4, -25, 10, -9, 5, 0, 2);
-                Shape(arm, 0, -10, 31, 4, 25, 10, 9, 5, 0, 2);
-                Line(arm, 2.5f, -12, 6, 0, 22, 12, 6);
-                Line(arm, 4, -9, 22, 9, 22);
+                Shape(Metal("45baa9"), 0, -10, -31, 4, -25, 10, -9, 5, 0, 2);
+                Shape(Metal("278580"), 0, -10, 31, 4, 25, 10, 9, 5, 0, 2);
+                Line(gold, 2.5f, -30, 5, 0, -10, 30, 5);
+                Line(gold, 2.5f, -12, 6, 0, 22, 12, 6);
+                Line(grip, 4, -9, 22, 9, 22);
                 break;
 
             case "apple":

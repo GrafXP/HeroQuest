@@ -5,7 +5,12 @@ uniform int kind = 0; // 0 sea, 1 lake, 2 river (UV.x = metres downstream, UV.y 
 uniform sampler2D ground : filter_linear, repeat_disable; // height of the ground
 uniform sampler2D land_c : filter_linear, repeat_disable; // red: distance to the shore
 uniform vec2 land_size = vec2(1217., 1025.);
+uniform vec2 impact; // centre of a plunge pool, zero on other sheets
 uniform vec3 sink; // x, z, radius: no sea under the dead ground
+global uniform vec4 day_sky;
+global uniform vec3 day_moon;
+global uniform vec3 day_sun;
+global uniform vec3 day_fill;
 varying vec3 world;
 
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
@@ -37,6 +42,14 @@ void fragment() {
 		foam = max(foam, 1. - smoothstep(.10, .24, depth + .10 * sin(TIME * .8 + swell * 9.) + .16 * (ripple - .5)));
 	} else if (kind == 1) {
 		foam = .8 * (1. - smoothstep(.06, .15, depth + .08 * (ripple - .5)));
+		if (impact.x > 0.) {
+			float ring = length(p - impact) + .65 * ripple + .58 * swell;
+			float wave = smoothstep(.64, .92, sin(5.8 * ring - TIME * 5.));
+			float churn = 1. - smoothstep(1.7, 4.7, ring);
+			foam = max(foam, (.34 + ripple) * churn + wave * (.31 + .46 * ripple) * (1. - smoothstep(3., 6.9, ring)));
+			foam = min(foam, 1.);
+			col *= vec3(.55, .74, .85);
+		}
 	} else {
 		float s = UV.x - TIME * mix(2.2, 6., COLOR.r);
 		float streak = brush(vec2(s * mix(.55, .3, COLOR.r), UV.y * 7.)) * .65 + brush(vec2(s * 1.5, UV.y * 15.)) * .35;
@@ -55,7 +68,31 @@ void fragment() {
 	float glint = smoothstep(.84, .90, ripple * .62 + brush(p * 3.1 - TIME * .7) * .42) * near * (1. - .6 * graze);
 	col = mix(col, vec3(.86, .97, .95), max(foam * .92, glint * .35));
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(.10 * (ripple - .5), 1., .10 * (swell - .5)));
+	float night = day_sky.x, warmth = day_sky.y;
+	if (night + warmth > .001) {
+		// A path across the wave crests, broken up by the ripples. Vertical falls catch no reflection.
+		float still = kind == 2 ? 1. - COLOR.r : 1.;
+		vec3 ray = normalize(world - CAMERA_POSITION_WORLD);
+		vec2 across = normalize(ray.xz + .0001);
+		vec2 lunar = normalize(day_moon.xz + .0001), solar = normalize(day_sun.xz + .0001);
+		float moon = max(0., dot(across, lunar));
+		float sun = max(0., dot(across, solar));
+		float trail = smoothstep(.945, 1., moon + (swell - .5) * .046);
+		float strip = smoothstep(.48, .64, ripple * .73 + swell * .27);
+		// Keep the short crests fixed in the water as the camera swings round.
+		vec2 axis = warmth > night ? solar : lunar;
+		float ridge = brush(vec2(dot(p, axis) * 3.8 - TIME, dot(p, vec2(-axis.y, axis.x)) * .8));
+		strip *= mix(1., .23 + .77 * smoothstep(.4, .65, ridge), near);
+		float silver = 1.32 * night * smoothstep(.02, .32, day_moon.y) * trail * trail
+			* (1. - smoothstep(.05, .75, abs(ray.y + day_moon.y * .6)));
+		float gold = warmth * pow(sun, 10.) * (1. - smoothstep(.05, .55, abs(ray.y)));
+		col *= mix(vec3(1.), vec3(.48, .36, .4), night * (1. - .63 * foam));
+		EMISSION = (silver * vec3(.92, 1.05, 1.03) + gold * vec3(1.8, .59, .17))
+			* (.12 + strip + .43 * glint) * day_fill * still * broad;
+	}
 	ALBEDO = col;
 	ALPHA = clamp(max(max(.50 + .5 * clear, graze), foam), 0., 1.) * smoothstep(-.02, .05, depth) * torn;
+	// The distant sea disappears into the same band of haze as the sky.
+	if (kind == 0) ALPHA *= 1. - max(night, warmth) * smoothstep(650., 1800., far);
 	ROUGHNESS = 1.;
 }

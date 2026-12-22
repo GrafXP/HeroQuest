@@ -72,6 +72,24 @@ public partial class TheSink
             Paint.Quad(tip + side, tip - side, tip - side * .8f - Up(.62f), tip + side * 1.2f - Up(.76f), Paint("b83c2c"), .45f);
         }
         Flush("Ledge", 300f);
+        Detail("LedgeScree", 180f, () =>
+        {
+            foreach (var trail in Hollow.Ledges)
+                for (int k = 3; k < trail.Length - 2; k += 2)
+                {
+                    var q = trail[k];
+                    if (q.DistanceTo(Hollow.Cellar) < 10 || q.DistanceTo(Hollow.Gap[0]) < 6 || q.DistanceTo(Hollow.Gap[1]) < 6) continue;
+                    var back = ((q - Middle) with { Y = 0 }).Normalized();
+                    var side = back.Cross(Vector3.Up);
+                    for (int j = 0; j < 5; j++)
+                    {
+                        var spot = q + back * Paint.Range(1.7f, 2.48f) + side * Paint.Range(-1.4f, 1.4f);
+                        var foot = On(spot.X, spot.Z);
+                        if (Abs(foot.Y - q.Y) > 1.45f) continue;
+                        Paint.Boulder(foot, Paint.Range(.13f, .5f), Basalt.Lerp(Grey, Paint.Range(0, .7f)), Paint.Range(.45f, 1.15f), 0, 2, 6);
+                    }
+                }
+        });
         var rest = lower[lower.Length / 3];
         Put(new Checkpoint { Name = "LedgeRest", Size = new Vector3(5, 4, 5) }, Facing(rest, rest * 2f - lower[lower.Length / 3 + 2]) with { Origin = rest });
         var jar = upper[^4];
@@ -114,7 +132,9 @@ public partial class TheSink
         }
         tool.SetMaterial(Island.Waters.Paint(2));
         AddChild(new MeshInstance3D { Name = "Fall", Mesh = tool.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        AddChild(new MeshInstance3D { Name = "Pool", Mesh = Disc(7.2f), MaterialOverride = Island.Waters.Paint(1), Position = Hollow.Pool, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        var pool = Island.Waters.Paint(1);
+        pool.SetShaderParameter("impact", new Vector2(Hollow.Pool.X, Hollow.Pool.Z));
+        AddChild(new MeshInstance3D { Name = "Pool", Mesh = Disc(Hollow.PoolRadius), MaterialOverride = pool, Position = Hollow.Pool, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(new MeshInstance3D { Name = "Drain", Mesh = Waters.Ribbon(Hollow.Drain, Island.Waters.Paint(2)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
 
         // The hard rock from which it leaps.
@@ -130,7 +150,29 @@ public partial class TheSink
         Paint.Firm = false;
         Flush("FallLip", 500f);
 
-        Mist("PoolMist", Hollow.Pool + Up(.8f), 3.6f, 46, 6.5f, 260f);
+        Detail("WetRocks", 170f, () =>
+        {
+            for (int i = 0; i < 22; i++)
+            {
+                var at = Hollow.Pool + Radial(i * 2.4f) * Paint.Range(4.9f, 8.4f);
+                if (at.DistanceTo(Middle) < 16f || at.DistanceTo(Middle) > Hollow.Pool.DistanceTo(Middle) + 6f) continue;
+                var foot = On(at.X, at.Z);
+                Paint.Boulder(foot, Paint.Range(.44f, 1.38f), Basalt * Paint.Range(.51f, .98f), .72f, 0, 3, 7, true);
+            }
+        });
+        Mist("PoolMist", Hollow.Pool + Up(.8f), 3.6f, 52, 6.5f, 260f);
+        var sprayPaint = new StandardMaterial3D { AlbedoColor = new Color("bbdfed"), Roughness = .8f };
+        AddChild(new CpuParticles3D
+        {
+            Name = "Spindrift", Position = Hollow.Pool, Amount = 130, Lifetime = 1.65f, Preprocess = 1.65f,
+            Mesh = new SphereMesh { Radius = .054f, Height = .34f, Rings = 1, RadialSegments = 4, Material = sprayPaint },
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up,
+            EmissionRingInnerRadius = .4f, EmissionRingRadius = 2.65f, EmissionRingHeight = .24f,
+            Direction = Vector3.Up, Spread = 44f, InitialVelocityMin = 3.4f, InitialVelocityMax = 8.2f, Gravity = Vector3.Down * 10f,
+            ParticleFlagAlignY = true, ScaleAmountMin = .32f, ScaleAmountMax = 1.2f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 125f,
+        });
+        VaultKit.Light(this, Hollow.Pool + Up(2.4f), new Color("76cce4"), 12f, .69f);
         var spray = Falling(time * .47f);
         Mist("LedgeMist", new Vector3(spray.X, Hollow.Cellar.Y - 1f, spray.Z), 2.2f, 14, 2.6f, 90f);
         var roar = SoundLoop.On(this, "waterfall", 1f, Hollow.Pool, .5f);
@@ -175,6 +217,33 @@ public partial class TheSink
         };
         mist.AddToGroup(DayNight.Pale);
         AddChild(mist);
+    }
+
+    // A strip of mountain silhouettes above each panel. Below it the road is swallowed.
+    private void PaintedHour(int i)
+    {
+        ItemModels.FadingLights(Paint, i, 1f);
+        for (int k = 0; k < 7; k++)
+        {
+            float x = -.54f + k * .18f;
+            float high = .74f + .235f * Abs(Sin(4.4f * i + k * 2.4f));
+            var peak = new Vector3(x + .028f, .007f, -high);
+            Paint.Tri(new(x - .092f, .007f, -.69f), peak, new(x + .09f, .007f, -.69f), Paint("39767a") * (1f - .15f * i));
+            Paint.Tri(new(x, .009f, -.69f), peak + Up(.002f), new(x + .09f, .009f, -.69f), Paint("23465b"));
+        }
+        for (int k = 0; k < 2; k++)
+        {
+            float x = k == 0 ? -1 : 1;
+            Paint.Tri(new(x * .54f, .009f, .97f), new(x * .16f, .009f, .97f), new(x * .07f, .009f, .62f), Bronze * .81f);
+            Paint.Tri(new(x * .51f, .008f, .91f), new(x * .51f, .008f, .75f), new(x * .12f, .008f, .6f), Paint("386076"));
+        }
+        for (int k = 0; k < 5 - i; k++) Paint.Ring(new(0, .011f, .97f - .078f * k), .021f, .021f, Chalk, 6);
+        for (int k = 0; k < 19; k++)
+        {
+            var d = Radial((k + .5f) * Tau / 19f);
+            var w = d.Cross(Vector3.Up) * .018f;
+            Paint.Tri(d * .548f - w + Up(.006f), d * .548f + w + Up(.006f), d * .591f + Up(.006f), Bronze * .8f);
+        }
     }
 
     /// <summary>A cellar of the wardens in the rock behind the water. Someone has painted down what they knew.</summary>
@@ -244,20 +313,25 @@ public partial class TheSink
                     Emblem(i, .4f, Sign(i), .01f);
                     if (i < 4) Paint.Tri(new Vector3(.59f, .01f, -.09f), new Vector3(.59f, .01f, .09f), new Vector3(.71f, .01f, 0), Chalk);
                 }
-                else if (i < 2)
-                {
-                    // Lights in a ring, and something dark between them. Then the plaster ends.
-                    for (int k = 0; k < 5 - i; k++) Paint.Ring(Radial(-Pi / 2f + k * Tau / 5f) * .42f, .065f, .065f, Gold, 8);
-                    Paint.Ring(Up(.005f), .1f + i * .09f, .1f + i * .09f, Paint("8a72e8") * .55f, 18);
-                    Paint.Ring(Up(.01f), .07f + i * .085f, .07f + i * .085f, Night * .4f, 18);
-                }
+                else if (i < 2) PaintedHour(i);
                 else
-                    for (int k = 0; k < 5; k++)
+                {
+                    // A chipped hollow, with the lime visible along the fracture.
+                    for (int k = 0; k < 20; k++)
                     {
-                        var p = new Vector3(Paint.Range(-.6f, .6f), .004f, Paint.Range(-.85f, .85f));
-                        float s = Paint.Range(.24f, .5f);
-                        Paint.Quad(p + new Vector3(-s, 0, -s * .7f), p + new Vector3(s * .9f, 0, -s), p + new Vector3(s, 0, s * .8f), p + new Vector3(-s * .8f, 0, s), Basalt * Paint.Range(.9f, 1.25f));
+                        Vector3 Edge(int j, float scale)
+                        {
+                            float angle = j * Tau / 20;
+                            float r = .95f + .043f * Sin(7 * angle + i);
+                            return new Vector3(.59f * Cos(angle), .007f, 1.01f * Sin(angle)) * r * scale;
+                        }
+                        var a = Edge(k, 1f);
+                        var b = Edge(k + 1, 1f);
+                        var tint = Paint.Range(.78f, 1.18f);
+                        Paint.Tri(a, b, Up(.005f), Basalt * tint);
+                        Paint.Quad(a, b, Edge(k + 1, 1.06f), Edge(k, 1.06f), Grey * tint);
                     }
+                }
             }
         }
         Paint.At = room;
@@ -274,11 +348,7 @@ public partial class TheSink
         {
             Paint.Quad(new Vector3(-.61f, 0, -1.02f), new Vector3(.6f, 0, -1.05f), new Vector3(.62f, 0, 1.03f), new Vector3(-.6f, 0, 1.04f), Ink * 1.15f);
             Paint.Quad(new Vector3(-.61f, -.004f, -1.05f), new Vector3(.63f, -.004f, -1.08f), new Vector3(.65f, -.004f, 1.06f), new Vector3(-.63f, -.004f, 1.07f), Grey * .7f);
-            float dark = .1f + i * .09f, ring = Max(.42f, dark + .13f);
-            for (int k = 0; k < 5 - i; k++) Paint.Ring(Radial(-Pi / 2f + k * Tau / 5f) * ring + Up(.004f), .065f, .065f, Gold, 8);
-            Paint.Ring(Up(.005f), dark, dark, Paint("8a72e8") * .55f, 24);
-            Paint.Ring(Up(.008f), dark - .03f, dark - .03f, Night * .4f, 24);
-            if (i == 4) Paint.Quad(new Vector3(-.3f, .012f, 0), new Vector3(0, .012f, -.07f), new Vector3(.3f, .012f, 0), new Vector3(0, .012f, .07f), Paint("b9a2ff"));
+            PaintedHour(i);
             mural.Pieces[i - 2] = new MeshInstance3D
             {
                 Name = $"Piece{i - 1}", Mesh = Paint.Bake(Material), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
@@ -337,7 +407,27 @@ public partial class TheSink
             Paint.Block(Up(-.3f), new Vector3(1.5f, .8f, 1.5f), Grey * .8f, taper: .1f);
             Paint.Shaft(Up(.4f), Up(2.2f + i % 3 * .7f), .42f, .36f, Pale * .76f, 9);
             Paint.Firm = false;
+            float top = 2.2f + i % 3 * .7f;
+            Paint.Shaft(Up(.44f), Up(.68f), .61f, .43f, Basalt, 9);
+            Paint.Shaft(Up(top - .29f), Up(top - .21f), .42f, .425f, Bronze * .78f, 9);
+            Paint.Shaft(Up(top - .17f), Up(top + .08f), .38f, .63f, Grey, 9);
+            Paint.Shaft(Up(top + .08f), Up(top + .14f), .63f, .62f, Iron, 9);
+            // The bowls have gone cold. A few still hold chips of blue glass.
             if (i % 3 == 1) continue;
+            for (int j = 0; j < 7; j++)
+            {
+                var base_ = Up(top + .13f) + Radial(j * 2.4f) * .41f;
+                Paint.Shaft(base_, base_ + Up(.17f + .13f * Sin(j * 1.6f)), .083f, .015f, Paint("509298"), 4);
+            }
+            var glow = new Color("76d7db");
+            var glass = VaultKit.Pigment(glow, polish: .5f);
+            glass.SetShaderParameter("fill", 1.8f);
+            Put(new MeshInstance3D
+            {
+                Mesh = new SphereMesh { Radius = .27f, Height = .21f, RadialSegments = 9, Rings = 3, Material = glass },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 145f,
+            }, Paint.At * new Transform3D(Basis.Identity, Up(top + .18f)));
+            VaultKit.Light(this, Paint.At * (Up(top + .49f) + Vector3.Left * .74f), glow, 14f, 1.75f);
             // The upper part lies beside it.
             Paint.Shaft(new Vector3(1.6f, .3f, 1.4f), new Vector3(3.1f, .34f, 2.6f), .36f, .34f, Pale * .7f, 9);
             Paint.Boulder(new Vector3(1.2f, .1f, -1.3f), .4f, Grey, .7f, 0, 2, 6);
@@ -364,6 +454,26 @@ public partial class TheSink
             var g = Paint.At * p;
             Paint.Block(new Vector3(p.X, On(g.X, g.Z).Y - Paint.At.Origin.Y - .02f, p.Z), new Vector3(.56f, .09f, .5f), Tile * Paint.Range(.7f, 1.05f), Paint.Range(0, 3f), rough: .05f);
         }
+        Detail("FallenWindow", 165f, () =>
+        {
+            // The same shutter and tiles as the rim house, lying against the rubble.
+            var at = Paint.At;
+            Paint.At = at * new Transform3D(Basis.FromEuler(new(-.62f, -.13f, -.23f)), new(-.71f, -.12f, 2.12f));
+            foreach (int side in new[] { -1, 1 })
+            {
+                Paint.Block(new(side * 1.28f, 0, 0), new(.9f, 2.52f, .36f), Lime * .62f, rough: .04f);
+                Paint.Beam(new(side * .86f, .38f, .2f), new(side * .86f, 2.58f, .2f), .14f, .18f, Tar);
+            }
+            foreach (float h in new[] { .62f, 2.43f })
+                Paint.Beam(new(-1.96f, h, .2f), new(1.94f, h, .2f), .24f, .18f, Pine);
+            for (int k = 0; k < 4; k++)
+                Paint.Block(new(-.7f + k * .18f, .68f, .17f), new(.166f, 1.55f, .07f), Paint("38625a") * Paint.Range(.68f, .95f));
+            Paint.At = at * new Transform3D(Basis.FromEuler(new(.49f, .37f, -.18f)), new(1.65f, 1.1f, .56f));
+            for (int j = -2; j < 3; j++) Paint.Beam(new(j * .64f, 0, -2.25f), new(j * .64f, 0, 2.3f), .15f, .23f, Tar);
+            for (int j = -2; j < 3; j++)
+                for (int k = -3; k < 4; k++)
+                    if (Paint.Pick(6) != 0) Paint.Block(new(.64f * j, .11f, k * .59f), new(.622f, .09f, .58f), Tile * Paint.Range(.64f, 1.04f), rough: .012f);
+        });
         Flush("FallenHalf", 260f);
 
         var cart = Middle + Radial(DegToRad(126f)) * 21f;
@@ -392,6 +502,7 @@ public partial class TheSink
         float depth = Hollow.Floor - Hollow.Shaft;
         Paint.At = new Transform3D(Basis.Identity, Middle - Up(depth));
         Paint.Firm = true;
+        const float inset = 10.35f;
         const int sides = 48;
         int rows = 12;
         for (int j = 0; j < rows; j++)
@@ -401,8 +512,31 @@ public partial class TheSink
                 Vector3 p = Radial(a) * ShaftR, q = Radial(b) * ShaftR;
                 var outside = Radial((a + b) / 2f) * 20f + Up(y0);
                 var tint = Basalt * (Paint.Range(.8f, 1.15f) * Lerp(.72f, 1f, j / (float)rows));
+                // Keep the collision cylinder continuous across the recessed doorway.
+                if (j is >= 1 and <= 5 && p.Z < -9f && q.Z < -9f && p.X < 2.4f && q.X > -2.4f)
+                {
+                    Paint.Barrier(p + Up(y0), q + Up(y0), q + Up(y1));
+                    Paint.Barrier(p + Up(y0), q + Up(y1), p + Up(y1));
+                    Paint.Firm = false;
+                    foreach (var end in new[] { p, q })
+                    {
+                        if (Abs(end.X) < 2.4f) continue;
+                        var edge = new Vector3(Sign(end.X) * 2.32f, 0, -inset);
+                        Paint.Quad(end + Up(y0), end + Up(y1), edge + Up(y1), edge + Up(y0), tint * .84f);
+                    }
+                    Paint.Firm = true;
+                    continue;
+                }
                 Paint.Face(p + Up(y0), q + Up(y0), q + Up(y1), outside, tint);
                 Paint.Face(p + Up(y0), q + Up(y1), p + Up(y1), outside, tint);
+                // Bevels painted within the face. The seal passes the entire wall.
+                Paint.Firm = false;
+                var u = p * .999f;
+                var v = q * .999f;
+                Paint.Quad(u + Up(y0), v + Up(y0), v + Up(y0 + .06f), u + Up(y0 + .06f), tint * .46f);
+                Paint.Quad(u + Up(y1), v + Up(y1), v + Up(y1 - .05f), u + Up(y1 - .05f), tint * 1.4f);
+                Paint.Quad(u + Up(y0), u.Lerp(v, .036f) + Up(y0 + .06f), u.Lerp(v, .036f) + Up(y1 - .05f), u + Up(y1), tint * .59f);
+                Paint.Firm = true;
             }
         Paint.Firm = false;
         // Five painted lines run down from the wardens. Halfway they turn into pictures of the gifts.
@@ -419,8 +553,14 @@ public partial class TheSink
             Emblem(i, .9f, Sign(i), .015f);
             Paint.At = frame;
         }
-        // The door looks south. Its face is flat: the seal has to slide past.
-        Paint.At = new Transform3D(Basis.Identity, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + .3f, Middle.Z - 9.66f)) * Panel(Vector3.Zero);
+        // Recess the masonry outwards. Nothing projects into the lift.
+        foreach (int s in new[] { -1, 1 })
+            for (int j = 0; j < 5; j++)
+                Paint.Block(new(s * 2.46f, 1.5f + j * 1.5f, -10.04f), new(.38f, 1.48f, .84f), Grey * (.59f + .07f * (j % 2)), rough: .008f);
+        Paint.Block(new(0, 1.46f, -10.22f), new(6.5f, .21f, .91f), Basalt, rough: .01f);
+        Paint.Block(new(0, 7.94f, -10.16f), new(6.48f, 1.12f, .72f), Basalt, rough: .01f);
+        Paint.Block(new(0, 7.91f, -10.04f), new(5.55f, .29f, .56f), Grey, rough: .008f);
+        Paint.At = new Transform3D(Basis.Identity, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + .3f, Middle.Z - inset)) * Panel(Vector3.Zero);
         void Plate(float x0, float y0, float x1, float y1, Color col, float lift) =>
             Paint.Quad(new Vector3(x0, lift, -y1), new Vector3(x1, lift, -y1), new Vector3(x1, lift, -y0), new Vector3(x0, lift, -y0), col);
         Plate(-2.45f, -.2f, 2.45f, 6.5f, Night, -.02f);
@@ -430,6 +570,24 @@ public partial class TheSink
         {
             Plate(side * 1.02f - .92f, .1f, side * 1.02f + .92f, 5.9f, Paint("4f4a63"), 0);
             for (int k = 0; k < 5; k++) Plate(side * 1.02f - .92f, .3f + k * 1.32f, side * 1.02f + .92f, .42f + k * 1.32f, Bronze * .75f, .006f);
+        }
+        // Inset panels, lintel stones and hammered studs stay behind the face of the lock.
+        foreach (int side in new[] { -1, 1 })
+        {
+            float x = side * 1.02f;
+            foreach (float h in new[] { .56f, 4.49f })
+            {
+                Plate(x - .69f, h, x + .69f, h + .95f, Night, .003f);
+                Plate(x - .56f, h + .12f, x + .56f, h + .85f, Basalt, .005f);
+                Paint.Tri(new(x - .66f, .006f, -h), new(x + .66f, .006f, -h), new(x - .56f, .006f, -h - .12f), Grey);
+            }
+            for (int j = 0; j < 5; j++)
+                foreach (float dx in new[] { -.78f, .78f })
+                    Paint.Ring(new(x + dx, .01f, -.36f - j * 1.32f), .066f, .066f, Gold * .88f, 8);
+            for (int j = 0; j < 8; j++)
+                Plate(side * 2.14f - .125f, j * .78f, side * 2.14f + .125f, j * .78f + .73f, j % 2 == 1 ? Basalt : Grey * .68f, -.008f);
+            Plate(x - .94f, .02f, x - .89f, 5.94f, Bronze, .009f);
+            Plate(x + .89f, .02f, x + .94f, 5.94f, Bronze, .009f);
         }
         // An eye over both leaves. It is shut.
         var lid = Paint.At;
@@ -446,7 +604,7 @@ public partial class TheSink
         Put(new MeshInstance3D
         {
             Name = "DoorSeam", Mesh = new QuadMesh { Size = new Vector2(.05f, 5.6f), Material = VaultKit.Pigment(new Color("8a72e8"), 2.2f) }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        }, new Transform3D(Basis.Identity, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 3.2f, Middle.Z - 9.635f)));
+        }, new Transform3D(Basis.Identity, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 3.2f, Middle.Z - inset + .028f)));
         VaultKit.Light(this, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 3.4f, Middle.Z - 8.2f), new Color("9a86ff"), 9f, 1.6f);
         var door = VaultKit.Trigger(this, new BoxShape3D { Size = new Vector3(5, 3, 3.2f) }, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 1.8f, Middle.Z - 8f));
         door.BodyEntered += _ => DungeonDirector.Hud(this)?.Whisper("The door is cold. Behind it something breathes in whenever you do.");

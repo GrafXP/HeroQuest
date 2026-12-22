@@ -98,9 +98,21 @@ def build_umber():
             q = c + Vector((dx, -.17, -.07))
             m.spike(q, (.034, 0, 0), (0, .02, .03), q + Vector((dx * .35, -.19 + .03 * abs(k - 1.5), -.1)), 'Claw', hand)
         t, sh, f = (rig.head[n + s] for n in ('Thigh', 'Shin', 'Foot'))
-        m.tube([(t, .12, .115, {'Hips': .5, f'Thigh{s}': .5}), (sh, .085, .085, {f'Thigh{s}': .5, f'Shin{s}': .5}), (f, .075, .075, {f'Shin{s}': .7, f'Foot{s}': .3})], 'Earth', 8)
-        m.ellipsoid(sh + Vector((.01 * sx, -.05, .01)), (.085, .08, .09), 'Clay', {f'Thigh{s}': .5, f'Shin{s}': .5}, 7, 5, post=clod(.02, sx * 7))
-        m.ellipsoid(f + Vector((0, -.07, -.035)), (.105, .16, .065), 'Stone', {f'Foot{s}': 1}, 9, 6, post=lambda p, d: Vector((p.x, p.y, max(p.z, .004))))
+        # The haunch tapers into a heavy hock with a split clay guard. The three toes
+        # and the spur behind the heel all travel with the original foot bone.
+        knee = {f'Thigh{s}': .5, f'Shin{s}': .5}
+        shin, foot = {f'Shin{s}': 1}, {f'Foot{s}': 1}
+        m.tube([(t, .145, .13, {'Hips': .5, f'Thigh{s}': .5}), (t.lerp(sh, .57), .143, .137, {f'Thigh{s}': 1}),
+                (sh, .108, .115, knee), (sh.lerp(f, .46), .126, .112, shin), (f, .092, .085, {f'Shin{s}': .7, f'Foot{s}': .3})], 'Earth', 9)
+        m.ellipsoid(sh + Vector((.023 * sx, -.046, .012)), (.11, .097, .107), 'Clay', knee, 8, 5, post=clod(.018, sx * 7))
+        m.ellipsoid(sh.lerp(f, .46) + Vector((.085 * sx, .014, .025)), (.075, .15, .093), 'Clay', shin, 8, 5,
+                    rot=Matrix.Rotation(-.72, 3, 'X'), post=clod(.018, sx * 4))
+        m.ellipsoid(f + Vector((0, -.042, -.019)), (.122, .146, .084), 'Earth', foot, 9, 5, post=lambda p, d: Vector((p.x, p.y, max(p.z, .006))))
+        m.spike(f + Vector((0, .06, .005)), (.05, 0, 0), (0, .01, .038), f + Vector((.019 * sx, .153, .008)), 'Stone', foot)
+        for k in (-1, 0, 1):
+            toe = f + Vector((.074 * k, -.154 + .024 * abs(k), -.045))
+            m.ellipsoid(toe, (.054, .081, .052), 'Stone', foot, 7, 5, rot=Matrix.Rotation(k * .25, 3, 'Z'))
+            m.spike(toe + Vector((0, -.04, 0)), (.039, 0, 0), (0, .005, .035), toe + Vector((k * .032, -.129, -.048)), 'Claw', foot)
     m.finalize(mats, rig.obj, col, sharp_angle=34)
 
     acts = rk.Actions()

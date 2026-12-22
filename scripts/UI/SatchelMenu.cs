@@ -102,6 +102,15 @@ public partial class SatchelMenu : CanvasLayer
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _screen.AddChild(shade);
         _screen.AddChild(_board = new Board { AnchorLeft = .5f, AnchorRight = .5f, AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = -Wide / 2f, OffsetRight = Wide / 2f, OffsetTop = -High / 2f, OffsetBottom = High / 2f });
+        var board = _board;
+        board.PivotOffset = new Vector2(Wide, High) * .5f;
+        void Fit()
+        {
+            var size = GetViewport().GetVisibleRect().Size;
+            board.Scale = Vector2.One * Mathf.Min(1f, Mathf.Min(size.X / (Wide + 36f), size.Y / (High + 36f)));
+        }
+        _screen.Resized += Fit;
+        Fit();
         _tabs.Clear();
         for (int i = 0; i < 4; i++)
         {
@@ -259,10 +268,38 @@ public partial class SatchelMenu : CanvasLayer
         public override void _Draw()
         {
             var font = ThemeDB.FallbackFont;
-            DrawRect(new Rect2(Vector2.Zero, Size), new Color(Ink, .95f));
-            DrawLine(Vector2.Zero, Vector2.Right * Size.X, Gold, 2.5f, true);
-            DrawLine(Vector2.Down * Size.Y, Size, new Color(Gold, .5f), 1.5f, true);
-            foreach (var c in new[] { Vector2.Zero, new Vector2(Size.X, 0), new Vector2(0, Size.Y), Size }) { Rhomb(this, c, 11f, Gold); Rhomb(this, c, 7f, Jade); }
+            var edge = new Rect2(Vector2.Zero, Size);
+            DrawRect(edge.Grow(6f), new Color("090f19", .65f));
+            DrawRect(edge, new Color("603e32"));
+            DrawRect(edge.Grow(-2f), new Color("906043"), false, 3f);
+            DrawRect(edge.Grow(-16f), new Color("342523"));
+            DrawRect(edge.Grow(-19f), new Color("192d38"));
+            DrawRect(new Rect2(20, 81, Size.X - 40, 546), Ink);
+            DrawRect(new Rect2(903, 83, 318, 543), new Color("101e2d"));
+            DrawRect(new Rect2(380, 93, 524, 520), new Color("263749"));
+            foreach (int side in new[] { -1, 1 })
+            {
+                var a = new Vector2(side < 0 ? 9 : Size.X - 9, 9);
+                var b = new Vector2(9, side < 0 ? 9 : Size.Y - 9);
+                DrawDashedLine(a, a + Vector2.Down * (Size.Y - 18), new Color(Gold, .58f), 1.4f, 6);
+                DrawDashedLine(b, b + Vector2.Right * (Size.X - 18), new Color(Gold, .58f), 1.4f, 6);
+                foreach (var y in new[] { 11f, Size.Y - 11f })
+                {
+                    var c = new Vector2(a.X, y);
+                    Rhomb(this, c, 13f, new Color("bb8040"));
+                    Rhomb(this, c, 8f, Gold);
+                    Rhomb(this, c, 5f, new Color("278e83"));
+                }
+            }
+            foreach (var x in new[] { 369f, 902f })
+            {
+                DrawLine(new(x, 87), new(x, 620), new Color(Gold, .18f), 1.4f);
+                foreach (var y in new[] { 104f, 596f })
+                {
+                    DrawRect(new Rect2(x - 9, y, 18, 12), new Color("82503a"));
+                    DrawCircle(new(x, y + 6), 3f, Gold);
+                }
+            }
             DrawString(font, new Vector2(28f, 62f), "Satchel", HorizontalAlignment.Left, -1, 34, Gold);
             DrawLine(new Vector2(28f, 80f), new Vector2(Size.X - 28f, 80f), new Color(Gold, .35f), 1.5f, true);
             DrawRect(new Rect2(27f, 91f, 332f, 522f), new Color(Gold, .35f), false, 1.5f, true);
@@ -272,7 +309,10 @@ public partial class SatchelMenu : CanvasLayer
             DrawString(font, new Vector2(392f, 664f), $"{Keys.Of("page")}   turn the page          {Keys.Of("ui_cancel")}   close", HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
         }
 
-        public override void _Process(double delta) => QueueRedraw();
+        public override void _Input(InputEvent e)
+        {
+            if (e is InputEventKey or InputEventJoypadButton) QueueRedraw();
+        }
     }
 
     private static void Rhomb(CanvasItem c, Vector2 at, float r, Color color) =>
@@ -335,7 +375,10 @@ public partial class SatchelMenu : CanvasLayer
         {
             var font = ThemeDB.FallbackFont;
             var r = new Rect2(Vector2.Zero, Size);
-            DrawRect(r, new Color(.045f, .085f, .13f, .9f));
+            DrawRect(r, new Color("0e1d2c"));
+            DrawRect(r.Grow(-5f), new Color("1c303e"));
+            foreach (var pt in new[] { new Vector2(7, 7), Size - new Vector2(7, 7), new Vector2(Size.X - 7, 7), new Vector2(7, Size.Y - 7) })
+                Rhomb(this, pt, 2.7f, new Color(Gold, .35f + _lit * .6f));
             if (_lit > 0f) DrawRect(r, new Color(Gold, .13f * _lit));
             DrawRect(r.Grow(-1f), new Color(Gold, Mathf.Lerp(.22f, 1f, _lit)), false, Mathf.Lerp(1.2f, 2.5f, _lit), true);
             var c = Size / 2f;
@@ -346,7 +389,7 @@ public partial class SatchelMenu : CanvasLayer
             }
             if (!Have)
             {
-                Glyphs.Draw(this, Id, c, 1.05f, .8f, shadow: true);
+                Glyphs.Draw(this, Id, c, 1.05f, .75f, tone: new Color("617584"));
                 return;
             }
             Glyphs.Draw(this, Id, c - new Vector2(0, Edible ? 3f : 0f), 1.05f + .1f * _lit);
@@ -372,22 +415,8 @@ public partial class SatchelMenu : CanvasLayer
             var font = ThemeDB.FallbackFont;
             var hero = Menu._player;
             float w = Size.X, y = Size.Y - 118f;
-            if (Menu.Page == Shelf.Treasures)
-            {
-                // The gifts, in the order in which the doors ask for them.
-                DrawString(font, new Vector2(0, 4f), "The five gifts", HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
-                string[] gifts = { "glider", "bow", "axe", "greatsword", "spear" };
-                for (int i = 0; i < 5; i++)
-                {
-                    bool have = Satchel.Has(gifts[i]);
-                    var c = new Vector2(46f + i * 102f, 66f);
-                    var tone = World.Island.TheSink.Signs[i];
-                    DrawCircle(c, 41f, new Color(.045f, .085f, .13f, .9f), true, -1f, true);
-                    DrawArc(c, 41f, 0, Mathf.Tau, 48, new Color(have ? tone : Gold, have ? 1f : .2f), 2.5f, true);
-                    Glyphs.Draw(this, gifts[i], c, .92f, have ? 1f : .7f, shadow: !have, tone: tone.Lightened(.25f));
-                    if (i < 4) DrawLine(c + Vector2.Right * 45f, c + Vector2.Right * 57f, new Color(Gold, .4f), 2f, true);
-                }
-            }
+            if (Menu.Page == Shelf.Treasures) Gifts(font);
+            else Hills(Menu.Page == Shelf.Keepsakes ? -103f : Satchel.Room > 10 && Menu.Page == Shelf.Provisions ? 86f : -4f);
             DrawLine(new Vector2(0, y - 26f), new Vector2(w, y - 26f), new Color(Gold, .22f), 1.5f, true);
             void Row(string name, float at) => DrawString(font, new Vector2(0, at + 6f), name, HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
             Row("Hearts", y);
@@ -407,6 +436,60 @@ public partial class SatchelMenu : CanvasLayer
                 var c = new Color(Gold, i < hero.Arrows ? .95f : .18f);
                 DrawLine(p + Vector2.Down * 9f, p + Vector2.Up * 7f, c, 1.8f, true);
                 DrawColoredPolygon(new[] { p + new Vector2(-3f, -6f), p + new Vector2(0, -12f), p + new Vector2(3f, -6f) }, c);
+            }
+        }
+
+        // A thread of gold across the lining, behind the five hanging seals.
+        private void Gifts(Font font)
+        {
+            string[] gifts = { "glider", "bow", "axe", "greatsword", "spear" };
+            DrawString(font, new(0, -70), "The five gifts", HorizontalAlignment.Center, Size.X, 21, Gold);
+            foreach (float x in new[] { 6f, 338f })
+            {
+                DrawLine(new(x, -76), new(x + 156, -76), new Color(Gold, .44f), 1.4f);
+                Rhomb(this, new(x + 78, -76), 5f, Gold);
+            }
+            Vector2 Chain(float t) => new(46f + 102f * t, -25f + 40f * (1f - Mathf.Pow((t - 2) / 2f, 2)));
+            for (int j = 0; j < 40; j++)
+            {
+                var a = Chain(j * .1f);
+                var b = Chain((j + 1) * .1f);
+                DrawLine(a, b, new Color("a97944"), 2.8f, true);
+                if (j % 2 == 0) Rhomb(this, b, 4.5f, Gold);
+            }
+            for (int i = 0; i < gifts.Length; i++)
+            {
+                bool have = Satchel.Has(gifts[i]);
+                var link = Chain(i);
+                var c = link + Vector2.Down * 54;
+                var hue = World.Island.TheSink.Signs[i];
+                var trim = have ? Gold : new Color("71828c");
+                DrawArc(link + Vector2.Down * 6, 9, 0, Mathf.Tau, 20, trim, 2.8f, true);
+                DrawCircle(c, 45f, new Color("101d2a"), true, -1f, true);
+                DrawArc(c, 42, 0, Mathf.Tau, 60, trim, 2f, true);
+                DrawArc(c, 37, 0, Mathf.Tau, 60, new Color(hue, have ? .95f : .34f), have ? 4f : 1.5f, true);
+                foreach (var d in new[] { Vector2.Down, Vector2.Up, Vector2.Left, Vector2.Right })
+                    Rhomb(this, c + d * 42, 5f, trim);
+                Glyphs.Draw(this, gifts[i], c, .95f, tone: have ? hue.Lightened(.36f) : trim.Darkened(.3f));
+            }
+        }
+
+        // An embroidered view of the hills. Leave room for every provision slot.
+        private void Hills(float top)
+        {
+            float h = 117f - top;
+            var sun = new Vector2(335, top + h * .39f);
+            DrawArc(sun, h * .24f, 0, Mathf.Tau, 48, new Color(Gold, .43f), 1.5f, true);
+            for (int row = 0; row < 3; row++)
+            {
+                var ridge = new Vector2[19];
+                for (int i = 0; i < ridge.Length; i++)
+                {
+                    float a = (.42f + .21f * row) + .13f * Mathf.Sin(i * 1.4f + row * 3f) + .09f * Mathf.Cos(i * 2.7f + row);
+                    ridge[i] = new Vector2(Size.X * i / 18f, top + h * Mathf.Min(a, .98f));
+                }
+                DrawColoredPolygon(ridge.Append(new(Size.X, 123)).Append(new(0, 123)).ToArray(), new Color(new[] { "365363", "274153", "172e40" }[row]));
+                DrawPolyline(ridge, new Color(row == 0 ? Gold : Jade, .26f), 1.4f, true);
             }
         }
     }
@@ -442,7 +525,12 @@ public partial class SatchelMenu : CanvasLayer
                 return;
             }
             var item = Items.Of(Menu.Chosen);
-            DrawRect(new Rect2(0, 0, w, 168f), new Color(.045f, .085f, .13f, .9f));
+            DrawRect(new Rect2(0, 0, w, 168f), new Color("223945"));
+            foreach (float x in new[] { 12f, w - 12 })
+            {
+                DrawDashedLine(new(x, 8), new(x, 160), new Color(Gold, .32f), 1.5f, 5f);
+                Rhomb(this, new(x, 84), 7, Gold);
+            }
             DrawArc(new Vector2(w / 2f, 84f), 72f, 0, Mathf.Tau, 60, new Color(Gold, .2f), 1.5f, true);
             Glyphs.Draw(this, item.Id, new Vector2(w / 2f, 84f), 2f);
             Text(ref at, item.Name, 25, Gold, 8f);

@@ -75,6 +75,13 @@ void fragment() {
 	vec2 q = vec2(world.x + .72 * world.z, world.y);
 	float vein = mix(.55, brush(q * vec2(3.7, 6.)) + brush(q * 16.) * .36, fine);
 	float strata = q.y + 1.33 * sin(q.x * .13) + .21 * sin(q.x * 1.2) + .49 * tone + .041 * vein;
+	// Buckled strata in the broken ground. Slide the seams sideways where slabs split.
+	float broken = smoothstep(.42, .95, a.a) * steep;
+	if (broken > .01) {
+		float fault = brush(q * vec2(.083, .027) + world.z * .044);
+		strata += broken * (5.2 * fault + 1.7 * smoothstep(.49, .55, fault) + .55 * vein);
+		q.x += broken * (.26 * q.y + brush(q * .18));
+	}
 	float trace = fract(strata * .62);
 	float shelf = smoothstep(.02, .10, trace) * (1. - smoothstep(.9, .99, trace));
 	float layer = hash(vec2(floor(strata * .62), 1.));
@@ -86,6 +93,7 @@ void fragment() {
 	rock *= mix(.88, .78 + .26 * shelf, broad * (.45 + .55 * cleft)) * mix(1., .78 + .22 * smoothstep(0., .02, seam), fine);
 	rock *= .82 + .35 * smoothstep(.15, .83, cleft);
 	rock *= .9 + .13 * vein;
+	rock *= 1. + broken * (.38 * (cleft - .6) - .35 * (1. - smoothstep(.0, .052, seam)));
 	rock = mix(rock, col * .8, smoothstep(.80, 1.05, up.y + .29 * vein + .36 * tone) * (1. - a.a));
 	col = mix(col, rock, steep);
 	col = mix(col, vec3(.80, .88, .97) * (.93 + .08 * tone), smoothstep(.30, .60, b.b + .2 * (tone - .5)) * smoothstep(.30, .52, lie + .22 * (brush(p * .16) - .5)));

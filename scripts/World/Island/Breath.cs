@@ -23,14 +23,15 @@ public partial class Breath : Node3D
 
     public override void _Ready()
     {
-        AddChild(_draft = new Updraft { Name = "Draft", Radius = Radius, Height = Height, Speed = 11f, Gather = 4.6f, Active = false, Position = Vector3.Up * .4f });
-        _ash = Flakes(300, 9f, 7f, 12.5f, Vector3.Up, Radius * .95f, .5f);
-        _drawn = Flakes(140, 4f, 5f, 8f, Vector3.Down, Radius * 1.7f, 30f);
+        AddChild(_draft = new Updraft { Name = "Draft", Radius = Radius, Height = Height, Speed = 11f, Gather = 4.6f, Active = false, RibbonWidth = .63f, Position = Vector3.Up * .4f });
+        // Spread the ash up the column so the change of direction reaches the rim promptly.
+        _ash = Flakes(320, 5.8f, 9f, 13f, Vector3.Up, Radius * .95f, Height * .35f + .5f, Height * .7f);
+        _drawn = Flakes(210, 4f, 7f, 10f, Vector3.Down, Radius * 1.7f, Height * .86f, 1f);
         _time = In + Hold + Out;
     }
 
     /// <summary>Dust that shows which way the air goes.</summary>
-    private CpuParticles3D Flakes(int amount, float life, float slow, float fast, Vector3 way, float radius, float from)
+    private CpuParticles3D Flakes(int amount, float life, float slow, float fast, Vector3 way, float radius, float from, float span)
     {
         var fade = new Gradient();
         fade.SetColor(0, new Color(.8f, .78f, .95f, 0f));
@@ -43,9 +44,9 @@ public partial class Breath : Node3D
         };
         var flakes = new CpuParticles3D
         {
-            Emitting = false, Amount = amount, Lifetime = life, ColorRamp = fade, Mesh = new QuadMesh { Size = new Vector2(.085f, 1.1f), Material = paint }, Position = Vector3.Up * from,
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = radius, EmissionRingInnerRadius = radius * .25f, EmissionRingHeight = 1f,
-            Direction = way, Spread = 4f, InitialVelocityMin = slow, InitialVelocityMax = fast, Gravity = Vector3.Zero, ScaleAmountMin = .5f, ScaleAmountMax = 1.5f,
+            Emitting = false, Amount = amount, Lifetime = life, ColorRamp = fade, Mesh = new QuadMesh { Size = new Vector2(.134f, 1.76f), Material = paint }, Position = Vector3.Up * from,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = radius, EmissionRingInnerRadius = radius * .25f, EmissionRingHeight = span,
+            Direction = way, Spread = 3f, InitialVelocityMin = slow, InitialVelocityMax = fast, Gravity = Vector3.Zero, ScaleAmountMin = .5f, ScaleAmountMax = 1.5f,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 260f,
         };
         AddChild(flakes);

@@ -36,6 +36,14 @@ public sealed class Painter
     public static Vector3 Up(float h) => new(0, h, 0);
     public static Color Paint(string hex) => new Color(hex).SrgbToLinear();
 
+    /// <summary>Invisible collision for a recess whose mouth must stay flush with the wall.</summary>
+    public void Barrier(Vector3 a, Vector3 b, Vector3 c)
+    {
+        _hard.Add(At * a);
+        _hard.Add(At * b);
+        _hard.Add(At * c);
+    }
+
     /// <summary>One triangle that is always lit from above.</summary>
     public void Tri(Vector3 a, Vector3 b, Vector3 c, Color paint, float wind = 0, bool blade = false)
     {
@@ -47,7 +55,7 @@ public sealed class Painter
         }
         normal = At.Basis * normal;
         Vertex(a); Vertex(b); Vertex(c);
-        if (Firm) { _hard.Add(At * a); _hard.Add(At * b); _hard.Add(At * c); }
+        if (Firm) Barrier(a, b, c);
         void Vertex(Vector3 p)
         {
             _v.Add(At * p);
