@@ -205,6 +205,10 @@ func bridges() -> bool:
 
 ## Deep water brings the hero back, shallow water does not.
 func water() -> bool:
+    # Without animals: crabs pinch, and dolphins carry swimmers ashore for nothing.
+    var wild_ := world.get_node("Wildlife")
+    wild_.process_mode = Node.PROCESS_MODE_DISABLED
+    for animal in wild_.get_children(): animal.queue_free()
     # From the eastern shore of the Quiet Bay straight into it.
     await put(676, 862, Vector3(600, 0, 862))
     var shore := player.global_position
@@ -222,7 +226,7 @@ func water() -> bool:
     await tick(150)
     check(world.call("HeightAt", player.global_position.x, player.global_position.z) > 0. and flat(shore, player.global_position) < 40, "to the dry land they came from")
     check(player.is_on_floor() and state() == MOVE, "standing")
-    check(player.get("Hearts") == hearts - 1, "it costs a heart")
+    check(player.get("Hearts") == hearts - 1, "it costs a heart: %d of %d" % [player.get("Hearts"), hearts])
     # A fall into the lake from above does not hurt.
     player.call("Teleport", Vector3(840, 40, 560), 0.)
     for i in 300:

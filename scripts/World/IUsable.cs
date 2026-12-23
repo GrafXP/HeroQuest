@@ -15,4 +15,6 @@ public interface IUsable
     void Use(PlayerController hero);
     /// <summary>Can be reached by a swimmer too.</summary>
     bool Afloat => false;
+    /// <summary>Gives way to everything else in reach. A jar must not come before the key that lies beside it.</summary>
+    bool Minor => false;
 }

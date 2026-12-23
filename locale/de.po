@@ -637,6 +637,10 @@ msgstr "Sieg"
 msgid "{0} has fallen."
 msgstr "{0} ist gefallen."
 
+#: scripts/Dungeon/Urn.cs:13 scripts/Weights/Cargo.cs:56
+msgid "Lift"
+msgstr "Hochheben"
+
 #: scripts/Dungeon/VaultDirector.cs:17
 msgid "The Breathless Vault"
 msgstr "Das atemlose Gewölbe"
@@ -668,6 +672,18 @@ msgstr "Reite auf dem Wind zur nördlichen Galerie."
 #: scripts/Night/NightWatch.cs:78
 msgid "The ground is moving. They will not like fire."
 msgstr "Der Boden bewegt sich. Feuer werden sie nicht mögen."
+
+#: scripts/Player/PlayerController.Carry.cs:36
+msgid "{use}   put it down          {throw_weapon}   throw it"
+msgstr "{use}   absetzen          {throw_weapon}   werfen"
+
+#: scripts/Player/PlayerController.Carry.cs:37
+msgid "{use}   let go"
+msgstr "{use}   loslassen"
+
+#: scripts/Player/PlayerController.Carry.cs:194
+msgid "There is no room for it here."
+msgstr "Dafür ist hier kein Platz."
 
 #: scripts/Player/PlayerController.Satchel.cs:42
 msgid "Not now. I am well."
@@ -870,8 +886,8 @@ msgid "Torch (hold block: stretch it out)"
 msgstr "Fackel (Block halten: vorstrecken)"
 
 #: scripts/UI/Hud.cs:44
-msgid "Use: take, open, rest"
-msgstr "Benutzen: nehmen, öffnen, rasten"
+msgid "Use: take, lift, push, open, rest"
+msgstr "Benutzen: nehmen, heben, schieben, öffnen, rasten"
 
 #: scripts/UI/Hud.cs:45
 msgid "Eat what is at hand"
@@ -1184,6 +1200,10 @@ msgstr "Sprache"
 #: scripts/UI/SettingsPage.cs:55
 msgid "Back"
 msgstr "Zurück"
+
+#: scripts/Weights/PushBlock.cs:25
+msgid "Take hold"
+msgstr "Anpacken"
 
 #: scripts/Wild/Animal.cs:428
 msgid "Catch   {0}"
@@ -1509,6 +1529,14 @@ msgstr "Die Stunde drehen"
 msgid "Turn the dial, and the hours pass. B takes out the torch, and blocking stretches it out. What comes at night does not like fire."
 msgstr "Dreh die Sonnenuhr, und die Stunden vergehen. B holt die Fackel hervor, Blocken streckt sie nach vorn. Was in der Nacht kommt, mag kein Feuer."
 
+#: scripts/World/WeighYard.cs:48
+msgid "The studs on a thing tell its weight. You weigh three, and what you carry comes on top. Take it, put it down, or throw it."
+msgstr "Die Nieten an einem Ding verraten sein Gewicht. Du wiegst drei, und was du trägst, kommt dazu. Heb es hoch, setz es ab oder wirf es."
+
+#: scripts/World/WeighYard.cs:118
+msgid "What goes down on one side comes up on the other. The platform weighs one, and you weigh three. A catch holds it until somebody steps on."
+msgstr "Was auf der einen Seite sinkt, steigt auf der anderen. Die Plattform wiegt eins, und du wiegst drei. Ein Riegel hält sie, bis jemand sie betritt."
+
 #: scenes/BreathlessVault.tscn:442
 msgid ""
 "Here the wind was born, and here it was swallowed.\n"
@@ -1691,98 +1719,98 @@ msgstr ""
 "Dann kam der Klöppel, der nichts sagt und den doch alle hören.\n"
 "Die Mitternacht war die Letzte."
 
-#: scenes/TestRoom.tscn:183
+#: scenes/TestRoom.tscn:184
 msgid "HeroQuest test room"
 msgstr "HeroQuest-Testraum"
 
-#: scenes/TestRoom.tscn:197
+#: scenes/TestRoom.tscn:198
 msgid "STEP / JUMP HEIGHTS"
 msgstr "STUFEN- UND SPRUNGHÖHEN"
 
-#: scenes/TestRoom.tscn:355
+#: scenes/TestRoom.tscn:356
 msgid "JUMP GAPS (1 m high)"
 msgstr "SPRUNGWEITEN (1 m hoch)"
 
-#: scenes/TestRoom.tscn:472
+#: scenes/TestRoom.tscn:473
 msgid "CORRIDOR / TUNNEL (camera)"
 msgstr "GANG / TUNNEL (Kamera)"
 
-#: scenes/TestRoom.tscn:528
+#: scenes/TestRoom.tscn:529
 msgid "SLOPES (walkable up to 46 deg)"
 msgstr "HÄNGE (begehbar bis 46 Grad)"
 
-#: scenes/TestRoom.tscn:553
+#: scenes/TestRoom.tscn:554
 msgid "15 deg"
 msgstr "15 Grad"
 
-#: scenes/TestRoom.tscn:572
+#: scenes/TestRoom.tscn:573
 msgid "30 deg"
 msgstr "30 Grad"
 
-#: scenes/TestRoom.tscn:591
+#: scenes/TestRoom.tscn:592
 msgid "45 deg"
 msgstr "45 Grad"
 
-#: scenes/TestRoom.tscn:610
+#: scenes/TestRoom.tscn:611
 msgid "55 deg"
 msgstr "55 Grad"
 
-#: scenes/TestRoom.tscn:624
+#: scenes/TestRoom.tscn:625
 msgid "STAIRS"
 msgstr "TREPPEN"
 
-#: scenes/TestRoom.tscn:708
+#: scenes/TestRoom.tscn:709
 msgid "0.2 m risers"
 msgstr "Stufen von 0,2 m"
 
-#: scenes/TestRoom.tscn:768
+#: scenes/TestRoom.tscn:769
 msgid "0.275 m risers"
 msgstr "Stufen von 0,275 m"
 
-#: scenes/TestRoom.tscn:790
+#: scenes/TestRoom.tscn:791
 msgid "TRAINING DUMMIES"
 msgstr "ÜBUNGSPUPPEN"
 
-#: scenes/TestRoom.tscn:833
+#: scenes/TestRoom.tscn:834
 msgid "SWINGING LOG: jump, roll or block"
 msgstr "PENDELBALKEN: springen, rollen oder blocken"
 
-#: scenes/TestRoom.tscn:847
+#: scenes/TestRoom.tscn:848
 msgid "MOVING PLATFORM"
 msgstr "BEWEGLICHE PLATTFORM"
 
-#: scenes/TestRoom.tscn:886
+#: scenes/TestRoom.tscn:887
 msgid "ELEVATOR -> 4.7 m TOWER"
 msgstr "AUFZUG -> TURM, 4,7 m"
 
-#: scenes/TestRoom.tscn:925
+#: scenes/TestRoom.tscn:926
 msgid "CROUCH TUNNEL (1.3 m)"
 msgstr "KRIECHTUNNEL (1,3 m)"
 
-#: scenes/TestRoom.tscn:965
+#: scenes/TestRoom.tscn:966
 msgid "GNARL CAMP"
 msgstr "GNARL-LAGER"
 
-#: scenes/TestRoom.tscn:1098
+#: scenes/TestRoom.tscn:1099
 msgid "CLIMB & GLIDE HILL"
 msgstr "KLETTER- UND GLEITHÜGEL"
 
-#: scenes/TestRoom.tscn:1110
+#: scenes/TestRoom.tscn:1111
 msgid "cliff: climb | south ramp: walk up | summit: jump + Space to glide"
 msgstr "Wand: klettern | Südrampe: hinaufgehen | Gipfel: springen + Leertaste zum Gleiten"
 
-#: scenes/TestRoom.tscn:1127
+#: scenes/TestRoom.tscn:1128
 msgid "UPDRAFT"
 msgstr "AUFWIND"
 
-#: scenes/TestRoom.tscn:1142
+#: scenes/TestRoom.tscn:1143
 msgid "ARCHERY RANGE"
 msgstr "SCHIESSSTAND"
 
-#: scenes/TestRoom.tscn:1229
+#: scenes/TestRoom.tscn:1230
 msgid "THE BREATHLESS VAULT"
 msgstr "DAS ATEMLOSE GEWÖLBE"
 
-#: scenes/TestRoom.tscn:1345
+#: scenes/TestRoom.tscn:1346
 msgid "THE HOURLESS BELFRY"
 msgstr "DER GLOCKENTURM OHNE STUNDE"

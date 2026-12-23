@@ -1341,6 +1341,11 @@ GAITS = {
         (.75, .441, .28, 18), (.89, .485, .12, -5)]),
     'BlockWalk': (32, 1.35, .335, 18, -5, 30, [
         (.2, -.48, .071, 38), (.47, -.133, .093, 26), (.76, .27, .062, 2), (.9, .356, .031, -6)]),
+    # Against a block. Pulling plays its steps backwards, so the toes come down first.
+    'Push': (36, 1.0, .10, 19, -1, 42, [
+        (.18, -.55, .062, 44), (.46, -.32, .092, 30), (.72, -.03, .066, 9), (.9, .105, .026, 0)]),
+    'Pull': (36, 1.0, .36, 19, -9, 20, [
+        (.18, -.29, .055, 20), (.46, -.02, .085, 12), (.72, .29, .06, 0), (.9, .385, .026, -9)]),
 }
 
 
@@ -1365,7 +1370,7 @@ def stride(p, gait, f):
 
 
 # Half the distance between the boots and the toe-out angle of each gait.
-GAIT_STANCE = {'Walk': (.103, 4), 'BlockWalk': (.162, 9), 'Strafe': (.15, 8), 'Sneak': (.155, 10)}
+GAIT_STANCE = {'Push': (.14, 8), 'Pull': (.16, 9), 'Walk': (.103, 4), 'BlockWalk': (.162, 9), 'Strafe': (.15, 8), 'Sneak': (.155, 10)}
 
 
 @action('Walk', 32, loop=True)
@@ -2726,6 +2731,84 @@ def behold(f):
     return add(p, {'chest.pitch': -1.4*math.sin(a), 'hips.z': .006*math.sin(a)}) if f > 22 else p
 
 
+# ---- carrying and pushing ----------------------------------------------------------------
+# A load rests on both palms, HAUL metres above the ground. PlayerController.Carry.cs has the frames in which the
+# hands close around it and let go of it.
+HAUL = 1.80
+SQUARE_L, SQUARE_R = (.18, .06, 0, 0, 10), (-.18, -.02, 0, 0, -10)
+UPRIGHT = stance(P(empty_handed(CALM, CALM)), .046, 0, 0, (.17, .05, 0, 0, 10), (-.17, -.03, 0, 0, -10))
+
+
+def aloft(breath=0.0):
+    p = stance(P(CALM, {'armR.aim': 0, 'spine.pitch': -3, 'chest.pitch': -5-breath, 'neck.pitch': 3, 'head.pitch': 1+.5*breath, 'shL.up': 17, 'shR.up': 17,
+                        'armL.flex': -64, 'armR.flex': -64, 'armL.htwist': 18, 'armR.htwist': 18}), .035, 0, 0, SQUARE_L, SQUARE_R)
+    return hands(p, (.19, HAUL+.005*breath, .03), (-.19, HAUL+.005*breath, .03), 1, -.25)
+
+
+def gather():
+    """Down in the knees with a straight back, both hands under the load."""
+    p = stance(P(CALM, {'armR.aim': 0, 'spine.pitch': 30, 'chest.pitch': 13, 'neck.pitch': -13, 'head.pitch': -10, 'shL.fwd': 12, 'shR.fwd': 12,
+                        'armL.flex': -22, 'armR.flex': -22}), .40, 0, -.07, (.2, .13, 0, 0, 14), (-.2, .03, 0, 12, -14))
+    return hands(p, (.21, .24, .44), (-.21, .24, .44), 1, .1)
+
+
+@action('Lift', 27)           # the hands close on 8
+def lift(f):
+    chest = hands(stance(P(CALM, {'armR.aim': 0, 'spine.pitch': -4, 'chest.pitch': -4, 'head.pitch': 6, 'shL.up': 6, 'shR.up': 6, 'armL.flex': -45, 'armR.flex': -45}), .15, 0, .02, SQUARE_L, SQUARE_R),
+                  (.2, 1.16, .33), (-.2, 1.16, .33), 1, .7)
+    return sample([(0, hands(P(UPRIGHT), (.21, .5, .36), (-.21, .5, .36), 0, .3)), (8, gather()), (10, gather()), (17, chest), (23, P(aloft(), {'hips.z': -.075})), (27, aloft())], f)
+
+
+@action('Haul', 60, loop=True)     # arms only, over any walking cycle
+def haul(f):
+    return aloft(math.sin(TAU*f/60))
+
+
+@action('SetDown', 26)        # the hands open on 13
+def set_down(f):
+    chest = hands(stance(P(CALM, {'armR.aim': 0, 'spine.pitch': 6, 'chest.pitch': 2, 'head.pitch': 7, 'shL.up': 6, 'shR.up': 6, 'armL.flex': -45, 'armR.flex': -45}), .17, 0, 0, SQUARE_L, SQUARE_R),
+                  (.2, 1.14, .35), (-.2, 1.14, .35), 1, .7)
+    return sample([(0, aloft()), (6, chest), (12, gather()), (14, gather()), (26, hands(P(UPRIGHT), (.21, .5, .36), (-.21, .5, .36), 0, .3))], f)
+
+
+@action('Heave', 27)          # leaves the hands on 12
+def heave(f):
+    back = hands(stance(P(CALM, {'armR.aim': 0, 'spine.pitch': -13, 'chest.pitch': -11, 'neck.pitch': 6, 'head.pitch': 8, 'shL.up': 15, 'shR.up': 15, 'armL.flex': -70, 'armR.flex': -70}), .12, 0, -.09,
+                        (.18, .10, 0, 0, 10), (-.2, -.24, 0, 14, -16)), (.18, 1.70, -.14), (-.18, 1.70, -.14), 1, -.5)
+    away = hands(stance(P(CALM, {'armR.aim': 0, 'spine.pitch': 17, 'chest.pitch': 9, 'neck.pitch': -9, 'head.pitch': -8, 'shL.fwd': 16, 'shR.fwd': 16, 'armL.flex': -30, 'armR.flex': -30}), .10, 0, .15,
+                        (.18, .36, 0, 0, 8), (-.2, -.26, 0, 30, -16)), (.17, 1.62, .50), (-.17, 1.62, .50), 1, .2)
+    after = hands(P(away, {'spine.pitch': 25, 'chest.pitch': 13, 'hips.z': -.14, 'armL.flex': 10, 'armR.flex': 10}), (.22, 1.02, .50), (-.22, 1.02, .50), 1, .4)
+    return sample([(0, aloft()), (7, back), (12, away, 'out'), (17, after), (27, hands(P(UPRIGHT), (.2, .9, .3), (-.2, .9, .3), 0, .4))], f)
+
+
+def shove(lean, back):
+    """Both palms against a block: forearms almost level, the weight behind them."""
+    p = P(CALM, {'armR.aim': 0, 'hips.yaw': 0, 'spine.yaw': 0, 'chest.yaw': 0, 'head.yaw': 0, 'spine.side': 0, 'head.side': 0, 'hips.pitch': lean*.35, 'spine.pitch': lean*.45, 'chest.pitch': lean*.25,
+                 'neck.pitch': -lean*.4, 'head.pitch': -lean*.35, 'hips.y': back, 'shL.fwd': 14, 'shR.fwd': 14, 'shL.up': 4, 'shR.up': 4, 'armL.flex': -72, 'armR.flex': -72})
+    return hands(p, (.21, 1.13, .47), (-.21, 1.13, .47), 1, .55)
+
+
+@action('PushIdle', 60, loop=True)
+def push_idle(f):
+    s = math.sin(TAU*f/60)
+    p = stance(shove(15, 0), .09-.006*s, 0, .03, (.15, .16, 0, 0, 8), (-.16, -.24, 0, 6, -12))
+    return add(p, {'chest.pitch': -1.2*s})
+
+
+@action('Push', 36, loop=True)
+def push(f):
+    a = TAU*f/36
+    p = P(shove(33, -.02), {'hips.z': -.145-.018*math.sin(2*a+.4), 'hips.x': .035*math.sin(a), 'hips.yaw': -6*math.cos(a), 'spine.yaw': 6*math.cos(a), 'hips.side': 1.5*math.sin(a)})
+    return stride(p, 'Push', f)
+
+
+@action('Pull', 36, loop=True)
+def pull(f):
+    a = -TAU*f/36
+    p = P(shove(-13, .13), {'hips.z': -.17-.018*math.sin(2*a+.4), 'hips.x': .035*math.sin(a), 'hips.yaw': -5*math.cos(a), 'spine.yaw': 5*math.cos(a), 'neck.pitch': 6, 'head.pitch': 4})
+    return stride(p, 'Pull', -f)
+
+
 def seated(breath=0.0, look=0.0):
     """On the ground, boots in front of the body, the forearms on the knees."""
     p = P(CALM, {'hips.ground': 0, 'armR.aim': 0, 'hips.pitch': -14, 'spine.pitch': 24 - breath, 'chest.pitch': 13 - breath, 'neck.pitch': -8, 'head.pitch': -9 + breath, 'head.yaw': look,
@@ -3071,7 +3154,7 @@ def render_previews():
             continue
         kind = next((k for k in held if k in name), 'Axe' if name in ('ThrowSpin', 'Catch') else None)
         for prop in MESH_OBJECTS[1:]:
-            prop.hide_render = name.startswith(('Glide','Climb','Free')) or kind is not None and not (kind == 'Axe' and prop is MESH_OBJECTS[2])
+            prop.hide_render = name.startswith(('Glide','Climb','Free','Lift','Haul','SetDown','Heave','Push','Pull')) or kind is not None and not (kind == 'Axe' and prop is MESH_OBJECTS[2])
         for k, parts in held.items():
             for prop in parts:
                 prop.hide_render = k != kind

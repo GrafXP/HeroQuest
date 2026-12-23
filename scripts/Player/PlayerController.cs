@@ -16,7 +16,7 @@ namespace HeroQuest.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
-    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest, Find, Swim, Drown, Wash }
+    public enum State { Move, Air, Land, Roll, Attack, Charge, Spin, JumpAttack, Block, Hit, Viewer, Climb, ClimbJump, Mantle, Glide, Dead, Aim, Rest, Find, Swim, Drown, Wash, Carry, Push }
 
     [ExportGroup("Speeds")]
     [Export] public float WalkSpeed = 1.8f;
@@ -312,6 +312,8 @@ public partial class PlayerController : CharacterBody3D
             case State.Swim: TickSwim(dt); break;
             case State.Drown: TickDrown(dt); break;
             case State.Wash: TickWash(dt); break;
+            case State.Carry: TickCarry(dt); break;
+            case State.Push: TickPush(dt); break;
         }
 
         // Hands and boots follow the real rock while climbing.
@@ -376,6 +378,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void SetState(State next)
     {
+        FreeHands(next);
         _resumeStride = next == State.Move && Current is (State.Attack or State.Spin or State.JumpAttack or State.Charge);
         if (Current is State.Attack or State.Spin or State.JumpAttack or State.Viewer)
             _trail.Emitting = false;
@@ -384,7 +387,7 @@ public partial class PlayerController : CharacterBody3D
         if (Current == State.Aim && next != State.Aim)
             StopAim();
         InterruptHandling(next);
-        bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide or State.Rest or State.Find or State.Swim or State.Drown or State.Wash;
+        bool handsBusy = next is State.Climb or State.ClimbJump or State.Mantle or State.Glide or State.Rest or State.Find or State.Swim or State.Drown or State.Wash or State.Carry or State.Push;
         // Floating motion slides evenly over bumpy rock in any direction; walking needs floor logic.
         MotionMode = next is State.Climb or State.ClimbJump or State.Swim or State.Drown ? MotionModeEnum.Floating : MotionModeEnum.Grounded;
         if (InWater && next is not (State.Swim or State.Drown)) SetCapsule(StandHeight);

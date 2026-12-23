@@ -57,6 +57,8 @@ public partial class Valley : Node3D
             {
                 float a = Tau * i / steps;
                 float r = 81 + layer * 38 + 6 * Sin(a * 8 + layer);
+                // The first slope draws back behind the weighing yard in the south.
+                if (layer == 0) r += 11 * SmoothStep(.5f, .24f, Abs(a - Pi / 2));
                 float h = (9 + layer * 11) * (.89f + .3f * Sin(a * 7 + layer * 5) + .19f * Sin(a * 17) + .078f * Sin(a * 44) + _paint.Range(-.046f, .046f));
                 float lean = _paint.Range(-.004f, .004f);
                 for (int j = 0; j < 5; j++)
@@ -82,8 +84,8 @@ public partial class Valley : Node3D
             float a = _paint.Range(0, Tau), r = _paint.Range(50, 81);
             var p = Radial(a) * r;
             if (p.X > 31 && Abs(p.Z) < 24 && p.X < 64) continue;
-            // The yard and the pond need their place. Under the ground they still take their turn, so all others stay as they are.
-            if (new Vector2(p.X - 40, p.Z - 24).Length() < 14.5f || new Vector2(p.X + 30, p.Z - 31).Length() < 21f) p -= Up(60);
+            // The yards and the pond need their place. Under the ground they still take their turn, so all others stay as they are.
+            if (new Vector2(p.X - 40, p.Z - 24).Length() < 14.5f || new Vector2(p.X + 30, p.Z - 31).Length() < 21f || p.X is > -19f and < 16f && p.Z is > 38f and < 65f) p -= Up(60);
             float h = _paint.Range(3.8f, 12) * (r / 78);
             _paint.Shaft(p - Up(.4f), p + Up(h * .56f), h * .028f, .08f, Wood, 5);
             Color needles = Paint(i % 3 == 0 ? "23605a" : "386955") * _paint.Range(.76f, 1.35f);
@@ -208,6 +210,7 @@ public partial class Valley : Node3D
             x * x + (z - 34) * (z - 34) < 49 || (x - 30) * (x - 30) + (z + 8) * (z + 8) < 6.76f ||
             (x + 21.5f) * (x + 21.5f) + (z + 33.2f) * (z + 33.2f) < 14.4f ||   // the vault's doorstep
             x > -55 && x < -40.5f && Abs(z - 5) < 7 || (x + 40) * (x + 40) + (z - 5) * (z - 5) < 15) return true;   // the belfry
+        if (x > -15.4f && x < 11.8f && z > 41f && z < 60.4f) return true;   // the weighing yard
         float a = Abs(x - 1.32f * Sin(.21f * z)) + Max(0, Abs(z) - 40);
         float b = Abs(z + 3.2f * Sin(.18f * x) + .13f * x) + Max(0, x > 0 ? x - 32 : -x - 38);
         return Min(a, b) < 1.08f + .26f * Sin(z * 1.8f + x) || (z > -7 && z < -3 && x > -6.8f && x < -3.2f);

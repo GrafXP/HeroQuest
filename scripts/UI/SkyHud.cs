@@ -60,6 +60,15 @@ public partial class SkyHud : Control
             DrawString(font, key + new Vector2(-5.5f, 6f), key_, HorizontalAlignment.Left, -1, 16, new Color(Gold, _offer));
             DrawString(font, r.Position + new Vector2(52f, 26f), _prompt, HorizontalAlignment.Left, -1, 19, new Color(Gold, _offer));
         }
+        if (_player.Hint != "")
+        {
+            string hint = Lang.K(_player.Hint);
+            float w = font.GetStringSize(hint, HorizontalAlignment.Left, -1, 17).X + 44f;
+            var r = new Rect2(size.X / 2f - w / 2f, size.Y - 58f, w, 34f);
+            DrawRect(r, new Color(Ink, .72f));
+            DrawLine(r.Position, r.Position + Vector2.Right * w, new Color(Gold, .6f), 1.5f, true);
+            DrawString(font, r.Position + new Vector2(22f, 23f), hint, HorizontalAlignment.Left, -1, 17, new Color(Gold, .95f));
+        }
         if (_remark > .01f)
         {
             float y = size.Y * .78f;

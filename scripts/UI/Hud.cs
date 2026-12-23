@@ -41,7 +41,7 @@ public partial class Hud : Control
         ("G / D-pad up", "Throw (hold: aim), again: call back"),
         ("Bow: hold LMB / RT", "Draw, release: shoot (wheel: zoom)"),
         ("B / D-pad down", "Torch (hold block: stretch it out)"),
-        ("R / Y", "Use: take, open, rest"),
+        ("R / Y", "Use: take, lift, push, open, rest"),
         ("X / Y", "Eat what is at hand"),
         ("I / Back", "Satchel"),
         ("Walk into steep rock", "Climb (Space: leap, with back: kick off, Ctrl: let go)"),

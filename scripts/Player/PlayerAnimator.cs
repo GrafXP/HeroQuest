@@ -36,10 +36,15 @@ public partial class PlayerAnimator : Node
         "ClimbDown", "ClimbLeft", "ClimbRight",
     };
 
+    /// <summary>The arms hold something over the head, whatever the legs do.</summary>
+    public bool Hauling { get; set; }
+    /// <summary>The middle between both fists in the world.</summary>
+    public Vector3 Palms => (_socket.GlobalPosition + _leftFist.GlobalPosition) / 2f;
+
     public static readonly string[] LoopingClips = PhaseLockedClips.Concat(new[] {
         "Idle", "JumpAir", "Fall", "ChargeLoop", "BlockIdle", "LockIdle", "CrouchIdle", "ClimbIdle", "Glide",
         "GreatReady", "GreatCarry", "GreatGuard", "SpearReady", "SpearCarry", "SpearTrail", "SpearGuard", "AxeReady",
-        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun", "Sit", "SwimIdle", "Swim", "SwimFast",
+        "BowCarry", "FreeIdle", "FreeWalk", "FreeRun", "Sit", "SwimIdle", "Swim", "SwimFast", "Haul", "PushIdle", "Push", "Pull",
     }).ToArray();
 
     private AnimationPlayer _player;
@@ -339,6 +344,11 @@ public partial class PlayerAnimator : Node
         bool raise = _torchOut && !_stowed && (Current is "Idle" or "Walk" or "Run" or "Sprint" or "JumpStart" or "JumpAir" or "Fall" or "Land" or "LockIdle" || Current.StartsWith("Strafe") || Current.StartsWith("Crouch"));
         if (raise) _lantern.Play("BlockIdle", UpperBody.Mask.LeftArm, .2f);
         else _lantern.Release(.18f);
+        if (Hauling)
+        {
+            _upper.Play("Haul", UpperBody.Mask.Arms, .12f);
+            return;
+        }
         if (_acting) return;
         bool standing = Current is "Idle", walking = Current is "Walk", running = Current is "Run" or "Sprint";
         bool sneaking = Current.StartsWith("Crouch") && Current != "CrouchAttack", airborne = Current is "JumpStart" or "JumpAir" or "Fall" or "Land";

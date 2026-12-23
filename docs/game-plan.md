@@ -154,7 +154,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 
 **Usable as it is:** the hero with all moves, all five weapons, throwing and recall, the glider, three kinds of enemies, the boss framework, music that follows the action, and the test tools.
 
-**Usable in new dungeons:** vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, stones that rise, cracked walls, pendulums, gates and latches.
+**Usable in new dungeons:** vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, stones that rise, cracked walls, pendulums, gates and latches, things to carry, throw and push, plates that sink, scales, a lift with a counterweight.
 
 **The two existing dungeons**, the Breathless Vault and the Hourless Belfry, stay as test grounds. They are not part of the game.
 

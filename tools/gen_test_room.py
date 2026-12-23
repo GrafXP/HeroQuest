@@ -14,6 +14,7 @@ Layout (Godot units = meters, spawn at the origin looking north = -Z):
   south       combat arena with training dummies, swinging log hazard
   south-west  moving platform between two ledges
   south-east  elevator to a 4.7 m tower (fall / hard landing test)
+  far south   behind the camp, its walls towards it: the weighing yard: things to lift and throw, plates, scales, a counterweight lift, a block (scripts/World/WeighYard.cs)
   far south-west  the pond: beach, pier, current, island and a rock to jump from (scripts/World/Pond.cs)
   near spawn  crouch tunnel (1.3 m clearance)
   far south   Gnarl camp: two enemies to fight and lock on to
@@ -45,6 +46,7 @@ CLOCK = ext_res('Script', 'res://scripts/World/DayNight.cs')
 TRIALS = ext_res('Script', 'res://scripts/World/TrialGround.cs')
 WILD = {n: ext_res('Script', f'res://scripts/Wild/{n}.cs') for n in ('Menagerie', 'Flutter')}
 PONDS = ext_res('Script', 'res://scripts/World/Pond.cs')
+WEIGHTS = ext_res('Script', 'res://scripts/World/WeighYard.cs')
 VAULT = {n: ext_res('Script', f'res://scripts/Dungeon/{n}.cs') for n in ('VaultProp', 'Portal', 'ArrivalPoint')}
 TARGET = ext_res('Script', 'res://scripts/World/ArcheryTarget.cs')
 
@@ -325,5 +327,7 @@ node('Pond', 'Node3D', script=f'ExtResource("{PONDS}")', position=vec3(*POND))
 node('Menagerie', 'Node3D', script=f'ExtResource("{WILD["Menagerie"]}")', position=vec3(-19, 0, 15.5))
 node('Flutter', 'Node3D', script=f'ExtResource("{WILD["Flutter"]}")')
 node('TrialGround', 'Node3D', script=f'ExtResource("{TRIALS}")', position=vec3(40, 0, 23), rotation_degrees=vec3(0, -90, 0))
+
+node('WeighYard', 'Node3D', script=f'ExtResource("{WEIGHTS}")', position=vec3(0, 0, 52), rotation_degrees=vec3(0, 180, 0))
 
 write(ROOT / 'scenes' / 'TestRoom.tscn')
