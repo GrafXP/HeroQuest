@@ -260,7 +260,9 @@ The first journey past the start meets Gnarlings; patrols, drummers and the like
 | `scripts/Foes/Strongholds.cs` | The buildings of the camps and lairs, and who lives there |
 | `scripts/Foes/Arena.cs`, `Proving.cs` | The arena, see [its section](#the-arena-scenesarenatscn), and the post in the test area that calls them one after the other |
 
-To add a kind: a model in `art/blender/foes_*.py`, an entry in `Horde` with its name in the `[texts]` table, a picture for the arena (`tools/portraits.gd`), and a place for it in `Threats` or `Strongholds`.
+To add a kind, make a model in `art/blender/build_foes.py` or `art/blender/foes_*.py`, add an entry in `Horde` with its name in the `[texts]` table, and give it a place in `Threats` or `Strongholds`. The shared shapes and paint are in `foe_detail.py`. The footwork and follow-through for cloth, foliage and other moving parts are in `foe_motion.py`.
+
+After exporting and importing the models, run `godot --path . --resolution 900x900 --script tools/portraits.gd -- --roster` to refresh the arena portraits and [roster](art/previews/foes.png). Run `godot --headless --path . --import` to import the new portraits.
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_foes.gd` plays all of it. `-- --only=openings,table,patterns_a,patterns_b,patterns_c,shields,slag,swarms,shells,flyers,ghosts,packs,leashes,giants_a,giants_b,giants_c,post,strongholds,spoils,roamers,rounds,peace,arena,arena_menu,arena_crowd,arena_giants` chooses scenarios.
 

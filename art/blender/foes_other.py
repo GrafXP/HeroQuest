@@ -26,18 +26,27 @@ def winged(name, K, colors, feathers=9, crest=5, neck=.34, clips=None, ragged=0.
     for k in range(9):
         a = TAU * k / 9
         d = V(cos(a), sin(a), 0)
-        blade(m, n0 + S(0, .0, .02) + d * .08 * K, n0 + S(0, .02, -.1) + d * .17 * K, .045 * K, .012 * K, 'Mark' if k % 2 else 'Pale', {'Neck': .5, 'Hips': .5}, across=V(-d.y, d.x, 0))
+        for row in range(2):
+            frond(m, n0+S(0,0,.072-row*.056)+d*.067*K, n0+S(0,.02,-.1-row*.089)+d*(.17+.023*row)*K,
+                  V(-d.y,d.x,0), .058*K, d*.043*K, 'Coat' if row else 'Pale', {'Neck':.5,'Hips':.5}, 'Mark' if k%2 else 'Pale')
     m.ellipsoid(n1 + S(0, -.06, .01), S(.078, .11, .08), 'Coat', H, 11, 8)
     m.tube([(n1 + S(0, -.14, .01), .05 * K, .055 * K, H), (n1 + S(0, -.24, -.0), .036 * K, .04 * K, H), (n1 + S(0, -.31, -.03), .02 * K, .022 * K, H)], 'Bill', 9, ref=(1, 0, 0), tip=(n1 + S(0, -.33, -.1), H))
     m.tube([(n1 + S(0, -.12, -.045), .035 * K, .02 * K, {'Jaw': 1}), (n1 + S(0, -.22, -.06), .022 * K, .014 * K, {'Jaw': 1})], 'Bill', 7, ref=(1, 0, 0), tip=(n1 + S(0, -.28, -.07), {'Jaw': 1}))
     for sx in (-1, 1):
         m.ellipsoid(n1 + S(.062 * sx, -.11, .03), S(.02, .026, .022), 'Glow', H, 8, 6)
+        pupil(m, n1+S(.069*sx,-.131,.031), .01*K, H, aspect=1.36)
+        for i in range(3):
+            q = n1+S(.051*sx,-.126,.018-.022*i)
+            frond(m, q, n1+S(.124*sx,.095,.056-.06*i), V(0,0,1), .033*K, S(.027*sx,0,-.008),
+                  'Pale' if i==1 else 'Dark', H, 'Mark')
+        m.ellipsoid(n1+S(.034*sx,-.217,.018), S(.006,.016,.006), 'Dark', H, 7, 4)
         blade(m, n1 + S(.05 * sx, -.17, .055), n1 + S(.09 * sx, .02, .11), .02 * K, .014 * K, 'Dark', H)
     for k in range(crest): blade(m, n1 + S(0, -.06 + .04 * k, .08), n1 + S(.03 * sin(k * 2), .1 + .09 * k, .3 - .05 * k), .024 * K, .014 * K, 'Mark' if k % 2 else 'Dark', H, across=V(0, .7, 1))
     for k in range(7):
         x = (k - 3) / 3
         q = S(.04 * x, .38, high - .02)
-        blade(m, q, q + S(.24 * x, .55 - .1 * abs(x) - ragged * .1 * (k % 2), -.05), .062 * K, .01 * K, 'Mark' if k % 2 else 'Dark', T, across=V(1, 0, 0))
+        frond(m, q, q+S(.29*x,.57-.12*abs(x)-ragged*.1*(k%2),-.05), V(1,0,0), .072*K,
+              S(0,0,.037-.027*abs(x)), 'Dark' if k%2 else 'Coat', T, 'Mark')
     for s, sx in SIDES:
         a, b, c, d = rig.head[f'Wing{s}'], rig.head[f'Mid{s}'], rig.head[f'Tip{s}'], rig.tail[f'Tip{s}']
         A, M, E = {f'Wing{s}': 1}, {f'Mid{s}': 1}, {f'Tip{s}': 1}
@@ -52,7 +61,12 @@ def winged(name, K, colors, feathers=9, crest=5, neck=.34, clips=None, ragged=0.
                 fan = max(0, t - 1.7) / 1.3
                 L = long * (.8 + .45 * sin(pi * min(1, t / 2.6))) * (1 + ragged * .3 * sin(k * 5))
                 way = V(sx * (.12 + 1.2 * fan ** 1.3), 1 - .75 * fan, -.04).normalized()
-                blade(m, root, root + way * L * K, (.05 if row < 2 else .046) * K, .008 * K, mat if k % 4 else 'Mark', w, across=V(sx * way.y, -sx * way.x, 0))
+                # Outer vanes sweep out, inner coverts overlap the folded wing.
+                across = V(-way.y, way.x, 0)
+                tone = 'Mark' if k%5==0 and row==1 else mat
+                tip = 'Mark' if row==2 and (k%3 or fan>.3) else 'Coat' if row else 'Dark'
+                frond(m, root, root+way*L*K, across, (.088-.008*row)*K, S(.024*sx,.025,.037-.015*row),
+                      tone, w, tip, 'Coat' if row==2 else None)
         h, kn, n, f = rig.head[f'Leg{s}'], rig.head[f'Shin{s}'], rig.head[f'Foot{s}'], rig.tail[f'Foot{s}']
         m.tube([(h + S(0, 0, .06), .08 * K, .09 * K, B), (h.lerp(kn, .6), .06 * K, .065 * K, {f'Leg{s}': 1}), (kn, .032 * K, .034 * K, {f'Leg{s}': .5, f'Shin{s}': .5})], 'Pale', 9)
         m.tube([(kn, .026 * K, .026 * K, {f'Shin{s}': 1}), (n, .022 * K, .022 * K, {f'Shin{s}': .5, f'Foot{s}': .5})], 'Bill', 7)
@@ -79,12 +93,25 @@ def winged(name, K, colors, feathers=9, crest=5, neck=.34, clips=None, ragged=0.
 
     def beat(f, deep=1., lean=0.):
         a = TAU * f / fl
-        p = P(free, {'hips.z': .06 * K * deep * cos(a), 'Hips.pitch': -6 + lean, 'Neck.pitch': 34, 'Head.pitch': -22, 'Tail.pitch': 6 + 8 * sin(a)})
-        for s, sx in SIDES: p |= {f'Wing{s}.side': -sx * deep * 34 * sin(a), f'Mid{s}.side': -sx * deep * 26 * sin(a - .7), f'Tip{s}.side': -sx * deep * 30 * sin(a - 1.4), f'Wing{s}.sweep': 6 * sx * cos(a)}
+        stroke = a - .23*sin(2*a)   # float at the top, push quickly through the air
+        recover = deep * (.5 + .5*cos(a))
+        p = P(free, {'hips.z': -.078*K*deep*sin(a-.68), 'Hips.pitch': -6+lean+3*deep*cos(a),
+                     'Neck.pitch': 34-5*deep*sin(a-.2), 'Head.pitch': -22+4*deep*sin(a-.62),
+                     'Tail.pitch': 6+11*deep*sin(a-1.2), 'Tail.yaw': 4*deep*cos(a-.2)})
+        for s, sx in SIDES:
+            p |= {f'Wing{s}.side': -sx*deep*35*sin(stroke), f'Mid{s}.side': -sx*deep*26*sin(stroke-.62),
+                  f'Tip{s}.side': -sx*deep*29*sin(stroke-1.33), f'Wing{s}.sweep': sx*(5+13*recover),
+                  f'Mid{s}.sweep': -sx*27*recover, f'Tip{s}.sweep': sx*22*recover,
+                  f'Mid{s}.twist': sx*10*deep*cos(a-.6), f'Tip{s}.twist': sx*18*deep*cos(a-1.1)}
         return p
     acts.add('Fly', fl, loop=True)(beat)
     acts.add('Hover', fl, loop=True)(lambda f: P(beat(f, 1.25), {'Hips.pitch': -46, 'Neck.pitch': 50, 'Head.pitch': 6, 'Tail.pitch': 30, 'FL.y': .0, 'FR.y': .0, 'FL.z': .05 * K, 'FR.z': .05 * K}))
-    acts.add('Glide', 60, loop=True)(lambda f: P(beat(0, 0), {'WingL.side': -7 + 2 * sin(TAU * f / 60), 'WingR.side': 7 - 2 * sin(TAU * f / 60), 'TipL.side': -9, 'TipR.side': 9, 'Hips.side': 3 * sin(TAU * f / 60)}))
+    @acts.add('Glide', 60, loop=True)
+    def glide(f):
+        a = TAU*f/60
+        return P(beat(0,0), {'WingL.side':-7+3*sin(a), 'WingR.side':7-3*sin(a),
+            'TipL.side':-9+4*sin(2*a-.7), 'TipR.side':9-4*sin(2*a-.5), 'Hips.side':6*sin(a),
+            'Head.side':-5*sin(a), 'Head.yaw':8*sin(a+.4), 'Tail.pitch':8+4*cos(a-.6)})
     stoop = P(free, fold(.42), {'Hips.pitch': 34, 'Neck.pitch': 26, 'Head.pitch': -34, 'Tail.pitch': -8, 'FL.y': -.3 * K, 'FR.y': -.3 * K, 'FL.z': .1 * K, 'FR.z': .1 * K, 'FL.toe': -30, 'FR.toe': -30, 'Jaw.pitch': 16})
     acts.add('Dive', 20, loop=True)(lambda f: P(stoop, {'Hips.side': 2 * sin(TAU * f / 10), 'TipL.side': 4 * sin(TAU * f / 5), 'TipR.side': -4 * sin(TAU * f / 5)}))
     cry = P(beat(0, 0), {'Hips.pitch': -40, 'Neck.pitch': 20, 'Head.pitch': -30, 'Jaw.pitch': 34, 'WingL.side': -44, 'WingR.side': 44, 'TipL.side': -20, 'TipR.side': 20})
@@ -131,7 +158,16 @@ def galewing():
 # ---- blobs -------------------------------------------------------------------------------
 def blob_rig(name, high):
     col = rk.reset_scene().collection
-    return col, FoeRig(name.capitalize(), [('Root', (0, 0, 0), (0, 0, .1), None, False), ('Hips', (0, 0, .02), (0, 0, high * .5), 'Root', True), ('Top', (0, 0, high * .55), (0, 0, high), 'Hips', True)], col, {})
+    bones = [('Root', (0,0,0), (0,0,.1), None, False), ('Hips', (0,0,.02), (0,0,high*.5), 'Root', True),
+             ('Top', (0,0,high*.55), (0,0,high), 'Hips', True)]
+    if name == 'bogling':
+        bones.append(('Reeds', (0,0,.54), (0,0,.84), 'Top', True))
+    else:
+        for k in range(9):
+            a = TAU*k/9+.3
+            q = V(.2*cos(a),.2*sin(a),.42)
+            bones.append((f'Tendril{k}', q, q+V(0,0,-.37), 'Hips', True))
+    return col, FoeRig(name.capitalize(), bones, col, {})
 
 
 @foe(1.7, .38)
@@ -139,17 +175,30 @@ def bogling():
     col, rig = blob_rig('bogling', .7)
     m = Skin('BoglingBody')
     w = lambda p: {'Hips': 1 - smoothstep(.15, .5, p.z) + 1e-3, 'Top': smoothstep(.15, .5, p.z) + 1e-3}
-    m.ellipsoid((0, 0, .3), (.4, .4, .33), 'Coat', w, 16, 11, post=lambda p, d: V(p.x * (1 + .2 * (d.z < 0) * -d.z), p.y * (1 + .2 * (d.z < 0) * -d.z), max(p.z, .004)) + d * rk.bumps(p * 1.6, .035))
-    m.tube([(V(0, -.3, .26), .22, .05, w), (V(0, -.39, .27), .2, .045, w)], 'Dark', 12, ref=(1, 0, 0))
-    for k in range(6): blade(m, V((k - 2.5) * .062, -.38, .3), V((k - 2.5) * .066, -.42, .235), .016, .012, 'Tooth', w)
+    m.ellipsoid((0, 0, .3), (.4, .4, .33), 'Coat', w, 20, 14, post=lambda p, d: V(p.x * (1 + .2 * (d.z < 0) * -d.z), p.y * (1 + .2 * (d.z < 0) * -d.z), max(p.z, .004)) + d * rk.bumps(p * 1.6, .026))
+    m.tube([(V(0,-.315,.26),.246,.097,w), (V(0,-.419,.265),.213,.078,w), (V(0,-.425,.27),.183,.053,w)],
+           ['Pale','Dark'], 24, ref=(1,0,0), shape=lambda p,c,a,i: p + V(0,.92*p.x**2,.55*p.x**2))
+    for k in range(7):
+        x = (k-3)*.052
+        q = V(x,-.421+.89*x*x,.314+.4*x*x)
+        fang(m,q,q+V(0,-.012,-.032),q+V(.016*sin(k),-.017,-.06-.023*(k%2)),.021,'Tooth',w)
     for sx, z, r in ((-1, .5, .075), (1, .47, .06)):
         m.ellipsoid((.14 * sx, -.26, z), (r, r, r), 'Coat', {'Top': 1}, 9, 7)
         m.ellipsoid((.145 * sx, -.31, z + .01), (r * .72, r * .6, r * .72), 'Glow', {'Top': 1}, 9, 6)
-        m.ellipsoid((.148 * sx, -.35, z + .01), (r * .25, r * .2, r * .5), 'Dark', {'Top': 1}, 6, 5)
+        pupil(m,V(.145*sx,-.31-r*.59,z+.01), r*.31, {'Top':1}, aspect=1.64)
+        for k in range(5):
+            a = .75+.32*k
+            q = V(sx*.355*sin(a),-.36*cos(a),.396+.044*sin(k*2))
+            m.ellipsoid(q,(.047,.048,.044),'Pale' if k%2 else 'Moss',w,8,5)
     for k in range(13):
         a, q = k * 2.4, .28 * math.sqrt((k + .5) / 13)
         p = V(q * cos(a), .05 + q * sin(a), .6 - q * .35)
-        blade(m, p, p + V(q * cos(a) * .4, .03, .17 + .05 * (k % 3)), .02, .006, 'Reed' if k % 3 else 'Moss', {'Top': 1})
+        frond(m, p-V(0,0,.04), p+V(q*cos(a)*.64,.084,.11+.055*(k%3)), V(-sin(a),cos(a),0),
+              .041, V(.036*cos(a),-.028,.024), 'Reed' if k%3 else 'Moss', {'Reeds':1}, 'Pale')
+        if k%4 == 1:
+            tip = p + V(.052*cos(a),.03,.258)
+            cord(m,[p,tip],.01,'Moss',{'Reeds':1},ref=(1,0,0))
+            m.ellipsoid(tip,(.026,.026,.066),'#96472c',{'Reeds':1},8,5)
     for k in range(5): m.ellipsoid((.3 * cos(k * 1.9), .05 + .28 * sin(k * 1.9), .38 + .05 * (k % 2)), (.07, .07, .04), 'Moss', w, 7, 5)
     m.finalize(palette(Coat='56603a', Dark='23281d', Pale='8a9160', Moss='7f9440', Reed='a9a24f', Glow='ffd95a', Tooth='e8dfc4'), rig.obj, col, sharp_angle=46)
     acts = rk.Actions()
@@ -164,9 +213,11 @@ def bogling():
         @acts.add(name, n, loop=True)
         def go(f):
             u = f / n
-            air = max(0, sin(pi * (u - .3) / .6)) if .3 < u < .9 else 0
-            low = 1 - smoothstep(0, .25, u) if u < .5 else smoothstep(.88, 1., u)
-            return {'hips.z': high * air, 'Hips.scale': .14 * low - .06 * air, 'Top.scale': -.12 * low + .08 * air, 'Hips.pitch': -14 * cos(pi * u) * (air > 0), 'Top.pitch': 10 * air}
+            t = min(1., max(0., (u-.24)/.61))
+            air = 4*t*(1-t)
+            low = 1-smoothstep(.06,.25,u) if u<.5 else smoothstep(.8,.98,u)
+            return {'hips.z': high*air, 'Hips.scale': .14*low-.065*air, 'Top.scale': -.26*low+.14*air,
+                    'Hips.pitch': -12*sin(TAU*t), 'Top.pitch': 10*air, 'Top.side': 6*sin(TAU*u)}
     hop('Walk', 22, .16)
     hop('Run', 15, .28)
     acts.add('Alert', 20)(lambda f: rk.sample([(0, idle(0)), (5, {'Hips.scale': .16, 'Top.scale': -.3}), (10, {'Hips.scale': -.1, 'Top.scale': .3, 'hips.z': .12, 'Top.pitch': -16}), (15, {'Hips.scale': .1, 'Top.scale': -.1}), (20, idle(0))], f))
@@ -187,7 +238,9 @@ def jelly():
     m = Skin('JellyBody')
     w = lambda p: {'Hips': 1 - smoothstep(.3, .62, p.z) + 1e-3, 'Top': smoothstep(.3, .62, p.z) + 1e-3}
     prof = ((.34, .3), (.42, .4), (.56, .43), (.7, .38), (.82, .27), (.9, .12), (.92, .02))
-    m.tube([(V(0, 0, z), r, r, w) for z, r in prof], ['Rim', 'Coat', 'Coat', 'Pale', 'Pale', 'Pale'], 18, ref=(1, 0, 0), cap0=False, shape=lambda p, c, a, i: p + (p - c) * .05 * cos(9 * a) * (i < 2))
+    mark = m.banded([(V(0,0,z),r,r,w) for z,r in prof], 54,
+        lambda i,a: 'Rim' if i==0 else 'Pale' if i>3 or i==3 and cos(9*a)>.2 else 'Coat',
+        ref=(1,0,0), cap0=False, shape=lambda p,c,a,i: p+(p-c)*.053*cos(9*a)*(1-i/6)+V(0,0,.026*sin(9*a)*(i<2)))
     m.tube([(V(0, 0, .36), .29, .29, w), (V(0, 0, .5), .24, .24, w), (V(0, 0, .56), .08, .08, w)], 'Dark', 14, ref=(1, 0, 0), cap0=False)
     m.ellipsoid((0, 0, .62), (.17, .17, .14), 'Glow', {'Top': 1}, 11, 7)
     for k in range(9):
@@ -196,8 +249,19 @@ def jelly():
         m.ellipsoid(p, (.035, .035, .035), 'Glow', {'Hips': 1}, 7, 5)
         q = V(.2 * cos(a + .3), .2 * sin(a + .3), .42)
         long = .38 + .06 * (k % 2)
-        m.tube([(q, .035, .03, {'Hips': 1}), (q + V(.05 * cos(a), .05 * sin(a), -long * .5), .03, .024, {'Hips': 1}), (q + V(.13 * cos(a + .5), .13 * sin(a + .5), -long * .93), .02, .016, {'Hips': 1})], ['Rim', 'Coat'], 6, tip=(q + V(.2 * cos(a + .7), .2 * sin(a + .7), -long), {'Hips': 1}))
-    for sx in (-1, 1): m.ellipsoid((.13 * sx, -.4, .6), (.03, .02, .045), 'Dark', w, 7, 5)
+        W = {f'Tendril{k}':1}
+        end = q+V(.19*cos(a+.7),.19*sin(a+.7),-long)
+        m.tube([(q,.045,.04,{'Hips':1}), (q+V(.046*cos(a),.046*sin(a),-long*.32),.039,.032,W),
+                (q+V(.066*cos(a+.4),.066*sin(a+.4),-long*.67),.022,.018,W),
+                (q+V(.13*cos(a+.5),.13*sin(a+.5),-long*.93),.015,.013,W), (end,.01,.01,W)],
+               ['Rim','Coat','Pale','Rim'], 9, ref=(1,0,0))
+        m.ellipsoid(end,(.019,.019,.024),'Glow',W,7,5)
+        for i in range(4):
+            mark(2.93+.49*i,a+.33,.024,.018,'Glow' if i%2 else 'Rim')
+        mark(1.34,a,.021,.029,'Pale')
+    for sx in (-1, 1):
+        pupil(m,V(.13*sx,-.407,.6), .035, w, 'Dark', 1.52)
+        m.ellipsoid((.201*sx,-.388,.54),(.034,.015,.015),'Rim',w,8,5)
     m.finalize(palette(Coat='7fb8c9', Pale='cfeaf0', Rim='c98fc4', Dark='2c3f5c', Glow='9ffcff'), rig.obj, col, sharp_angle=50)
     acts = rk.Actions()
 
@@ -237,14 +301,26 @@ def lantern():
         m.tube([(d * .15 + V(0, 0, .62), .012, .012, B), (d * .2 + V(0, 0, .82), .013, .013, B), (d * .13 + V(0, 0, 1.02), .012, .012, T)], 'Iron', 5)
     m.tube([(V(0, 0, .6), .17, .17, B), (V(0, 0, .645), .18, .18, B)], 'Iron', 10, ref=(1, 0, 0))
     m.tube([(V(0, 0, 1.0), .17, .17, T), (V(0, 0, 1.06), .13, .13, T), (V(0, 0, 1.16), .04, .04, T)], 'Iron', 10, ref=(1, 0, 0))
-    m.tube([(V(.05 * cos(q), 0, 1.2 + .05 * sin(q)), .01, .01, T) for q in (0, .8, 1.6, 2.4, 3.1)], 'Iron', 5, ref=(0, 1, 0))
+    cord(m, [V(.058*cos(i*TAU/18),0,1.218+.058*sin(i*TAU/18)) for i in range(19)], .011, '#c48c49', T, 8, (0,1,0))
+    band(m, V(0,0,1.158), V(0,0,1), .054, .057, 'Iron', T, '#cf9a54', 18)
+    for z, radius, weight in ((.617,.186,B),(1.01,.172,T)):
+        band(m, V(0,0,z), V(0,0,1), radius,.052,'Iron',weight,'#d29e55',18)
+        for j in range(12):
+            d = V(cos(TAU*j/12),sin(TAU*j/12),0)
+            m.ellipsoid(d*radius+V(0,0,z), (.012,)*3, '#e9b763',weight,6,4)
+    for k in range(6):
+        a = TAU*k/6
+        d = V(cos(a),sin(a),0)
+        fang(m, d*.138+V(0,0,1.02), d*.104+V(0,0,1.084), d*.045+V(0,0,1.154), .016, '#d29e55', T)
+        diamond(m,d*.203+V(0,0,.82),.023,.046,'#d29e55',B,.01)
     for k in range(11):
         a = k * 2.4
         d = V(cos(a), sin(a), 0) * (.06 + .09 * ((k * 5) % 3) / 2)
         p = d + V(0, 0, .6)
         w = lambda q: {'Hips': smoothstep(.3, .6, q.z) + .02, 'Low': 1 - smoothstep(.3, .6, q.z) + .02}
-        blade(m, p, p + d * .5 + V(0, 0, -.34 - .1 * (k % 3)), .03, .006, 'Weed' if k % 3 else 'WeedL', w)
-    for sx in (-1, 1): m.ellipsoid((.05 * sx, -.125, .85), (.02, .014, .034), 'Dark', B, 7, 5)
+        frond(m,p,p+d*.5+V(0,0,-.34-.1*(k%3)),V(-sin(a),cos(a),0),.041,
+              V(.06*cos(a+.7),.06*sin(a+.7),0),'Weed' if k%3 else 'WeedL',w,'WeedL')
+    for sx in (-1, 1): pupil(m,V(.05*sx,-.127,.85),.021,B,'Dark',1.7)
     for s, sx in SIDES:
         a, c = rig.head[f'Arm{s}'], rig.tail[f'Arm{s}']
         for k in range(3): blade(m, a, c + V(.05 * (k - 1), 0, -.05 * k), .026, .008, 'Weed', {f'Arm{s}': 1})
@@ -278,6 +354,7 @@ def thornling():
     col = rk.reset_scene().collection
     bones = [('Root', (0, 0, 0), (0, 0, .1), None, False), ('Hips', (0, 0, .1), (0, 0, .25), 'Root', True), ('Stem', (0, 0, .28), (0, 0, .6), 'Hips', True), ('Head', (0, 0, .66), (0, -.12, .84), 'Stem', True)]
     for k in range(6): bones.append((f'Leaf{k}', (.1 * cos(k * TAU / 6), .1 * sin(k * TAU / 6), .16), (.6 * cos(k * TAU / 6), .6 * sin(k * TAU / 6), .3), 'Hips', True))
+    bones.append(('Petals',(0,.02,.78),(0,.02,1.05),'Head',True))
     rig = FoeRig('Thornling', bones, col, {})
     m, B, S, H = Skin('ThornlingBody'), {'Hips': 1}, {'Stem': 1}, {'Head': 1}
     m.ellipsoid((0, 0, .08), (.26, .26, .12), 'Dark', B, 11, 6, post=lump(.03))
@@ -288,18 +365,25 @@ def thornling():
     m.ellipsoid((0, -.02, .76), (.15, .16, .15), 'Coat', H, 11, 8)
     m.tube([(V(0, -.12, .77), .085, .085, H), (V(0, -.24, .8), .06, .06, H), (V(0, -.28, .81), .075, .075, H)], ['Coat', 'Petal'], 10, ref=(1, 0, 0), cap1=False)
     m.ellipsoid((0, -.25, .803), (.05, .02, .05), 'Dark', H, 8, 5)
-    for sx in (-1, 1): m.ellipsoid((.09 * sx, -.12, .85), (.034, .03, .034), 'Glow', H, 8, 6)
+    for sx in (-1, 1):
+        m.ellipsoid((.09 * sx, -.12, .85), (.034, .03, .034), 'Glow', H, 8, 6)
+        pupil(m,V(.09*sx,-.149,.85),.013,H,aspect=1.45)
+    jewel(m,V(0,-.265,.81),.078,'Petal','Dark',H,segs=20)
     for k in range(8):
         a = TAU * k / 8
-        d = V(cos(a), .25 + .2 * sin(a), sin(a))
-        blade(m, V(0, .02, .78) + d * .12, V(0, .06, .79) + d * .34, .06, .012, 'Petal' if k % 2 else 'PetalD', H, across=V(-sin(a), 0, cos(a)))
+        for row in range(2):
+            t = a+row*pi/8
+            d = V(cos(t),.12+.22*row,sin(t))
+            frond(m,V(0,0,.78)+d*.09,V(0,0,.79)+d*(.31+row*.075),V(-sin(t),0,cos(t)),
+                  .088,V(0,-.045,0),'Petal' if not row else 'PetalD',{'Petals':1},'#f08167' if not row else 'Petal')
+        m.ellipsoid(V(.143*cos(a),-.056,.78+.143*sin(a)),(.022,)*3,'#f6bb4d',H,7,4)
     for k in range(6):
         a = k * TAU / 6
         W, d, t = {f'Leaf{k}': 1}, V(cos(a), sin(a), 0), V(-sin(a), cos(a), 0)
         for j, (off, long, up) in enumerate(((0, .62, .26), (.16, .5, .2), (-.16, .52, .3), (.07, .4, .42), (-.08, .36, .4))):
             q = d * .1 + V(0, 0, .15)
             e = q + (d + t * off * 2).normalized() * long + V(0, 0, up)
-            blade(m, q, e, .085 - .008 * j, .012, ['Leaf', 'Coat', 'LeafL', 'Leaf', 'LeafL'][j], W, across=t)
+            frond(m,q,e,t,.095-.008*j,V(0,0,.075),['Leaf','Coat','LeafL','Leaf','LeafL'][j],W,'LeafL','Stem')
     m.finalize(palette(Coat='4f7a35', Leaf='3f6a30', LeafL='7a9a3a', Dark='3a2c26', Stem='5a7a3a', Thorn='e0d2a0', Petal='c23f6a', PetalD='8a2c55', Glow='ffe05a'), rig.obj, col, sharp_angle=40)
     acts = rk.Actions()
 
@@ -338,6 +422,7 @@ def gulper():
     col = rk.reset_scene().collection
     bones = [('Root', (0, 0, 0), (0, 0, .1), None, False), ('Hips', (0, .1, .06), (0, .1, .3), 'Root', True), ('Stem1', (0, .1, .3), (0, .2, .85), 'Hips', True), ('Stem2', (0, .2, .85), (0, .02, 1.3), 'Stem1', True),
              ('Head', (0, .02, 1.3), (0, -.2, 1.34), 'Stem2', True), ('JawU', (0, -.02, 1.36), (0, -.62, 1.5), 'Head', True), ('JawD', (0, -.02, 1.26), (0, -.6, 1.16), 'Head', True)]
+    bones.append(('Petals',(0,.04,1.3),(0,.04,1.75),'Head',True))
     rig = FoeRig('Gulper', bones, col, {})
     m, B = Skin('GulperBody'), {'Hips': 1}
     m.ellipsoid((0, .08, .06), (.42, .42, .13), 'Dark', B, 13, 6, post=lump(.04))
@@ -353,18 +438,23 @@ def gulper():
         W = {name: 1}
         m.ellipsoid((0, -.3, z), (.34, .42, .21), 'Coat' if up > 0 else 'Pale', W, 15, 9, keep=lambda d, up=up: d.z * up > -.08)
         m.ellipsoid((0, -.3, z), (.31, .39, .13), 'Maw', W, 13, 6, keep=lambda d, up=up: d.z * up > -.2)
+        cord(m, [V(.324*cos(i*TAU/32),-.3+.404*sin(i*TAU/32),z) for i in range(33)],.034,'#cb6170',W,9)
         for k in range(13):
             a = pi * (1 + (k + .5) / 13)
             q = V(.32 * cos(a), -.3 + .4 * sin(a), z)
-            m.spike(q, V(-sin(a), cos(a), 0) * .028, V(0, 0, .02), q + V(-.03 * cos(a), -.03 * sin(a), -up * (.15 + .05 * (k % 2))), 'Tooth', W)
+            fang(m,q,q+V(-.012*cos(a),-.012*sin(a),-up*.102),
+                 q+V(-.05*cos(a),-.05*sin(a),-up*(.15+.05*(k%2))),.03,'Tooth',W)
         if up > 0:
             for k in range(7): m.ellipsoid((.2 * cos(k * 2.1), -.28 + .24 * sin(k * 2.1), z + .17 - .02 * (k % 3)), (.05, .05, .025), 'Spot', W, 7, 4)
     m.tube([(V(0, -.1, 1.31), .05, .04, {'Head': 1}), (V(0, -.4, 1.3), .045, .03, {'Head': 1}), (V(0, -.6, 1.34), .02, .015, {'Head': 1})], 'Spot', 7, ref=(1, 0, 0))
     for k in range(9):
         a = TAU * k / 9
         d = V(cos(a), sin(a), 0)
-        blade(m, V(0, .04, 1.3) + V(d.x * .1, .05, d.y * .1), V(0, .22, 1.3) + V(d.x * .52, .06 * (k % 2), d.y * .5), .11, .014, 'Petal' if k % 2 else 'PetalD', {'Head': 1}, across=V(-d.y, 0, d.x))
-        blade(m, d * .3 + V(0, .08, .08), d * (.95 + .12 * (k % 2)) + V(0, .08, .14 + .1 * (k % 3)), .15, .016, 'Leaf' if k % 2 else 'LeafL', B, across=V(-d.y, d.x, 0))
+        frond(m,V(0,.04,1.3)+V(d.x*.1,.05,d.y*.1),V(0,.22,1.3)+V(d.x*.56,.06*(k%2),d.y*.54),
+              V(-d.y,0,d.x),.143,V(0,-.14,0),'Petal' if k%2 else 'PetalD',{'Petals':1},'Spot')
+        for row in range(2):
+            frond(m,d*.2+V(0,.08,.08),d*(.95+.12*(k%2)-.3*row)+V(0,.08,.14+.1*(k%3)+.32*row),
+                  V(-d.y,d.x,0),.176,V(0,0,.122),'Leaf' if k%2 else 'StemL',B,'LeafL','LeafL')
     m.finalize(palette(Coat='7a3f6a', Pale='c9a0b4', Dark='3a2c26', Stem='4a6f38', StemL='6a8a40', Leaf='3c6630', LeafL='6f9238', Maw='d9455a', Spot='ffd25a', Tooth='f0e6c8', Petal='e0803a', PetalD='b8502f'), rig.obj, col, sharp_angle=40)
     acts = rk.Actions()
     hid = {'Stem1.pitch': -34, 'Stem1.scale': -.62, 'Stem2.pitch': 30, 'Stem2.scale': -.4, 'Head.pitch': -76, 'JawU.pitch': -34, 'JawD.pitch': 34, 'hips.z': -.06}
@@ -377,16 +467,23 @@ def gulper():
     acts.add('Alert', 24)(lambda f: rk.sample([(0, hid), (12, {'Stem1.pitch': -22, 'Stem2.pitch': -20, 'Head.pitch': 10, 'JawU.pitch': -46, 'JawD.pitch': 40}), (24, idle(0))], f))
     acts.add('Close', 20)(lambda f: rk.sample([(0, idle(0)), (20, hid)], f))
     back = {'Stem1.pitch': -40, 'Stem2.pitch': -26, 'Head.pitch': 34, 'JawU.pitch': -50, 'JawD.pitch': 44}
-    snap = {'Stem1.pitch': 66, 'Stem2.pitch': 26, 'Head.pitch': -40, 'Stem1.scale': .15, 'JawU.pitch': 8, 'JawD.pitch': -6, 'hips.z': .02}
-    chew = {'Stem1.pitch': 58, 'Stem2.pitch': 44, 'Head.pitch': 6, 'JawU.pitch': 4, 'JawD.pitch': -2}
+    # Counter-rotate the head as the stem bends. The lower lip needs clearance
+    # for the chewing cycle even at the lowest point of the lunge.
+    snap = {'Stem1.pitch': 55, 'Stem2.pitch': 18, 'Head.pitch': -51, 'Stem1.scale': .15, 'JawU.pitch': 5, 'JawD.pitch': -3}
+    chew = {'Stem1.pitch': 58, 'Stem2.pitch': 28, 'Head.pitch': -79, 'JawU.pitch': 4, 'JawD.pitch': -2}
 
     @acts.add('Snap', 120)       # it draws back until 20, the jaws meet on 26, and then it chews until 100
     def snap_(f):
-        p = rk.sample([(0, idle(0), 'out'), (14, back), (20, P(back, {'Stem1.pitch': -44}), 'in'), (26, snap, 'out'), (36, chew), (100, chew), (120, idle(0))], f)
+        p = rk.sample([(0, idle(0), 'out'), (14, back), (20, P(back, {'Stem1.pitch': -44}), 'in'),
+                       (26, snap, 'out'), (36, chew, 'smooth'), (100, chew), (120, idle(0))], f)
         k = smoothstep(34, 40, f) * (1 - smoothstep(94, 102, f))
-        return add(p, {'JawU.pitch': -14 * k * max(0, sin(f * .55)), 'JawD.pitch': 10 * k * max(0, sin(f * .55)), 'Head.side': 6 * k * sin(f * .28)})
+        bite = k * (.5+.5*sin(f*.55))**2
+        return add(p, {'JawU.pitch': -19*bite, 'JawD.pitch': 10*bite, 'Head.side': 6*k*sin(f*.28),
+                       'Head.yaw': 9*k*sin(f*.16), 'Stem1.pitch': -4*bite})
     acts.add('Hit', 12)(lambda f: rk.sample([(0, idle(0), 'out'), (3, {'Stem1.pitch': -24, 'Head.pitch': -20, 'JawU.pitch': -34, 'JawD.pitch': 24}), (12, idle(0))], f))
-    acts.add('Death', 40)(lambda f: rk.sample([(0, idle(0), 'out'), (8, P(back, {'Stem1.pitch': -50})), (24, {'Stem1.pitch': 84, 'Stem2.pitch': 36, 'Head.pitch': 20, 'JawU.pitch': -30, 'JawD.pitch': 6, 'hips.z': -.02}, 'in'), (28, {'Stem1.pitch': 78, 'Stem2.pitch': 34, 'Head.pitch': 20, 'JawU.pitch': -26, 'JawD.pitch': 6}), (40, {'Stem1.pitch': 86, 'Stem2.pitch': 38, 'Head.pitch': 22, 'JawU.pitch': -20, 'JawD.pitch': 4, 'hips.z': -.04})], f))
+    wilt = P(chew, {'Head.side': 68, 'Stem1.pitch': 64, 'Stem2.pitch': 27, 'Head.pitch': -92, 'JawU.pitch': -26, 'JawD.pitch': 8})
+    acts.add('Death', 40)(lambda f: rk.sample([(0, idle(0), 'out'), (8, P(back, {'Stem1.pitch': -50}), 'in'),
+        (24, wilt, 'out'), (28, P(wilt, {'Stem1.pitch': 58, 'JawU.pitch': -20})), (40, wilt)], f))
     return rig, acts
 
 
@@ -406,6 +503,7 @@ def gloomhound():
             a, b, c, d = (V(.13 * sx, y, h * .8), V(.15 * sx, y + (.12 if leg == 'F' else -.14), h * .48), V(.14 * sx, y + (.02 if leg == 'F' else .12), h * .22), V(.14 * sx, y - .04, .0))
             bones += [(f'U{leg}{s}', a, b, up, True), (f'S{leg}{s}', b, c, f'U{leg}{s}', True), (f'P{leg}{s}', c, d, f'S{leg}{s}', True)]
             ik[f'{leg}{s}'] = (f'U{leg}{s}', f'S{leg}{s}', f'P{leg}{s}', (.05 * sx, 1 if leg == 'F' else -1, 0))
+    bones.append(('Mane', (0,-.52,h), (0,-.18,h*1.28), 'Neck', True))
     rig = FoeRig('Gloomhound', bones, col, ik)
     m, B, C, N, H, J = Skin('GloomhoundBody'), {'Hips': 1}, {'Chest': 1}, {'Neck': 1}, {'Head': 1}, {'Jaw': 1}
     mid = {'Hips': .5, 'Chest': .5}
@@ -416,16 +514,27 @@ def gloomhound():
         for sx in (-1, 1): m.tube([(V(.04 * sx, -.36 + .11 * k, h * .98), .016, .016, C), (V(.17 * sx, -.35 + .11 * k, h * .82), .016, .016, C), (V(.08 * sx, -.35 + .11 * k, h * .64), .012, .012, C)], 'Bone', 5)
     m.tube([(V(0, -.66, h * 1.1), .1, .1, H), (V(0, -.76, h * 1.09), .095, .09, H), (V(0, -.9, h * 1.04), .055, .055, H), (V(0, -1.02, h * 1.0), .04, .036, H)], ['Coat', 'Coat', 'Bone'], 10, ref=(1, 0, 0))
     m.tube([(V(0, -.7, h * 1.01), .06, .035, J), (V(0, -.86, h * .97), .045, .025, J), (V(0, -.98, h * .955), .028, .016, J)], 'Bone', 8, ref=(1, 0, 0))
+    m.ellipsoid((0,-1.022,h), (.049,.044,.036), 'Nose', H, 10, 6)
     for sx in (-1, 1):
         m.ellipsoid((.06 * sx, -.82, h * 1.12), (.022, .03, .02), 'Glow', H, 8, 5)
-        blade(m, V(.06 * sx, -.68, h * 1.18), V(.13 * sx, -.46, h * 1.46), .05, .02, 'Dark', H)
+        frond(m,V(.054*sx,-.684,h*1.123),V(.137*sx,-.496,h*1.425),V(1,0,0),.065,V(0,-.051,0),'Smoke',H,'Dark')
+        frond(m,V(.032*sx,-.85,h*1.13),V(.145*sx,-.64,h*1.18),V(0,0,1),.028,V(.027*sx,0,.018),'Bone',H)
+        for i in range(3):
+            q = V(sx*.072,-.79+.044*i,1.009-.023*i)
+            fang(m,q,q+V(.067*sx,.068,-.035),q+V(.103*sx,.17,-.12),.041,'Smoke',H,'Dark')
+        fang(m,V(.05*sx,-.861,.945),V(.06*sx,-.89,.894),V(.041*sx,-.885,.831),.017,'Tooth',H)
+        for i in range(5):
+            q = V(.067*sx,-.605+.055*i,1.024-.023*i)
+            frond(m,q,q+V(.129*sx,.21,.13-.039*i),V(0,0,1),.067,V(.055*sx,0,.052),
+                  'Smoke' if i%2 else 'Dark',{'Mane':1},'#8161a6')
         for k in range(4): m.spike((.03 * sx, -.88 - .035 * k, h * 1.0), (.01, 0, 0), (0, .01, 0), (.032 * sx, -.89 - .035 * k, h * .94), 'Tooth', H)
     for k in range(13):          # a mane that blows like smoke
         t = k / 12
         y = -.62 + 1.1 * t
         z = h * (1.16 - .5 * min(t, .4))
         w = N if t < .15 else C if t < .55 else B
-        blade(m, V(.02 * (-1) ** k, y, z - .04), V(.06 * (-1) ** k, y + .26, z + .26 - .16 * t), .05, .02, 'Smoke' if k % 2 else 'Dark', w, across=V(0, .8, 1))
+        frond(m,V(.02*(-1)**k,y,z-.085),V(.085*(-1)**k,y+.26,z+.26-.16*t),V(1,0,0),
+              .061,V(0,-.054,.044),'Smoke' if k%2 else 'Dark',{'Mane':1} if k<4 else w,'#8161a6')
     m.tube([(V(0, .58, h * .9), .045, .045, B), (V(0, .85, h * .92), .04, .04, {'Tail1': 1})], 'Coat', 7)
     for k in range(5): blade(m, V(0, .82, h * .92), V(.09 * (k - 2), 1.28 - .05 * abs(k - 2), h * (1.0 + .06 * (k % 3))), .045, .015, 'Smoke' if k % 2 else 'Dark', {'Tail2': 1})
     for s, sx in SIDES:
@@ -433,7 +542,11 @@ def gloomhound():
             a, b, c, d = rig.head[f'U{leg}{s}'], rig.head[f'S{leg}{s}'], rig.head[f'P{leg}{s}'], rig.tail[f'P{leg}{s}']
             U, S, P_ = {f'U{leg}{s}': 1}, {f'S{leg}{s}': 1}, {f'P{leg}{s}': 1}
             m.tube([(a + V(0, 0, .06), .1, .08, up), (a.lerp(b, .6), .062, .058, U), (b, .04, .04, {f'U{leg}{s}': .5, f'S{leg}{s}': .5}), (b.lerp(c, .5), .034, .034, S), (c, .03, .03, {f'S{leg}{s}': .5, f'P{leg}{s}': .5}), (d + V(0, 0, .03), .03, .034, P_)], ['Coat', 'Coat', 'Dark', 'Bone', 'Bone'], 8, ref=(1, 0, 0))
-            for q in (-1, 0, 1): m.spike(d + V(.025 * q, -.02, .025), (.014, 0, 0), (0, 0, .014), d + V(.035 * q, -.12, .004), 'Bone', P_)
+            m.ellipsoid(a.lerp(b,.19), (.089,.096,.151), 'Coat', U, 10, 7)
+            m.ellipsoid(d+V(0,-.027,.039), (.055,.075,.043), 'Dark', P_, 9, 6)
+            for q in (-1, 0, 1):
+                m.ellipsoid(d+V(.034*q,-.066,.025),(.023,.046,.028),'Smoke',P_,7,5)
+                fang(m,d+V(.034*q,-.085,.028),d+V(.036*q,-.118,.021),d+V(.04*q,-.144,.004),.014,'Bone',P_)
     m.finalize(palette(Coat='2e2838', Dark='1a1622', Smoke='4d4268', Bone='b9b0c4', Glow='b48aff', Tooth='f0ecf4'), rig.obj, col, sharp_angle=40)
     acts = rk.Actions()
 
@@ -446,14 +559,17 @@ def gloomhound():
     def walk(f):
         a = TAU * f / 26
         p = {'hips.z': -.06 + .012 * cos(2 * a), 'Chest.yaw': -4 * cos(a), 'Hips.yaw': 4 * cos(a), 'Neck.pitch': 26, 'Head.pitch': -12, 'Tail1.yaw': 9 * sin(a), 'Tail2.yaw': 12 * sin(a - .7)}
-        for leg, ph in (('BL', 0), ('FL', .25), ('BR', .5), ('FR', .75)): stride(p, leg, f / 26 + ph, .62, 1.5 * 26 / 30, .13, -24 if leg[0] == 'F' else 20)
+        add(p, {'hips.x':.024*sin(a), 'Head.pitch':3*sin(2*a-.65), 'Jaw.pitch':7+3*sin(2*a)})
+        for leg, ph in (('BL', 0), ('FL', .25), ('BR', .5), ('FR', .75)): stride(p, leg, f / 26 + ph, .55, 1.6 * 26 / 30, .13, -24 if leg[0] == 'F' else 20)
         return p
 
-    @acts.add('Run', 13, loop=True)
+    @acts.add('Run', 16, loop=True)
     def run(f):
-        a = TAU * f / 13
+        a = TAU * f / 16
         p = {'hips.z': .05 * sin(a + .6), 'Hips.pitch': 11 * cos(a), 'Chest.pitch': -18 * cos(a - .5), 'Neck.pitch': 24 + 8 * cos(a - .7), 'Head.pitch': -14, 'Tail1.pitch': 14 * sin(a), 'Tail2.pitch': 12 * sin(a - .8), 'Jaw.pitch': 16}
-        for leg, ph in (('BL', 0), ('BR', .1), ('FL', .48), ('FR', .6)): stride(p, leg, f / 13 + ph, .26, min(7.4 * 13 / 30, 2.6), .24, -56 if leg[0] == 'F' else 40)
+        add(p, {'hips.z':-.056, 'Head.pitch':5*sin(a-.7), 'Tail2.pitch':7*sin(a-1.6)})
+        for leg, ph in (('BL', 0), ('BR', .1), ('FL', .48), ('FR', .6)):
+            stride(p, leg, f/16 + ph, .162, 7*16/30, .2, -38 if leg[0]=='F' else 32)
         return p
 
     @acts.add('Howl', 54)
@@ -498,7 +614,7 @@ def skarn():
         r = (1.05 + .1 * sin(z * .5)) * (1 if i % 2 else .86) * (1.12 - .18 * smoothstep(2, top, z))
         rings.append((V(0, 0, z), r, r, w))
         mats.append('Glow' if i % 2 else 'Coat')
-    m.tube(rings, ['Crack' if i % 2 else 'Coat' for i in range(32)], 14, ref=(1, 0, 0))
+    m.banded(rings, 30, lambda i,a: 'Coat' if i%2==0 else 'Crack' if sin(6*a+i) < .63 else 'Glow', ref=(1,0,0))
     k = 0
     for row in range(14):        # plates of slag, like roof tiles that point down its back
         z = .1 + (top + .5) * row / 14
@@ -508,7 +624,10 @@ def skarn():
             d = V(cos(a), sin(a), 0)
             r = 1.08 - .12 * smoothstep(2, top, z)
             q = d * r * .92 + V(0, 0, z + .5)
-            blade(m, q, d * r * (1.42 + .1 * (k % 3)) + V(0, 0, z - .55), .52, .16, ['Coat', 'Dark', 'Ash'][k % 3], w, across=V(-d.y, d.x, 0))
+            end = d*r*(1.42+.1*(k%3))+V(0,0,z-.55)
+            frond(m,q,end,V(-d.y,d.x,0),.607,d*.19,['Coat','Dark','Ash'][k%3],w,'Dark')
+            if i%2 == row%2:
+                fang(m, q, q + d*.49, end + d*.37 + V(0,0,.49), .204,'Ash',w,'Coat')
     H = {'Head': 1}
     m.tube([(V(0, 0, top + .3), 1.02, 1.02, w), (V(0, 0, top + .8), 1.1, 1.1, H), (V(0, 0, top + 1.2), .95, .95, H)], ['Dark', 'Coat'], 14, ref=(1, 0, 0))
     m.ellipsoid((0, 0, top + 1.15), (.82, .82, .3), 'Glow', H, 14, 7)
@@ -520,14 +639,17 @@ def skarn():
         m.tube([(b0 - d * .24, .4, .1, W), (b0.lerp(b1, .7) - d * .24, .26, .08, W)], 'Glow', 7, ref=t)
         for q in range(3):
             p = b0.lerp(b1, .25 + .24 * q)
-            for sx in (-1, 1): m.spike(p + t * sx * (.5 - .12 * q) - d * .1, t * .1, V(0, 0, .12), p + t * sx * (.42 - .1 * q) - d * .62, 'Tooth', W)
+            for sx in (-1, 1):
+                root = p+t*sx*(.5-.12*q)-d*.1
+                fang(m,root,root-d*.26+V(0,0,.061),p+t*sx*(.42-.1*q)-d*.62-V(0,0,.11),.128,'Tooth',W)
+            fang(m,p+d*.22,p+d*.52+V(0,0,.18),p+d*.56+V(0,0,.64),.155,'Ash',W,'Crack')
     m.finalize(palette(Coat='3a3236', Dark='221c22', Ash='6a5c58', Crack='d9501f', Glow='ff9a3a', Tooth='f0dcb4'), rig.obj, col, sharp_angle=36)
     acts = rk.Actions()
 
     def bend(total, first=0, last=n):
         """An even curve forward (positive) over some of the joints."""
         return {f'S{k}.pitch': total / (last - first) for k in range(first, last)}
-    jaws = lambda open_: {key: val for k in range(4) for key, val in ((f'Jaw{k}.pitch', open_ * sin(pi / 4 + k * pi / 2)), (f'Jaw{k}.side', open_ * cos(pi / 4 + k * pi / 2)))}
+    jaws = lambda open_: {key: val for k in range(4) for key, val in ((f'Jaw{k}.pitch', -open_ * sin(pi / 4 + k * pi / 2)), (f'Jaw{k}.side', open_ * cos(pi / 4 + k * pi / 2)))}
     stand = P(bend(-64, 0, 3), {f'S{k}.pitch': 34 for k in range(3, n)}, {'Head.pitch': 34}, jaws(4))
 
     @acts.add('Idle', 90, loop=True)
@@ -547,7 +669,9 @@ def skarn():
         turn = {'S0.yaw': yaw * .6, 'S1.yaw': yaw * .4}
         # The jaws reach the ground on 34. After the one in the middle the head stays there until 150.
         long = 170 if name == 'BiteM' else 62
-        keys = [(0, idle(0), 'out'), (20, P(back, turn)), (28, P(back, turn, jaws(40)), 'in3'), (34, P(down, turn), 'out')]
+        # The base initiates the strike before the head whips over.
+        drive = P(bend(28,0,3),bend(-17,3,n),turn,jaws(36),{'Head.pitch':17})
+        keys = [(0, idle(0), 'out'), (20, P(back, turn)), (28, P(back, turn, jaws(40)), 'in'), (31,drive,'smooth'), (34, P(down, turn), 'out')]
         keys += [(48, P(down, turn)), (150, P(down, turn, jaws(6))), (170, idle(0))] if name == 'BiteM' else [(44, P(down, turn)), (62, idle(0))]
         acts.add(name, long)(lambda f, keys=keys, name=name: add(rk.sample(keys, f), {f'S{k}.side': 2.5 * sin(f * .3 - k * .5) * (name == 'BiteM') * smoothstep(48, 60, f) * (1 - smoothstep(140, 150, f)) for k in range(n)}))
 

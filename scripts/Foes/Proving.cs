@@ -69,6 +69,7 @@ public partial class Proving : Node3D, IUsable
 
     // For the tests, which see neither Horde nor HitInfo.
     public string IdOf(int index) => Horde.All[index].Id;
+    public string TitleOf(int index) => Horde.All[index].Title;
     public string[] Faults()
     {
         var wrong = Horde.Check();

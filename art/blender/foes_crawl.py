@@ -30,6 +30,13 @@ class Crawl:
             if arms:
                 a, b, c, d = (V(q[0] * sx, q[1], q[2]) * K for q in arms)
                 bones += [(f'Arm{s}', a, b, 'Hips', True), (f'Claw{s}', b, c, f'Arm{s}', True), (f'Thumb{s}', c, d, f'Claw{s}', True)]
+        if name in ('spiderling', 'weaver', 'weft'):
+            for s, sx in SIDES:
+                bones.append((f'Palp{s}', S((.05*sx,-.34,.48)), S((.075*sx,-.45,.42)), 'Head', True))
+        if name == 'barrowback':
+            bones.append(('Crown', S((-.24,.22,1.39)), S((-.21,.22,1.96)), 'Back', True))
+        if name == 'harbour':
+            bones.append(('Sail', S((.1,.52,1.92)), S((.1,.52,1.4)), 'Back', True))
         self.rig = FoeRig(name.capitalize(), bones, self.col, ik)
         self.m = Skin(name.capitalize() + 'Body')
         self.h, self.t = self.rig.head, self.rig.tail
@@ -38,8 +45,15 @@ class Crawl:
     def leg(self, s, k, r, mat, tip='Dark', spines=None, body='Hips'):
         m, a, b, c = self.m, self.h[f'Up{s}{k}'], self.h[f'Lo{s}{k}'], self.t[f'Lo{s}{k}']
         U, L, r = {f'Up{s}{k}': 1}, {f'Lo{s}{k}': 1}, r * self.K
-        m.tube([(a.lerp(b, -.12), r * 1.1, r * 1.1, {body: 1}), (a.lerp(b, .3), r * 1.18, r * 1.18, U), (b, r * .85, r * .85, {f'Up{s}{k}': .5, f'Lo{s}{k}': .5}),
-                (b.lerp(c, .3), r * .92, r * .92, L), (b.lerp(c, .75), r * .5, r * .5, L)], [mat, mat, mat, tip], 8, tip=(c, L))
+        joint = {f'Up{s}{k}': .5, f'Lo{s}{k}': .5}
+        m.tube([(a.lerp(b,-.14), 1.26*r, 1.26*r, {body:1}), (a.lerp(b,.32), 1.24*r, 1.18*r, U),
+                (a.lerp(b,.76), .86*r, .91*r, U), (b, .82*r, .82*r, joint)], mat, 10, ref=(0,1,0))
+        m.ellipsoid(b, (1.13*r, 1.13*r, 1.13*r), tip, joint, 8, 5)
+        m.tube([(b, .82*r, .82*r, joint), (b.lerp(c,.16), 1.1*r, 1.06*r, L),
+                (b.lerp(c,.39), .87*r, .83*r, L), (b.lerp(c,.48), .8*r, .77*r, L),
+                (b.lerp(c,.79), .42*r, .42*r, L)], [mat, mat, 'Pale', tip], 10, tip=(c, L), ref=(0,1,0))
+        if self.name not in ('spiderling', 'spouter'):
+            band(m, a.lerp(b,.66), b-a, 1.09*r, .8*r, 'Pale', U, tip, 10)
         if spines:
             for i in range(4):
                 q = a.lerp(b, .25 + .22 * i) if i < 2 else b.lerp(c, .12 + .2 * (i - 2))
@@ -54,9 +68,20 @@ class Crawl:
         @self.acts.add(name, n, loop=True)
         def go(f):
             a = TAU * f / n
-            p = add(P(base or {}), {'hips.z': .02 * K * sin(2 * a), 'Hips.side': sway * sin(a), 'Hips.yaw': sway * .7 * cos(a), 'Back.side': -sway * sin(a), 'Back.yaw': -sway * cos(a), 'Head.yaw': -sway * cos(a)})
+            p = add(P(base or {}), {'hips.z': .02*K*sin(2*a), 'hips.x': .019*K*cos(a-.4),
+                    'Hips.side': sway*sin(a), 'Hips.pitch': 1.8*sin(2*a-.4), 'Hips.yaw': sway*.7*cos(a),
+                    'Back.side': -sway*sin(a-.4), 'Back.pitch': -2.5*sin(2*a-1.2), 'Back.yaw': -sway*cos(a-.6),
+                    'Head.yaw': -sway*cos(a), 'Head.pitch': -1.8*sin(2*a-.2)})
+            length = speed*n/30
+            contact = min(support, .73*K/length)
             for s, sx, k in self.legs:
-                stride(p, f'L{s}{k}', f / n + (.5 if (k + (sx > 0)) % 2 else 0) + .07 * k, support, min(speed * n / 30, 1.1 * K), lift * K)
+                leg = f'L{s}{k}'
+                phase = f/n + (.5 if (k + (sx > 0)) % 2 else 0) + .07*k
+                stride(p, leg, phase, contact, length, lift*K)
+                p[leg+'.x'] = sx * .46 * p[leg+'.z']
+                if k == 0 and f'Claw{s}' in self.h:
+                    add(p, {f'Arm{s}.sweep': sx*6*sin(a+sx), f'Claw{s}.pitch': 6*sin(2*a+sx-.8),
+                            f'Thumb{s}.yaw': -sx*(9 + 8*cos(a+sx))})
             return p
         return go
 
@@ -80,15 +105,25 @@ def spider(name, K, colors, eyes, belly=1., spines=None, crown=0, clips=None):
     m.ellipsoid(S(0, -.26, high + .01), S(.14, .13, .11), 'Coat', H, 11, 8)
     # The abdomen with its painted back.
     x = .3 * belly
-    m.banded([(S(0, .14, high + .03), .07 * K, .08 * K, {'Hips': .5, 'Back': .5}), (S(0, .26, high + .1), x * .72 * K, x * .78 * K, A), (S(0, .46, high + .18), x * K, x * 1.05 * K, A), (S(0, .7, high + .19), x * .9 * K, x * .92 * K, A),
-              (S(0, .9, high + .13), x * .5 * K, x * .5 * K, A), (S(0, 1., high + .08), x * .14 * K, x * .14 * K, A)], 16, lambda i, a: 'Mark' if cos(a) > .82 and i in (1, 2, 3) else 'Dark' if cos(a) < -.5 else 'Pale' if .3 < cos(a) < .55 and i in (2, 3) else 'Coat')
+    mark = m.banded([(S(0, .14, high + .03), .07 * K, .08 * K, {'Hips': .5, 'Back': .5}), (S(0, .26, high + .1), x * .72 * K, x * .78 * K, A), (S(0, .46, high + .18), x * K, x * 1.05 * K, A), (S(0, .7, high + .19), x * .9 * K, x * .92 * K, A),
+              (S(0, .9, high + .13), x * .5 * K, x * .5 * K, A), (S(0, 1., high + .08), x * .14 * K, x * .14 * K, A)], 32, lambda i, a: 'Mark' if cos(a) > (.67 if i==2 else .87) and i in (1, 2, 3) else 'Dark' if cos(a) < -.5 else 'Pale' if .3 < cos(a) < .55 and i in (2, 3) else 'Coat')
+    for sx in (-1,1):
+        for i in range(5):
+            t = 1.4 + .47*i
+            mark(t, sx*(.93+.12*sin(i*2.6)), .042*K, .029*K, 'Mark')
+            mark(t, sx*(.31-.025*i), .032*K, .053*K, 'Dark')
     m.spike(S(0, .97, high + .07), S(.04, 0, 0), S(0, 0, .04), S(0, 1.1, high - .02), 'Dark', A)
     for i, (ex, ey, ez, r) in enumerate(((.045, -.365, .05, .03), (.09, -.33, .07, .024), (.035, -.35, .1, .018), (.115, -.28, .09, .016))[:eyes]):
-        for sx in (-1, 1): m.ellipsoid(S(ex * sx, ey, high + ez), S(r, r * .8, r), 'Glow', H, 8, 5)
+        for sx in (-1, 1):
+            q = S(ex*sx, ey, high+ez)
+            jewel(m, q, r*1.29*K, 'Dark', 'Glow', H)
+            pupil(m, q + S(0,-r*.49,0), .35*r*K, H, aspect=1.35)
     for s, sx in SIDES:
         a, b, d = S(.05 * sx, -.34, high - .04), S(.075 * sx, -.45, high - .1), S(.03 * sx, -.44, high - .26)
-        m.tube([(a, .038 * K, .038 * K, H), (b, .034 * K, .034 * K, H)], 'Dark', 7)
-        m.spike(b, S(.024, 0, 0), S(0, .024, 0), d, 'Fang', H)
+        W = {f'Palp{s}':1}
+        m.tube([(a, .038*K, .038*K, H), (a.lerp(b,.58),.047*K,.042*K,W), (b,.034*K,.034*K,W)], 'Dark', 12)
+        fang(m, b, b+S(.008*sx,-.025,-.088), d, .029*K, 'Fang', W)
+        fang(m, a+S(.04*sx,.02,.015), b+S(.065*sx,.018,.048), b+S(.044*sx,-.045,-.045), .028*K, 'Coat', W, 'Mark')
         for k in range(4): c.leg(s, k, .038, 'Coat', 'Dark', spines)
         for k in range(crown):
             q = S(sx * (.05 + .07 * k), -.1 + .06 * k, high + .11)
@@ -111,7 +146,7 @@ def spider(name, K, colors, eyes, belly=1., spines=None, crown=0, clips=None):
         return add(p, {'LL0.z': .05 * K * max(0, sin(3 * a)) ** 3, 'LR0.z': .05 * K * max(0, sin(2 * a + 2)) ** 3})
     c.idle = idle
     c.gait('Walk', 1.3 * slow, round(24 * slow))
-    c.gait('Run', 3.8 * slow, max(8, round(12 * slow)), .5, .16)
+    c.gait('Run', 4.6 if name == 'spiderling' else 3.8 * slow, max(8, round(12 * slow)), .5, .16)
     rear = {'hips.z': .12 * K, 'hips.y': .12 * K, 'Hips.pitch': -34, 'Back.pitch': 22, 'Head.pitch': -8}
     for s, sx in SIDES:
         rear |= {f'L{s}0.free': 1, f'L{s}0.y': -.16 * K, f'L{s}0.z': .85 * K, f'L{s}0.x': .0, f'L{s}1.free': .8, f'L{s}1.z': .5 * K, f'L{s}1.y': -.25 * K}
@@ -198,8 +233,14 @@ def claw(c, s, sx, r, mat, tip, teeth='Tooth', big=1.):
     long = (d - e).length
     side = V(sx, 0, 0)
     # The fixed finger outside, the thumb inside.
-    m.tube([(e + side * R * .42, R * .62, R * .55, C), (e + way * long * .55 + side * R * .62, R * .42, R * .4, C)], [mat, tip], 9, tip=(e + way * long * 1.12 + side * R * .1, C))
-    m.tube([(e - side * R * .45, R * .5, R * .46, T), (e + way * long * .5 - side * R * .7, R * .34, R * .32, T)], [mat, tip], 9, tip=(e + way * long * 1.02 - side * R * .12, T))
+    for sign, w, scale in ((1,C,1.),(-1,T,.86)):
+        m.tube([(e + way*long*t*scale + side*R*sign*offset, R*radius*scale, R*radius*.9*scale, w)
+                for t,offset,radius in ((-.1,.44,.61),(.23,.57,.58),(.52,.64,.42),(.74,.51,.29),(.97,.32,.17))],
+               [mat,mat,mat,tip], 14, tip=(e+way*long*1.15*scale+side*R*.08*sign,w))
+    band(m, b.lerp(e,.29), e-b, R*.95, .46*R, tip, C, mat, 14, .84)
+    for k in range(4):
+        q = e + side*R*(.38+.22*k) + V(0,0,R*(.78-.1*k))
+        m.ellipsoid(q, (R*.1,)*3, teeth, C, 7, 5)
     for k in range(3):
         q = e + way * long * (.2 + .24 * k)
         m.spike(q + side * R * .3, V(0, 0, R * .1), way * R * .12, q + side * R * .05, teeth, C)
@@ -224,6 +265,12 @@ def rimeback():
     for sx in (-1, 1):
         m.tube([((.07 * sx, -.46, .48), .02, .02, H), ((.1 * sx, -.52, .58), .018, .018, H)], 'Coat', 6)
         m.ellipsoid((.1 * sx, -.53, .6), (.035, .035, .035), 'Glow', H, 8, 6)
+        pupil(m, V(.1*sx,-.562,.6), .014, H, aspect=1.38)
+        fang(m, V(.08*sx,-.5,.43), V(.19*sx,-.63,.49), V(.34*sx,-.67,.56), .013, 'IceD', H, 'Ice')
+        for i in range(5):
+            a = .48 + .32*i
+            q = V(.4*sx*sin(a), .04-.42*cos(a), .41)
+            fang(m, q, q+V(.061*sx,0,.025), q+V(.116*sx,.048,.085), .047, 'IceD', B, 'Ice')
         for k in range(3): blade(m, V(.05 * sx * k + .02 * sx, -.52, .37), V(.06 * sx * k + .03 * sx, -.58, .25), .018, .012, 'Dark', H)
     for s, sx in SIDES:
         for k in range(4): c.leg(s, k, .05, 'Coat', 'IceD', None)
@@ -275,7 +322,16 @@ def mosshorn():
         for k in range(3): c.leg(s, k, .06, 'Dark', 'Coat', None)
         m.ellipsoid((.17 * sx, -.84, .68), (.05, .05, .05), 'Glow', H, 8, 6)
         m.tube([((.1 * sx, -.92, .56), .03, .03, H), ((.2 * sx, -1.1, .52), .024, .024, H)], 'Dark', 6, tip=((.1 * sx, -1.22, .5), H))
-    for k in range(3): m.ellipsoid((-.1 + .12 * k, .45 + .05 * k, 1.12), (.05, .05, .035), 'Cap', A, 8, 5)
+        for i in range(5):
+            q = V(sx*.33, -.11+.16*i, .89+.045*sin(i))
+            frond(m, q, q+V(sx*.19,.15,-.18), V(0,1,0), .082, V(sx*.044,0,.058), 'Leaf', A, 'Moss', 'Pale')
+        fang(m, V(.1*sx,-.87,.74), V(.28*sx,-.99,.86), V(.39*sx,-.93,1.09), .021, 'Dark', H, 'Pale')
+    for k in range(5):
+        q = V(-.23+.11*k, .34+.065*k, 1.08 + .053*(k%3))
+        cord(m, [q - V(0,0,.21), q], .018, 'Horn', A, ref=(1,0,0))
+        m.ellipsoid(q, (.074,.074,.056), 'Cap', A, 9, 6)
+        for j in range(3):
+            m.ellipsoid(q+V(.039*cos(j*2.1),.039*sin(j*2.1),.044), (.012,.012,.009), 'Pale', A, 6, 4)
     m.ellipsoid((0, -.76, .64), (.24, .24, .19), 'Dark', H, 11, 8)
     m.tube([(V(0, -.86, .72), .1, .11, H), (V(0, -1.12, .8), .08, .085, H), (V(0, -1.38, 1.0), .055, .06, H), (V(0, -1.5, 1.24), .035, .035, H)], ['Horn', 'Horn', 'Horn'], 9, ref=(1, 0, 0), tip=(V(0, -1.5, 1.42), H))
     for sx in (-1, 1): m.spike((0, -1.34, .97), (.03, 0, 0), (0, .03, .02), (.26 * sx, -1.5, 1.2), 'Horn', H)
@@ -287,7 +343,7 @@ def mosshorn():
         a = TAU * f / 70
         return {'hips.z': .012 * sin(a), 'Head.yaw': 10 * sin(a), 'Head.pitch': 4 * sin(2 * a), 'Back.pitch': 1.5 * sin(a)}
     c.gait('Walk', 1.1, 28, lift=.1)
-    c.gait('Run', 7.6, 9, .45, .14, {'Head.pitch': 24, 'Hips.pitch': 5, 'hips.z': -.04}, 1.4)
+    c.gait('Run', 7.6, 13, .45, .14, {'Head.pitch': 24, 'Hips.pitch': 5, 'hips.z': -.04}, 1.4)
     low = {'Head.pitch': 26, 'Hips.pitch': 6, 'hips.z': -.06}
     acts.add('Alert', 34)(lambda f: rk.sample([(0, idle(0), 'out'), (10, {'Head.pitch': -30, 'Hips.pitch': -10, 'hips.z': .06, 'Back.pitch': -14}), (24, {'Head.pitch': -26, 'Hips.pitch': -8, 'hips.z': .06, 'Back.pitch': -10}), (34, idle(0))], f))
 
@@ -314,7 +370,12 @@ def spouter():
     for k in range(20):
         a, r = k * .55, .27 * .915 ** k
         ring.append((V(.012 * k, .12 + (.2 * .93 ** k) * sin(a) * .8, .42 + .025 * k + (.2 * .93 ** k) * (1 - cos(a)) * .7), r, r * .95, A))
-    m.tube(ring, ['Coat' if k % 3 else 'Pale' for k in range(19)], 11, ref=(1, 0, 0))
+    m.banded(ring, 24, lambda i,a: 'Lip' if i%4==1 else 'Pale' if cos(a*6+.7*i)>.54 else 'Coat', ref=(1,0,0))
+    band(m, V(0,-.163,.33), V(0,1,0), .319, .094, 'Lip', A, 'Pale', 28, .93)
+    for i in range(13):
+        a = TAU*i/13
+        q = V(.285*cos(a),-.202,.33+.262*sin(a))
+        m.ellipsoid(q, (.018,.019,.018), 'Pale', A, 7, 4)
     m.tube([(V(0, -.02, .34), .29, .27, A), (V(0, -.16, .33), .31, .285, A), (V(0, -.2, .33), .26, .24, A)], ['Coat', 'Lip'], 14, ref=(1, 0, 0), cap1=False)
     m.ellipsoid((0, -.12, .32), (.23, .08, .21), 'Dark', A, 12, 6)
     m.tube([(V(0, -.05, .3), .15, .14, B), (V(0, -.2, .31), .16, .15, {'Head': .6, 'Hips': .4}), (V(0, -.33, .32), .11, .1, H), (V(0, -.42, .33), .075, .075, H), (V(0, -.46, .33), .09, .09, H)], 'Flesh', 11, ref=(1, 0, 0), cap1=False)
@@ -322,7 +383,9 @@ def spouter():
     for sx in (-1, 1):
         m.tube([((.08 * sx, -.28, .42), .018, .018, H), ((.13 * sx, -.34, .55), .016, .016, H)], 'Flesh', 6)
         m.ellipsoid((.13 * sx, -.345, .57), (.035, .035, .035), 'Eye', H, 8, 6)
-        m.ellipsoid((.135 * sx, -.375, .573), (.018, .01, .018), 'Dark', H, 6, 4)
+        pupil(m, V(.135*sx,-.377,.573), .018, H)
+        fang(m, V(.07*sx,-.31,.35), V(.18*sx,-.4,.33), V(.26*sx,-.435,.4), .014, 'Flesh', H, 'Lip')
+    jewel(m, V(0,-.455,.33), .094, 'Flesh', 'Glow', H, segs=20)
     for s, sx in SIDES:
         for k in range(3): c.leg(s, k, .045, 'Flesh', 'Dark', None)
     c.done(dict(Coat='c98f6a', Pale='efe0c4', Lip='f2c9b0', Dark='2b2430', Flesh='d9705f', Eye='f4ecd8', Glow='7fe8ff'), 44)
@@ -361,6 +424,7 @@ def harbour():
     for sx in (-1, 1):
         m.tube([(S(.08 * sx, -.5, .6), .03 * K, .03 * K, H), (S(.13 * sx, -.58, .78), .026 * K, .026 * K, H)], 'Pale', 7)
         m.ellipsoid(S(.13 * sx, -.59, .81), S(.045, .045, .045), 'Glow', H, 9, 7)
+        pupil(m, S(.13*sx,-.632,.81), .017*K, H, aspect=1.5)
         for k in range(4): blade(m, S(.03 * sx + .035 * sx * k, -.56, .46), S(.05 * sx + .04 * sx * k, -.62, .28 - .03 * (k % 2)), .02 * K, .012 * K, 'Pale', H)
         m.tube([(S(.12 * sx, -.52, .58), .012 * K, .012 * K, H), (S(.4 * sx, -.9, .95), .006 * K, .006 * K, H)], 'Pale', 5, tip=(S(.75 * sx, -1.0, 1.02), H))
     for s, sx in SIDES:
@@ -396,8 +460,28 @@ def harbour():
     m.tube([(S(-.42, .52, 1.86), .02 * K, .02 * K, A), (S(.58, .5, 1.98), .02 * K, .02 * K, A)], 'WoodD', 6, ref=(0, 0, 1))
     for k in range(5):
         q = S(-.36 + .19 * k, .5, 1.88 + .022 * k)
-        blade(m, q, q + S(.05 * sin(k * 2), .1, -.38 - .12 * ((k * 3) % 4)), .1 * K, .01 * K, 'Sail', A)
-    for k in range(10): m.ellipsoid(S(.45 * cos(k * 2.4), .1 + .09 * k, .82 + .03 * (k % 4)), S(.05, .05, .04), 'Shell', A, 7, 5)
+        frond(m, q, q+S(.05*sin(k*2), .1, -.38-.12*((k*3)%4)), V(1,0,0), .136*K, S(0,-.105,0),
+              'Sail' if k!=2 else '#a3553d', {'Sail':1}, '#927454')
+    for sx in (-1,1):
+        # Stays, ratlines and a rope guard along each gunwale.
+        mast = S(.119,.517,2.22)
+        for y in (.01,.88):
+            cord(m, [mast, S(.43*sx,y,1.25+.39*y)], .009*K, 'Sail', A, ref=(0,1,0))
+        for k in range(6):
+            t = .31+.104*k
+            cord(m, [mast.lerp(S(.43*sx,y,1.25+.39*y),t) for y in (.01,.88)], .006*K, 'Sail', A)
+        cord(m, [S(sx*(.48-.14*t),-.07+1.14*t,1.28+.10*t+.3*t*t) for t in (0,.25,.5,.75,1)], .019*K, 'Sail', A)
+    for k in range(3):
+        q = S(.14,.54,2.37-.063*k)
+        frond(m, q, q+S(.42+.05*k,.19,-.12), V(0,0,1), .054*K, S(0,-.12,.028), '#a44332', A, '#e2b357')
+    for sx in (-1,0,1):
+        q = S(.23*sx,-.26,.94)
+        band(m, q, V(0,-1,0), .098*K, .055*K, '#ae8048', A, 'Iron', 16)
+        jewel(m, q+S(0,.04,0), .076*K, 'Iron', 'Dark', A)
+    for k in range(10):
+        t = (k+.5)/10
+        q = S((-1)**k*(.5-.14*t)*.93,-.12+1.14*t, .96+.3*t*t)
+        m.ellipsoid(q,S(.05,.05,.04),'Shell',A,7,5)
     # Three gun ports in the bow: that is where the water comes from.
     for sx in (-1, 0, 1): m.tube([(S(.2 * sx, -.1, .92), .075 * K, .075 * K, A), (S(.23 * sx, -.26, .94), .085 * K, .085 * K, A)], 'Iron', 10, cap1=False)
     c.done(dict(Coat='a8493a', Pale='e6c3a0', Dark='3a2a26', Shell='d9d6c6', Glow='8ff0e0', Wood='7a5a3f', WoodD='54402f', Weed='55703a', Sail='bdb396', Iron='3d4550'), 34)
@@ -454,7 +538,21 @@ def barrowback():
     t0 = S(-.24, .22, 1.16)
     m.tube([(t0 - S(0, 0, .1), .075 * K, .075 * K, A), (t0 + S(-.03, .02, .3), .05 * K, .05 * K, A), (t0 + S(.03, 0, .62), .036 * K, .036 * K, A)], 'Bark', 8)
     for k, (dx, dy, dz, r) in enumerate(((.0, .0, .86, .34), (.24, .06, .7, .24), (-.25, -.05, .72, .26), (.05, -.2, .72, .24), (-.05, .24, .68, .22))):
-        m.ellipsoid(t0 + S(dx, dy, dz), S(r, r, r * .78), 'Leaf' if k % 2 else 'LeafL', A, 11, 7, post=lump(.05 * K, k, 1 / K))
+        crown = {'Crown':1}
+        center = t0 + S(dx,dy,dz)
+        cord(m, [t0+S(-.03,0,.29), t0+S(dx*.75,dy*.75,.47), center], .03*K, 'Bark', crown, ref=(1,0,0))
+        m.ellipsoid(center, S(r,r,r*.78), 'Leaf' if k%2 else 'LeafL', crown, 11, 7, post=lump(.05*K,k,1/K))
+        for j in range(9):
+            d = V(cos(j*2.4), sin(j*2.4), .32*sin(j))
+            m.ellipsoid(center+d*r*K*.85, S(.11,.1,.09), 'LeafL' if j%3 else 'Leaf', crown, 7,5, post=lump(.021*K,j,1/K))
+    for j in range(8):
+        d = V(cos(j*.79),sin(j*.79),0)
+        fang(m, t0+S(0,0,.24), t0+d*.12*K+S(0,0,.04), t0+d*.45*K-S(0,0,.16), .046*K, 'Bark', A)
+    for j in range(24):
+        a = TAU*j/24
+        q = S(.82*cos(a),.02+.91*sin(a),.82)
+        d = V(cos(a),sin(a),0)
+        frond(m, q, q+d*.15*K-S(0,0,.33+.06*(j%3)), V(-d.y,d.x,0), .135*K, .13*K*d, 'Moss', A, 'Grass')
     for k in range(46):
         a, q_ = k * 2.4, math.sqrt((k + .5) / 46)
         x, y = .78 * q_ * cos(a), .9 * q_ * sin(a)
@@ -475,6 +573,11 @@ def barrowback():
     m.tube([(h0 + S(0, -.28, .0), .13 * K, .12 * K, H), (h0 + S(0, -.4, -.02), .09 * K, .1 * K, H)], 'Horn', 10, ref=(1, 0, 0), tip=(h0 + S(0, -.5, -.13), H))
     for sx in (-1, 1):
         m.ellipsoid(h0 + S(.15 * sx, -.2, .07), S(.035, .05, .045), 'Glow', H, 9, 6)
+        pupil(m, h0+S(.158*sx,-.243,.07), .016*K, H, aspect=1.3)
+        for i in range(4):
+            q = h0+S(sx*(.09+.024*i),-.24+.052*i,-.022)
+            fang(m,q,q+S(.02*sx,-.035,-.1), q+S(-.02*sx,.04,-.27+.03*i),.037*K,'HideD',H,'Moss')
+        fang(m, h0+S(.116*sx,.02,.12), h0+S(.227*sx,.05,.19), h0+S(.3*sx,.17,.27), .058*K, 'Stone', H, 'Horn')
         blade(m, h0 + S(.13 * sx, -.1, .14), h0 + S(.2 * sx, -.3, .15), .03 * K, .025 * K, 'Stone', H)
     c.done(dict(Turf='6f8a35', Grass='86a63e', Dark='4a3a2e', Stone='8d8b84', StoneD='6a6a68', Moss='5f7a30', Hide='6e6250', HideD='544a3e', Horn='c0a57a', Bark='6a4a34', Leaf='4f7a34', LeafL='6c9a3c', Glow='ffc65a'), 32)
     acts = c.acts
@@ -487,7 +590,9 @@ def barrowback():
     @acts.add('Walk', 60, loop=True)
     def walk(f):
         a = TAU * f / 60
-        p = add(idle(0), {'hips.z': .02 * K * cos(2 * a), 'Hips.side': 3 * sin(a), 'Neck1.yaw': -5 * sin(a), 'Head.yaw': 5 * sin(a)})
+        p = add(idle(0), {'hips.z': .018*K*cos(2*a), 'hips.x': .038*K*sin(a), 'Hips.side': 3*sin(a),
+                    'Back.side': -1.8*sin(a-.45), 'Neck1.yaw': -5*sin(a), 'Head.yaw': 5*sin(a),
+                    'Neck1.pitch': 3*sin(2*a-.3), 'Neck2.pitch': -4*sin(2*a-.85), 'Head.pitch': 2*cos(2*a-1.1)})
         for leg, ph in (('LL0', 0), ('LR1', .25), ('LR0', .5), ('LL1', .75)): stride(p, leg, f / 60 + ph, .7, 1.5 * 2, .14 * K)
         return p
     tuck = P(c.curl(.0), {'hips.z': -.26 * K, 'Neck1.pitch': 0})

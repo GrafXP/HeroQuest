@@ -22,10 +22,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rigkit as rk  # noqa: E402
 import build_wildlife as bw  # noqa: E402
-from beastkit import ARGS, ROOT, SIDES, BeastRig, stride  # noqa: E402
+from beastkit import ARGS, ROOT, SIDES, BeastRig  # noqa: E402
 from rigkit import P, add, g, smoothstep, TAU  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
-from wildpaint import Skin, palette  # noqa: E402
+from wildpaint import palette  # noqa: E402
+from foe_detail import Skin, band, cord, diamond, fang, frond, jewel, pupil  # noqa: E402
+from foe_motion import finish_motion, stride  # noqa: E402
 
 bw.OUT = ROOT / 'assets' / 'characters' / 'foes'
 bw.SHEETS = ROOT / 'art' / 'previews' / 'foes'
@@ -45,14 +47,14 @@ def foe(size, middle, scaled=()):
 
 
 class FoeRig(BeastRig):
-    """Adds '<Bone>.sweep': a turn around the upright axis that comes last, so a raised arm can cut sideways."""
+    """Apply the spread and sweep after the pitch, so a raised arm can cut sideways."""
 
     def to_bones(self, p):
         q, loc = super().to_bones(p)
-        for key, deg in p.items():
-            if key.endswith('.sweep') and abs(deg) > 1e-9:
-                bone = key[:-6]
-                q[bone] = Quaternion((0, 0, 1), rad(deg)) @ q[bone]
+        for bone in self.order:
+            spread, sweep = g(p, bone + '.spread'), g(p, bone + '.sweep')
+            if spread or sweep:
+                q[bone] = rot(0, spread, sweep).to_quaternion() @ q[bone]
         return q, loc
 
 
@@ -68,13 +70,19 @@ def rot(x=0., y=0., z=0.):
 def limb(m, a, b, ra, rb, mat, ba, bb=None, segs=9, swell=1.12, blend=.5):
     """A tapering piece from a to b on bone ba; its end shares its skin with bb."""
     end = {ba: 1} if bb is None else {ba: 1 - blend, bb: blend}
-    m.tube([(a, ra, ra, {ba: 1}), (a.lerp(b, .4), (ra * .55 + rb * .45) * swell, (ra * .55 + rb * .45) * swell, {ba: 1}), (b, rb, rb, end)], mat, segs)
+    rings = []
+    for t, k in ((-.06, .76), (.06, 1.), (.29, swell), (.54, 1.07), (.83, .96), (1., 1.)):
+        r = (ra + (rb - ra) * t) * k
+        rings.append((a.lerp(b, t), r, r * .96, end if t == 1 else {ba: 1}))
+    m.tube(rings, mat, segs + 4, ref=(1, 0, 0))
+    if bb:
+        m.ellipsoid(b, (rb, rb, rb), mat, end, 9, 6)
 
 
 def blade(m, root, tip, width, thick, mat, w, edge=None, across=None):
     """A flat, pointed piece: a sword, a claw, a leaf, a splinter."""
     d = (tip - root)
-    side = (across or V(1, 0, 0) if abs(d.normalized().x) < .9 else V(0, 1, 0))
+    side = across or (V(1, 0, 0) if abs(d.normalized().x) < .9 else V(0, 1, 0))
     side = (side - d.normalized() * side.dot(d.normalized())).normalized()
     flat = d.normalized().cross(side)
     mid = root + d * .62
@@ -124,6 +132,10 @@ class Folk:
                 ik[f'F{s}'] = (f'Leg{s}', f'Shin{s}', f'Foot{s}', (.12 * sx, -1, 0))
                 self.J[s] |= dict(h=h, k=k, n=n, f=f)
         if extra: bones += extra(self)
+        if name in ('gnarling', 'slinger', 'drummer', 'bulwark', 'chief', 'knight', 'deckhand', 'sentinel'):
+            bones.append(('Mantle', self.top, self.top + V(0, .1, -.2) * T, 'Chest', True))
+        if name == 'cinderling':
+            bones.append(('Flame', self.neck + V(0, 0, .12), self.neck + V(0, 0, .36), 'Head', True))
         self.rig = FoeRig(name.capitalize(), bones, self.col, ik)
         self.m = Skin(name.capitalize() + 'Body')
 
@@ -137,16 +149,23 @@ class Folk:
         x = .125 * T * B * wide
         m.tube([(V(0, .01 * T, self.hz - .06 * T), x * .72, x * .72 * deep, {'Hips': 1}), (V(0, 0, self.hz + .03 * T), x * .92 * belly, x * .95 * deep * belly, w),
                 (self.chest.lerp(self.top, .25), x * belly, x * deep * belly, w), (self.chest.lerp(self.top, .72), x * 1.18, x * 1.05 * deep, {'Chest': 1}),
-                (self.top + V(0, 0, .015 * T), x * .8, x * .8 * deep, {'Chest': 1}), (self.neck, .045 * T * B, .045 * T * B, {'Chest': .5, 'Head': .5})], torso, 14, ref=(1, 0, 0), shape=shape)
+                (self.top + V(0, 0, .015 * T), x * .8, x * .8 * deep, {'Chest': 1}), (self.neck, .045 * T * B, .045 * T * B, {'Chest': .5, 'Head': .5})], torso, 22, ref=(1, 0, 0), shape=shape)
         for s, sx in SIDES:
             j = self.J[s]
+            # Small overlaps keep the shoulder, wrist and boot closed through the full swing.
+            m.ellipsoid(j['a'], (ra * 1.32 * T * B,) * 3, arms, {'Chest': .35, f'Arm{s}': .65}, 9, 6)
             limb(m, j['a'], j['b'], ra * 1.25 * T * B, ra * .9 * T * B, arms, f'Arm{s}', f'Fore{s}')
             limb(m, j['b'], j['c'], ra * .95 * T * B, ra * .72 * T * B, arms, f'Fore{s}', f'Hand{s}', swell=1.25)
             m.ellipsoid(j['c'].lerp(j['d'], .5), (ra * .95 * T * hands, ra * 1.15 * T * hands, ra * 1.2 * T * hands), arms, {f'Hand{s}': 1}, 8, 6)
+            r, W = ra * T * hands, {f'Hand{s}': 1}
+            for k in (-1, 0, 1):
+                m.ellipsoid(self.fist(s) + V(-sx * .36, .61 * k, -.68) * r, (.67*r, .39*r, .58*r), arms, W, 7, 5)
+            m.ellipsoid(self.fist(s) + V(-sx * .8, -.52, .12) * r, (.48*r, .5*r, .71*r), arms, W, 7, 5)
             if self.legged:
                 limb(m, j['h'], j['k'], rl * 1.3 * T * B, rl * .95 * T * B, legs, f'Leg{s}', f'Shin{s}')
                 limb(m, j['k'], j['n'], rl * T * B, rl * .7 * T * B, legs, f'Shin{s}', f'Foot{s}', swell=1.18)
                 sole = j['n'].lerp(j['f'], .45)
+                m.ellipsoid(j['n'] + V(0, 0, -.016*T), (rl*.85*T*B, .052*T, .045*T), feet, {f'Foot{s}': 1}, 9, 6)
                 m.ellipsoid(V(sole.x, sole.y, .034 * T), (rl * .95 * T * B, .085 * T, .036 * T), feet, {f'Foot{s}': 1}, 9, 6, post=lambda p, d: V(p.x, p.y, max(p.z, .001)))
 
     def fist(self, s='R'):
@@ -171,8 +190,13 @@ class Folk:
         @acts.add('Idle', n, loop=True)
         def idle(f):
             a = TAU * f / n
-            return add(P(base), {'hips.z': .006 * T * sin(a), 'Chest.pitch': 2 * sin(a - .5), 'Chest.yaw': 3 * sway * sin(a * 1), 'Head.yaw': 10 * nod * sin(a + .4), 'Head.pitch': 3 * nod * sin(2 * a),
-                                 'ArmL.pitch': 3 * sin(a - 1), 'ArmR.pitch': 3 * sin(a - 1.2)})
+            breath = sin(a) - .16 * sin(2*a)
+            glance = smoothstep(.16, .28, f/n) - smoothstep(.46, .68, f/n)
+            return add(P(base), {'hips.z': (.009 if self.legged else .032) * T * breath, 'hips.x': .012*T*sin(a-.75),
+                                 'Chest.pitch': 2.6*sin(a-.5), 'Chest.yaw': 4*sway*sin(a), 'Chest.side': 2*cos(a),
+                                 'Head.yaw': nod*(5*sin(a+.4) - 13*glance), 'Head.side': nod*(5*glance - 2*cos(a)),
+                                 'Head.pitch': 3*nod*sin(2*a) - 2*breath, 'ArmL.pitch': 4*sin(a-1), 'ArmR.pitch': 3*sin(a-1.2),
+                                 'ForeL.pitch': 3*sin(a-1.8), 'HandR.pitch': 2.5*cos(a-1.6)})
         self.idle = idle
 
         def pace(name, speed, frames, support, lift, lean):
@@ -181,16 +205,39 @@ class Folk:
                 a = TAU * f / frames
                 fast = name == 'Run'
                 p = P(base, {'FL.x': .008 * T, 'FR.x': -.008 * T, 'FL.y': 0, 'FR.y': 0} if self.legged else {})
-                add(p, {'hips.z': (-.02 if fast else -.008) * T + (.022 if fast else .012) * T * cos(2 * a), 'hips.x': .012 * T * sin(a) * (1 + heavy), 'Hips.side': 3 * sin(a) * (1 + heavy), 'Hips.yaw': 6 * cos(a), 'Chest.yaw': -12 * cos(a),
-                        'Chest.pitch': lean, 'Head.pitch': -lean * .7, 'Head.yaw': 6 * cos(a)})
+                add(p, {'hips.z': (-.02 if fast else -.008) * T + (.022 if fast else .012) * T * cos(2 * a), 'hips.x': .012 * T * sin(a) * (1 + heavy), 'Hips.side': 3 * sin(a) * (1 + heavy), 'Hips.yaw': -6 * cos(a), 'Chest.yaw': 12 * cos(a),
+                        'Chest.pitch': lean, 'Head.pitch': -lean * .7, 'Head.yaw': -6 * cos(a)})
                 if not self.legged: return add(p, {'hips.z': .02 * T * sin(a)})
-                swing = 1 if rest is None else .35
-                add(p, {'ArmL.pitch': -26 * swing * cos(a) * (1.5 if fast else 1), 'ArmR.pitch': 26 * swing * cos(a) * (1.5 if fast else 1), 'ForeL.pitch': -18 * fast, 'ForeR.pitch': -18 * fast})
+                swing = 1 if rest is None else .52
+                add(p, {'Chest.side': -4*sin(a-.3), 'Head.side': 2*sin(a-.6),
+                        'Head.pitch': 2.4*cos(2*a-.8), 'Chest.pitch': 2.5*cos(2*a-.35)})
+                for s, sx in SIDES:
+                    add(p, {f'Arm{s}.pitch': sx*26*swing*cos(a-.25)*(1.5 if fast else 1),
+                            f'Fore{s}.pitch': -14*fast + 9*sx*swing*sin(a-.6),
+                            f'Hand{s}.pitch': 5*sx*swing*sin(a-1.2)})
+                # Match distance travelled during contact. Small runners spend more of
+                # each cycle in flight, with the knee leading the recovering foot.
+                distance = speed * frames / 30
+                stance = min(support, .8*self.hz/distance)
                 for leg, ph in (('FL', 0), ('FR', .5)):
-                    stride(p, leg, f / frames + ph, support, min(speed * frames / 30, .8 * T), lift * T, 26 if fast else 16)
+                    phase = (f / frames + ph) % 1
+                    u = max(0., (phase - stance) / (1 - stance))
+                    stride(p, leg, phase, stance, distance, lift*self.hz/.43, 26 if fast else 16)
+                    p[leg+'.x'] *= 1 + .6*sin(pi*u)**2
+                    if fast:
+                        p[leg+'.y'] -= .035*T*sin(pi*u)**2
+                # Drop the pelvis just enough to keep the stance ankle within reach.
+                _, H = self.rig.fk({'Hips': Quaternion((0, 1, 0), rad(p['Hips.side'])) @
+                                    Quaternion((0, 0, 1), rad(p['Hips.yaw']))}, V(p['hips.x'], 0, 0))
+                for s, sx in SIDES:
+                    j = self.J[s]
+                    ankle = j['n'] + V(*(p[f'F{s}.{axis}'] for axis in 'xyz'))
+                    reach = (j['k']-j['h']).length + (j['n']-j['k']).length - .012*T
+                    delta = H['Leg'+s] - ankle
+                    p['hips.z'] = min(p['hips.z'], math.sqrt(max(0, reach**2 - delta.x**2 - delta.y**2)) - delta.z)
                 return p
-        pace('Walk', walk, max(16, round(30 * slow * 1.05)), .6, .06, 5 + 4 * self.hunch)
-        if runs: pace('Run', run, max(9, round(17 * slow)), .4, .13, 15)
+        pace('Walk', walk, max(13, min(round(31 * slow), round(27*T/walk))), .6, .06, 5 + 4 * self.hunch)
+        if runs: pace('Run', run, max(12, min(round(17*slow), round(40*T/run))), .4, .13, 15)
 
         @acts.add('Alert', round(30 * slow))
         def alert(f):
@@ -211,6 +258,8 @@ class Folk:
         def death(f):       # on its knees, then on its face
             knee = P(base, {'hips.z': -.24 * T, 'Chest.pitch': 18, 'Head.pitch': 26, 'ArmL.pitch': 8, 'ArmR.pitch': 8, 'ArmL.side': -24, 'ArmR.side': 24, 'FL.y': .06 * T, 'FR.y': .14 * T, 'FL.toe': 40, 'FR.toe': 50})
             flat = {'hips.z': -(self.hz - .085 * T * self.bulk), 'hips.y': -.12 * T, 'Hips.pitch': 84, 'Chest.pitch': 6, 'Head.pitch': -8, 'Head.yaw': 32, 'ArmL.pitch': -120, 'ArmR.pitch': -20, 'ArmL.side': -34, 'ArmR.side': 30, 'ForeL.pitch': -30, 'ForeR.pitch': -20}
+            # Turn one cheek to the ground and slide the near shoulder under the head.
+            flat |= {'Chest.pitch': -19*self.hunch, 'Head.yaw': 68, 'Head.pitch': 2, 'Hips.side': -10}
             if self.legged: flat |= {'FL.free': 1, 'FR.free': 1, 'FL.x': .05 * T, 'FR.x': -.06 * T, 'FL.z': .0, 'FR.z': .03 * T, 'FL.toe': 60, 'FR.toe': 60}
             return rk.sample([(0, idle(0), 'out'), (d * .12, P(base, {'Chest.pitch': -22, 'Head.pitch': -20, 'hips.y': .05 * T})), (d * .42, knee, 'in'), (d * .68, flat), (d * .76, P(flat, {'hips.z': flat['hips.z'] + .02 * T})), (d * .85, flat), (d, flat)], f)
         return acts
@@ -220,13 +269,31 @@ class Folk:
         """keys: [(frame, pose[, ease])] between two times of standing."""
         idle, acts = self.idle, self.acts
         full = [(0, idle(0), 'out')] + [(f, P(self.base, p), *e) for f, p, *e in keys] + [(frames, idle(0))]
-        acts.add(name, frames)(lambda f: rk.sample(full, f))
+        @acts.add(name, frames)
+        def strike(f):
+            p = rk.sample(full, f)
+            if self.legged and name != 'Kick':
+                # Lift the leading foot over the ground on the lunge and on recovery.
+                for a, b in zip(full, full[1:]):
+                    if a[0] <= f < b[0]:
+                        step = g(b[1], 'FL.y') - g(a[1], 'FL.y')
+                        u = (f - a[0]) / (b[0] - a[0])
+                        lift = min(1., abs(step)/(.18*self.T))*sin(pi*u)**2
+                        add(p, {'FL.z': .065*self.T*lift, 'FL.toe': 16*lift*cos(pi*u),
+                                'hips.x': -.022*self.T*lift, 'Chest.side': 3*lift})
+                        break
+            return p
 
     def step(self, far, low=.05, lean=0.):
         """The left foot forward, the weight on it."""
         T = self.T
         p = {'hips.y': -far * .55 * T, 'hips.z': -low * T, 'Hips.pitch': lean}
         return p | ({'FL.y': -far * T, 'FR.y': .13 * T, 'FR.toe': 24} if self.legged else {})
+
+    @staticmethod
+    def arm(side, pitch, spread, sweep, elbow, wrist, turn):
+        return {f'Arm{side}.pitch': pitch, f'Arm{side}.side': 0, f'Arm{side}.spread': spread, f'Arm{side}.sweep': sweep,
+                f'Fore{side}.pitch': elbow, f'Hand{side}.pitch': wrist, f'Hand{side}.sweep': turn}
 
     def swing(self, name, frames, wind, hit, side=1, far=.22, two=False, high=0.):
         """A flat cut. side 1: from its right to its left."""
@@ -238,20 +305,37 @@ class Folk:
         else:
             back |= {'ArmL.pitch': -40, 'ArmL.side': -20}
             cut |= {'ArmL.pitch': 34, 'ArmL.side': -34}
-        self.blow(name, frames, [(wind * .7, back), (wind, P(back, {'Chest.yaw': -54 * side}), 'in'), (hit, cut, 'out'), (hit + 4, P(cut, {'Chest.yaw': 50 * side}), 'smooth'), (min(frames - 3, hit + 9), P(cut, {'Chest.yaw': 46 * side}))])
+        drive = P(back, self.step(far*.24, .06), {'Hips.yaw': 3*side, 'Chest.yaw': -28*side,
+                  'ArmR.sweep': -44*side, 'ArmR.pitch': -92+high, 'Head.yaw': 18*side})
+        self.blow(name, frames, [(wind*.7, back), (wind, P(back, {'Chest.yaw': -54*side}), 'in'),
+                  (wind+.36*(hit-wind), drive, 'smooth'), (hit, cut, 'out'),
+                  (hit+3, P(cut, {'Chest.yaw': 51*side, 'ArmR.pitch': -60+high, 'HandR.pitch': 80}), 'smooth'),
+                  (min(frames-3, hit+9), P(cut, {'Chest.yaw': 43*side, 'ForeR.pitch': -26}))])
 
-    def smash(self, name, frames, wind, hit, far=.2, two=True, sink=.12):
-        up = P(self.step(-.05, -.01), {'Chest.pitch': -24, 'Head.pitch': 14, 'ArmR.pitch': -168, 'ArmR.side': 8, 'ForeR.pitch': -34, 'HandR.pitch': -10})
-        down = P(self.step(far, sink), {'Hips.pitch': 10, 'Chest.pitch': 40, 'Head.pitch': -30, 'ArmR.pitch': -62, 'ArmR.side': 0, 'ForeR.pitch': -8, 'HandR.pitch': 66})
-        if two:
-            up |= {'ArmL.pitch': -166, 'ArmL.side': 8, 'ForeL.pitch': -40}
-            down |= {'ArmL.pitch': -60, 'ArmL.side': 8, 'ForeL.pitch': -10, 'HandL.pitch': 50}
-        self.blow(name, frames, [(wind * .72, up), (wind, P(up, {'Chest.pitch': -30, 'hips.z': .02 * self.T}), 'in3'), (hit, down, 'out'), (hit + 3, P(down, {'Chest.pitch': 36}), 'smooth'), (frames * .74, down)])
+    def smash(self, name, frames, wind, hit, far=.2, sink=.12):
+        # Hands a grip apart on the shaft. The long halberd needs a higher
+        # wrist at impact than the hammer, which lands on the flat of its head.
+        up = P(self.step(-.05, 0), {'Chest.pitch': -24, 'Head.pitch': 14})
+        drive = P(self.step(far*.48, .04), {'Chest.pitch': 3, 'Head.pitch': 2})
+        down = P(self.step(far, sink), {'Hips.pitch': 10, 'Chest.pitch': 40, 'Head.pitch': -30})
+        if self.name == 'chief':
+            up |= self.arm('R',-123,8,36,20,-14,-24) | self.arm('L',-106,-4,-27,9,10,-28)
+            drive |= self.arm('R',-117,-10,49,-4,33,-44) | self.arm('L',-98,31,-67,-65,107,-1)
+            down |= self.arm('R',-57,-21,47,-45,35,-34) | self.arm('L',-18,17,-46,-86,55,28)
+        else:
+            up |= self.arm('R',-112,1,25,18,-16,-23) | self.arm('L',-107,-13,-13,23,-9,-19)
+            drive |= self.arm('R',-119,-20,32,20,41,-29) | self.arm('L',-86,-3,-24,-37,80,-5)
+            down |= self.arm('R',-42,-20,38,-48,34,-33) | self.arm('L',10,8,-30,-91,48,19)
+        self.blow(name, frames, [(wind*.72, up, 'smooth'), (wind, P(up, {'Chest.pitch': -30, 'hips.z': .005*self.T}), 'in'),
+                  (wind+.56*(hit-wind), drive, 'smooth'), (hit, down, 'out'),
+                  (hit+3, P(down, {'Chest.pitch': 36, 'Head.pitch': -18}), 'smooth'), (frames*.74, down, 'smooth')])
 
     def stab(self, name, frames, wind, hit, far=.34, low=.09, off=None):
         back = P(self.step(-.08, .07), {'Hips.yaw': -26, 'Chest.yaw': -30, 'Head.yaw': 46, 'Chest.pitch': 4, 'ArmR.pitch': 32, 'ArmR.side': 10, 'ForeR.pitch': -96, 'HandR.pitch': 62}, off or {'ArmL.pitch': -58, 'ForeL.pitch': -20})
-        thrust = P(self.step(far, low), {'Hips.yaw': 14, 'Chest.yaw': 26, 'Head.yaw': -24, 'Chest.pitch': 20, 'Head.pitch': -14, 'ArmR.pitch': -80, 'ArmR.side': 0, 'ForeR.pitch': -4, 'HandR.pitch': 82}, off or {'ArmL.pitch': 40, 'ArmL.side': -26})
-        self.blow(name, frames, [(wind * .7, back), (wind, P(back, {'hips.y': g(back, 'hips.y') + .03 * self.T}), 'in'), (hit, thrust, 'out'), (hit + 4, thrust, 'smooth'), (min(frames - 3, hit + 10), P(thrust, {'Chest.pitch': 14}))])
+        thrust = P(self.step(far, low), {'Hips.yaw': 14, 'Chest.yaw': 26, 'Head.yaw': -36, 'Chest.pitch': 20, 'Head.pitch': -14, 'ArmR.pitch': -88, 'ArmR.side': 0, 'ArmR.sweep': -23, 'ForeR.pitch': -4, 'HandR.pitch': 66}, off or {'ArmL.pitch': 40, 'ArmL.side': -26})
+        self.blow(name, frames, [(wind*.7, back), (wind, P(back, {'hips.y': g(back, 'hips.y') + .03*self.T}), 'smooth'),
+                  (hit, thrust, 'out'), (hit+3, P(thrust, {'Chest.pitch': 22, 'Head.pitch': -18}), 'smooth'),
+                  (min(frames-3, hit+9), P(thrust, {'Chest.pitch': 12, 'ArmR.pitch': -62, 'ForeR.pitch': -40}))])
 
 
 GNARL = dict(Coat='7a5238', Dark='4a3226', Pale='d9c79c', Moss='6f8f38', Leaf='4f7230', Glow='ffb03a', Horn='a68a63', Rope='b89a62', Stone='8b8a8d', Red='b5432f', Blue='356f86', Iron='59616e', Bone='e0d3b2')
@@ -264,13 +348,31 @@ def owl_mask(b, big=1., paint='Pale', brow='Dark', beak='Horn', horns=0, antlers
     c = n + V(0, -.035 * T, .075 * T * big)
     m.ellipsoid(c + V(0, .3 * r, 0), (r * .95, r * .95, r * 1.08), 'Dark', H, 12, 8, post=lump(.05 * r, 2, 1 / T))
     face = c + V(0, -.62 * r, 0)
-    m.tube([(face + V(0, .35 * r, 0), r * 1.02, r * 1.2, H), (face, r * 1.12, r * 1.3, H), (face + V(0, -.22 * r, 0), r * .86, r * 1.02, H)], paint, 14, ref=(1, 0, 0))
+    accent = {'gnarling': 'Leaf', 'slinger': 'Blue', 'drummer': 'Red', 'chief': 'Red', 'bulwark': 'Pale'}[b.name]
+    # A heart-shaped carving with a contrasting cut edge and a recessed face.
+    m.tube([(face + V(0, y*r, 0), x*r, z*r, H) for y, x, z in (
+        (.42, .93, 1.), (.12, 1.09, 1.19), (.04, 1.13, 1.26), (-.035, 1.1, 1.24),
+        (-.17, 1., 1.13), (-.23, .87, 1.06))], ['Dark', 'Horn', accent, paint, paint], 28, ref=(1, 0, 0),
+        shape=lambda p, o, a, i: p + V(-.34 * r * cos(a) * max(0, -sin(a)), 0, -.1*r*cos(4*a)*max(0, sin(a))))
+    diamond(m, face + V(0, -.235, .86)*r, .13*r, .21*r, accent, H, .06*r)
+    diamond(m, face + V(0, -.28, .86)*r, .05*r, .1*r, 'Glow', H, .035*r)
     for s, sx in SIDES:
         e = face + V(sx * .44 * r, -.24 * r, .25 * r)
-        m.tube([(e + V(0, .1 * r, 0), r * .47, r * .47, H), (e + V(0, -.12 * r, 0), r * .42, r * .42, H)], brow, 10, ref=(1, 0, 0))
-        m.ellipsoid(e + V(0, -.12 * r, 0), (r * .25, r * .1, r * .25), 'Glow', H, 9, 6)
-        blade(m, e + V(-sx * .2 * r, -.1 * r, .42 * r), e + V(sx * .8 * r, .05 * r, .95 * r), r * .16, r * .1, brow, H, across=V(0, 0, 1))
-        if horns: blade(m, c + V(sx * .6 * r, .2 * r, .8 * r), c + V(sx * 1.35 * r, .3 * r, (1.5 + .5 * horns) * r), r * .17, r * .15, 'Horn', H)
+        m.tube([(e + V(0, -t*r, 0), a*r, a*r, H) for t, a in ((-.12, .5), (.05, .485), (.13, .44),
+                (.14, .38), (.105, .35), (.12, .27), (.18, .235), (.205, .14))],
+               [brow, brow, 'Horn', 'Dark', 'Dark', 'Glow', 'Glow'], 20, ref=(1, 0, 0))
+        pupil(m, e + V(-sx * .024, -.21, 0)*r, .088*r, H, aspect=1.65)
+        frond(m, e + V(-sx*.43, -.16, .08)*r, e + V(sx*.84, .04, 1.)*r,
+              V(0, 0, 1), r*.19, V(0, -.07, .06)*r, brow, H, accent)
+        for k in range(3):
+            q = face + V(sx*(.34 + .16*k), -.24 + .018*k, -.35 + .07*k)*r
+            diamond(m, q, .064*r, (.25-.035*k)*r, accent, H, .035*r)
+        # Flared ears behind the wood.
+        frond(m, c + V(sx*.66, .05, .08)*r, c + V(sx*1.55, .52, .5)*r, V(0, 0, 1),
+              r*.29, V(0, -.09, 0)*r, 'Coat', H, 'Dark')
+        if horns:
+            fang(m, c + V(sx*.62, .2, .76)*r, c + V(sx*1.24, .18, 1.3)*r,
+                 c + V(sx*1.32, .35, 1.5 + .5*horns)*r, .2*r, 'Horn', H, 'Bone')
         if antlers:
             root = c + V(sx * .55 * r, .25 * r, .85 * r)
             pts = [root, root + V(sx * .7, .15, .8) * r * antlers, root + V(sx * 1.35, -.05, 1.75) * r * antlers, root + V(sx * 1.5, -.4, 2.8) * r * antlers]
@@ -278,11 +380,26 @@ def owl_mask(b, big=1., paint='Pale', brow='Dark', beak='Horn', horns=0, antlers
             for k, (dx, dy, dz) in enumerate(((.55, -.5, .65), (.75, -.2, .35), (-.25, -.6, .6))):
                 q = pts[1].lerp(pts[3], k * .38)
                 m.spike(q, (r * .09, 0, 0), (0, r * .09, 0), q + V(sx * dx, dy, dz) * r * antlers, 'Horn', H)
-    blade(m, face + V(0, -.2 * r, .1 * r), face + V(0, -.62 * r, -.75 * r), r * .22, r * .22, beak, H)
+    fang(m, face + V(0, -.2, .14)*r, face + V(0, -.56, -.26)*r, face + V(0, -.49, -.78)*r, .21*r, beak, H, 'Dark')
     if crest:
         for k in range(7):
             q = c + V((k - 3) * .2 * r, .25 * r, r * (1.02 - .04 * (k - 3) ** 2))
-            blade(m, q, q + V((k - 3) * .22, .5, 1.5 - .1 * abs(k - 3)) * r, r * .14, r * .04, crest[k % len(crest)], H)
+            frond(m, q, q + V((k - 3) * .22, .5, 1.5 - .1 * abs(k - 3)) * r, V(1, 0, 0),
+                  r * .18, V(0, -.22, 0)*r, crest[k % len(crest)], H, 'Bone')
+    # Bindings around the joints, a woven sash and a clasp at the belly.
+    waist, W = V(0, -.02*b.hunch*T, b.hz + .058*T), {'Hips': .79, 'Chest': .21}
+    size = .133*T*b.bulk * (1.16 if b.name in ('chief', 'drummer', 'bulwark', 'gnarling') else 1.06)
+    band(m, waist, V(0, -.14, 1), size, .071*T, 'Dark', W, 'Rope', 22, .82)
+    jewel(m, waist + V(0, -.82*size, -.014*T), .03*T, 'Horn', accent, W, segs=8)
+    for s, sx in SIDES:
+        j = b.J[s]
+        for a, d, radius, bone in ((j['b'], j['c'], .041, 'Fore'), (j['k'], j['n'], .048, 'Shin')):
+            radius *= b.bulk*T
+            band(m, a.lerp(d, .68), d-a, radius, .082*T, 'Dark', {bone+s: 1}, 'Horn')
+            band(m, a.lerp(d, .65), d-a, radius*1.045, .022*T, accent, {bone+s: 1})
+        for k in (-1, 0, 1):
+            q = j['n'] + V(k * .021*T*b.bulk, -.105*T, -.033*T)
+            fang(m, q, q + V(0, -.026, 0)*T, q + V(0, -.054, -.02)*T, .014*T, 'Horn', {f'Foot{s}': 1})
 
 
 def ferns(b, n=11, mat=('Leaf', 'Moss'), long=.13, at=None, w=None, drop=.6):
@@ -293,7 +410,10 @@ def ferns(b, n=11, mat=('Leaf', 'Moss'), long=.13, at=None, w=None, drop=.6):
     for k in range(n):
         a = TAU * k / n + .2
         d = V(cos(a), sin(a), 0)
-        blade(m, at + d * r * .8, at + d * (r + long * T) + V(0, 0, -long * drop * T * (1 + .3 * (k % 2))), .034 * T, .008 * T, mat[k % len(mat)], w, across=V(-d.y, d.x, 0))
+        tip = at + d * (r + long * T) + V(0, 0, -long * drop * T * (1 + .3 * (k % 2)))
+        skin = {'Chest': .25, 'Mantle': .75} if 'Chest' in w else w
+        frond(m, at + d*r*.64, tip, V(-d.y, d.x, 0), .045*T, V(0, 0, .026*T),
+              mat[k % len(mat)], skin, 'Moss' if k % 3 == 1 else None, 'Rope')
 
 
 def wrap(b, s, bone, a, c, r, n, mat):
@@ -309,9 +429,13 @@ def gnarling():
     owl_mask(b, 1.55, horns=.4)
     ferns(b, 9, long=.1)
     ferns(b, 8, ('Leaf', 'Dark'), .11, V(0, 0, b.hz + .02), {'Hips': 1}, 1.5)
+    cord(b.m, [b.top+V(-.08,-.014,-.005), b.chest+V(-.044,-.116,.044),
+               b.chest+V(.028,-.116,-.028), V(.108,-.075,b.hz+.039)], .016, 'Rope', {'Chest':.7,'Hips':.3}, 8, (1,0,0))
+    jewel(b.m, b.chest+V(-.025,-.13,.024), .025, 'Horn', 'Red', {'Chest':.8,'Hips':.2}, segs=7)
     f = b.fist()
     b.m.tube([(f + V(0, .3, .02), .014, .014, {'HandR': 1}), (f + V(0, -.42, 0), .012, .012, {'HandR': 1})], 'Horn', 6)
-    blade(b.m, f + V(0, -.4, 0), f + V(0, -.62, 0), .035, .012, 'Stone', {'HandR': 1})
+    blade(b.m, f + V(0, -.4, 0), f + V(0, -.62, 0), .043, .016, 'Stone', {'HandR': 1}, 'Bone')
+    frond(b.m, f + V(0, -.38, 0), f + V(-.035, -.25, -.1), V(0, 0, 1), .021, V(-.02, 0, 0), 'Red', {'HandR': 1}, 'Rope')
     wrap(b, 'R', 'Hand', f + V(0, -.36, 0), f + V(0, -.43, 0), .02, 2, 'Red')
     b.done(GNARL)
     acts = b.clips({'ArmR.pitch': -34, 'ForeR.pitch': -40, 'HandR.pitch': 50}, walk=1.5, run=4.2, nod=1.6)
@@ -335,6 +459,8 @@ def slinger():
     # The bag of stones at its hip, and the sling.
     q = V(.17, .02, b.hz + .03)
     m.ellipsoid(q, (.075, .09, .1), 'Rope', {'Hips': 1}, 9, 7)
+    band(m, q + V(0, 0, .054), V(0, 0, 1), .073, .038, 'Dark', {'Hips': 1}, 'Rope', aspect=1.18)
+    band(m, b.top + V(0, .01, -.05), V(0, -.4, 1), .17, .08, 'Blue', {'Chest': 1}, 'Rope', 18, .85)
     for k in range(4): m.ellipsoid(q + V(.03 * cos(k * 1.6), .04 * sin(k * 1.6), .085), (.034, .034, .03), 'Stone', {'Hips': 1}, 7, 5)
     m.tube([(b.top + V(-.13, -.02, 0), .014, .02, {'Chest': 1}), (V(.02, -.13, b.hz + .22), .014, .02, {'Chest': 1}), (q + V(0, 0, .08), .014, .02, {'Hips': 1})], 'Rope', 6)
     f = b.fist()
@@ -371,29 +497,38 @@ def drummer():
     ax = V(0, -.35, .94).normalized()
     m.tube([(d - ax * .16, .15, .15, C), (d - ax * .1, .19, .19, C), (d + ax * .1, .19, .19, C), (d + ax * .14, .175, .175, C)], ['Red', 'Red', 'Rope'], 14)
     m.tube([(d + ax * .14, .17, .17, C), (d + ax * .15, .16, .16, C)], 'Bone', 14)
+    for z in (-.115, .115):
+        band(m, d + ax*z, ax, .195, .035, 'Dark', C, 'Rope', 24)
     for k in range(8):
         a = TAU * k / 8
         u, v = V(1, 0, 0), ax.cross(V(1, 0, 0))
         o = u * cos(a) + v * sin(a)
         o2 = u * cos(a + .39) + v * sin(a + .39)
         m.tube([(d + ax * .12 + o * .185, .008, .008, C), (d - ax * .12 + o2 * .175, .008, .008, C)], 'Rope', 5)
+        cord(m, [d - ax*.12 + o2*.187, d + ax*.12 + (u*cos(a+.785) + v*sin(a+.785))*.19], .008, 'Rope', C)
+        m.ellipsoid(d + ax*.12 + o*.192, (.014,)*3, 'Pale', C, 7, 4)
     for s, sx in SIDES:
         f = b.fist(s)
         m.tube([(f + V(0, .05, 0), .014, .014, {f'Hand{s}': 1}), (f + V(0, -.24, 0), .012, .012, {f'Hand{s}': 1})], 'Horn', 6)
         m.ellipsoid(f + V(0, -.26, 0), (.04, .05, .04), 'Bone', {f'Hand{s}': 1}, 8, 6)
         m.tube([(b.J[s]['a'] + V(-sx * .03, 0, .05), .014, .02, C), (d + V(sx * .17, .05, .1), .014, .02, C)], 'Rope', 6)
     b.done(GNARL)
-    hold = {'ArmL.pitch': -22, 'ArmR.pitch': -22, 'ForeL.pitch': -62, 'ForeR.pitch': -62, 'HandL.pitch': 40, 'HandR.pitch': 40, 'ArmL.side': -4, 'ArmR.side': 4}
+    hold = b.arm('L',0,-25,-9,-114,42,-46) | b.arm('R',0,25,9,-114,42,46)
     acts = b.clips(hold, walk=1.2, run=3.4)
 
     @acts.add('Drum', 66)        # left on 12, right on 28, both on 46
     def drum(f):
-        up = lambda s: {f'Arm{s}.pitch': -70, f'Fore{s}.pitch': -92, f'Hand{s}.pitch': -10}
-        dn = lambda s: {f'Arm{s}.pitch': -34, f'Fore{s}.pitch': -40, f'Hand{s}.pitch': 58}
+        up = lambda s: b.arm(s,-34,-27 if s=='L' else 27,0,-111,36,-26 if s=='L' else 26)
+        dn = lambda s: b.arm(s,8,-47 if s=='L' else 47,-15 if s=='L' else 15,-122,35,-80 if s=='L' else 80)
         i0 = b.idle(0)
         q = lambda *d: P(b.base, {'Chest.pitch': 4}, *d)
-        return rk.sample([(0, i0, 'out'), (8, q(up('L'), {'Chest.yaw': 14})), (12, q(dn('L'), {'Chest.yaw': 4, 'hips.z': -.07}), 'out'), (22, q(up('R'), {'Chest.yaw': -14})), (28, q(dn('R'), {'Chest.yaw': -4, 'hips.z': -.07}), 'out'),
-                          (38, q(up('L'), up('R'), {'Chest.pitch': -18, 'Head.pitch': -14})), (42, q(up('L'), up('R'), {'Chest.pitch': -22, 'Head.pitch': -18}), 'in'), (46, q(dn('L'), dn('R'), {'Chest.pitch': 18, 'hips.z': -.12}), 'out'), (54, q(dn('L'), dn('R'), {'Chest.pitch': 12})), (66, i0)], f)
+        return rk.sample([(0, i0, 'out'), (8, q(up('L'), {'Chest.yaw': 14}), 'in'),
+                          (12, q(dn('L'), {'Chest.yaw': 4, 'hips.z': -.07}), 'out'), (15, q({'Head.pitch': 6})),
+                          (22, q(up('R'), {'Chest.yaw': -14}), 'in'), (28, q(dn('R'), {'Chest.yaw': -4, 'hips.z': -.07}), 'out'),
+                          (31, q({'Head.pitch': 4})), (38, q(up('L'), up('R'), {'Chest.pitch': -18, 'Head.pitch': -14})),
+                          (42, q(up('L'), up('R'), {'Chest.pitch': -22, 'Head.pitch': -18}), 'in'),
+                          (46, q(dn('L'), dn('R'), {'Chest.pitch': 18, 'hips.z': -.12}), 'out'),
+                          (51, q({'Chest.pitch': 9, 'Head.pitch': 14})), (66, i0)], f)
     return b.rig, acts
 
 
@@ -416,6 +551,14 @@ def bulwark():
     for z in (-.33, .33): m.box(c + V(0, -.04, z), (.74, .035, .085), 'Iron', W)
     m.ellipsoid(c + V(0, -.05, 0), (.13, .06, .13), 'Iron', W, 10, 6)
     m.ellipsoid(c + V(0, -.1, 0), (.05, .03, .05), 'Glow', W, 8, 5)
+    for k in range(4):
+        for j in range(3):
+            q = c + V((k-1.5)*.17+.044*(j-1), -.028, .42*(-1)**(k+j))
+            blade(m, q, q + V(.012, -.001, -.22*(-1)**(k+j)), .006, .003, 'Dark', W)
+    for sx in (-1, 1):
+        cord(m, [c + V(sx*x, -.036, z) for x, z in ((.02,-.28),(.19,-.07),(.22,.22),(.04,.12))], .021, 'Red', W, ref=(0, 1, 0))
+        diamond(m, c + V(.235*sx,-.04,-.18), .038, .07, 'Bone', W, .01)
+    jewel(m, c + V(0, -.103, 0), .098, 'Rope', 'Glow', W, segs=8)
     for x in (-.3, .3):
         for z in (-.33, .33): m.ellipsoid(c + V(x, -.06, z), (.024, .02, .024), 'Pale', W, 6, 4)
     f = b.fist()
@@ -444,7 +587,8 @@ def chief():
         a = pi * (.08 + .84 * k / 8)
         d = V(cos(a), sin(a), 0)
         q = b.top + V(d.x * .4, d.y * .3 + .04, -.02)
-        blade(m, q, q + V(d.x * .12, .22 + .1 * d.y, -1.1 - .16 * (k % 3)), .13, .03, ['Dark', 'Coat', 'Dark'][k % 3], lambda p: {'Chest': smoothstep(b.hz - .3, b.top.z, p.z) + .02, 'Hips': 1 - smoothstep(b.hz - .3, b.top.z, p.z) + .02}, across=V(-d.y, d.x, 0))
+        frond(m, q, q + V(d.x*.12, .22+.1*d.y, -1.1-.16*(k%3)), V(-d.y,d.x,0), .17, V(0,.12,0),
+              'Dark' if k%2 else 'Coat', {'Mantle': 1}, 'Red' if k%2 else 'Horn')
     for s, sx in SIDES:
         a = b.J[s]['a'] + V(sx * .05, -.03, .1)
         m.ellipsoid(a, (.2, .2, .15), 'Moss', {'Chest': .5, f'Arm{s}': .5}, 10, 7, post=lump(.04, sx * 2))
@@ -456,6 +600,13 @@ def chief():
     m.tube([(f + V(-.34, -1.18, 0), .17, .17, W), (f + V(-.2, -1.18, 0), .21, .21, W), (f + V(.2, -1.18, 0), .21, .21, W), (f + V(.34, -1.18, 0), .17, .17, W)], ['Stone', 'Iron', 'Stone'], 8, ref=(0, 0, 1))
     for x in (-.36, .36): m.ellipsoid(f + V(x, -1.18, 0), (.05, .1, .1), 'Glow', W, 8, 5)
     wrap(b, 'R', 'Hand', f + V(0, -.86, 0), f + V(0, -1., 0), .065, 3, 'Red')
+    for sx in (-1, 1):
+        band(m, f + V(sx*.205, -1.18, 0), V(1,0,0), .222, .087, 'Horn', W, 'Bone')
+        for k in range(5):
+            a = TAU*k/5
+            q = f + V(sx*.31, -1.18+.175*cos(a), .175*sin(a))
+            fang(m, q, q+V(sx*.07,.05*cos(a),.05*sin(a)), q+V(sx*.19,.07*cos(a),.07*sin(a)), .052, 'Horn', W, 'Bone')
+        fang(m, b.top + V(sx*.19,-.22,-.09), b.top + V(sx*.175,-.4,-.25), b.top + V(sx*.05,-.54,-.49), .082, 'Bone', C)
     b.done(GNARL)
     acts = b.clips({'ArmR.pitch': -30, 'ForeR.pitch': -44, 'HandR.pitch': -6, 'ArmR.side': 16, 'ArmL.pitch': -8}, walk=1.35, run=3.4, heavy=.5)
     b.swing('SwingR', 34, 14, 19, 1, .24, True)
@@ -490,6 +641,12 @@ def knight():
         m.tube([(j['b'].lerp(j['c'], .15), .055, .055, {f'Fore{s}': 1}), (j['b'].lerp(j['c'], .9), .043, .043, {f'Fore{s}': 1})], 'Rust', 9)
         m.tube([(j['k'].lerp(j['n'], .02), .07, .07, {f'Shin{s}': 1}), (j['k'].lerp(j['n'], .85), .05, .05, {f'Shin{s}': 1})], 'Steel', 9)
         m.ellipsoid(j['k'] + V(0, -.03, 0), (.062, .06, .07), 'Rust', {f'Shin{s}': .5, f'Leg{s}': .5}, 8, 6)
+        for t in (.16,.74):
+            band(m, j['k'].lerp(j['n'],t), j['n']-j['k'], .071 if t<.5 else .061, .038, 'Dark', {f'Shin{s}':1}, 'Gold')
+        for k in range(3):
+            q = j['h']+V(sx*.067,-.026,-.05-.055*k)
+            m.ellipsoid(q,(.065,.098,.061), 'Rust' if k==1 else 'Steel', {f'Leg{s}':1}, 9, 5)
+        band(m,j['b'].lerp(j['c'],.78), j['c']-j['b'], .056,.056,'Dark',{f'Fore{s}':1},'Gold')
     # The helmet: a barrow door with two cold lights in it.
     m.tube([(n + V(0, 0, -.02), .098, .11, H), (n + V(0, -.005, .1), .118, .13, H), (n + V(0, 0, .21), .098, .112, H), (n + V(0, .01, .27), .04, .05, H)], ['Steel', 'Steel', 'Rust'], 12, ref=(1, 0, 0))
     m.box(n + V(0, -.125, .13), (.17, .02, .04), 'Dark', H)
@@ -499,14 +656,29 @@ def knight():
     for k in range(7):
         a = pi * (.12 + .76 * k / 6)
         q = b.top + V(cos(a) * .17, sin(a) * .1 + .03, 0)
-        blade(m, q, q + V(cos(a) * .06, .16, -.78 - .12 * ((k * 5) % 3)), .062, .01, 'Cloth', lambda p: {'Chest': smoothstep(b.hz - .2, b.top.z, p.z) + .02, 'Hips': 1 - smoothstep(b.hz - .2, b.top.z, p.z) + .02})
+        frond(m, q, q + V(cos(a)*.13, .26, -.78-.12*((k*5)%3)), V(1,0,0), .079, V(0,.08,0), 'Cloth', {'Mantle': 1}, 'Dark')
     for k in range(6): m.ellipsoid(b.top + V(.12 * cos(k * 1.9), .06 * sin(k * 2.3), .03), (.05, .045, .02), 'Moss', C, 7, 4)
     f, W = b.fist(), {'HandR': 1}
     m.tube([(f + V(0, .12, 0), .016, .016, W), (f + V(0, -.07, 0), .016, .016, W)], 'Dark', 7)
     m.box(f + V(0, -.08, 0), (.2, .03, .035), 'Gold', W)
     blade(m, f + V(0, -.08, 0), f + V(0, -.98, 0), .012, .045, 'Steel', W, 'Rust')
     c, L = b.J['L']['c'] + V(.05, -.09, .02), {'HandL': 1}
-    m.tube([(c + V(0, .02, 0), .33, .33, L), (c + V(0, -.025, 0), .31, .31, L), (c + V(0, -.06, 0), .2, .2, L), (c + V(0, -.085, 0), .06, .06, L)], ['Rust', 'Cloth', 'Steel'], 16, ref=(1, 0, 0))
+    m.tube([(c + V(0, .02, 0), .33, .33, L), (c + V(0, -.025, 0), .31, .31, L), (c + V(0, -.06, 0), .2, .2, L), (c + V(0, -.085, 0), .06, .06, L)], ['Rust', 'Cloth', 'Steel'], 32, ref=(1, 0, 0))
+    band(m, c, V(0,-1,0), .343, .063, 'Gold', L, 'Rust', 32)
+    for k in range(8):
+        a = TAU*k/8
+        blade(m, c + V(0,-.092,0), c + V(.23*cos(a),-.065,.23*sin(a)), .04, .012,
+              'Gold' if k%2 == 0 else 'Rust', L, across=V(-sin(a),0,cos(a)))
+    jewel(m, c + V(0, -.125, 0), .052, 'Dark', 'Glow', L, segs=8)
+    for sx in (-1, 1):
+        for k in range(3):
+            m.box(n+V(sx*(.036+.021*k),-.128+.009*k,.062), (.01,.014,.052-.008*k), 'Dark', H)
+        blade(m, n+V(0,-.139,.154), n+V(.14*sx,-.06,.21), .02, .012, 'Gold', H, across=V(0,0,1))
+        band(m, b.J['L' if sx > 0 else 'R']['a']+V(0,0,.02), V(0,0,1), .122, .03, 'Gold',
+             {'ArmL' if sx > 0 else 'ArmR': .6, 'Chest': .4})
+    band(m, b.top, V(0,0,1), .201, .103, 'Cloth', C, 'Gold', 24, .83)
+    band(m, b.chest+V(0,0,-.065), V(0,0,1), .226, .105, 'Dark', {'Hips':.55,'Chest':.45}, 'Gold', 24, .84)
+    jewel(m, b.top+V(0,-.185,-.065), .049, 'Gold', 'Glow', C, aspect=1.35, segs=6)
     m.ellipsoid(c + V(0, -.085, 0), (.07, .05, .07), 'Gold', L, 10, 6)
     for k in range(8): m.ellipsoid(c + V(.265 * cos(k * TAU / 8), -.045, .265 * sin(k * TAU / 8)), (.018, .015, .018), 'Gold', L, 6, 4)
     b.done(colors)
@@ -533,4 +705,4 @@ if __name__ == '__main__' and '--part' not in ARGS:
     for name in only:
         fn, size, middle, scaled = ROSTER[name]
         rig, acts = fn()
-        bw.finish(name, rig, acts, scaled, size, middle)
+        bw.finish(name, rig, finish_motion(rig, acts), scaled, size, middle)

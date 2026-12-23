@@ -113,8 +113,16 @@ public partial class Foe : CharacterBody3D, IHittable, ILockable, IHasHealth, IP
         AddToGroup(Groups.Enemies);
         if (Kind.Burns) AddToGroup(IBurns.Group);
         _wait = Rng.RandfRange(1f, 5f);
-        if (Kind.Ambush > 0f) Enter(Mode.Hidden);
-        Look.Play(Kind.Ambush > 0f ? Lair : "Idle", 0f);
+        if (Kind.Ambush > 0f)
+        {
+            Enter(Mode.Hidden);
+            Look.Play(Lair, 0f);
+        }
+        else
+        {
+            // Space a group's idle poses by the golden ratio without using the AI's random stream.
+            Look.StartIdle((_serial * .618034f) % 1f);
+        }
         Turned();
     }
 
@@ -602,8 +610,9 @@ public partial class Foe : CharacterBody3D, IHittable, ILockable, IHasHealth, IP
     protected void Pace()
     {
         float speed = Flat(Velocity).Length();
-        if (speed < .22f) { Look.Play("Idle", .22f); return; }
-        bool run = Look.Has("Run") && speed > (Kind.Walk + Kind.Run) * .5f;
+        if (speed < (Look.Clip == "Idle" ? .28f : .18f)) { Look.Play("Idle", .22f); return; }
+        float threshold = Mathf.Lerp(Kind.Walk, Kind.Run, Look.Clip == "Run" ? .42f : .56f);
+        bool run = Look.Has("Run") && speed > threshold;
         if (!run && !Look.Has("Walk")) { Look.Play("Idle", .22f); return; }
         Look.Play(run ? "Run" : "Walk", .15f, Mathf.Clamp(speed / (run ? Kind.Run : Kind.Walk), .4f, 1.8f));
     }

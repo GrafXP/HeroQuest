@@ -49,6 +49,23 @@ def deckhand():
     m.ellipsoid(n + V(.05, -.155, .125), (.035, .025, .035), 'Glow', H, 9, 6)
     m.ellipsoid(n + V(-.055, -.16, .115), (.04, .02, .036), 'Barnacle', H, 8, 5)
     m.tube([(n + V(0, 0, .19), .16, .17, H), (n + V(0, 0, .205), .165, .175, H), (n + V(0, .01, .22), .1, .11, H), (n + V(0, .02, .3), .085, .09, H)], ['Dark', 'Dark', 'Rust'], 12, ref=(1, 0, 0))
+    band(m, n + V(0,.012,.246), V(0,.1,1), .106, .04, 'Stripe', H, 'Rope', 18)
+    jewel(m, n + V(0,-.096,.245), .027, 'Rope', 'Barnacle', H, segs=8)
+    for sx in (-1,1):
+        q = b.top + V(sx*.22, -.09, .02)
+        frond(m, q, b.top + V(0, -.275, -.35), V(1,0,0), .089, V(0,-.055,0), 'Stripe', C, 'Rope')
+        frond(m, q, b.top + V(sx*.12,.45,-.71), V(1,0,0), .105, V(0,.21,0), 'Stripe', {'Mantle':1}, 'Shirt')
+        for k in range(3):
+            q = n + V(sx*(.065+.024*k),-.174+.014*k,.034)
+            fang(m, q, q+V(sx*.05,-.025,-.14), q+V(sx*.03,-.05,-.22-.055*k), .025, 'Weed', H, 'Pale')
+    sash = {'Hips':.74,'Chest':.26}
+    band(m, V(0,-.02,b.hz+.13), V(0,-.15,1), .367, .115, 'Dark', sash, 'Rope', 22, .86)
+    jewel(m, V(0,-.335,b.hz+.09), .064, 'Rust', 'Iron', sash, segs=8)
+    for s, sx in SIDES:
+        j = b.J[s]
+        band(m,j['a'].lerp(j['b'],.2), j['b']-j['a'], .126, .172, 'Shirt', {f'Arm{s}':1}, 'Stripe', 16)
+        band(m,j['b'].lerp(j['c'],.61), j['c']-j['b'], .087, .112, 'Iron', {f'Fore{s}':1}, 'Rust')
+        band(m,j['k'].lerp(j['n'],.71), j['n']-j['k'], .112, .18, 'Dark', {f'Shin{s}':1}, 'Rope')
     for k, (dx, dy, dz) in enumerate(((.2, .1, .1), (-.12, .19, .14), (-.24, .02, .06), (.06, .23, .0), (.27, -.03, -.04))):
         q = b.top + V(dx, dy * .8, dz - .03)
         for u in range(3): blade(m, q, q + V(dx * .5 + .05 * (u - 1), dy * .5, .17 - .02 * u), .02, .02, 'Coral', C)
@@ -65,6 +82,8 @@ def deckhand():
         t = k / 13
         m.ellipsoid(f + V(0, -.05 - .028 * k, 0), (.026 if k % 2 else .013, .055, .013 if k % 2 else .026), 'Iron', {'HandR': 1 - t + 1e-4, 'Anchor': t + 1e-4}, 7, 5)
     q = f + V(0, -.42, 0)
+    for t in (.08,.14,.52):
+        band(m, q + V(0,-t,0), V(0,-1,0), .049, .04, 'Rope', W, 'Rust')
     m.tube([(q, .03, .03, W), (q + V(0, -.62, 0), .035, .035, W)], 'Iron', 8)
     m.tube([(q + V(-.2, -.06, 0), .022, .022, W), (q + V(.2, -.06, 0), .022, .022, W)], 'Wood', 7, ref=(0, 0, 1))
     for sx in (-1, 1):
@@ -122,9 +141,22 @@ def sentinel():
     blade(m, f + V(0, -1.08, .02), f + V(0, -1.3, .44), .018, .16, 'Steel', W, 'Edge', across=V(1, 0, 0))
     blade(m, f + V(0, -1.08, -.02), f + V(0, -1.2, -.22), .015, .05, 'Steel', W, across=V(1, 0, 0))
     m.ellipsoid(f + V(0, -1.0, 0), (.045, .06, .045), 'Glow', W, 8, 6)
+    for sx in (-1,1):
+        for k in range(3):
+            q = b.top + V(.06*sx, -.21, -.12-.085*k)
+            blade(m, q, q+V(sx*(.24-.04*k),.09,.15), .047, .014, 'Pale', C, 'Gold', V(0,0,1))
+        q = b.top + V(.15*sx,.05,0)
+        frond(m, q, q+V(.44*sx,.46,-1.66), V(1,0,0), .21, V(.13*sx,.23,0), 'Coat', {'Mantle':1}, 'Pale', 'Gold')
+        fang(m, n+V(.08*sx,0,.16), n+V(.18*sx,.02,.29), n+V(.22*sx,.16,.56), .062, 'Pale', H, 'Edge')
+        band(m, b.J['L' if sx>0 else 'R']['c'], V(0,.2,1), .086, .115, 'Pale', {'ForeL' if sx>0 else 'ForeR':1}, 'Gold')
+    band(m, b.chest, V(0,0,1), .19, .11, 'Pale', w, 'Gold', 20, .84)
+    jewel(m, b.top + V(0,-.222,-.17), .085, 'Gold', 'Glow', C, 1.7, 6)
+    jewel(m, n + V(0,-.136,.29), .036, 'Gold', 'Glow', H, 1.7, 6)
+    for t in (-1.,-.9,.51,.8):
+        band(m, f+V(0,t,0), V(0,1,0), .036, .086, 'Gold', W, 'Edge')
     b.done(colors)
     acts = b.clips({'ArmR.pitch': -30, 'ArmR.side': 16, 'ForeR.pitch': -20, 'HandR.pitch': -34, 'ArmL.side': -22, 'ArmL.pitch': 8, 'hips.z': 0}, walk=1.6, run=3.8, runs=True)
-    b.smash('Cut', 54, 26, 31, two=True, sink=.16)
+    b.smash('Cut', 54, 25, 30, sink=.16)
 
     @acts.add('Kneel', 90)       # leaning on its weapon, the light in it is low
     def kneel(f):
@@ -152,10 +184,27 @@ def golem():
         d = V(cos(a), 0, sin(a))
         m.spike(q + d * .19 + V(0, -.02, 0), (.05 * d.z + .01, 0, -.05 * d.x), (0, .06, 0), q + d * .24 + V(0, .2, .05), 'Dark', C)
     for k in range(5): m.spike(b.top + V((k - 2) * .17, .06 + .05 * (k % 2), .06), (.06, 0, 0), (0, .06, 0), b.top + V((k - 2) * .24, .24, .36 - .05 * abs(k - 2)), 'Coat' if k % 2 else 'Ash', C)
+    # Broken basalt rim, hot vents and a lower jaw visible over the chest.
+    eye = n + V(0,-.38,.15)
+    rock(eye + V(0,.04,.12), (.283,.23,.105), H, (5,0,0))
+    rock(eye + V(0,0,-.11), (.22,.198,.093), H)
+    for s, sx in SIDES:
+        jewel(m, eye + V(.107*sx,-.166,.005), .096, 'Dark', 'Glow', H, .66, 8)
+        blade(m, eye+V(.014*sx,-.194,.035),eye+V(.28*sx,-.13,.14),.04,.033,'Dark',H,across=V(0,0,1))
+        j = b.J[s]
+        for k in range(3):
+            q = j['a'] + V(sx*(.15+.101*k),.035*k,.195-.075*k)
+            fang(m, q, q+V(.12*sx,.08,.17), q+V(.26*sx,.18,.39-.042*k), .11, 'Pale', {f'Arm{s}':1}, 'Ash')
+        for t in (.34, .68):
+            band(m, j['b'].lerp(j['c'],t), j['c']-j['b'], .375, .076, 'Hot', {f'Fore{s}':1}, 'Dark', 10)
+        for k in range(3):
+            q = eye + V(sx*(.03+.048*k),-.179,-.122)
+            fang(m, q, q+V(0,-.02,.021), q+V(0,-.02,.046), .021, 'Hot', H, 'Glow')
     b.done(colors, 34)
     acts = b.clips({'ArmL.side': -16, 'ArmR.side': 16, 'ArmL.pitch': -14, 'ArmR.pitch': -14}, walk=1.0, run=2.2, heavy=1.2, nod=.7)
     up = P(b.step(-.05, -.01), {'Chest.pitch': -24, 'Head.pitch': 12, 'ArmR.pitch': -168, 'ArmL.pitch': -168, 'ArmL.side': 6, 'ArmR.side': -6, 'ForeL.pitch': -20, 'ForeR.pitch': -20})
-    down = P(b.step(.16, .17), {'Hips.pitch': 12, 'Chest.pitch': 44, 'Head.pitch': -34, 'ArmR.pitch': -58, 'ArmL.pitch': -58, 'ArmL.side': 4, 'ArmR.side': -4, 'ForeL.pitch': -4, 'ForeR.pitch': -4})
+    down = P(b.step(.16, .17), {'Hips.pitch': 12, 'Chest.pitch': 44, 'Head.pitch': -34},
+             b.arm('R',-93,1,13,-28,-4,0), b.arm('L',-93,-1,-13,-28,-4,0))
     # The fists are stuck from frame 36 to 78.
     b.blow('Smash', 96, [(20, up), (30, P(up, {'Chest.pitch': -30}), 'in3'), (36, down, 'out'), (46, down), (54, P(down, {'Chest.pitch': 32, 'hips.y': .02})), (60, down), (68, P(down, {'Chest.pitch': 30, 'hips.y': .04})), (74, down), (82, P(b.step(0, .04), {'Chest.pitch': -12, 'ArmR.pitch': -30, 'ArmL.pitch': -30}))])
     b.blow('Sweep', 50, [(16, P(b.step(-.04, .06), {'Chest.yaw': -52, 'Head.yaw': 48, 'ArmR.pitch': -70, 'ArmR.sweep': -50, 'ArmL.pitch': -20})), (20, P(b.step(-.04, .06), {'Chest.yaw': -56, 'Head.yaw': 50, 'ArmR.pitch': -70, 'ArmR.sweep': -54, 'ArmL.pitch': -20}), 'in'),
@@ -176,7 +225,15 @@ def cinderling():
     for k in range(9):
         a = k * 2.4
         q = n + V(.05 * cos(a), .02 + .05 * sin(a), .13)
-        blade(m, q, q + V(.05 * cos(a), .05 * sin(a) + .04, .17 + .05 * (k % 3)), .03, .02, 'Glow' if k % 3 else 'Flame', H)
+        frond(m, q, q + V(.05*cos(a), .05*sin(a)+.04, .14+.055*(k%3)), V(-sin(a),cos(a),0),
+              .043, V(.036*cos(a),.036*sin(a),0), 'Glow' if k%3 else 'Flame', {'Flame':1}, 'Flame')
+    for s, sx in SIDES:
+        j = b.J[s]
+        band(m, j['b'].lerp(j['c'], .4), j['c']-j['b'], .038, .041, 'Dark', {f'Fore{s}':1}, 'Glow')
+        blade(m, n+V(.01*sx,-.124,.101), n+V(.105*sx,-.067,.124), .014, .012, 'Dark', H, across=V(0,0,1))
+        for k in range(3):
+            q = j['a'] + V(.016*sx*k, 0, .018-.01*k)
+            fang(m, q, q+V(.02*sx,0,.025), q+V(.038*sx,.02,.061-.012*k), .018, 'Dark', {f'Arm{s}':1}, 'Flame')
     q = b.chest.lerp(b.top, .5) + V(0, -.1, 0)
     for k in range(4): m.box(q + V(.02 * (k % 2) - .01, .002, .05 - .035 * k), (.07 - .012 * k, .014, .012), 'Glow', {'Chest': 1}, rot=rot(0, 20 * (-1) ** k, 0))
     b.done(colors)
@@ -232,11 +289,27 @@ def ninth():
     # The head is the smallest stone, with a line of light where the lichen was.
     menhir(b.neck + V(0, 0, -.35), b.neck + V(0, -.15, 1.35), .58, .5, H, 5, 'Pale', .7)
     m.box(b.neck + V(0, -.56, .62), (.62, .1, .11), 'Glow', H)
+    # Concentric lintels around the core, with moss growing through the joints.
+    core = b.chest.lerp(b.top,.5) + V(0,-.78,0)
+    jewel(m, core, .64, 'Dark', 'Glow', C, 1.31, 8)
+    for i in range(12):
+        a = TAU*i/12
+        q = core + V(.79*cos(a), .045, .99*sin(a))
+        m.box(q, (.25,.34,.38), 'Pale' if i%3 else 'Moss', C, rot=rot(0,-30*i,0))
+    diamond(m, b.neck+V(0,-.43,1.), .16, .22, 'Moss', H, .095)
     for s, sx in SIDES:
         j = b.J[s]
         menhir(j['a'] + V(sx * -.15, 0, .55), j['b'] + V(0, 0, -.1), .62, .55, {f'Arm{s}': 1}, 6 + sx, 'Coat', .7, 20 * sx)
         menhir(j['c'] + V(0, 0, -.55), j['b'] + V(sx * .1, .1, .25), .72, .62, {f'Fore{s}': 1}, 9 + sx, 'Pale', .62)
         m.ellipsoid(j['d'] + V(0, 0, .1), (.78, .8, .72), 'Dark', {f'Hand{s}': 1}, 8, 6, post=lump(.12, sx, .3))
+        for k in (-1,0,1):
+            q = j['d'] + V(.42*k,-.48,.1)
+            menhir(q+V(0,0,.32), q+V(0,-.13,-.58), .214, .32, {f'Hand{s}':1}, k+4, 'Coat', .87, k*6)
+        for t in (.28,.74):
+            band(m, j['b'].lerp(j['c'],t), j['c']-j['b'], .63 if t<.5 else .761, .21, 'Dark', {f'Fore{s}':1}, 'Moss', 9)
+        for k in range(6):
+            q = j['a'] + V(.35*sx*cos(k),-.34+.24*sin(k),.49)
+            m.ellipsoid(q, (.29,.28,.17), 'Moss', {f'Arm{s}':1}, 9, 6, post=lump(.056,k))
         for q, w in ((j['b'], {f'Arm{s}': .5, f'Fore{s}': .5}), (j['k'], {f'Leg{s}': .5, f'Shin{s}': .5})): m.ellipsoid(q, (.34, .34, .34), 'Glow', w, 9, 6)
         menhir(j['h'] + V(0, 0, .3), j['k'] + V(0, 0, .05), .62, .55, {f'Leg{s}': 1}, 12 + sx, 'Coat', .72)
         menhir(V(j['n'].x, j['n'].y, .3), j['k'] + V(0, -.05, .25), .7, .62, {f'Shin{s}': 1}, 15 + sx, 'Coat', .66)
@@ -249,9 +322,9 @@ def ninth():
     for name, side in (('FistR', 1), ('FistL', -1)):
         A, B_ = ('R', 'L') if side > 0 else ('L', 'R')
         up = {'hips.z': -.1, 'Chest.yaw': -26 * side, 'Chest.pitch': -12, 'Head.yaw': 24 * side, f'Arm{A}.pitch': -158, f'Arm{A}.side': 10 * side, f'Fore{A}.pitch': -26, f'Arm{B_}.pitch': -10}
-        hit = P(b.step(.14, .17), {'Hips.pitch': 12, 'Chest.yaw': 24 * side, 'Chest.pitch': 40, 'Head.pitch': -34, 'Head.yaw': -20 * side, f'Arm{A}.pitch': -56, f'Arm{A}.side': -6 * side, f'Fore{A}.pitch': -4, f'Arm{B_}.pitch': 20})
+        hit = P(b.step(.14, .17), {'Hips.pitch': 12, 'Chest.yaw': 24 * side, 'Chest.pitch': 40, 'Head.pitch': -34, 'Head.yaw': -20 * side, f'Arm{A}.pitch': -80, f'Arm{A}.side': -5 * side, f'Arm{A}.sweep': 2*side, f'Fore{A}.pitch': -6, f'Arm{B_}.pitch': 20})
         # Down on frame 46; the arm stays in the ground until 106.
-        b.blow(name, 130, [(26, up), (38, P(up, {'Chest.pitch': -18}), 'in3'), (46, hit, 'out'), (54, P(hit, {'Chest.pitch': 38})), (106, hit), (118, P(up, {'Chest.pitch': 4, f'Arm{A}.pitch': -50}))])
+        b.blow(name, 130, [(26, up), (38, P(up, {'Chest.pitch': -18}), 'in'), (46, hit, 'out'), (54, P(hit, {'Chest.pitch': 38}), 'smooth'), (106, hit), (118, P(up, {'Chest.pitch': 4, f'Arm{A}.pitch': -50}))])
     low = P(b.step(0, .2), {'Hips.pitch': 16, 'Chest.pitch': 40, 'Head.pitch': -36, 'ArmL.pitch': 20})
     b.blow('Sweep', 100, [(26, P(low, {'Chest.yaw': -54, 'Head.yaw': 40, 'ArmR.pitch': -30, 'ArmR.side': 30, 'ArmR.sweep': -30})), (38, P(low, {'Chest.yaw': -60, 'Head.yaw': 44, 'ArmR.pitch': -34, 'ArmR.side': 26, 'ArmR.sweep': -40}), 'in'), (54, P(low, {'Chest.yaw': 56, 'Head.yaw': -34, 'ArmR.pitch': -44, 'ArmR.sweep': 40}), 'out'), (66, P(low, {'Chest.yaw': 60, 'Head.yaw': -36, 'ArmR.pitch': -40, 'ArmR.sweep': 44}))])
     grab = P(b.step(.05, .2), {'Hips.pitch': 14, 'Chest.pitch': 46, 'ArmL.pitch': -52, 'ArmR.pitch': -52, 'ArmL.side': 8, 'ArmR.side': -8, 'ForeL.pitch': -8, 'ForeR.pitch': -8})

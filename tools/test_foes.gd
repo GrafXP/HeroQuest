@@ -136,9 +136,36 @@ func table() -> bool:
     for i in pit.get("Count"):
         var id: String = pit.call("IdOf", i)
         ways[pit.call("WayOf", id)] = true
-        check(ResourceLoader.exists("res://assets/characters/foes/%s.glb" % id), "%s has a model" % id)
+        var path := "res://assets/characters/foes/%s.glb" % id
+        check(ResourceLoader.exists(path), "%s has a model" % id)
+        if not ResourceLoader.exists(path): continue
+        var model: Node3D = load(path).instantiate()
+        var anim: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+        var fault := motion_fault(anim)
+        check(fault.is_empty(), "%s moves smoothly %s" % [id, fault])
+        model.free()
     check(ways.size() >= 9, "they do not all fight in the same way: %d ways" % ways.size())
     return true
+
+## A leg can flip when the foot passes too close to the hip. Sample at the
+## authored 30 fps, since the importer can remove intermediate keys.
+func motion_fault(anim: AnimationPlayer) -> String:
+    for clip in ["Idle", "Walk", "Run", "Fly", "Hover", "Glide"]:
+        if not anim.has_animation(clip): continue
+        var take := anim.get_animation(clip)
+        var frames := roundi(take.length * 30)
+        for track in take.get_track_count():
+            if take.track_get_type(track) != Animation.TYPE_ROTATION_3D: continue
+            var start := take.rotation_track_interpolate(track, 0.)
+            var prev := start
+            for frame in range(1, frames + 1):
+                var rot := take.rotation_track_interpolate(track, take.length * frame / frames)
+                if not rot.is_finite() or prev.angle_to(rot) > PI * .5:
+                    return "%s flips in %s at frame %d" % [take.track_get_path(track), clip, frame]
+                prev = rot
+            if prev.angle_to(start) > deg_to_rad(1.):
+                return "%s jumps at the seam of %s" % [take.track_get_path(track), clip]
+    return ""
 
 # ---- patterns -------------------------------------------------------------------------------------------
 ## Told twice, a verse is the same verse, and it is the one in the table.

@@ -100,9 +100,20 @@ public sealed class Guise
         _anim.SpeedScale = _speed = speed;
         if (Clip == clip && !restart) return;
         bool same = Clip == clip;
+        // Walk and run share their contact phase. Keep the supporting foot
+        // through the crossfade even when the two clips have different lengths.
+        bool gait = !restart && Clip is ("Walk" or "Run") && clip is ("Walk" or "Run");
+        float phase = gait ? Phase : 0f;
         Clip = clip;
         _anim.Play(clip, blend);
         if (same) _anim.Seek(0, true);
+        else if (gait) _anim.Seek(phase * LengthOf(clip));
+    }
+
+    public void StartIdle(float phase)
+    {
+        Play("Idle", 0f);
+        _anim.Seek(phase * LengthOf("Idle"));
     }
 
     /// <summary>Holds the picture still for a moment: a hard blow has landed.</summary>

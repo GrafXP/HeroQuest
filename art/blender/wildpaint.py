@@ -73,7 +73,7 @@ class Skin(rk.MeshBuilder):
         self.spot(c + d * .41, u * pupil, v * pupil, 'Pupil', weight, 10)
         self.spot(c + d * .53 - u * .23 + v * .32, u * .19, v * .19, 'Gleam', weight)
 
-    def finalize(self, colors, armature, collection, sharp_angle=50):
+    def finalize(self, colors, armature, collection, sharp_angle=50, finishes=None, grain=None):
         colors = colors | palette(Pupil='141226', Gleam='fff8db', Nose='2a1c22', Ember='ffb535')
         # Give rigkit just one slot. Keep the face colours for the corner attributes below.
         paints = [self.mats[i] for i in self.fm]
@@ -115,6 +115,9 @@ class Skin(rk.MeshBuilder):
         wet = self.name in ('PikeBody', 'BreamBody', 'TroutBody', 'DolphinBody', 'SealBody', 'OtterBody', 'FrogBody')
         sheen = {'Pupil': .65, 'Nose': .35, 'Horn': .08, 'Hoof': .12, 'Bill': .14,
                  'Tooth': .15, 'Ember': 2.4, 'Gleam': 1.7}
+        if finishes:
+            sheen.update(finishes)
+        tones = [grain(p / span) for p in coords] if grain else None
         # UV.y masks the coat tint. The duck also needs cheek and cap masks so a
         # family can share a mesh and paint while wearing different plumage.
         masks = {'Coat': 1., 'Wing': 1., 'Cap': 1., 'Dark': .55, 'Pale': .32}
@@ -128,6 +131,8 @@ class Skin(rk.MeshBuilder):
                 up = mesh.vertices[vi].normal.z
                 # Warm tips and cool roots. Keep glints bright even in a deep eye socket.
                 shade = shadows[vi] if gloss < .5 else 1.
+                if tones and gloss < .5:
+                    shade *= tones[vi]
                 tint = (1. + .22 * up, 1. + .12 * up, 1. - .08 * up)
                 pigment.data[k].color = (*[min(1., c * t * shade) for c, t in zip(base, tint)], 1.)
                 # Blender's glTF exporter flips V.
