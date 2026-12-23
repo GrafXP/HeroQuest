@@ -3,6 +3,7 @@
 extends SceneTree
 
 const SFX = "res://assets/audio/sfx/"
+const STEPS := ["step_grass", "step_earth", "step_stone", "step_wood", "step_sand", "step_snow", "step_water"]
 const ROOMS = {
     "TestRoom": preload("res://scenes/TestRoom.tscn"),
     "BreathlessVault": preload("res://scenes/BreathlessVault.tscn"),
@@ -126,6 +127,8 @@ func files():
         check(table.contains('["%s"] = new(%d,' % [key, takes[key]]), "%s with %d takes is not in SoundBank" % [key, takes[key]])
         check(count(key) >= 0, "%s is known" % key)
     check(takes.size() == table.count('"] = new('), "SoundBank lists %d sounds, there are files for %d" % [table.count('"] = new('), takes.size()])
+    for step in STEPS:
+        check(takes.get(step, 0) >= 6, "at least six distinct takes for " + step)
     for bus in ["Music", "Sfx", "Ambience", "Interface"]:
         check(AudioServer.get_bus_index(bus) > 0, "bus " + bus)
     for bed in ["wind_highland", "vault_air"]:
@@ -146,7 +149,7 @@ func files():
 func stride(at: Vector3, toward: Vector3, surface: String, extra := []):
     await put(at, toward)
     var before := {}
-    for s in ["step_grass", "step_earth", "step_stone"]:
+    for s in STEPS:
         before[s] = count(s)
     await tick(90, ["move_forward"] + extra)
     keys([])
@@ -166,6 +169,20 @@ func ground():
     await put(Vector3(-9, .1, 26), Vector3(-9, .1, 10))
     await tick(60, [])
     check(count("step_grass") == before, "no steps while standing")
+    # The pier is short enough that a full sprint takes the hero into the pond.
+    var pond := Vector3(-30, 0, 31)
+    var deck := Vector3(cos(deg_to_rad(20.)), 0, sin(deg_to_rad(20.)))
+    await put(pond + deck * 12.9 + Vector3.UP * .4, pond)
+    var planks := count("step_wood")
+    var wet := count("step_water")
+    await tick(56, ["move_forward"])
+    check(count("step_wood") >= planks + 2 and count("step_water") == wet, "wooden steps above the pond")
+    var shore := Vector3(cos(deg_to_rad(-46.)), 0, sin(deg_to_rad(-46.)))
+    await put(pond + shore * 12.6 + Vector3.UP * .08, pond)
+    var sand := count("step_sand")
+    await tick(3, ["jump"])
+    await tick(67, [])
+    check(count("step_sand") == sand + 2, "jumping on the dry beach")
     await open("BreathlessVault")
     await stride(Vector3(0, .1, 8), Vector3(0, .1, 40), "step_stone")
     return true

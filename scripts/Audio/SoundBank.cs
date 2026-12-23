@@ -17,16 +17,18 @@ public static class SoundBank
     public static readonly Dictionary<string, Sound> All = new()
     {
         // The hero on foot
-        ["step_grass"] = new(5, -8, Vary: .07f), ["step_earth"] = new(5, -11, Vary: .07f), ["step_stone"] = new(5, -9, Vary: .06f),
-        ["jump"] = new(2, -14), ["land"] = new(3, -11), ["land_hard"] = new(2, -6), ["roll"] = new(3, -12),
-        ["climb_grab"] = new(4, -15, Vary: .08f), ["climb_leap"] = new(1, -11), ["mantle"] = new(1, -11),
+        ["step_grass"] = new(6, -13, Vary: .025f), ["step_earth"] = new(6, -13, Vary: .025f), ["step_stone"] = new(6, -11, Vary: .022f),
+        ["step_wood"] = new(6, -12, Vary: .025f), ["step_sand"] = new(6, -14, Vary: .03f), ["step_snow"] = new(6, -13, Vary: .03f),
+        ["step_water"] = new(6, -11, Vary: .035f),
+        ["jump"] = new(2, -15), ["land"] = new(3, -13), ["land_hard"] = new(2, -8), ["roll"] = new(3, -12),
+        ["climb_grab"] = new(4, -16, Vary: .04f), ["climb_leap"] = new(1, -12), ["mantle"] = new(1, -13),
         ["hurt"] = new(3, -4), ["heartbeat"] = new(1, -14, Vary: 0), ["exhausted"] = new(1, -11), ["fall"] = new(1, -8, Vary: 0),
         ["glide_open"] = new(1, -8), ["glide_close"] = new(1, -11), ["glide_wind"] = new(1, -17, Vary: 0),
 
         // Weapons
-        ["swing_light"] = new(4, -10, Vary: .07f), ["swing_heavy"] = new(4, -9, Vary: .06f), ["swing_thrust"] = new(3, -11, Vary: .07f), ["swing_spin"] = new(2, -9),
+        ["swing_light"] = new(4, -10), ["swing_heavy"] = new(4, -9), ["swing_thrust"] = new(3, -11), ["swing_spin"] = new(2, -9),
         ["plunge"] = new(1, -8), ["slam"] = new(2, -1, 9), ["charge"] = new(1, -13, Vary: 0), ["charge_ready"] = new(1, -11, Vary: 0),
-        ["hit_light"] = new(4, -4), ["hit_heavy"] = new(4, -2), ["hit_critical"] = new(1, -4, 14, 0), ["clang"] = new(3, -7), ["block"] = new(3, -4),
+        ["hit_light"] = new(4, -6), ["hit_heavy"] = new(4, -3), ["hit_critical"] = new(1, -5, 14, 0), ["clang"] = new(3, -9), ["block"] = new(3, -6),
         ["draw_blade"] = new(2, -12), ["sheathe_blade"] = new(2, -13), ["draw_haft"] = new(2, -13), ["sheathe_haft"] = new(2, -13),
         ["throw_whirl"] = new(1, -9, 6, 0), ["throw_stick"] = new(2, -5, 10), ["throw_recall"] = new(1, -11), ["catch"] = new(1, -9),
         ["bow_draw"] = new(2, -14, Vary: .02f), ["bow_shoot"] = new(3, -8), ["arrow_stone"] = new(3, -9, 10), ["arrow_flesh"] = new(3, -5, 12),
@@ -86,10 +88,10 @@ public static class SoundBank
         ["bird"] = new(7, -10, 13, .06f), ["drip"] = new(5, -17, 5, .12f),
         ["umber_rise"] = new(1, -3, 12), ["umber_dive"] = new(1, -5, 9), ["umber_dig"] = new(3, -10, 9, .07f), ["umber_growl"] = new(3, -6, 11, .06f), ["umber_fear"] = new(2, -7, 9, .06f),
         ["umber_swipe"] = new(2, -6), ["umber_step"] = new(4, -12, 6, .08f), ["umber_hurt"] = new(3, -7, 8, .06f), ["umber_death"] = new(1, -4, 12),
-        ["satchel_open"] = new(1, -13, Vary: 0), ["satchel_shut"] = new(1, -14, Vary: 0), ["page_turn"] = new(1, -16, Vary: 0), ["satchel_put"] = new(1, -15), ["item_take"] = new(2, -12), ["eat"] = new(3, -10, 6),
+        ["satchel_open"] = new(1, -15, Vary: 0), ["satchel_shut"] = new(1, -15, Vary: 0), ["page_turn"] = new(3, -18, Vary: .015f), ["satchel_put"] = new(1, -16), ["item_take"] = new(2, -13), ["eat"] = new(3, -10, 6),
         ["coffer_open"] = new(1, -6, 9), ["coffer_locked"] = new(1, -9, 7), ["torch_light"] = new(1, -8, 8), ["torch_out"] = new(1, -12, 6), ["camp_rest"] = new(1, -10, Vary: 0),
-        ["crickets"] = new(1, -24, Vary: 0), ["owl"] = new(3, -13, 16, .03f), ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -5, 10), ["waterfall"] = new(1, -6, 14, 0), ["sink_inhale"] = new(1, -5, 34, 0), ["sink_exhale"] = new(1, -2, 38, 0), ["step_water"] = new(4, -9, Vary: .08f),
-        ["plunge_water"] = new(2, -2, 16), ["swim_stroke"] = new(3, -13, 6, .07f), ["swim_kick"] = new(3, -10, 7, .07f), ["water_out"] = new(2, -9, 7, .05f), ["drown"] = new(1, -5, 9, 0),
+        ["crickets"] = new(1, -24, Vary: 0), ["owl"] = new(3, -13, 16, .03f), ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -6, 10), ["waterfall"] = new(1, -6, 14, 0), ["sink_inhale"] = new(1, -5, 34, 0), ["sink_exhale"] = new(1, -2, 38, 0),
+        ["plunge_water"] = new(2, -3, 16), ["swim_stroke"] = new(3, -15, 6), ["swim_kick"] = new(3, -13, 7), ["water_out"] = new(2, -12, 7), ["drown"] = new(1, -5, 9, 0),
         // The animals.
         ["deer_call"] = new(2, -8, 16), ["stag_roar"] = new(1, -7, 26), ["goat_bleat"] = new(3, -9, 16, .06f), ["wolf_howl"] = new(3, -8, 46, .03f), ["wolf_growl"] = new(3, -9, 11), ["wolf_bite"] = new(3, -7, 10), ["wolf_hurt"] = new(2, -8, 13),
         ["bear_roar"] = new(2, -2, 26, .03f), ["bear_growl"] = new(3, -7, 13), ["boar_grunt"] = new(4, -9, 10, .07f), ["boar_squeal"] = new(2, -8, 16), ["fox_bark"] = new(2, -11, 18), ["small_squeak"] = new(3, -16, 7, .08f), ["snuffle"] = new(3, -17, 5, .08f),

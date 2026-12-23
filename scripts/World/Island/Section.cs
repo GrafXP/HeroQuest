@@ -53,7 +53,7 @@ public abstract partial class Section : Node3D
     }
 
     /// <summary>Bakes what has been painted since the last call into one mesh and one body.</summary>
-    protected MeshInstance3D Flush(string name, float sight = 0f, bool climbable = true)
+    protected MeshInstance3D Flush(string name, float sight = 0f, bool climbable = true, string group = "")
     {
         Paint.At = Transform3D.Identity;
         Paint.Firm = false;
@@ -62,6 +62,7 @@ public abstract partial class Section : Node3D
             var body = new StaticBody3D { Name = name + "Body", CollisionLayer = Layers.World, CollisionMask = 0 };
             body.AddChild(new CollisionShape3D { Shape = shape });
             if (!climbable) body.AddToGroup("noclimb");
+            if (group != "") body.AddToGroup(group);
             AddChild(body);
         }
         var mesh = new MeshInstance3D { Name = name, Mesh = Paint.Bake(Material), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided, VisibilityRangeEnd = sight };

@@ -34,6 +34,7 @@ func run():
 func stamina() -> float: return player.get("Stamina")
 func depth() -> float: return player.get("Under")
 func pace() -> float: return player.get("HorizontalSpeed")
+func plays(sound: String) -> int: return root.get_node("Audio").call("CountOf", sound)
 
 ## Drop the hero into the pond, at a place seen from its middle, looking along a direction.
 func dip(x: float, z: float, toward: Vector3):
@@ -59,6 +60,8 @@ func wade() -> bool:
     await tick(50)
     check(player.get("TorchLit"), "the torch burns")
     await ahead(-beach, 300, [], func(): return depth() > .5)
+    var wet := plays("step_water")
+    var dry := plays("step_sand") + plays("step_earth") + plays("step_stone") + plays("step_grass")
     await ahead(-beach, 12)
     var knee := pace()
     await ahead(-beach, 300, [], func(): return depth() > 1.05)
@@ -69,7 +72,11 @@ func wade() -> bool:
     await tick(6, ["move_forward"])
     check(state() == MOVE, "nobody rolls chest-deep")
     check(await ahead(-beach, 200, [], func(): return state() == SWIM), "then the hero swims")
+    check(plays("step_water") > wet, "wading has wet footfalls")
+    check(plays("step_sand") + plays("step_earth") + plays("step_stone") + plays("step_grass") == dry, "no dry steps underwater")
+    wet = plays("step_water")
     await tick(60, [])
+    check(plays("step_water") == wet, "no footfalls while floating")
     check(absf(depth() - 1.25) < .06 and state() == SWIM, "the shoulders stay at the surface: %.2f" % depth())
     await ahead(beach, 400, [], func(): return state() == MOVE)
     await tick(4)
@@ -168,6 +175,7 @@ func rock() -> bool:
 func plunge() -> bool:
     var hearts: int = player.get("Hearts")
     for h in [3., 9., 25., 60.]:
+        var splashes := plays("splash") + plays("plunge_water")
         player.call("Teleport", POND + Vector3(4, h, 3), 0.)
         var deepest := 0.
         var landed := false
@@ -176,6 +184,7 @@ func plunge() -> bool:
             landed = landed or state() == LAND
             if state() == SWIM: deepest = maxf(deepest, depth())
         check(state() == SWIM and not landed and player.get("Hearts") == hearts, "from %.0f m: %.1f m under, then up again" % [h, deepest])
+        check(plays("splash") + plays("plunge_water") == splashes + 1, "a single splash from %.0f m" % h)
         check(deepest < 2.6 and absf(depth() - 1.25) < .06, "never far under")
     # Striking down, gliding, and in the middle of a roll.
     player.call("Teleport", POND + Vector3(4, 7, 3), 0.)

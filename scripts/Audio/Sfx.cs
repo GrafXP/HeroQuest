@@ -18,8 +18,22 @@ public partial class Sfx : Node
     {
         public SoundBank.Sound Sound;
         public AudioStream[] Takes;
-        public int Last = -1, Count;
+        public int Count;
         public ulong ReadyAt;
+        private int _remaining;
+
+        // Draw without replacement, moving each played take to the back.
+        // On refill the last one played sits at index zero. Skip it on the first draw.
+        public AudioStream Draw()
+        {
+            if (Takes.Length == 1) return Takes[0];
+            int first = _remaining == 0 && Count > 0 ? 1 : 0;
+            if (_remaining == 0) _remaining = Takes.Length;
+            int i = System.Random.Shared.Next(first, _remaining);
+            int end = --_remaining;
+            (Takes[i], Takes[end]) = (Takes[end], Takes[i]);
+            return Takes[end];
+        }
     }
 
     private static Sfx _it;
@@ -140,10 +154,8 @@ public partial class Sfx : Node
         ulong now = Engine.GetPhysicsFrames();
         if (now < entry.ReadyAt) return null;
         entry.ReadyAt = now + Gap;
+        var take = entry.Draw();
         entry.Count++;
-        int count = entry.Takes.Length;
-        // Never the same take twice in a row.
-        entry.Last = count == 1 ? 0 : entry.Last < 0 ? (int)(GD.Randi() % count) : (entry.Last + 1 + (int)(GD.Randi() % (count - 1))) % count;
-        return (entry.Takes[entry.Last], entry.Sound, 1f + (GD.Randf() * 2f - 1f) * entry.Sound.Vary);
+        return (take, entry.Sound, 1f + (System.Random.Shared.NextSingle() * 2f - 1f) * entry.Sound.Vary);
     }
 }

@@ -59,7 +59,7 @@ public partial class Bridges : Section
                     else Paint.Beam(last + Up(.95f), foot + Up(.95f), .1f, .08f, plank);
                 }
             }
-            Flush($"Bridge{n}", 420f);
+            Flush($"Bridge{n}", 420f, group: "wood");
         }
     }
 }

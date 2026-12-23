@@ -38,8 +38,28 @@ public partial class PlayerController
         float pace = HorizontalSpeed;
         if (pace < .4f) return;
         float stride = Mathf.Clamp((pace - 1f) / 6f, 0f, 1f);
-        float db = _crouched ? -11f : Mathf.Lerp(-7f, 2f, stride);
-        Sfx.Play(Ground(), GlobalPosition, db, Mathf.Lerp(.93f, 1.05f, stride));
+        float db = _crouched ? -12f : Mathf.Lerp(-6f, 1f, stride);
+        Contact(db, Mathf.Lerp(.96f, 1.025f, stride));
+    }
+
+    private void Contact(float db, float pitch)
+    {
+        if (_wasWet) Wade(_water, db, pitch);
+        else Sfx.Play(Ground(), GlobalPosition, db, pitch);
+    }
+
+    private void LandingSound()
+    {
+        // The fall can cross the waterline and hit the bottom in one physics tick.
+        // TickWater sampled the feet before the move, so check the new position too.
+        if (_wasWet) return;
+        if (World.Water.At(GlobalPosition, out var water) && water.Level - GlobalPosition.Y > WetFeet)
+        {
+            Wade(water, 0f, .93f, _peakFallSpeed);
+            return;
+        }
+        Sfx.Play(Ground(), GlobalPosition, _peakFallSpeed > 5f ? 2f : 0f, .93f);
+        if (_peakFallSpeed > 5f) Say(_peakFallSpeed > HardLandingSpeed ? "land_hard" : "land");
     }
 
     /// <summary>The footstep for what is underfoot. The course's ground shader knows its own surface.</summary>
@@ -50,12 +70,15 @@ public partial class PlayerController
         var hit = Ray(feet, feet + Vector3.Down);
         if (hit.Count == 0) return "step_stone";
         var ground = hit["collider"].AsGodotObject();
-        if (ground is Node soft && soft.IsInGroup("sand")) return "step_earth";
+        if (ground is Node deck && deck.IsInGroup("wood")) return "step_wood";
+        if (ground is Node beach && beach.IsInGroup("sand")) return "step_sand";
         if (World.Island.Land.Current is { } land)
         {
             if (ground is not Node soil || !soil.IsInGroup(World.Island.Ground.Group) || ((Vector3)hit["normal"]).Y < .74f) return "step_stone";
             float x = GlobalPosition.X, z = GlobalPosition.Z;
-            return land.Sample(land.B, 0, x, z) > .4f || land.Sample(land.B, 1, x, z) > .5f || land.Sample(land.A, 3, x, z) > .5f ? "step_earth" : "step_grass";
+            if (land.Sample(land.B, 2, x, z) > .5f) return "step_snow";
+            if (land.Sample(land.B, 1, x, z) > .5f) return "step_sand";
+            return land.Sample(land.B, 0, x, z) > .4f || land.Sample(land.A, 3, x, z) > .5f ? "step_earth" : "step_grass";
         }
         var paint = (ground switch
         {
@@ -74,6 +97,7 @@ public partial class PlayerController
         {
             0 => OnTrail(GlobalPosition) ? "step_earth" : "step_grass",
             2 => "step_earth",
+            4 => "step_grass",
             _ => "step_stone",
         };
     }

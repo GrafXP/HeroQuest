@@ -103,14 +103,17 @@ public partial class Pond : Node3D, IWaterBody
         for (int j = 0; j < 15; j++)
             _paint.Block(foot + out_ * .5f + side * (2.5f + (14 - j) * .44f) - Up(.1f), new Vector3(.5f, .1f + .3f * (j + 1), 2.2f), grey * _paint.Range(.84f, 1.02f), yaw, 0f, .015f);
 
-        // A pier for a run-up.
+        Flush("Banks");
+
+        // Keep the plank deck separate so footsteps can identify the wood.
+        _paint.Firm = true;
         var way = Radial(DegToRad(20f));
         var across = way.Cross(Vector3.Up);
         for (int j = 0; j < 17; j++) _paint.Block(way * (6.5f + j * .43f) + Up(.2f), new Vector3(.4f, .1f, 2f), wood * _paint.Range(.8f, 1.12f), Atan2(-way.Z, way.X), 0f, .012f);
         foreach (float d in new[] { 6.7f, 9.4f, 12.1f })
             foreach (int s in new[] { -1, 1 }) _paint.Shaft(way * d + across * s * .9f + Up(Bed), way * d + across * s * .9f + Up(d < 7f ? 1.1f : .75f), .13f, .11f, wood * .7f, 7);
         foreach (int s in new[] { -1, 1 }) _paint.Beam(way * 6.5f + across * s * .8f + Up(.14f), way * 13.6f + across * s * .8f + Up(.14f), .16f, .16f, wood * .75f);
-        Flush("Banks");
+        Flush("Pier", "wood");
 
         // Where the water comes in and goes out.
         _paint.Firm = true;

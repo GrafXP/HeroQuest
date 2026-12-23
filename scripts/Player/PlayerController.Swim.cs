@@ -28,6 +28,7 @@ public partial class PlayerController
     public const float SwimDepth = 1.32f, StandDepth = 1.14f;
     /// <summary>Ledges up to this high above the water can be reached from it.</summary>
     private const float HaulOut = .75f;
+    private const float WetFeet = .06f;
     private const float DrownTime = 2.5f, WashTime = 66f / 30f;
 
     /// <summary>Water above the feet, or a large negative number.</summary>
@@ -56,9 +57,9 @@ public partial class PlayerController
         bool water = Water.At(feet, out _water);
         Under = water ? _water.Level - feet.Y : Water.None;
         _splashWait -= dt;
-        bool wet = Under > .06f && Current is not (State.Viewer or State.Find);
-        if (wet) Wade(feet);
-        else if (_wasWet) _spray.Drip(2.6f);
+        bool wet = Under > WetFeet && Current is not (State.Viewer or State.Find);
+        if (wet && !_wasWet && !InWater && !IsOnFloor()) Wade(_water, -2f, 1f, -Velocity.Y);
+        if (!wet && _wasWet) _spray.Drip(2.6f);
         _wasWet = wet;
         if (Under > .8f) DouseTorch();
         // Running water pushes, the more of the body it gets hold of.
@@ -77,17 +78,16 @@ public partial class PlayerController
         if (sinks) StartSwim();
     }
 
-    /// <summary>Steps in shallow water, and the splash of falling into it.</summary>
-    private void Wade(Vector3 feet)
+    /// <summary>Foot contacts drive both sound and spray. Allow a fall to splash before the feet find the bottom.</summary>
+    private void Wade(Wet water, float db, float pitch, float fallSpeed = 0f)
     {
-        if (InWater || _splashWait > 0f || _wasWet && HorizontalSpeed < 1f) return;
-        bool dive = !_wasWet && Velocity.Y < -5f;
-        float pace = Mathf.Clamp(HorizontalSpeed / 7f, 0f, 1f);
-        _splashWait = dive ? .5f : Mathf.Lerp(.5f, .26f, pace);
-        var at = new Vector3(feet.X, _water.Level, feet.Z);
-        if (dive && Velocity.Y < -13f && _water.Depth > SwimDepth) Sfx.Play("plunge_water", at);
-        else Sfx.Play(dive ? "splash" : "step_water", at, dive ? 0f : Mathf.Lerp(-6f, 0f, pace));
-        _spray.Splash(at, dive ? Mathf.Clamp(-Velocity.Y / 7f, 1.2f, 2.6f) : .5f);
+        if (_splashWait > 0f) return;
+        bool dive = fallSpeed > 5f;
+        _splashWait = dive ? .4f : .12f;
+        var at = GlobalPosition with { Y = water.Level };
+        if (dive) Sfx.Play(fallSpeed > 13f && water.Depth > SwimDepth ? "plunge_water" : "splash", at);
+        else Sfx.Play("step_water", at, db, pitch);
+        _spray.Splash(at, dive ? Mathf.Clamp(fallSpeed / 7f, 1.2f, 2.6f) : .5f);
     }
 
     /// <summary>The last firm, dry ground. Whoever drowns wakes there.</summary>

@@ -229,7 +229,7 @@ public partial class Camps : Section
         Paint.Firm = false;
         foreach (int end in new[] { 0, 1 })
             Paint.Shaft(new Vector3(1.27f, .84f, -18 + end * 6), Hull(end, -1, 1), .036f, .036f, Lime, 5);
-        Flush("Landing", 390f);
+        Flush("Landing", 390f, group: "wood");
     }
 
     private void FishRack()

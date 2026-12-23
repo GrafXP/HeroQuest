@@ -447,7 +447,9 @@ Preview sheets are in `art/previews/gnarl/`.
 
 The meadow theme opens with upright piano and harp in 6/8. Flute, strings and horn carry the melody across the ridge. Short fragments of it return in battle and in the vault. The score combines recorded instruments and synthesised textures. The effects layer foley with synthesis. See the [recording credits](art/audio/CREDITS.md) for sources and licences.
 
-**Sound effects.** `Sfx.Play("slam", position)` plays a sound in the world. `Sfx.Ui("heart")` plays one directly for the listener. `SoundLoop.On(node, "fire")` attaches a loop to a node. Set the number of takes, level, range and pitch variation in `scripts/Audio/SoundBank.cs`. The hero's pace and the surface underfoot affect steps. Takeoffs and landings also use the local surface. Wind and vault air recede during combat, and birds and drips pause.
+**Sound effects.** `Sfx.Play("slam", position)` plays a sound in the world. `Sfx.Ui("heart")` plays one directly for the listener. `SoundLoop.On(node, "fire")` attaches a loop to a node. Set the number of takes, level, range and pitch variation in `scripts/Audio/SoundBank.cs`. Each sound plays through its takes in shuffled order. Wind and vault air recede during combat, and birds and drips pause.
+
+The hero has six footfalls each for grass, packed earth, stone, planks, sand, snow and shallow water. Pace and crouching affect the volume. The animation drives each step, including the spray while wading. Jumps and landings use the surface underfoot. A fall into water has a single splash.
 
 **Music.** `Music.cs` watches the scene and chooses:
 
@@ -494,7 +496,7 @@ art/blender/build_props.py  -->  assets/props/glider.glb            (hinged sail
 The audio sources in `art/audio/foley` and the recorded FLAC files in `art/audio/samples` are checked in. The builds use these files locally. The audio scripts need [uv](https://docs.astral.sh/uv/), which fetches their Python packages, and `build_music.py` needs SoundCraft 0.21:
 
 ```
-art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (423 recordings)
+art/audio/build_sfx.py      -->  assets/audio/sfx/*.wav             (448 recordings)
 art/audio/instruments.py    maps the recorded zones and renders the synthetic FLACs
 art/audio/score.py          the notes of every piece
 art/audio/build_music.py    -->  art/audio/sessions/*.scraft  -->  assets/audio/music/*.ogg
