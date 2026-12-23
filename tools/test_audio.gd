@@ -26,7 +26,7 @@ func run():
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--only="):
             only = Array(arg.trim_prefix("--only=").split(","))
-    for name in ["files", "ground", "moves", "duel", "escape", "defeat", "things", "vault", "stones", "giant", "belfry", "keeper", "last_bell"]:
+    for name in ["files", "ground", "moves", "inventory", "duel", "escape", "defeat", "things", "vault", "stones", "giant", "belfry", "keeper", "last_bell"]:
         if only.is_empty() or only.has(name):
             scenario = name
             check(await call(name) == true, "scenario did not reach its end")
@@ -129,8 +129,11 @@ func files():
     check(takes.size() == table.count('"] = new('), "SoundBank lists %d sounds, there are files for %d" % [table.count('"] = new('), takes.size()])
     for step in STEPS:
         check(takes.get(step, 0) >= 6, "at least six distinct takes for " + step)
-    for bus in ["Music", "Sfx", "Ambience", "Interface"]:
+    for bus in ["World", "Music", "Sfx", "Ambience", "Interface"]:
         check(AudioServer.get_bus_index(bus) > 0, "bus " + bus)
+    for bus in ["Music", "Sfx", "Ambience"]:
+        check(AudioServer.get_bus_send(AudioServer.get_bus_index(bus)) == "World", bus + " follows the inventory fade")
+    check(AudioServer.get_bus_send(AudioServer.get_bus_index("Interface")) == "Master", "menu sounds bypass the inventory fade")
     for bed in ["wind_highland", "vault_air"]:
         var stream := load(SFX + bed + ".wav") as AudioStreamWAV
         check(stream.stereo and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, bed + " is a looping stereo bed")
@@ -214,6 +217,57 @@ func moves():
     await tick(260, [])
     check(player.is_on_floor() and count("land_hard") + count("hurt") > hard, "falling from the glider ends hard")
     check(not loops(player, "glide_wind"), "the rush ends on the ground")
+    return true
+
+func press(action: String):
+    for down in [true, false]:
+        var event := InputEventAction.new()
+        event.action = action
+        event.pressed = down
+        Input.parse_input_event(event)
+        await tick(2)
+
+func inventory():
+    await open("TestRoom")
+    for foe in get_nodes_in_group("enemies"):
+        foe.queue_free()
+    await put(Vector3(-28, .1, 15), Vector3(-30, 0, 31))
+    check(await wait_for("highland", 400), "music starts before the satchel opens")
+    await tick(60)
+    var music_players := audio.get_node("Music").get_children().filter(func(p): return p.playing)
+    var ambience := audio.get_node("Ambience").get_children().filter(func(p): return p.playing)
+    if music_players.is_empty() or ambience.is_empty(): return false
+    var tune: AudioStreamPlayer = music_players[0]
+    var wind: AudioStreamPlayer = ambience[0]
+    check(loops(level, "brook"), "brook plays at the pond")
+    var world := AudioServer.get_bus_index("World")
+    var ui := AudioServer.get_bus_index("Interface")
+    var initial := AudioServer.get_bus_volume_db(ui)
+    await press("satchel")
+    await tick(18)
+    check(paused and not player.can_process(), "the inventory still pauses gameplay")
+    check(tune.playing and wind.playing and not tune.stream_paused and not wind.stream_paused, "music and wind keep playing")
+    check(loops(level, "brook"), "the brook keeps playing")
+    check(world > 0 and AudioServer.get_bus_volume_db(world) < -2 and AudioServer.get_bus_volume_db(world) > -16, "world is quieter but audible")
+    check(AudioServer.get_bus_volume_db(ui) == initial and count("satchel_open") == 1, "menu feedback stays clear")
+    var position := tune.get_playback_position()
+    OS.delay_msec(100) # The headless audio mixer advances in real time.
+    await tick(2)
+    check(tune.get_playback_position() > position, "music advances while browsing")
+    await press("ui_cancel")
+    await tick(24)
+    check(not paused and world > 0 and is_zero_approx(AudioServer.get_bus_volume_db(world)), "closing restores the mix")
+    await press("pause")
+    check(paused and tune.stream_paused and wind.stream_paused, "the normal pause menu still pauses audio")
+    await press("pause")
+    await press("satchel")
+    await press("satchel")
+    await press("satchel")
+    await tick(18)
+    check(paused and world > 0 and is_equal_approx(AudioServer.get_bus_volume_db(world), -8.), "rapid toggling leaves one fade")
+    level.free()
+    await tick(24)
+    check(not paused and world > 0 and is_zero_approx(AudioServer.get_bus_volume_db(world)), "leaving the scene restores the mix")
     return true
 
 # ---- the music of the highland --------------------------------------------------------------

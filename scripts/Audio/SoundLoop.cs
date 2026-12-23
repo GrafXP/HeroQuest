@@ -23,6 +23,7 @@ public partial class SoundLoop : AudioStreamPlayer3D
     public static SoundLoop On(Node3D source, string name, float level = 1f, Vector3 at = default, float fade = .2f)
     {
         var loop = new SoundLoop { _name = name, _sound = SoundBank.All[name], _base = at, Position = at, Level = level, _fade = fade, Bus = "Sfx" };
+        loop.AddToGroup(Sfx.PlaybackGroup);
         source.AddChild(loop);
         return loop;
     }

@@ -71,10 +71,18 @@ public partial class SatchelMenu : CanvasLayer
     public void Begin(bool full) => GameState.Begin(full);
 
     // ---- opening and turning ----------------------------------------------------------------------
+    // Change the players' pause mode while the tree is running, on both edges.
+    private void PauseGame(bool open)
+    {
+        if (!open) GetTree().Paused = false;
+        Sfx.InventoryMix(open);
+        if (open) GetTree().Paused = true;
+    }
+
     private void Show(bool open)
     {
         Open = open;
-        GetTree().Paused = open;
+        PauseGame(open);
         Sfx.Ui(open ? "satchel_open" : "satchel_shut");
         if (DisplayServer.GetName() != "headless") Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
         if (!open)
@@ -258,7 +266,7 @@ public partial class SatchelMenu : CanvasLayer
 
     public override void _ExitTree()
     {
-        if (Open) GetTree().Paused = false;
+        if (Open) PauseGame(false);
     }
 
     // ---- parts of the screen --------------------------------------------------------------------------

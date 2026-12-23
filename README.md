@@ -451,6 +451,8 @@ The meadow theme opens with upright piano and harp in 6/8. Flute, strings and ho
 
 The hero has six footfalls each for grass, packed earth, stone, planks, sand, snow and shallow water. Pace and crouching affect the volume. The animation drives each step, including the spray while wading. Jumps and landings use the surface underfoot. A fall into water has a single splash.
 
+Opening the satchel pauses gameplay while music, ambience and effects keep playing 8 dB lower through the `World` bus. Inventory sounds go straight from `Interface` to `Master`. Closing the satchel fades the world back to its usual level.
+
 **Music.** `Music.cs` watches the scene and chooses:
 
 | Piece | When |

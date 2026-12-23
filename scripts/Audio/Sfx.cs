@@ -11,6 +11,8 @@ namespace HeroQuest.Audio;
 public partial class Sfx : Node
 {
     private const int Voices = 36, FlatVoices = 10;
+    internal const string PlaybackGroup = "inventory_audio";
+    private const float InventoryDb = -8f;
     /// <summary>Physics frames in which the same sound does not start twice.</summary>
     private const ulong Gap = 3;
 
@@ -41,6 +43,8 @@ public partial class Sfx : Node
     private readonly List<(AudioStreamPlayer3D Player, string[] Name)> _voices = new();
     private readonly List<AudioStreamPlayer> _flat = new();
     private int _next, _nextFlat;
+    private Tween _mixFade;
+    private int _worldBus;
 
     /// <summary>Called by the hero of every scene. The first call sets everything up.</summary>
     public static void Wake(SceneTree tree)
@@ -52,6 +56,8 @@ public partial class Sfx : Node
 
     public override void _Ready()
     {
+        AddToGroup(PlaybackGroup);
+        _worldBus = AudioServer.GetBusIndex("World");
         foreach (var (name, sound) in SoundBank.All)
         {
             var takes = new AudioStream[sound.Takes];
@@ -76,7 +82,22 @@ public partial class Sfx : Node
 
     public override void _ExitTree()
     {
+        if (_mixFade != null) AudioServer.SetBusVolumeDb(_worldBus, 0f);
         if (_it == this) _it = null;
+    }
+
+    /// <summary>Keep the audio tree and loops attached to the scenery running while the satchel pauses gameplay.</summary>
+    public static void InventoryMix(bool open)
+    {
+        if (!IsInstanceValid(_it) || !_it.IsInsideTree()) return;
+        var mode = open ? ProcessModeEnum.Always : ProcessModeEnum.Inherit;
+        _it.GetTree().SetGroup(PlaybackGroup, PropertyName.ProcessMode, (int)mode);
+        // Fade the shared send from its current value, including when the menu is toggled mid-fade.
+        int bus = _it._worldBus;
+        _it._mixFade?.Kill();
+        _it._mixFade = _it.CreateTween().SetPauseMode(Tween.TweenPauseMode.Process).SetIgnoreTimeScale();
+        _it._mixFade.TweenMethod(Callable.From<float>(db => AudioServer.SetBusVolumeDb(bus, db)),
+            AudioServer.GetBusVolumeDb(bus), open ? InventoryDb : 0f, open ? .16 : .25);
     }
 
     /// <summary>A sound in the world. db and pitch adjust this one play, skip starts further into the recording.</summary>
