@@ -10,7 +10,11 @@ The places and the shape of the ground are in world_plan.py. Move a number there
 and the map, the walking times and the checks at the end follow. tools/gen_world.py builds the
 island of the game from the same numbers.
 """
+import sys
+
 from world_plan import *
+
+BARE = '--bare' in sys.argv      # without the names of regions, dungeons and secrets: world_progress.py writes its own
 
 HERE = Path(__file__).parent
 S = 3                            # pixels per metre
@@ -330,7 +334,7 @@ for i in range(1, 12): c.drawLine(PAD + i * 100 * S, PAD, PAD + i * 100 * S, PAD
 for i in range(1, 10): c.drawLine(PAD, PAD + i * 100 * S, PAD + W * S, PAD + i * 100 * S, line(INK, 1.4, .17))
 
 for name, at, angle in SEAS: text(name, *px(at), 50, ITALIC, '#24505f', halo=None, spread=9, angle=angle, alpha=.8)
-for name, at, size, spread, colour in REGIONS: text(name, *px(at), size * 1.5, BOLD, colour, spread=spread * 2, wide=9, alpha=.92)
+for name, at, size, spread, colour in REGIONS * (not BARE): text(name, *px(at), size * 1.5, BOLD, colour, spread=spread * 2, wide=9, alpha=.92)
 
 # The sink: five seals around the rim, the row of five at its northern edge.
 for i in range(5):
@@ -342,6 +346,9 @@ X_, Y_ = px((572, 436))
 for i in range(5):
     c.drawCircle(X_, Y_ + i * 17, 8.5 - i * .7, fill(PAPER)); c.drawCircle(X_, Y_ + i * 17, 8.5 - i * .7, line(ITEMS['spear'], 3.5))
 
+# The way of rope bridges to the great tree above the crypt.
+for p, q in zip(CANOPY, CANOPY[1:]): c.drawLine(*px(p[:2]), *px(q[:2]), line(INK, 7)); c.drawLine(*px(p[:2]), *px(q[:2]), line('#c4ac7c', 4))
+for p in CANOPY[1:]: c.drawCircle(*px(p[:2]), 9, fill('#996439')); c.drawCircle(*px(p[:2]), 9, line(INK, 2.6))
 for f, d in ((forge, 5), (crypt, 4), (mill, 3), (monastery, 1), (lighthouse, 2)): f(*px(DUNGEONS[d - 1][2]))
 # The dam with its gate, the road and the chapel under the lake, the ferry, and the switch.
 for p, q in zip(curve(CAUSEWAY, step=9)[::2], curve(CAUSEWAY, step=9)[1::2]): c.drawLine(*px(p), *px(q), line('#c9bda3', 8))
@@ -380,10 +387,11 @@ for _, at in FOES[:2]: den(*px(at))         # the others were the first idea; do
 for name, at, *_ in STRONGHOLDS:
     X_, Y_ = px(at); camp(X_, Y_); text(name, X_, Y_ + 50, 28, ITALIC, '#4a2a2a')
 for _, at, *_ in LAIRS: lair(*px(at))
-for item, at, _ in SECRETS: item_icon(item, *px(at), 21)
+for item, at, _ in SECRETS * (not BARE): item_icon(item, *px(at), 21)
 
 for n, name, at, door, block, needs, gains, off in DUNGEONS:
     X_, Y_ = px(at)
+    if BARE: break
     if n == 6:
         X_, Y_ = X_, Y_ + 44; text(name, X_, Y_ + 62, 46, BOLD, '#f4ead2', halo='#2c2230', wide=9); number(n, X_, Y_ - 8, 30); item_icon(needs, X_ + 62, Y_ - 8, 25)
         continue
@@ -472,7 +480,7 @@ legs = sum(np.hypot(*np.diff(curve(p), axis=0).T).sum() for *_, p in ROUTE)
 for fact in (f'Across the map: {W} m, {W / RUN / 60:.0f} min of running.', f'All story legs: {legs / 1000:.1f} km, {legs / RUN / 60:.0f} min of running.', f'Longest glide on one breath: {STAMINA / GLIDE_COST * GLIDE:.0f} m.', f'Longest climb on one breath: {STAMINA / CLIMB_COST * CLIMB:.0f} m.'):
     y += 50; text(fact, L, y, 34, halo=None, align='l')
 
-full.makeImageSnapshot().save(str(HERE / 'world-map.png'), skia.kPNG)
+if not BARE: full.makeImageSnapshot().save(str(HERE / 'world-map.png'), skia.kPNG)
 
 # ---- numbers for the plan -----------------------------------------------------------------------
 print(f'panel ends at {y:.0f} of {PAD * 2 + H * S}')

@@ -17,7 +17,8 @@ public partial class Finds : Section
         Tool("bow", new Vector3(72f, 64.65f, 505f) + Painter.Radial(1.5f) * 3.3f, .5f);
         // In the hall of the mill, which lies below the lake until its dam is opened.
         Tool("axe", Land.Mill.Mill + new Vector3(3.9f, .06f, -1.2f), .5f);
-        Tool("greatsword", On(988f, 263f), .3f);
+        // At the bottom of the round room, behind the roots that only the axe parts.
+        Tool("greatsword", new Vector3(Land.Wood.Crypt.X - 2.9f, Land.Wood.Deep + .05f, Land.Wood.Crypt.Z + 1.3f), .3f);
         Tool("spear", On(536f, 201f), .15f);
 
         // Pieces of the painting behind the falling river. The first one lies in the half house, see TheSink.

@@ -44,6 +44,13 @@ public sealed class Land
     /// </summary>
     public sealed record Basin(float Low, Transform3D Dam, float Below, Vector4[] Inflow, Vector3[] Road, Vector3[] Ferry, Vector3 Mill, Vector2 Switch, Vector3 Stack, Vector3 Vault);
 
+    /// <summary>
+    /// The places of Rootwood, see tools/world_wood.py. Crypt: the middle of its round room, at the height of the door in
+    /// the south; Deep: the floor of the room. Canopy: decks in the great trees, the first one in the Elder Root; Feet: the
+    /// ground below the others. Knots: where to stand, three knots, and the fist they open.
+    /// </summary>
+    public sealed record Grove(Vector3 Crypt, float Deep, float Door, Vector3[] Canopy, float[] Feet, Vector2[] Knots, Vector2[] Log);
+
     /// <summary>The land of the scene that is open, or null.</summary>
     public static Land Current { get; internal set; }
 
@@ -62,6 +69,7 @@ public sealed class Land
     public readonly float SinkRadius;
     public readonly Hollow Sink;
     public readonly Basin Mill;
+    public readonly Grove Wood;
     /// <summary>Height of the lake while its dam is shut, and at this moment. Waters lets it fall.</summary>
     public const float LakeFull = 12f;
     public float Lake { get; internal set; } = LakeFull;
@@ -122,6 +130,10 @@ public sealed class Land
         Mill = new Basin(F(mill.GetProperty("low")), new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(F(dam[2]))), new Vector3(F(dam[0]), 0, F(dam[1]))), F(dam[3]),
             Array.ConvertAll(Of("inflow"), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))), Array.ConvertAll(Of("road"), End),
             Array.ConvertAll(Of("ferry"), p => new Vector3(F(p[0]), LakeFull, F(p[1]))), End(mill.GetProperty("mill")), new Vector2(F(lever[0]), F(lever[1])), End(mill.GetProperty("stack")), End(mill.GetProperty("vault")));
+        var wood = _places.GetProperty("wood");
+        Vector2 Flat(JsonElement p) => new(F(p[0]), F(p[1]));
+        Wood = new Grove(End(wood.GetProperty("crypt")), F(wood.GetProperty("deep")), F(wood.GetProperty("door")), Array.ConvertAll(Items(wood.GetProperty("canopy")), p => new Vector3(F(p[0]), F(p[2]), F(p[1]))),
+            Array.ConvertAll(Items(wood.GetProperty("feet")), F), Array.ConvertAll(Items(wood.GetProperty("knots")), Flat), Array.ConvertAll(Items(wood.GetProperty("log")), Flat));
         var hollow = _places.GetProperty("hollow");
         JsonElement[] List(string name) => Items(hollow.GetProperty(name));
         var (gap, cellar, fall, pool) = (List("planks"), List("cellar"), List("fall"), List("pool"));

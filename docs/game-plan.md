@@ -60,7 +60,7 @@ The map was checked against how the hero moves today: running at 5 m/s, gliding 
 1. **Cliff Monastery.** The way up is the first test of climbing: about 40 m of climbing from the meadow, in four stages of 8 to 12 m with a rest after each. (Whoever does not want to climb the first step can walk around it in the south.) The broken door is the first question of the story.
 2. **Lighthouse.** From the crown of the monastery a path leads down the ridge and over a rope bridge to a terrace 66 m above the sea, with the lighthouse straight ahead. The gorge is 89 m wide. The glide loses 23 m of height and two thirds of the stamina, and arrives with 15 m to spare. The way back is a 111 m glide from the lamp room. It needs 85 % of the stamina, so it is the bolder of the two. The hero can swim to the rock, but its walls are 22 m of smooth stone without a hold. The only way in is from above.
 3. **Drowned Mill.** The mill stands on a rock in the lake, and its door lies five metres below the water. There is no diving. The rooms above can be reached by ferry or by swimming, and from there one sees the axe down in the flooded hall. The switch is on a pillar in the lake, 57 m from the shore and too smooth to climb. An arrow opens the dam, the lake falls, and the old village, its road and the door come free.
-4. **Overgrown Crypt.** Roots as thick as an arm cover the door. Every other weapon bounces off, so the player can find it early and remember it.
+4. **Overgrown Crypt.** It lies under a mound, and the oldest tree of the wood stands on it. Four roots as thick as an arm bind its door. Every other weapon bounces off, so the player can find it early and remember it. Behind the door a stair winds around the taproot, down to pale roots that shrink from the light. They are met before, at a hollow tree nearby.
 5. **Forge in the Snow.** The tunnel is bricked up and firelight shines through the gaps. Only the greatsword breaks the wall.
 6. **Beneath the Land.** Five seals hang one behind the other in the arches of a pier at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a great seal of stone, held shut by the chains of the five wardens. When the chains fall it sinks with the hero to the door below. The ride takes 9 seconds, enough to prepare the dungeon.
 
@@ -138,6 +138,10 @@ What this asks of the map:
 
 ### How far it is
 
+![Progress](world-progress.png)
+
+`uv run docs/world_progress.py` draws this from the code of the game: green with a tick is built, hollow is planned.
+
 The ground, water, paths, bridges, forests and rocks of the whole island are there and can be walked. What makes a region a place is built section by section:
 
 | Section | State |
@@ -146,14 +150,14 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | 2. High Cliffs | Done: the climb in four stages, Pilgrims' rest, the monastery with its broken door, the lift to the crown, ridge path, terrace, lighthouse with stairs to the lamp room, three secrets, a pair of Whistlers |
 | 3. The Sink | Done: cliffs, cracks and a ledge down to the floor, five wardens with their chains, the pier with the five seals, the great seal and the door under it, a cellar behind the waterfall, the broken road with half a house, a wind that rises from the depth, three dens |
 | 4. Mill Water | Done: the lake that falls, the dam, the switch, the rope ferry, the drowned village with its chapel, the mill with hall, rooms, wheel and garden, the bell vault, the raised rope bridge, two fishing stages |
-| 5. Rootwood | Woodcutters' camp, watchtower, hunting stones and east lookout |
+| 5. Rootwood | Done: the Elder Root on its mound, the bound door with the stair below, the canopy way with a hut, a nave of roots over the swallowed road, the woodcutters' yard, the hollow giant with roots that fear the light, the three knots, the hunters' beach |
 | 6. Forge Peaks | Miners' hut, beacon and summit lookout |
 | 7. Grey Moor | Moor fire and stone circle |
 | 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
 **Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, nine coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twelve coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -165,7 +169,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 
 **Missing:**
 
-- eight of the fifteen secrets, and people or stories in the last four regions
+- seven of the fifteen secrets, and people or stories in the last three regions
 - enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land
@@ -173,7 +177,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 ## 8. Open questions
 
 1. **Old dungeons:** is it right to leave both out of the game?
-2. **What the secrets hold:** for now the barrow, the two lamps, the skerry and the bell vault give a heart vessel, the old oak, the hanging basket and the rock in the gorge a breath vessel. Is that right?
+2. **What the secrets hold:** for now the barrow, the two lamps, the skerry, the bell vault and the three knots give a heart vessel, the old oak, the hanging basket and the rock in the gorge a breath vessel. Is that right?
 3. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
 4. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
 5. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?

@@ -34,6 +34,11 @@ CHANNEL = [(853, 506), (854, 522), (845, 548), (840, 572), (842, 596), (853, 611
 CAUSEWAY = [(722, 580.5), (736, 581), (750, 583), (764, 586), (780, 588), (806, 590), (828, 594), (846, 596), (860, 596)]
 FERRY = [(744.5, 594.6), (880, 567.6)]
 HAMLET = [('house', (772, 573), 5.5), ('house', (815, 577), 5.5), ('house', (823, 609), 5.5), ('house', (774, 602), 5), ('chapel', (794, 609), 7), ('well', (804, 600), 3)]
+# The crypt lies under a mound with the oldest tree of the wood on it. tools/world_wood.py shapes it.
+CRYPT, CRYPT_FLOOR, CRYPT_DEEP = (988, 250), 35.2, 30.6              # middle of the round room, height of the door and of the lowest step
+CANOPY = [(988, 250, 57.), (958, 263, 52.5), (931, 281, 47.5), (906, 300, 43.), (889, 314, 40.6)]      # platforms in the trees: x, z, height
+KNOTS = [(1041, 297.6), (1048.4, 302.7), (1053.8, 306.4), (1059.1, 310.), (1064.8, 314)]         # where to stand, the three knots, the fist
+LOG = ((1002, 297), (1022.5, 290))                                # a hollow giant that has fallen against the cliff: its lower and its upper end
 STACK, STACK_R, STACK_TOP = (871, 806), 4.4, 22.6                 # the rock in the gorge behind the raised rope bridge
 ITEMS = {'glider': '#1f9488', 'bow': '#5f8f2c', 'axe': '#c9761f', 'greatsword': '#b23a32', 'spear': '#6350b8'}
 ITEM_NAMES = {'glider': 'Glider', 'bow': 'Bow', 'axe': 'Axe, throw and recall', 'greatsword': 'Greatsword', 'spear': 'Spear'}

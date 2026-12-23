@@ -90,7 +90,7 @@ public partial class Wildlife : Node3D
     public double SearchTime { get; private set; }
 
     /// <summary>Walls and gardens, where no animal lives: x, z and radius. The monastery, its crown, the lighthouse, the barrow, the half house.</summary>
-    private static readonly Vector3[] Inhabited = { new(249, 636, 34), new(224, 627, 34), new(188, 505, 16), new(72, 505, 34), new(474, 706, 13), new(623, 455, 14), new(112, 706, 16) };
+    private static readonly Vector3[] Inhabited = { new(249, 636, 34), new(224, 627, 34), new(188, 505, 16), new(72, 505, 34), new(474, 706, 13), new(623, 455, 14), new(112, 706, 16), new(988, 254, 17) };
     private static readonly string[] Camps = { "Home fire", "Pilgrims' rest", "Moor fire", "Edge camp", "Ferry house", "Woodcutters' camp", "Miners' hut", "Salt huts" };
 
     /// <summary>Two ravens for every coffer that nobody has opened yet. Look up to find one.</summary>

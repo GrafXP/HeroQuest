@@ -389,6 +389,9 @@ roofs.append(roof)
 # ---- the lake, its dam and what lies under the water ----------------------------------------------------
 import world_mill                                                                 # noqa: E402
 high, water, rivers, plants, path, grass, sand, shade, moor, dead, mill_places = world_mill.flood(high, water, rivers, plants, path, grass, sand, shade, moor, dead, KINDS)
+import world_wood                                                                 # noqa: E402
+high, plants, path, grass, shade, roof, wood_places = world_wood.root(high, water, plants, path, grass, shade, KINDS)
+roofs.append(roof)
 for b in bridges:
     if b['z'] > 700: b['water'] = round(float(np.nanmin(water[int(b['z']) - 3:int(b['z']) + 4, int(b['x']) - 3:int(b['x']) + 4])), 3)
 
@@ -428,7 +431,7 @@ data += byte(moor, wood, peaks, dead) + byte(path, sand, snow, grass) + byte(np.
 data += plants.astype('<f4').tobytes()
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'island.bin').write_bytes(gzip.compress(data, 6, mtime=0))
-places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25], [*plan.STACK, plan.STACK_R + 3.2]], sink=[*plan.SINK, plan.SINK_R], hollow=sink_places, mill=mill_places, regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
+places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25], [*plan.STACK, plan.STACK_R + 3.2]], sink=[*plan.SINK, plan.SINK_R], hollow=sink_places, mill=mill_places, wood=wood_places, regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
               camps={n: p for n, p, _ in plan.CAMPS}, views=plan.VIEWS, landmarks=PLACE, foes=plan.FOES,
               dungeons={d_[1]: dict(at=d_[2], door=d_[3]) for d_ in plan.DUNGEONS}, secrets={n: dict(at=p, needs=i) for i, p, n in plan.SECRETS})
 (OUT / 'island.json').write_text(json.dumps(places, separators=(',', ':')), encoding='utf-8')

@@ -1830,6 +1830,14 @@ msgstr ""
 msgid "My satchel has no room for another kind."
 msgstr ""
 
+#: scripts/World/Island/BoundDoor.cs:40
+msgid "The root closes behind the blade. It would take a broad edge, and weight behind it."
+msgstr ""
+
+#: scripts/World/Island/BoundDoor.cs:65
+msgid "Root"
+msgstr ""
+
 #: scripts/World/Island/Campfire.cs:25
 msgid "Rest"
 msgstr ""
@@ -1926,8 +1934,24 @@ msgstr ""
 msgid "Nothing grows towards it."
 msgstr ""
 
+#: scripts/World/Island/KnotRow.cs:75
+msgid "The others have not noticed. From somewhere up here they must stand in one line."
+msgstr ""
+
+#: scripts/World/Island/KnotRow.cs:114
+msgid "Knot"
+msgstr ""
+
 #: scripts/World/Island/LakeSwitch.cs:16
 msgid "Gate Switch"
+msgstr ""
+
+#: scripts/World/Island/LivingRoots.cs:39
+msgid "Pale Roots"
+msgstr ""
+
+#: scripts/World/Island/LivingRoots.cs:43
+msgid "It has grown again before the blade is back."
 msgstr ""
 
 #: scripts/World/Island/MillDoor.cs:17
@@ -1976,6 +2000,22 @@ msgstr ""
 
 #: scripts/World/Island/Mural.cs:74
 msgid "Five lights, four, three, two, one. And every time the dark had grown."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:21
+msgid "The fourth warden stands among trees that grow out of his sleeves. Their roots hold a door shut. The hands on it push from the other side."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:22
+msgid "Pale roots, as thick as wrists. They shrink from the flame, but behind each of them waits the next."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:23
+msgid "Notches in the post, one for every tree. The last one is only half cut, and somebody has filled it with wax."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:24
+msgid "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time."
 msgstr ""
 
 #: scripts/World/Island/SealRow.cs:61
