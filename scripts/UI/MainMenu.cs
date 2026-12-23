@@ -25,6 +25,8 @@ public partial class MainMenu : Node3D
     /// <summary>When the player was asked whether the saved journey may go, or below zero.</summary>
     private float _asked = -1f;
     private int _black;
+    private Journal.Page _saved;
+    private MenuCard _goOn;
 
     public override void _Ready()
     {
@@ -38,6 +40,12 @@ public partial class MainMenu : Node3D
         Input.MouseMode = Input.MouseModeEnum.Visible;
         Backdrop();
         Choices();
+    }
+
+    public override void _Notification(int what)
+    {
+        // This line is put together from parts, so the card cannot translate it.
+        if (what == NotificationTranslationChanged) _goOn?.Say(_saved.Line);
     }
 
     private void Skip(string scene) => GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scene);
@@ -75,9 +83,9 @@ public partial class MainMenu : Node3D
             return card;
         }
         MenuCard first = null;
-        var saved = Journal.Read();
-        if (saved != null) first = Card("GoOn", "Go on", saved.Line, () => { Journal.Open(saved); Open(WorldScene); });
-        const string fresh = "Sword and shield. Everything else has to be found";
+        var saved = _saved = Journal.Read();
+        if (saved != null) first = _goOn = Card("GoOn", "Go on", saved.Line, () => { Journal.Open(saved); Open(WorldScene); });
+        string fresh = Lang.Key("Sword and shield. Everything else has to be found");
         MenuCard anew = null;
         anew = Card("Journey", "A new journey", fresh, () =>
         {
@@ -85,7 +93,7 @@ public partial class MainMenu : Node3D
             if (saved != null && _asked < 0f)
             {
                 _asked = _time;
-                anew.Say($"Day {saved.Day + 1} will be lost. Choose again to begin anew");
+                anew.Say(Lang.T("Day {0} will be lost. Choose again to begin anew", saved.Day + 1));
                 return;
             }
             if (saved != null && _time < _asked + .6f) return;
@@ -96,8 +104,8 @@ public partial class MainMenu : Node3D
         first ??= anew;
         Card("World", "The island, fully equipped", "To look around with every weapon and tool", () => { GameState.Begin(true); Open(WorldScene); });
         Card("TestArea", "Test area", "The practice meadow and both test dungeons", () => { GameState.Begin(true); Open(TestScene); });
-        MenuCard sound = null;
-        sound = Card("Sound", "Sound", "", () => SoundPage.Open(column, sound));
+        MenuCard settings = null;
+        settings = Card("Settings", "Settings", "", () => SettingsPage.Open(column, settings));
         Card("Quit", "Quit", "", () => GetTree().Quit());
         Callable.From(first.GrabFocus).CallDeferred();
 

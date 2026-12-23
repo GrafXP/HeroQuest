@@ -47,8 +47,9 @@ public enum Ways
 /// One kind of animal in numbers. Distances in metres, times in seconds. Models and clips come from
 /// art/blender/build_wildlife.py; Strike and Swing follow the frames of its Attack clip.
 /// </summary>
-public sealed record Species(string Id, string Name, Realm Realm, Temper Temper, int Health)
+public sealed record Species(string Id, string Title, Realm Realm, Temper Temper, int Health)
 {
+    public string Name => Core.Lang.T(Title);
     public Ways Ways { get; init; }
     public Hours Hours { get; init; } = Hours.Always;
     /// <summary>Capsule of the body. Small ones do not stand in the hero's way.</summary>
@@ -91,6 +92,7 @@ public sealed record Species(string Id, string Name, Realm Realm, Temper Temper,
 /// <summary>All animals of the island.</summary>
 public static class Bestiary
 {
+    // [texts]
     public static readonly Species[] All =
     {
         // ---- on four legs
@@ -125,6 +127,7 @@ public static class Bestiary
         new("pike", "Old Pike", Realm.Water, Temper.Fierce, 4) { Radius = .2f, Height = .5f, Solid = false, Walk = .7f, Run = 5.4f, Sight = 16f, Near = 13f, Range = 20f, Give = 24f, Damage = 1, Reach = 1.35f, Strike = .3f, Swing = .67f, Knock = 2f, Prey = new[] { "trout", "duck" }, Loot = new[] { ("rawfish", 2) }, Outline = .004f, Wake = 75f },
         new("dolphin", "Grey Dolphin", Realm.Water, Temper.Timid, 50) { Ways = Ways.Leaps | Ways.Friend, Radius = .34f, Height = .8f, Solid = false, Walk = 4.2f, Run = 8f, Sight = 60f, Near = 0f, Range = 26f, Voice = "dolphin_talk", Pain = "dolphin_talk", Outline = .006f, Wake = 190f },
     };
+    // [/texts]
 
     private static readonly Dictionary<string, Species> ById = new();
     static Bestiary() { foreach (var kind in All) ById[kind.Id] = kind; }

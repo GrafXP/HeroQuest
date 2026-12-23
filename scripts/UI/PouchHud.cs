@@ -130,7 +130,7 @@ public partial class PouchHud : Control
         bool beside = size.X >= 980f;
         float width = beside ? Mathf.Clamp(size.X * .32f, 320, 465) : Mathf.Min(size.X - 32f, 720f);
         var lines = Wrap(font, item.Line, width - 48f, 18);
-        string hint = Keys.Fill(item.Hint);
+        string hint = item.Hint;
         var more = hint == "" ? new List<string>() : Wrap(font, hint, width - 48f, 17);
         float h = 78f + lines.Count * 25f + (more.Count > 0 ? 12f + more.Count * 24f : 0f) + 34f;
         var r = beside ? new Rect2(size.X - width - 36f + (1f - a) * 28f, (size.Y - h) * .54f, width, h)
@@ -147,7 +147,7 @@ public partial class PouchHud : Control
         foreach (string line in lines) { Middle(font, r, y, line, 18, new Color(Pale, a)); y += 25f; }
         if (more.Count > 0) y += 10f;
         foreach (string line in more) { Middle(font, r, y, line, 17, new Color(Jade, a)); y += 24f; }
-        if (_player.BeheldFor > 1.1f) Middle(font, r, h - 14f, $"{Keys.Of(GameInput.Use)}   go on", 14, new Color(Gold, a * (.55f + .35f * Mathf.Sin(_time * 4f))));
+        if (_player.BeheldFor > 1.1f) Middle(font, r, h - 14f, Lang.K("{use}   go on"), 14, new Color(Gold, a * (.55f + .35f * Mathf.Sin(_time * 4f))));
     }
 
     /// <summary>Breaks a text into lines of at most this width.</summary>

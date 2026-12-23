@@ -33,7 +33,8 @@ public partial class PlayerController
 
     private void InitTorch() => _torch = _animator.Torch;
 
-    public void Remark(string text) => (Remarked, RemarkTime) = (text, 3.2f);
+    /// <summary>The hero says something. It is translated here.</summary>
+    public void Remark(string text) => (Remarked, RemarkTime) = (Lang.T(text), 3.2f);
 
     // ---- torch ----------------------------------------------------------------------------------
     private void TickTorch(float dt)

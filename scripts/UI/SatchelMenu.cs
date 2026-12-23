@@ -16,7 +16,9 @@ namespace HeroQuest.UI;
 public partial class SatchelMenu : CanvasLayer
 {
     private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2"), Pale = new(.93f, .98f, .95f), Red = new("ff5d56");
+    // [texts]
     private static readonly string[] Titles = { "Arms", "Provisions", "Keepsakes", "Treasures" };
+    // [/texts]
     private const float Wide = 1240f, High = 700f;
     private const int Columns = 5;
 
@@ -195,7 +197,7 @@ public partial class SatchelMenu : CanvasLayer
 
     private void Say(string text)
     {
-        (_note, _noteTime) = (Keys.Fill(text), 3f);
+        (_note, _noteTime) = (Lang.K(text), 3f);
         _leaf.QueueRedraw();
     }
 
@@ -296,12 +298,12 @@ public partial class SatchelMenu : CanvasLayer
                     DrawCircle(new(x, y + 6), 3f, Gold);
                 }
             }
-            DrawString(font, new Vector2(28f, 62f), "Satchel", HorizontalAlignment.Left, -1, 34, Gold);
+            DrawString(font, new Vector2(28f, 62f), Lang.T("Satchel"), HorizontalAlignment.Left, -1, 34, Gold);
             DrawLine(new Vector2(28f, 80f), new Vector2(Size.X - 28f, 80f), new Color(Gold, .35f), 1.5f, true);
             DrawRect(new Rect2(27f, 91f, 332f, 522f), new Color(Gold, .35f), false, 1.5f, true);
             DrawLine(new Vector2(28f, 628f), new Vector2(Size.X - 28f, 628f), new Color(Gold, .35f), 1.5f, true);
             DrawString(font, new Vector2(28f, 664f), GameState.Date(GameState.Day, GameState.Hour), HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
-            DrawString(font, new Vector2(392f, 664f), $"{Keys.Of("page")}   turn the page          {Keys.Of("ui_cancel")}   close", HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
+            DrawString(font, new Vector2(392f, 664f), Lang.K("{page}   turn the page          {ui_cancel}   close"), HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
         }
 
         public override void _Input(InputEvent e)
@@ -335,8 +337,9 @@ public partial class SatchelMenu : CanvasLayer
         {
             var font = ThemeDB.FallbackFont;
             var tone = _on ? Gold : new Color(Pale, IsHovered() ? .85f : .5f);
-            float w = font.GetStringSize(Title, HorizontalAlignment.Left, -1, 21).X;
-            DrawString(font, new Vector2(Size.X / 2f - w / 2f, 34f), Title, HorizontalAlignment.Left, -1, 21, tone);
+            string title = Lang.T(Title);
+            float w = font.GetStringSize(title, HorizontalAlignment.Left, -1, 21).X;
+            DrawString(font, new Vector2(Size.X / 2f - w / 2f, 34f), title, HorizontalAlignment.Left, -1, 21, tone);
             if (!_on) return;
             DrawLine(new Vector2(Size.X / 2f - w / 2f - 12f, 54f), new Vector2(Size.X / 2f + w / 2f + 12f, 54f), Gold, 3f, true);
             Rhomb(this, new Vector2(Size.X / 2f, 54f), 7f, Jade);
@@ -414,18 +417,18 @@ public partial class SatchelMenu : CanvasLayer
             else Hills(Menu.Page == Shelf.Keepsakes ? -103f : Satchel.Room > 10 && Menu.Page == Shelf.Provisions ? 86f : -4f);
             DrawLine(new Vector2(0, y - 26f), new Vector2(w, y - 26f), new Color(Gold, .22f), 1.5f, true);
             void Row(string name, float at) => DrawString(font, new Vector2(0, at + 6f), name, HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
-            if (Menu.Page == Shelf.Treasures) DrawString(font, new Vector2(0, Size.Y + 52f), $"Animals met   {GameState.Met.Count} of {Wild.Bestiary.All.Length}", HorizontalAlignment.Right, w, 17, new Color(Gold, .85f));
-            Row("Hearts", y);
+            if (Menu.Page == Shelf.Treasures) DrawString(font, new Vector2(0, Size.Y + 52f), Lang.T("Animals met   {0} of {1}", GameState.Met.Count, Wild.Bestiary.All.Length), HorizontalAlignment.Right, w, 17, new Color(Gold, .85f));
+            Row(Lang.T("Hearts"), y);
             float step = Mathf.Min(33f, (w - 104f) / Mathf.Max(1, hero.MaxHearts));
             for (int i = 0; i < hero.MaxHearts; i++) Glyphs.Draw(this, "heart", new Vector2(110f + i * step, y), .44f, 1f, shadow: i >= hero.Hearts);
             y += 42f;
-            Row("Breath", y);
+            Row(Lang.T("Breath"), y);
             float full = Mathf.Min(w - 100f, hero.MaxStamina * 2.2f);
             DrawRect(new Rect2(96f, y - 6f, full, 12f), new Color(.045f, .085f, .13f, .95f));
             DrawRect(new Rect2(96f, y - 6f, full * hero.Stamina / hero.MaxStamina, 12f), Jade);
             DrawRect(new Rect2(96f, y - 6f, full, 12f), new Color(Gold, .5f), false, 1.2f, true);
             y += 42f;
-            Row("Arrows", y);
+            Row(Lang.T("Arrows"), y);
             for (int i = 0; i < hero.MaxArrows; i++)
             {
                 var p = new Vector2(100f + i * 11.5f, y);
@@ -439,7 +442,7 @@ public partial class SatchelMenu : CanvasLayer
         private void Gifts(Font font)
         {
             string[] gifts = { "glider", "bow", "axe", "greatsword", "spear" };
-            DrawString(font, new(0, -70), "The five gifts", HorizontalAlignment.Center, Size.X, 21, Gold);
+            DrawString(font, new(0, -70), Lang.T("The five gifts"), HorizontalAlignment.Center, Size.X, 21, Gold);
             foreach (float x in new[] { 6f, 338f })
             {
                 DrawLine(new(x, -76), new(x + 156, -76), new Color(Gold, .44f), 1.4f);
@@ -510,13 +513,13 @@ public partial class SatchelMenu : CanvasLayer
             float at = 214f;
             if (Menu.Chosen == "")
             {
-                string empty = Menu.Page switch
+                string empty = Lang.T(Menu.Page switch
                 {
                     Shelf.Arms => "Something is missing here. Others have carried it before you.",
                     Shelf.Provisions => "Room for more.",
                     Shelf.Keepsakes => "Things that belong somewhere else find their place here.",
                     _ => "What stays with you for good.",
-                };
+                });
                 Text(ref at, empty, 17, new Color(Pale, .55f));
                 return;
             }
@@ -531,22 +534,22 @@ public partial class SatchelMenu : CanvasLayer
             Glyphs.Draw(this, item.Id, new Vector2(w / 2f, 84f), 2f);
             Text(ref at, item.Name, 25, Gold, 8f);
             at += 2f;
-            string effect = item.Edible ? "Restores " + item.Effect : Blows(item.Id);
+            string effect = item.Edible ? Lang.T("Restores {0}", item.Effect) : Blows(item.Id);
             if (item.Edible && item.Hearts + item.Mending == 0 && item.Breath <= 0f || item.Unseen > 0f) effect = char.ToUpperInvariant(item.Effect[0]) + item.Effect[1..];
             if (effect != "") { Text(ref at, effect + ".", 16, Jade); at += 6f; }
             Text(ref at, item.Line, 17, new Color(Pale, .92f), 7f);
-            if (item.Hint != "") { at += 6f; Text(ref at, Keys.Fill(item.Hint), 15, new Color(Pale, .62f)); }
+            if (item.Hint != "") { at += 6f; Text(ref at, item.Hint, 15, new Color(Pale, .62f)); }
 
             // What can be done with it, at the bottom.
             float foot = Size.Y - 8f;
             var acts = new List<string>();
             if (Menu.Page == Shelf.Provisions)
             {
-                acts.Add($"{Keys.Of("ui_accept")}   eat it now");
-                acts.Add(Satchel.Quick == item.Id ? $"at hand:  {Keys.Of(GameInput.Eat)}" : $"{Keys.Of(GameInput.Eat)}   keep it at hand");
-                acts.Add($"{Keys.Of("drop")}   put one down");
+                acts.Add(Lang.K("{ui_accept}   eat it now"));
+                acts.Add(Lang.K(Satchel.Quick == item.Id ? "at hand:  {eat}" : "{eat}   keep it at hand"));
+                acts.Add(Lang.K("{drop}   put one down"));
             }
-            else if (WeaponOf(item.Id) >= 0) acts.Add(Menu.Worn(item.Id) ? "in your hand" : $"{Keys.Of("ui_accept")}   take it");
+            else if (WeaponOf(item.Id) >= 0) acts.Add(Lang.K(Menu.Worn(item.Id) ? "in your hand" : "{ui_accept}   take it"));
             for (int i = 0; i < acts.Count; i++) DrawString(font, new Vector2(0, foot - (acts.Count - 1 - i) * 23f), acts[i], HorizontalAlignment.Left, -1, 16, new Color(Gold, .85f));
             if (Menu._note == "") return;
             float y = foot - acts.Count * 23f - 26f;
@@ -558,10 +561,10 @@ public partial class SatchelMenu : CanvasLayer
         {
             if (WeaponOf(id) is not (>= 0 and var i)) return "";
             var weapon = Arsenal.All[i];
-            if (weapon.Id == WeaponId.Bow) return "Arrows do one to three, twice that in the head";
-            string text = "Blows of " + string.Join(", ", weapon.Combo.Select(a => a.Damage));
-            if (weapon.Throw != null && Satchel.Has("axe")) text += $", thrown {weapon.Throw.Damage}";
-            return text + (weapon.Shield ? "" : ", both hands");
+            if (weapon.Id == WeaponId.Bow) return Lang.T("Arrows do one to three, twice that in the head");
+            string text = Lang.T("Blows of {0}", string.Join(", ", weapon.Combo.Select(a => a.Damage)));
+            if (weapon.Throw != null && Satchel.Has("axe")) text += Lang.T(", thrown {0}", weapon.Throw.Damage);
+            return text + (weapon.Shield ? "" : Lang.T(", both hands"));
         }
     }
 }

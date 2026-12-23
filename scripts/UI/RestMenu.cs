@@ -46,8 +46,8 @@ public partial class RestMenu : CanvasLayer
         var evening = Card("Evening", "Until evening", () => Rest(Evening));
         // What else a fire is good for.
         int raw = Satchel.Count("game") + Satchel.Count("rawfish"), sewn = GameState.Done.Contains("sewn_2") ? 2 : GameState.Done.Contains("sewn_1") ? 1 : 0, more = 0;
-        if (raw > 0) { Card("Roast", $"Roast the catch   ({raw})", Roast); more++; }
-        if (Satchel.Count("hide") >= Hides && sewn < 2) { Card("Sew", $"Sew a pocket   ({Hides} hides)", () => Sew(sewn + 1)); more++; }
+        if (raw > 0) { Card("Roast", Lang.T("Roast the catch   ({0})", raw), Roast); more++; }
+        if (Satchel.Count("hide") >= Hides && sewn < 2) { Card("Sew", Lang.T("Sew a pocket   ({0} hides)", Hides), () => Sew(sewn + 1)); more++; }
         column.OffsetTop -= 34f * more;
         Card("GetUp", "Get up", Close);
         GetTree().Paused = true;

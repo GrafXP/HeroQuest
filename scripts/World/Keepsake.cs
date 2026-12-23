@@ -17,7 +17,7 @@ public partial class Keepsake : Node3D, IUsable
     /// <summary>It turns slowly in the light. Otherwise it lies where it is.</summary>
     [Export] public bool Floats = true;
 
-    public string Prompt => "Take   " + Items.Of(Id).Name;
+    public string Prompt => Lang.T("Take   {0}", Items.Of(Id).Name);
     public Vector3 Spot => GlobalPosition;
     public float Range => 1.9f;
     private string Mark => "took_" + Id;

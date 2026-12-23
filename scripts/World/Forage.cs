@@ -14,7 +14,7 @@ public partial class Forage : Node3D, IUsable
     /// <summary>Set for places where it grows again: the hour of the harvest is kept under this name.</summary>
     public string Key = "";
 
-    public string Prompt => "Take   " + Items.Of(Id).Name;
+    public string Prompt => Lang.T("Take   {0}", Items.Of(Id).Name);
     public Vector3 Spot => GlobalPosition;
     public float Range => 1.55f;
 

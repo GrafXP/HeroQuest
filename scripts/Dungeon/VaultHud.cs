@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using HeroQuest.Core;
 
 namespace HeroQuest.Dungeon;
 
@@ -26,10 +27,11 @@ public partial class VaultHud : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
     }
 
+    // Everything that is said here is translated here: write plain English where it is called.
     /// <summary>Show a title card. A new card cuts the current one short instead of covering it.</summary>
     public void Announce(string title, string subtitle)
     {
-        _cards.Enqueue((title, subtitle));
+        _cards.Enqueue((Lang.T(title), Lang.T(subtitle)));
         _card = Mathf.Min(_card, .7f);
     }
 
@@ -38,14 +40,14 @@ public partial class VaultHud : Control
     {
         if (text != null)
         {
-            (_reading, _text, _open) = (source, text, true);
+            (_reading, _text, _open) = (source, Lang.T(text), true);
             _whisper = 0f;
         }
         else if (_reading == source) _open = false;
     }
 
     /// <summary>A short line in the text panel that leaves by itself.</summary>
-    public void Whisper(string text) => (_reading, _text, _open, _whisper) = (null, text, true, WhisperTime);
+    public void Whisper(string text) => (_reading, _text, _open, _whisper) = (null, Lang.T(text), true, WhisperTime);
 
     /// <summary>Cut to black and fade back in.</summary>
     public void Blink() => _blink = 1f;

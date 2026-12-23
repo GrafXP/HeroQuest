@@ -44,7 +44,7 @@ public static class GameState
     public static float Now => Day + Hour / 24f;
 
     /// <summary>A day and an hour in words, down to ten minutes.</summary>
-    public static string Date(int day, float hour) => $"Day {day + 1},  {(int)hour}:{(int)(hour % 1f * 6f) * 10:00}";
+    public static string Date(int day, float hour) => Lang.T("Day {0},  {1}:{2:00}", day + 1, (int)hour, (int)(hour % 1f * 6f) * 10);
 
     /// <summary>
     /// A one-time event has happened. What it gives has to be handed over in the same call: the journey is saved at the

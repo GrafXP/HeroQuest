@@ -51,6 +51,7 @@ public partial class GameInput : Node
 
     public override void _EnterTree()
     {
+        Lang.Load();
         // A new level follows an old one: see Settle. The old one has left the tree here, but is not taken apart yet.
         GetTree().Root.ChildEnteredTree += child => { if (child is Node3D) Settle(); };
         GetTree().Root.ChildExitingTree += child => { if (child is Node3D) Settle(); };

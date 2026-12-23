@@ -34,9 +34,9 @@ public partial class PauseMenu : CanvasLayer
             return card;
         }
         _first = Card("Continue", "Continue", () => Set(false));
-        MenuCard sound = null;
-        sound = Card("Sound", "Sound", () => SoundPage.Open(column, sound));
-        string kept = GameState.Journey ? "Your journey is saved" : "";
+        MenuCard settings = null;
+        settings = Card("Settings", "Settings", () => SettingsPage.Open(column, settings));
+        string kept = GameState.Journey ? Lang.Key("Your journey is saved") : "";
         Card("Menu", "Back to the main menu", Leave, kept);
         Card("Quit", "Quit", () => { Journal.Write(); GetTree().Quit(); }, kept);
     }

@@ -1,0 +1,1788 @@
+# Texts of HeroQuest. tools/texts.py --write keeps this file up to date.
+msgid ""
+msgstr ""
+"Project-Id-Version: HeroQuest\n"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: scripts/Audio/Loudness.cs:13
+msgid "Everything"
+msgstr "Alles"
+
+#: scripts/Audio/Loudness.cs:13
+msgid "Music"
+msgstr "Musik"
+
+#: scripts/Audio/Loudness.cs:13
+msgid "Sounds"
+msgstr "Geräusche"
+
+#: scripts/Belfry/BelfryDirector.cs:38
+msgid "The Hourless Belfry"
+msgstr "Der Glockenturm ohne Stunde"
+
+#: scripts/Belfry/BelfryDirector.cs:38
+msgid "The bells fell silent at dusk, and dusk has not ended since."
+msgstr "In der Dämmerung verstummten die Glocken, und seither dämmert es."
+
+#: scripts/Belfry/BelfryDirector.cs:89
+msgid "The Long Peal"
+msgstr "Das lange Geläut"
+
+#: scripts/Belfry/BelfryDirector.cs:89
+msgid "The tower draws breath. Something on the roof has heard it."
+msgstr "Der Turm holt Atem. Etwas auf dem Dach hat es gehört."
+
+#: scripts/Belfry/BelfryDirector.cs:137
+msgid "A Sun Seal"
+msgstr "Ein Sonnensiegel"
+
+#: scripts/Belfry/BelfryDirector.cs:137
+msgid "Half a sun. The door in the north of the shaft has room for two halves."
+msgstr "Eine halbe Sonne. Die Tür im Norden des Schachts hat Platz für zwei Hälften."
+
+#: scripts/Belfry/BelfryDirector.cs:137
+msgid "Both halves of the sun. The northern door will know them."
+msgstr "Beide Hälften der Sonne. Die nördliche Tür wird sie erkennen."
+
+#: scripts/Belfry/BellChord.cs:47
+msgid "One thin note, and it dies alone. The three bells want to sound in one breath."
+msgstr "Ein dünner Ton, und er stirbt allein. Die drei Glocken wollen in einem Atemzug klingen."
+
+#: scripts/Belfry/ChordBell.cs:13
+msgid "Bell of a Chord"
+msgstr "Glocke eines Dreiklangs"
+
+#: scripts/Belfry/CrackedWall.cs:15
+msgid "Cracked Wall"
+msgstr "Rissige Mauer"
+
+#: scripts/Belfry/CrackedWall.cs:36
+msgid "Mortar trickles from the cracks. This wall wants a heavier blow."
+msgstr "Mörtel rieselt aus den Rissen. Diese Mauer verlangt einen schwereren Hieb."
+
+#: scripts/Belfry/Curfew.cs:36
+msgid "Curfew"
+msgstr "Curfew"
+
+#: scripts/Belfry/Curfew.cs:37
+msgid "The Last Bell"
+msgstr "Die letzte Glocke"
+
+#: scripts/Belfry/Curfew.cs:39
+msgid "The Evening Ends"
+msgstr "Der Abend endet"
+
+#: scripts/Belfry/Curfew.cs:39
+msgid "Over the highlands the sun comes up, a thousand years late."
+msgstr "Über dem Hochland geht die Sonne auf, tausend Jahre zu spät."
+
+#: scripts/Belfry/Curfew.cs:351
+msgid "Its tongue lies bare!"
+msgstr "Der Klöppel liegt frei!"
+
+#: scripts/Belfry/Curfew.cs:370
+msgid "Three gongs circle the bell and listen. While one of them hears you, it keeps its tongue in."
+msgstr "Drei Gongs umkreisen die Glocke und lauschen. Solange einer dich hört, hält sie ihren Klöppel verborgen."
+
+#: scripts/Belfry/Curfew.cs:382
+msgid "The bell is deaf, and its tongue hangs low. The vents are awake: rise, and fall on it!"
+msgstr "Die Glocke ist taub, und ihr Klöppel hängt tief. Die Windschächte sind wach: Steig auf und stürz dich auf ihn!"
+
+#: scripts/Belfry/Curfew.cs:411
+msgid "It comes down and spins. No blow gets through bronze that whirls like this, unless it comes from the far side."
+msgstr "Sie kommt herab und dreht sich. Durch Bronze, die so wirbelt, dringt kein Hieb, außer er kommt von der anderen Seite."
+
+#: scripts/Belfry/Curfew.cs:508
+msgid "The bell only hums. But its hands lie still after every blow."
+msgstr "Die Glocke summt nur. Aber nach jedem Schlag liegen ihre Hände still."
+
+#: scripts/Belfry/Curfew.cs:509
+msgid "The bell only hums. Its ears are not made of the same bronze."
+msgstr "Die Glocke summt nur. Ihre Ohren sind nicht aus derselben Bronze."
+
+#: scripts/Belfry/Curfew.cs:510
+msgid "No blow gets through bronze that whirls like this, unless it comes from the far side."
+msgstr "Durch Bronze, die so wirbelt, dringt kein Hieb, außer er kommt von der anderen Seite."
+
+#: scripts/Belfry/CurfewEar.cs:17
+msgid "Listening Gong"
+msgstr "Lauschender Gong"
+
+#: scripts/Belfry/CurfewHand.cs:28
+msgid "Chain of Curfew"
+msgstr "Kette der Curfew"
+
+#: scripts/Belfry/CurfewHand.cs:28
+msgid "Hand of Curfew"
+msgstr "Hand der Curfew"
+
+#: scripts/Belfry/CurfewHand.cs:176
+msgid "The split in the bronze closes. The chain must go while the hand lies still!"
+msgstr "Der Riss in der Bronze schließt sich. Die Kette muss weg, solange die Hand still liegt!"
+
+#: scripts/Belfry/CurfewHand.cs:230
+msgid "The bronze has split and the hand lies still, but its chain holds. Links want a broad edge."
+msgstr "Die Bronze ist gesprungen und die Hand liegt still, aber ihre Kette hält. Kettenglieder verlangen eine breite Schneide."
+
+#: scripts/Belfry/CurfewHand.cs:243
+msgid "The hand is cast bronze, a hand thick. Something heavy might crack it."
+msgstr "Die Hand ist aus gegossener Bronze, eine Handbreit dick. Etwas Schweres könnte sie sprengen."
+
+#: scripts/Belfry/CurfewHeart.cs:14
+msgid "Tongue of the Last Bell"
+msgstr "Klöppel der letzten Glocke"
+
+#: scripts/Belfry/Gargoyle.cs:23
+msgid "Stone Singer"
+msgstr "Steinsänger"
+
+#: scripts/Belfry/Gargoyle.cs:78
+msgid "Stone lips, stone lungs. It only knows its own breath."
+msgstr "Lippen aus Stein, Lungen aus Stein. Er kennt nur seinen eigenen Atem."
+
+#: scripts/Belfry/GreatGong.cs:14
+msgid "Great Gong"
+msgstr "Großer Gong"
+
+#: scripts/Belfry/GreatGong.cs:39
+msgid "The gong takes the blow with a shrug. The heaviest blade you carry might wake it."
+msgstr "Der Gong nimmt den Schlag gleichmütig hin. Deine schwerste Klinge könnte ihn wecken."
+
+#: scripts/Belfry/HourBell.cs:78
+msgid "The cage turns every blow aimed at it. But a weapon called home does not go around walls."
+msgstr "Der Käfig wehrt jeden Hieb ab. Aber eine Waffe, die heimgerufen wird, macht um Wände keinen Bogen."
+
+#: scripts/Belfry/HourBell.cs:79
+msgid "The great bronze barely hums. It wants more weight behind the blow."
+msgstr "Die große Bronze summt kaum. Sie verlangt mehr Wucht hinter dem Hieb."
+
+#: scripts/Belfry/Hours.cs:18
+msgid "Bell of Dusk"
+msgstr "Abendglocke"
+
+#: scripts/Belfry/Hours.cs:18
+msgid "Bell of Dawn"
+msgstr "Morgenglocke"
+
+#: scripts/Belfry/Hours.cs:18
+msgid "Bell of Noon"
+msgstr "Mittagsglocke"
+
+#: scripts/Belfry/Hours.cs:18
+msgid "Bell of Midnight"
+msgstr "Mitternachtsglocke"
+
+#: scripts/Belfry/Hours.cs:19
+msgid "The Tongue of Dusk"
+msgstr "Der Klöppel des Abends"
+
+#: scripts/Belfry/Hours.cs:19
+msgid "The Tongue of Dawn"
+msgstr "Der Klöppel des Morgens"
+
+#: scripts/Belfry/Hours.cs:19
+msgid "The Tongue of Noon"
+msgstr "Der Klöppel des Mittags"
+
+#: scripts/Belfry/Hours.cs:19
+msgid "The Tongue of Midnight"
+msgstr "Der Klöppel der Mitternacht"
+
+#: scripts/Belfry/Hours.cs:20
+msgid "Every bell of dusk can speak again."
+msgstr "Alle Abendglocken können wieder sprechen."
+
+#: scripts/Belfry/Hours.cs:20
+msgid "Every bell of dawn can speak again."
+msgstr "Alle Morgenglocken können wieder sprechen."
+
+#: scripts/Belfry/Hours.cs:20
+msgid "Every bell of noon can speak again."
+msgstr "Alle Mittagsglocken können wieder sprechen."
+
+#: scripts/Belfry/Hours.cs:20
+msgid "All four bells can speak. The shaft waits for the long peal."
+msgstr "Alle vier Glocken können sprechen. Der Schacht wartet auf das lange Geläut."
+
+#: scripts/Belfry/Hours.cs:23
+msgid "The bell of dusk has lost its tongue. Whoever keeps this tower must have torn it out."
+msgstr "Die Abendglocke hat ihren Klöppel verloren. Wer immer diesen Turm hütet, muss ihn herausgerissen haben."
+
+#: scripts/Belfry/Hours.cs:23
+msgid "The bell of dawn has lost its tongue. Whoever keeps this tower must have torn it out."
+msgstr "Die Morgenglocke hat ihren Klöppel verloren. Wer immer diesen Turm hütet, muss ihn herausgerissen haben."
+
+#: scripts/Belfry/Hours.cs:24
+msgid "The bell of noon has lost its tongue. Whoever keeps this tower must have torn it out."
+msgstr "Die Mittagsglocke hat ihren Klöppel verloren. Wer immer diesen Turm hütet, muss ihn herausgerissen haben."
+
+#: scripts/Belfry/Hours.cs:24
+msgid "The bell of midnight has lost its tongue. Whoever keeps this tower must have torn it out."
+msgstr "Die Mitternachtsglocke hat ihren Klöppel verloren. Wer immer diesen Turm hütet, muss ihn herausgerissen haben."
+
+#: scripts/Belfry/RopeTie.cs:16
+msgid "Bell Rope"
+msgstr "Glockenseil"
+
+#: scripts/Belfry/RopeTie.cs:66
+msgid "The rope is as thick as an arm and only shivers. A broad edge might part it."
+msgstr "Das Seil ist armdick und zittert nur. Eine breite Schneide könnte es durchtrennen."
+
+#: scripts/Belfry/Tocsin.cs:32
+msgid "Tocsin"
+msgstr "Tocsin"
+
+#: scripts/Belfry/Tocsin.cs:33
+msgid "The Alarm"
+msgstr "Der Alarm"
+
+#: scripts/Belfry/Tocsin.cs:35
+msgid "The Alarm Is Silent"
+msgstr "Der Alarm schweigt"
+
+#: scripts/Belfry/Tocsin.cs:35
+msgid "What he guarded lies in the shrine behind him."
+msgstr "Was er bewachte, liegt im Schrein hinter ihm."
+
+#: scripts/Belfry/Tocsin.cs:303
+msgid "The bell turns the edge. It would take a great weight of steel to make this bronze ring."
+msgstr "Die Klinge gleitet an der Glocke ab. Nur sehr viel Stahl brächte diese Bronze zum Klingen."
+
+#: scripts/Belfry/Tocsin.cs:314
+msgid "The bell shivers from crown to rim. Once more, before it goes quiet!"
+msgstr "Die Glocke bebt von der Krone bis zum Rand. Noch einmal, bevor sie verstummt!"
+
+#: scripts/Belfry/Verger.cs:32
+msgid "The Verger"
+msgstr "Der Küster"
+
+#: scripts/Belfry/Verger.cs:33
+msgid "Last of the Wardens"
+msgstr "Letzter der Hüter"
+
+#: scripts/Belfry/Verger.cs:35
+msgid "The Warden Is Relieved"
+msgstr "Der Hüter ist abgelöst"
+
+#: scripts/Belfry/Verger.cs:35
+msgid "What he guarded lies in the shrine beyond."
+msgstr "Was er bewachte, liegt im Schrein dahinter."
+
+#: scripts/Belfry/Verger.cs:254
+msgid "The shield is a church door, and he never lowers it. His back has no door."
+msgstr "Der Schild ist eine Kirchentür, und er senkt ihn nie. Sein Rücken hat keine Tür."
+
+#: scripts/Belfry/Vesper.cs:33
+msgid "Vesper"
+msgstr "Vesper"
+
+#: scripts/Belfry/Vesper.cs:34
+msgid "The Evening's Ear"
+msgstr "Das Ohr des Abends"
+
+#: scripts/Belfry/Vesper.cs:36
+msgid "The Evening Listens No More"
+msgstr "Der Abend lauscht nicht mehr"
+
+#: scripts/Belfry/Vesper.cs:36
+msgid "What she guarded lies in the shrine beyond."
+msgstr "Was sie bewachte, liegt im Schrein dahinter."
+
+#: scripts/Belfry/Vesper.cs:294
+msgid "Her wings are folded like a shield. They do not cover what comes from above, or from behind."
+msgstr "Ihre Flügel sind gefaltet wie ein Schild. Vor dem, was von oben oder von hinten kommt, schützen sie nicht."
+
+#: scripts/Core/GameState.cs:47
+msgid "Day {0},  {1}:{2:00}"
+msgstr "Tag {0},  {1}:{2:00} Uhr"
+
+#: scripts/Core/Items.cs:25
+msgid "one heart"
+msgid_plural "{0} hearts"
+msgstr[0] "ein Herz"
+msgstr[1] "{0} Herzen"
+
+#: scripts/Core/Items.cs:26
+msgid "all of your breath"
+msgstr "den ganzen Atem"
+
+#: scripts/Core/Items.cs:27
+msgid "some breath"
+msgstr "etwas Atem"
+
+#: scripts/Core/Items.cs:28
+msgid "{0} hearts, one after the other"
+msgstr "{0} Herzen, eins nach dem anderen"
+
+#: scripts/Core/Items.cs:29
+msgid "no fatigue for {0:0} seconds"
+msgstr "{0:0} Sekunden lang keine Müdigkeit"
+
+#: scripts/Core/Items.cs:30
+msgid "Umbers do not notice you for {0:0} minutes"
+msgstr "{0:0} Minuten lang bemerken dich die Umber nicht"
+
+#: scripts/Core/Items.cs:43
+msgid "Sword & Shield"
+msgstr "Schwert & Schild"
+
+#: scripts/Core/Items.cs:43
+msgid "The shield is older than the sword. Both have been in the family longer than the house."
+msgstr "Der Schild ist älter als das Schwert. Beide sind schon länger in der Familie als das Haus."
+
+#: scripts/Core/Items.cs:44
+msgid "Greatsword"
+msgstr "Großschwert"
+
+#: scripts/Core/Items.cs:44
+msgid "Too heavy for haste. Breaks old walls and shells of stone."
+msgstr "Zu schwer für Eile. Zerbricht alte Mauern und Schalen aus Stein."
+
+#: scripts/Core/Items.cs:44
+msgid "Takes both hands. Its blows break cracked walls."
+msgstr "Braucht beide Hände. Seine Hiebe zerschlagen rissige Mauern."
+
+#: scripts/Core/Items.cs:45
+msgid "Spear"
+msgstr "Speer"
+
+#: scripts/Core/Items.cs:45
+msgid "Keeps things at a distance. Thrown, it does not stop at the first thing it meets."
+msgstr "Hält alles auf Abstand. Geworfen macht er beim Ersten, was er trifft, nicht halt."
+
+#: scripts/Core/Items.cs:45
+msgid "It strikes far ahead. Thrown, it flies through everything in its line."
+msgstr "Er sticht weit nach vorn. Geworfen fliegt er durch alles, was in seiner Bahn steht."
+
+#: scripts/Core/Items.cs:46
+msgid "Axe & Shield"
+msgstr "Axt & Schild"
+
+#: scripts/Core/Items.cs:46
+msgid "Parts ropes and roots, and always finds the way back to the hand."
+msgstr "Durchtrennt Seile und Wurzeln und findet immer in die Hand zurück."
+
+#: scripts/Core/Items.cs:46
+msgid "{throw_weapon} throws it, and {throw_weapon} again calls it back. That works with every blade now."
+msgstr "{throw_weapon} wirft sie, und noch einmal {throw_weapon} ruft sie zurück. Das geht jetzt mit jeder Klinge."
+
+#: scripts/Core/Items.cs:47
+msgid "Bow"
+msgstr "Bogen"
+
+#: scripts/Core/Items.cs:47
+msgid "For all that is out of reach."
+msgstr "Für alles, was außer Reichweite ist."
+
+#: scripts/Core/Items.cs:47
+msgid "Hold {block} to aim and {attack} to draw."
+msgstr "Zielen: {block} halten. Spannen: {attack} halten."
+
+#: scripts/Core/Items.cs:48
+msgid "Torch"
+msgstr "Fackel"
+
+#: scripts/Core/Items.cs:48
+msgid "Pitch, cloth and ash wood. What comes at night does not like it."
+msgstr "Pech, Tuch und Eschenholz. Was in der Nacht kommt, mag sie nicht."
+
+#: scripts/Core/Items.cs:48
+msgid "{torch} takes it out in place of the shield. Holding {block} stretches it out."
+msgstr "{torch}: statt des Schilds in die Hand nehmen. {block} halten: nach vorn strecken."
+
+#: scripts/Core/Items.cs:49
+msgid "Glider"
+msgstr "Gleiter"
+
+#: scripts/Core/Items.cs:49
+msgid "Sailcloth of the first warden. It remembers the wind."
+msgstr "Segeltuch des ersten Hüters. Es erinnert sich an den Wind."
+
+#: scripts/Core/Items.cs:49
+msgid "{jump} in the air opens it. Pull back to slow down."
+msgstr "{jump} in der Luft öffnet ihn. Nach hinten ziehen bremst."
+
+#: scripts/Core/Items.cs:52
+msgid "Meadow Apple"
+msgstr "Wiesenapfel"
+
+#: scripts/Core/Items.cs:52
+msgid "They fall when nobody is looking."
+msgstr "Sie fallen, wenn keiner hinsieht."
+
+#: scripts/Core/Items.cs:53
+msgid "Thornberries"
+msgstr "Dornbeeren"
+
+#: scripts/Core/Items.cs:53
+msgid "Sour enough to wake the dead. One takes them for the road."
+msgstr "So sauer, dass sie Tote wecken. Gut für unterwegs."
+
+#: scripts/Core/Items.cs:54
+msgid "Camp Bread"
+msgstr "Lagerbrot"
+
+#: scripts/Core/Items.cs:54
+msgid "Baked in the ashes. Keeps for weeks and tastes of smoke."
+msgstr "In der Asche gebacken. Hält wochenlang und schmeckt nach Rauch."
+
+#: scripts/Core/Items.cs:55
+msgid "Gnarl Jerky"
+msgstr "Gnarl-Dörrfleisch"
+
+#: scripts/Core/Items.cs:55
+msgid "They hang it over their fires. Better not to ask what it was."
+msgstr "Sie hängen es über ihre Feuer. Besser nicht fragen, was es war."
+
+#: scripts/Core/Items.cs:56
+msgid "Smoked Fish"
+msgstr "Räucherfisch"
+
+#: scripts/Core/Items.cs:56
+msgid "From the lake, back when the ferry still ran on time."
+msgstr "Aus dem See, als die Fähre noch pünktlich fuhr."
+
+#: scripts/Core/Items.cs:57
+msgid "Honeycomb"
+msgstr "Honigwabe"
+
+#: scripts/Core/Items.cs:57
+msgid "Somebody paid for it with a swollen hand."
+msgstr "Jemand hat mit einer geschwollenen Hand dafür bezahlt."
+
+#: scripts/Core/Items.cs:59
+msgid "Raw Game"
+msgstr "Rohes Wild"
+
+#: scripts/Core/Items.cs:59
+msgid "It keeps you alive. A fire would make it a meal."
+msgstr "Es hält dich am Leben. Ein Feuer würde eine Mahlzeit daraus machen."
+
+#: scripts/Core/Items.cs:60
+msgid "Raw Fish"
+msgstr "Roher Fisch"
+
+#: scripts/Core/Items.cs:60
+msgid "It looks at you. Over a fire it would not."
+msgstr "Er sieht dich an. Über einem Feuer täte er das nicht."
+
+#: scripts/Core/Items.cs:61
+msgid "Roast"
+msgstr "Braten"
+
+#: scripts/Core/Items.cs:61
+msgid "Crisp outside, and everybody within a mile knows where you are."
+msgstr "Außen knusprig, und im Umkreis einer Meile weiß jeder, wo du bist."
+
+#: scripts/Core/Items.cs:63
+msgid "Sunwort"
+msgstr "Sonnenkraut"
+
+#: scripts/Core/Items.cs:63
+msgid "Grows where the first light falls. Chewed slowly, it closes wounds."
+msgstr "Wächst, wo das erste Licht hinfällt. Langsam gekaut schließt es Wunden."
+
+#: scripts/Core/Items.cs:64
+msgid "Ring Cap"
+msgstr "Ringpilz"
+
+#: scripts/Core/Items.cs:64
+msgid "The ring round its hat is a warning, or a promise."
+msgstr "Der Ring um seinen Hut ist eine Warnung oder ein Versprechen."
+
+#: scripts/Core/Items.cs:65
+msgid "Night Bulb"
+msgstr "Nachtknolle"
+
+#: scripts/Core/Items.cs:65
+msgid "It was growing inside an Umber. For a while the ground takes you for one of its own."
+msgstr "Sie wuchs in einem Umber. Eine Weile hält der Boden dich für einen der Seinen."
+
+#: scripts/Core/Items.cs:68
+msgid "Bent Key"
+msgstr "Verbogener Schlüssel"
+
+#: scripts/Core/Items.cs:68
+msgid "The Gnarls had no use for it. The tag says: Pilgrims' rest."
+msgstr "Die Gnarle konnten nichts damit anfangen. Auf dem Anhänger steht: Pilgerrast."
+
+#: scripts/Core/Items.cs:69
+msgid "Yard Key"
+msgstr "Hofschlüssel"
+
+#: scripts/Core/Items.cs:69
+msgid "It belongs to the coffer in the yard."
+msgstr "Er gehört zur Truhe im Hof."
+
+#: scripts/Core/Items.cs:70 scripts/Core/Items.cs:71 scripts/Core/Items.cs:72
+msgid "Piece of Plaster"
+msgstr "Stück Putz"
+
+#: scripts/Core/Items.cs:70
+msgid "Painted on one side: three lights, and something dark between them. It was struck off a wall behind falling water."
+msgstr "Auf einer Seite bemalt: drei Lichter und etwas Dunkles dazwischen. Es wurde von einer Wand hinter fallendem Wasser geschlagen."
+
+#: scripts/Core/Items.cs:71
+msgid "Painted on one side: two lights. The dark between them is larger. It was struck off a wall behind falling water."
+msgstr "Auf einer Seite bemalt: zwei Lichter. Das Dunkel dazwischen ist größer. Es wurde von einer Wand hinter fallendem Wasser geschlagen."
+
+#: scripts/Core/Items.cs:72
+msgid "Painted on one side: one light, and hardly any wall left around the dark. It was struck off a wall behind falling water."
+msgstr "Auf einer Seite bemalt: ein Licht, und um das Dunkel ist kaum noch Wand. Es wurde von einer Wand hinter fallendem Wasser geschlagen."
+
+#: scripts/Core/Items.cs:74
+msgid "Good Hide"
+msgstr "Gutes Fell"
+
+#: scripts/Core/Items.cs:74
+msgid "Four of them make a pocket for the satchel, given a camp fire and some patience."
+msgstr "Vier davon ergeben eine Tasche für den Beutel, mit einem Lagerfeuer und etwas Geduld."
+
+#: scripts/Core/Items.cs:77 scripts/Dungeon/Pickup.cs:73
+msgid "Heart Vessel"
+msgstr "Herzgefäß"
+
+#: scripts/Core/Items.cs:77 scripts/Dungeon/Pickup.cs:73
+msgid "You can bear one more wound."
+msgstr "Du erträgst eine Wunde mehr."
+
+#: scripts/Core/Items.cs:78 scripts/Dungeon/Pickup.cs:79
+msgid "Breath Vessel"
+msgstr "Atemgefäß"
+
+#: scripts/Core/Items.cs:78 scripts/Dungeon/Pickup.cs:79
+msgid "Your stamina runs deeper."
+msgstr "Dein Atem reicht weiter."
+
+#: scripts/Core/Items.cs:79
+msgid "Sewn-on Pocket"
+msgstr "Aufgenähte Tasche"
+
+#: scripts/Core/Items.cs:79
+msgid "Two more kinds of provisions fit into the satchel."
+msgstr "Zwei weitere Sorten Vorräte passen in den Beutel."
+
+#: scripts/Core/Keys.cs:14
+msgid "Back button"
+msgstr "Back-Taste"
+
+#: scripts/Core/Keys.cs:14
+msgid "D-pad down"
+msgstr "Steuerkreuz unten"
+
+#: scripts/Core/Keys.cs:14
+msgid "D-pad up"
+msgstr "Steuerkreuz oben"
+
+#: scripts/Core/Keys.cs:15
+msgid "the right mouse button"
+msgstr "rechte Maustaste"
+
+#: scripts/Core/Keys.cs:15
+msgid "LB"
+msgstr "LB"
+
+#: scripts/Core/Keys.cs:15
+msgid "the left mouse button"
+msgstr "linke Maustaste"
+
+#: scripts/Core/Keys.cs:15
+msgid "Space"
+msgstr "Leertaste"
+
+#: scripts/Core/Keys.cs:16
+msgid "LB  RB"
+msgstr "LB  RB"
+
+#: scripts/Core/Keys.cs:16
+msgid "Enter"
+msgstr "Enter"
+
+#: scripts/Core/Keys.cs:16
+msgid "Esc"
+msgstr "Esc"
+
+#: scripts/Core/Lang.cs:33
+msgid "English"
+msgstr "Deutsch"
+
+#: scripts/Dungeon/Borrun.cs:37
+msgid "Borrun"
+msgstr "Borrun"
+
+#: scripts/Dungeon/Borrun.cs:38
+msgid "The Wind-Eater"
+msgstr "Der Windfresser"
+
+#: scripts/Dungeon/Borrun.cs:39
+msgid "The Wind Returns"
+msgstr "Der Wind kehrt zurück"
+
+#: scripts/Dungeon/Borrun.cs:39
+msgid "Borrun sleeps with an empty shell."
+msgstr "Borrun schläft mit leerem Panzer."
+
+#: scripts/Dungeon/Borrun.cs:362
+msgid "His hide turns the blade. Something bright stirs under the shell on his back."
+msgstr "An seiner Haut gleitet die Klinge ab. Unter dem Panzer auf seinem Rücken regt sich etwas Helles."
+
+#: scripts/Dungeon/Boss.cs:32
+msgid "Victory"
+msgstr "Sieg"
+
+#: scripts/Dungeon/Boss.cs:32
+msgid "{0} has fallen."
+msgstr "{0} ist gefallen."
+
+#: scripts/Dungeon/VaultDirector.cs:17
+msgid "The Breathless Vault"
+msgstr "Das atemlose Gewölbe"
+
+#: scripts/Dungeon/VaultDirector.cs:17
+msgid "Something down here swallowed the wind."
+msgstr "Etwas hier unten hat den Wind verschluckt."
+
+#: scripts/Dungeon/VaultDirector.cs:27
+msgid "A Stolen Breath"
+msgstr "Ein gestohlener Atem"
+
+#: scripts/Dungeon/VaultDirector.cs:27
+msgid "One more is missing. The well stirs."
+msgstr "Einer fehlt noch. Der Brunnen regt sich."
+
+#: scripts/Dungeon/VaultDirector.cs:27
+msgid "Both are yours. Return to the well."
+msgstr "Beide sind dein. Kehr zum Brunnen zurück."
+
+#: scripts/Dungeon/VaultDirector.cs:40
+msgid "The Well Breathes"
+msgstr "Der Brunnen atmet"
+
+#: scripts/Dungeon/VaultDirector.cs:40
+msgid "Ride the wind to the northern gallery."
+msgstr "Reite auf dem Wind zur nördlichen Galerie."
+
+#: scripts/Night/NightWatch.cs:78
+msgid "The ground is moving. They will not like fire."
+msgstr "Der Boden bewegt sich. Feuer werden sie nicht mögen."
+
+#: scripts/Player/PlayerController.Satchel.cs:42
+msgid "Not now. I am well."
+msgstr "Jetzt nicht. Mir geht es gut."
+
+#: scripts/Player/PlayerController.Swim.cs:270
+msgid "Something smooth has carried me here."
+msgstr "Etwas Glattes hat mich hergetragen."
+
+#: scripts/Player/PlayerController.Torch.cs:170
+msgid "A new day."
+msgstr "Ein neuer Tag."
+
+#: scripts/Player/PlayerController.Torch.cs:170
+msgid "The sun stands high."
+msgstr "Die Sonne steht hoch."
+
+#: scripts/Player/PlayerController.Torch.cs:170
+msgid "The light is going."
+msgstr "Das Licht schwindet."
+
+#: scripts/UI/ArmsHud.cs:110
+msgid "Hold attack to draw, release to loose      Wheel zooms      Let go of block to lower the bow"
+msgstr "Angriff halten: spannen, loslassen: schießen      Mausrad: Zoom      Block loslassen: Bogen senken"
+
+#: scripts/UI/ArmsHud.cs:127
+msgid "out of range"
+msgstr "zu weit"
+
+#: scripts/UI/ArmsHud.cs:143
+msgid "weak spot"
+msgstr "Schwachstelle"
+
+#: scripts/UI/ArmsHud.cs:149
+msgid "Training Dummy"
+msgstr "Übungspuppe"
+
+#: scripts/UI/ArmsHud.cs:152
+msgid "Gnarl"
+msgstr "Gnarl"
+
+#: scripts/UI/ArmsHud.cs:153
+msgid "Clinker"
+msgstr "Klinker"
+
+#: scripts/UI/ArmsHud.cs:154
+msgid "Whistler"
+msgstr "Pfeifer"
+
+#: scripts/UI/ArmsHud.cs:155
+msgid "Umber"
+msgstr "Umber"
+
+#: scripts/UI/ArmsHud.cs:214
+msgid "release to throw"
+msgstr "loslassen zum Werfen"
+
+#: scripts/UI/ArmsHud.cs:227
+msgid "WEAK SPOT"
+msgstr "SCHWACHSTELLE"
+
+#: scripts/UI/ArmsHud.cs:240
+msgid "{throw_weapon}  call back"
+msgstr "{throw_weapon}  zurückrufen"
+
+#: scripts/UI/ArmsHud.cs:240
+msgid "sheathed"
+msgstr "verstaut"
+
+#: scripts/UI/Hud.cs:27
+msgid "WASD / Left stick"
+msgstr "WASD / Linker Stick"
+
+#: scripts/UI/Hud.cs:27
+msgid "Move"
+msgstr "Bewegen"
+
+#: scripts/UI/Hud.cs:28
+msgid "Mouse / Right stick"
+msgstr "Maus / Rechter Stick"
+
+#: scripts/UI/Hud.cs:28
+msgid "Camera (wheel: zoom)"
+msgstr "Kamera (Mausrad: Zoom)"
+
+#: scripts/UI/Hud.cs:29
+msgid "Shift / RB / L3"
+msgstr "Umschalt / RB / L3"
+
+#: scripts/UI/Hud.cs:29
+msgid "Sprint (uses stamina)"
+msgstr "Rennen (kostet Atem)"
+
+#: scripts/UI/Hud.cs:30
+msgid "Alt / Caps Lock"
+msgstr "Alt / Feststelltaste"
+
+#: scripts/UI/Hud.cs:30
+msgid "Walk"
+msgstr "Gehen"
+
+#: scripts/UI/Hud.cs:31
+msgid "Space / A"
+msgstr "Leertaste / A"
+
+#: scripts/UI/Hud.cs:31
+msgid "Jump"
+msgstr "Springen"
+
+#: scripts/UI/Hud.cs:32
+msgid "Ctrl / B"
+msgstr "Strg / B"
+
+#: scripts/UI/Hud.cs:32
+msgid "Roll (again: chain, late in a fall: soft landing)"
+msgstr "Rolle (nochmal: Kette, kurz vor dem Aufprall: weich landen)"
+
+#: scripts/UI/Hud.cs:33
+msgid "Crouch (sneak, fits 1.3 m gaps)"
+msgstr "Ducken (schleichen, passt durch 1,3 m)"
+
+#: scripts/UI/Hud.cs:34
+msgid "E / Tab / R3"
+msgstr "E / Tab / R3"
+
+#: scripts/UI/Hud.cs:34
+msgid "Lock on (flick mouse or stick: switch)"
+msgstr "Ziel erfassen (Maus oder Stick ruckartig: wechseln)"
+
+#: scripts/UI/Hud.cs:35
+msgid "LMB / F / X / RT"
+msgstr "LMT / F / X / RT"
+
+#: scripts/UI/Hud.cs:35
+msgid "Attack (3 x: combo)"
+msgstr "Angriff (3 x: Kombo)"
+
+#: scripts/UI/Hud.cs:36
+msgid "Hold LMB"
+msgstr "LMT halten"
+
+#: scripts/UI/Hud.cs:36
+msgid "Charge, release: spin"
+msgstr "Ausholen, loslassen: Wirbel"
+
+#: scripts/UI/Hud.cs:37
+msgid "LMB in the air"
+msgstr "LMT in der Luft"
+
+#: scripts/UI/Hud.cs:37
+msgid "Jump attack (slams the ground)"
+msgstr "Sprungangriff (Schlag auf den Boden)"
+
+#: scripts/UI/Hud.cs:38
+msgid "RMB / Q / LB"
+msgstr "RMT / Q / LB"
+
+#: scripts/UI/Hud.cs:38
+msgid "Shield block (bow: aim in first person)"
+msgstr "Mit dem Schild blocken (Bogen: zielen)"
+
+#: scripts/UI/Hud.cs:39
+msgid "1-5, T / D-pad"
+msgstr "1-5, T / Steuerkreuz"
+
+#: scripts/UI/Hud.cs:39
+msgid "Choose a weapon"
+msgstr "Waffe wählen"
+
+#: scripts/UI/Hud.cs:40
+msgid "V / Hold D-pad down"
+msgstr "V / Steuerkreuz unten halten"
+
+#: scripts/UI/Hud.cs:40
+msgid "Sheathe or draw"
+msgstr "Wegstecken oder ziehen"
+
+#: scripts/UI/Hud.cs:41
+msgid "G / D-pad up"
+msgstr "G / Steuerkreuz oben"
+
+#: scripts/UI/Hud.cs:41
+msgid "Throw (hold: aim), again: call back"
+msgstr "Werfen (halten: zielen), nochmal: zurückrufen"
+
+#: scripts/UI/Hud.cs:42
+msgid "Bow: hold LMB / RT"
+msgstr "Bogen: LMT / RT halten"
+
+#: scripts/UI/Hud.cs:42
+msgid "Draw, release: shoot (wheel: zoom)"
+msgstr "Spannen, loslassen: schießen (Mausrad: Zoom)"
+
+#: scripts/UI/Hud.cs:43
+msgid "B / D-pad down"
+msgstr "B / Steuerkreuz unten"
+
+#: scripts/UI/Hud.cs:43
+msgid "Torch (hold block: stretch it out)"
+msgstr "Fackel (Block halten: vorstrecken)"
+
+#: scripts/UI/Hud.cs:44
+msgid "Use: take, open, rest"
+msgstr "Benutzen: nehmen, öffnen, rasten"
+
+#: scripts/UI/Hud.cs:45
+msgid "Eat what is at hand"
+msgstr "Essen, was griffbereit ist"
+
+#: scripts/UI/Hud.cs:46
+msgid "I / Back"
+msgstr "I / Back"
+
+#: scripts/UI/Hud.cs:46 scripts/UI/SatchelMenu.cs:301
+msgid "Satchel"
+msgstr "Beutel"
+
+#: scripts/UI/Hud.cs:47
+msgid "Walk into steep rock"
+msgstr "Gegen steilen Fels laufen"
+
+#: scripts/UI/Hud.cs:47
+msgid "Climb (Space: leap, with back: kick off, Ctrl: let go)"
+msgstr "Klettern (Leertaste: Satz, mit zurück: abstoßen, Strg: loslassen)"
+
+#: scripts/UI/Hud.cs:48
+msgid "Deep water"
+msgstr "Tiefes Wasser"
+
+#: scripts/UI/Hud.cs:48
+msgid "Swim (Shift: faster, Space: leap out)"
+msgstr "Schwimmen (Umschalt: schneller, Leertaste: herausspringen)"
+
+#: scripts/UI/Hud.cs:49
+msgid "Space in the air"
+msgstr "Leertaste in der Luft"
+
+#: scripts/UI/Hud.cs:49
+msgid "Open or close the glider"
+msgstr "Gleiter öffnen oder schließen"
+
+#: scripts/UI/Hud.cs:50
+msgid "LMB while gliding"
+msgstr "LMT beim Gleiten"
+
+#: scripts/UI/Hud.cs:50
+msgid "Drop into a plunging strike"
+msgstr "In einen Sturzhieb fallen"
+
+#: scripts/UI/Hud.cs:51
+msgid "Simulate getting hit"
+msgstr "Einen Treffer simulieren"
+
+#: scripts/UI/Hud.cs:52
+msgid "Animation viewer (Z / X: switch clip)"
+msgstr "Animationen ansehen (Z / X: wechseln)"
+
+#: scripts/UI/Hud.cs:53
+msgid "Slow motion / respawn"
+msgstr "Zeitlupe / Neustart am Rastplatz"
+
+#: scripts/UI/Hud.cs:54
+msgid "Close this guide"
+msgstr "Hilfe schließen"
+
+#: scripts/UI/Hud.cs:55
+msgid "Esc / Start"
+msgstr "Esc / Start"
+
+#: scripts/UI/Hud.cs:55
+msgid "Pause, main menu"
+msgstr "Pause, Hauptmenü"
+
+#: scripts/UI/Hud.cs:118
+msgid "F1    Field guide"
+msgstr "F1    Hilfe"
+
+#: scripts/UI/Hud.cs:142
+msgid "ANIMATION VIEWER   {0}   ({1}/{2})   {3:0.00}s / {4:0.00}s     Z / X switch   F2 exit"
+msgstr "ANIMATIONEN   {0}   ({1}/{2})   {3:0.00}s / {4:0.00}s     Z / X wechseln   F2 beenden"
+
+#: scripts/UI/Hud.cs:173
+msgid "You fell..."
+msgstr "Du bist gefallen ..."
+
+#: scripts/UI/Hud.cs:184
+msgid "CONTROLS"
+msgstr "STEUERUNG"
+
+#: scripts/UI/MainMenu.cs:70
+msgid "HeroQuest"
+msgstr "HeroQuest"
+
+#: scripts/UI/MainMenu.cs:87
+msgid "Go on"
+msgstr "Weiterspielen"
+
+#: scripts/UI/MainMenu.cs:88
+msgid "Sword and shield. Everything else has to be found"
+msgstr "Schwert und Schild. Alles andere musst du finden"
+
+#: scripts/UI/MainMenu.cs:90
+msgid "A new journey"
+msgstr "Eine neue Reise"
+
+#: scripts/UI/MainMenu.cs:96
+msgid "Day {0} will be lost. Choose again to begin anew"
+msgstr "Tag {0} geht verloren. Nochmal wählen für einen Neubeginn"
+
+#: scripts/UI/MainMenu.cs:105
+msgid "The island, fully equipped"
+msgstr "Die Insel, voll ausgerüstet"
+
+#: scripts/UI/MainMenu.cs:105
+msgid "To look around with every weapon and tool"
+msgstr "Zum Umsehen, mit allen Waffen und Werkzeugen"
+
+#: scripts/UI/MainMenu.cs:106
+msgid "Test area"
+msgstr "Testgelände"
+
+#: scripts/UI/MainMenu.cs:106
+msgid "The practice meadow and both test dungeons"
+msgstr "Die Übungswiese und beide Test-Dungeons"
+
+#: scripts/UI/MainMenu.cs:108 scripts/UI/PauseMenu.cs:38 scripts/UI/SettingsPage.cs:29
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: scripts/UI/MainMenu.cs:109 scripts/UI/PauseMenu.cs:41
+msgid "Quit"
+msgstr "Beenden"
+
+#: scripts/UI/MainMenu.cs:114
+msgid "One moment..."
+msgstr "Einen Moment ..."
+
+#: scripts/UI/PauseMenu.cs:25
+msgid "Pause"
+msgstr "Pause"
+
+#: scripts/UI/PauseMenu.cs:36
+msgid "Continue"
+msgstr "Weiter"
+
+#: scripts/UI/PauseMenu.cs:39
+msgid "Your journey is saved"
+msgstr "Deine Reise wird gespeichert"
+
+#: scripts/UI/PauseMenu.cs:40
+msgid "Back to the main menu"
+msgstr "Zurück zum Hauptmenü"
+
+#: scripts/UI/PouchHud.cs:150
+msgid "{use}   go on"
+msgstr "{use}   weiter"
+
+#: scripts/UI/RestMenu.cs:33
+msgid "Rest at the fire"
+msgstr "Am Feuer rasten"
+
+#: scripts/UI/RestMenu.cs:44
+msgid "Until morning"
+msgstr "Bis zum Morgen"
+
+#: scripts/UI/RestMenu.cs:45
+msgid "Until noon"
+msgstr "Bis zum Mittag"
+
+#: scripts/UI/RestMenu.cs:46
+msgid "Until evening"
+msgstr "Bis zum Abend"
+
+#: scripts/UI/RestMenu.cs:49
+msgid "Roast the catch   ({0})"
+msgstr "Den Fang braten   ({0})"
+
+#: scripts/UI/RestMenu.cs:50
+msgid "Sew a pocket   ({0} hides)"
+msgstr "Eine Tasche nähen   ({0} Felle)"
+
+#: scripts/UI/RestMenu.cs:52
+msgid "Get up"
+msgstr "Aufstehen"
+
+#: scripts/UI/RestMenu.cs:83
+msgid "That smells good."
+msgstr "Das riecht gut."
+
+#: scripts/UI/SatchelMenu.cs:20
+msgid "Arms"
+msgstr "Waffen"
+
+#: scripts/UI/SatchelMenu.cs:20
+msgid "Provisions"
+msgstr "Vorräte"
+
+#: scripts/UI/SatchelMenu.cs:20
+msgid "Keepsakes"
+msgstr "Fundstücke"
+
+#: scripts/UI/SatchelMenu.cs:20
+msgid "Treasures"
+msgstr "Schätze"
+
+#: scripts/UI/SatchelMenu.cs:210
+msgid "First call your weapon back."
+msgstr "Ruf erst deine Waffe zurück."
+
+#: scripts/UI/SatchelMenu.cs:219
+msgid "Not in a fight. {eat} eats what is at hand, if there is time."
+msgstr "Nicht im Kampf. {eat} isst, was griffbereit ist, wenn Zeit dafür bleibt."
+
+#: scripts/UI/SatchelMenu.cs:220
+msgid "It would do nothing for you now."
+msgstr "Das würde dir jetzt nichts bringen."
+
+#: scripts/UI/SatchelMenu.cs:306
+msgid "{page}   turn the page          {ui_cancel}   close"
+msgstr "{page}   blättern          {ui_cancel}   schließen"
+
+#: scripts/UI/SatchelMenu.cs:420
+msgid "Animals met   {0} of {1}"
+msgstr "Tiere entdeckt   {0} von {1}"
+
+#: scripts/UI/SatchelMenu.cs:421
+msgid "Hearts"
+msgstr "Herzen"
+
+#: scripts/UI/SatchelMenu.cs:425
+msgid "Breath"
+msgstr "Atem"
+
+#: scripts/UI/SatchelMenu.cs:431
+msgid "Arrows"
+msgstr "Pfeile"
+
+#: scripts/UI/SatchelMenu.cs:445
+msgid "The five gifts"
+msgstr "Die fünf Gaben"
+
+#: scripts/UI/SatchelMenu.cs:518
+msgid "Something is missing here. Others have carried it before you."
+msgstr "Hier fehlt etwas. Andere haben es vor dir getragen."
+
+#: scripts/UI/SatchelMenu.cs:519
+msgid "Room for more."
+msgstr "Platz für mehr."
+
+#: scripts/UI/SatchelMenu.cs:520
+msgid "Things that belong somewhere else find their place here."
+msgstr "Was anderswo hingehört, findet hier seinen Platz."
+
+#: scripts/UI/SatchelMenu.cs:521
+msgid "What stays with you for good."
+msgstr "Was für immer bei dir bleibt."
+
+#: scripts/UI/SatchelMenu.cs:537
+msgid "Restores {0}"
+msgstr "Gibt {0}"
+
+#: scripts/UI/SatchelMenu.cs:548
+msgid "{ui_accept}   eat it now"
+msgstr "{ui_accept}   jetzt essen"
+
+#: scripts/UI/SatchelMenu.cs:549
+msgid "at hand:  {eat}"
+msgstr "griffbereit:  {eat}"
+
+#: scripts/UI/SatchelMenu.cs:549
+msgid "{eat}   keep it at hand"
+msgstr "{eat}   griffbereit halten"
+
+#: scripts/UI/SatchelMenu.cs:550
+msgid "{drop}   put one down"
+msgstr "{drop}   eins ablegen"
+
+#: scripts/UI/SatchelMenu.cs:552
+msgid "in your hand"
+msgstr "in deiner Hand"
+
+#: scripts/UI/SatchelMenu.cs:552
+msgid "{ui_accept}   take it"
+msgstr "{ui_accept}   in die Hand nehmen"
+
+#: scripts/UI/SatchelMenu.cs:564
+msgid "Arrows do one to three, twice that in the head"
+msgstr "Pfeile verletzen um eins bis drei, am Kopf doppelt"
+
+#: scripts/UI/SatchelMenu.cs:565
+msgid "Blows of {0}"
+msgstr "Hiebe mit {0}"
+
+#: scripts/UI/SatchelMenu.cs:566
+msgid ", thrown {0}"
+msgstr ", geworfen {0}"
+
+#: scripts/UI/SatchelMenu.cs:567
+msgid ", both hands"
+msgstr ", beidhändig"
+
+#: scripts/UI/SatchelPortrait.cs:125
+msgid "Right stick to rotate"
+msgstr "Drehen mit dem rechten Stick"
+
+#: scripts/UI/SatchelPortrait.cs:125
+msgid "Drag to rotate"
+msgstr "Zum Drehen ziehen"
+
+#: scripts/UI/SettingsPage.cs:47
+msgid "Language"
+msgstr "Sprache"
+
+#: scripts/UI/SettingsPage.cs:55
+msgid "Back"
+msgstr "Zurück"
+
+#: scripts/Wild/Animal.cs:428
+msgid "Catch   {0}"
+msgstr "Fangen:   {0}"
+
+#: scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17 scripts/World/Keepsake.cs:20
+msgid "Take   {0}"
+msgstr "Nehmen:   {0}"
+
+#: scripts/Wild/Animal.cs:429
+msgid "Feathers"
+msgstr "Federn"
+
+#: scripts/Wild/Animal.cs:436
+msgid "There is no room for that in the satchel."
+msgstr "Dafür ist kein Platz im Beutel."
+
+#: scripts/Wild/Menagerie.cs:22
+msgid "Call   {0}"
+msgstr "Rufen:   {0}"
+
+#: scripts/Wild/Menagerie.cs:79
+msgid "{0}. Careful."
+msgstr "{0}. Vorsicht."
+
+#: scripts/Wild/Species.cs:99
+msgid "Dapple Deer"
+msgstr "Tupfenhirsch"
+
+#: scripts/Wild/Species.cs:100
+msgid "Long-eared Hare"
+msgstr "Langohrhase"
+
+#: scripts/Wild/Species.cs:101
+msgid "Ember Fox"
+msgstr "Glutfuchs"
+
+#: scripts/Wild/Species.cs:102
+msgid "Ledge Goat"
+msgstr "Simsziege"
+
+#: scripts/Wild/Species.cs:103
+msgid "Moon Wolf"
+msgstr "Mondwolf"
+
+#: scripts/Wild/Species.cs:104
+msgid "Root Bear"
+msgstr "Wurzelbär"
+
+#: scripts/Wild/Species.cs:105
+msgid "Moor Boar"
+msgstr "Mooreber"
+
+#: scripts/Wild/Species.cs:106
+msgid "River Otter"
+msgstr "Flussotter"
+
+#: scripts/Wild/Species.cs:107
+msgid "Hedgehog"
+msgstr "Igel"
+
+#: scripts/Wild/Species.cs:108
+msgid "Bay Seal"
+msgstr "Buchtrobbe"
+
+#: scripts/Wild/Species.cs:111
+msgid "Heath Adder"
+msgstr "Heideotter"
+
+#: scripts/Wild/Species.cs:112
+msgid "Bank Frog"
+msgstr "Uferfrosch"
+
+#: scripts/Wild/Species.cs:113
+msgid "Lantern Crab"
+msgstr "Laternenkrabbe"
+
+#: scripts/Wild/Species.cs:116
+msgid "Gold Finch"
+msgstr "Goldfink"
+
+#: scripts/Wild/Species.cs:117
+msgid "Lake Duck"
+msgstr "Seeente"
+
+#: scripts/Wild/Species.cs:118
+msgid "Watch Raven"
+msgstr "Wachrabe"
+
+#: scripts/Wild/Species.cs:119
+msgid "Bay Gull"
+msgstr "Buchtmöwe"
+
+#: scripts/Wild/Species.cs:120
+msgid "Lamp Owl"
+msgstr "Lampeneule"
+
+#: scripts/Wild/Species.cs:121
+msgid "Still Heron"
+msgstr "Stiller Reiher"
+
+#: scripts/Wild/Species.cs:122
+msgid "Crown Eagle"
+msgstr "Kronenadler"
+
+#: scripts/Wild/Species.cs:125
+msgid "Speckled Trout"
+msgstr "Tupfenforelle"
+
+#: scripts/Wild/Species.cs:126
+msgid "Silver Bream"
+msgstr "Silberbrasse"
+
+#: scripts/Wild/Species.cs:127
+msgid "Old Pike"
+msgstr "Alter Hecht"
+
+#: scripts/Wild/Species.cs:128
+msgid "Grey Dolphin"
+msgstr "Grauer Delfin"
+
+#: scripts/Wild/Wildlife.cs:330
+msgid "{0}. ({1} of {2} animals)"
+msgstr "{0}. ({1} von {2} Tieren)"
+
+#: scripts/World/ArcheryTarget.cs:66
+msgid "Bullseye! 10"
+msgstr "Volltreffer! 10"
+
+#: scripts/World/Bramble.cs:16
+msgid "Thorns"
+msgstr "Dornen"
+
+#: scripts/World/Bramble.cs:72
+msgid "Dry as tinder, and tougher than the blade."
+msgstr "Trocken wie Zunder und zäher als die Klinge."
+
+#: scripts/World/Coffer.cs:23
+msgid "Open"
+msgstr "Öffnen"
+
+#: scripts/World/Coffer.cs:143
+msgid "Locked. Somebody will have the key."
+msgstr "Verschlossen. Irgendwer wird den Schlüssel haben."
+
+#: scripts/World/Forage.cs:80
+msgid "I carry enough of these."
+msgstr "Davon habe ich genug."
+
+#: scripts/World/Forage.cs:80
+msgid "My satchel has no room for another kind."
+msgstr "Für noch eine Sorte ist kein Platz im Beutel."
+
+#: scripts/World/Island/Campfire.cs:23
+msgid "Rest"
+msgstr "Rasten"
+
+#: scripts/World/Island/Campfire.cs:173
+msgid "Not while something is hunting you."
+msgstr "Nicht, solange etwas dich jagt."
+
+#: scripts/World/Island/Chime.cs:15
+msgid "Chime"
+msgstr "Klangspiel"
+
+#: scripts/World/Island/GreatSeal.cs:89
+msgid "Far below, stone moves on stone. Nothing holds it any more."
+msgstr "Tief unten bewegt sich Stein auf Stein. Nichts hält ihn mehr."
+
+#: scripts/World/Island/HighCliffs.Lighthouse.cs:73
+msgid "An iron lid, bolted from below. A beam of light is engraved on it, broken in the middle."
+msgstr "Ein eiserner Deckel, von unten verriegelt. Darauf ist ein Lichtstrahl eingraviert, in der Mitte gebrochen."
+
+#: scripts/World/Island/HighCliffs.Monastery.cs:132
+msgid "The stairs behind the door have fallen in. Cold air comes up between the stones, but nobody gets through here now."
+msgstr "Die Treppe hinter der Tür ist eingestürzt. Zwischen den Steinen steigt kalte Luft auf, aber hier kommt jetzt niemand durch."
+
+#: scripts/World/Island/Island.cs:23
+msgid "Home Meadows"
+msgstr "Heimwiesen"
+
+#: scripts/World/Island/Island.cs:23
+msgid "The wind has not turned here for a long time."
+msgstr "Hier hat sich der Wind schon lange nicht gedreht."
+
+#: scripts/World/Island/Island.cs:24
+msgid "High Cliffs"
+msgstr "Hohe Klippen"
+
+#: scripts/World/Island/Island.cs:24
+msgid "Two steps of rock above the sea."
+msgstr "Zwei Stufen aus Fels über dem Meer."
+
+#: scripts/World/Island/Island.cs:25
+msgid "Grey Moor"
+msgstr "Graues Moor"
+
+#: scripts/World/Island/Island.cs:25
+msgid "Stones that stand, and ground that does not."
+msgstr "Steine, die stehen, und Boden, der es nicht tut."
+
+#: scripts/World/Island/Island.cs:26
+msgid "Forge Peaks"
+msgstr "Schmiedegipfel"
+
+#: scripts/World/Island/Island.cs:26
+msgid "Snow over cold chimneys."
+msgstr "Schnee über kalten Schloten."
+
+#: scripts/World/Island/Island.cs:27
+msgid "Rootwood"
+msgstr "Wurzelwald"
+
+#: scripts/World/Island/Island.cs:27
+msgid "Paths go in."
+msgstr "Wege führen hinein."
+
+#: scripts/World/Island/Island.cs:28
+msgid "Mill Water"
+msgstr "Mühlwasser"
+
+#: scripts/World/Island/Island.cs:28
+msgid "The wheel stands still."
+msgstr "Das Rad steht still."
+
+#: scripts/World/Island/Island.cs:29
+msgid "Salt Coast"
+msgstr "Salzküste"
+
+#: scripts/World/Island/Island.cs:29
+msgid "White sand, white bones, white wood."
+msgstr "Weißer Sand, weiße Knochen, weißes Holz."
+
+#: scripts/World/Island/Island.cs:30
+msgid "The Sink"
+msgstr "Die Senke"
+
+#: scripts/World/Island/Island.cs:30
+msgid "Nothing grows towards it."
+msgstr "Nichts wächst zu ihr hin."
+
+#: scripts/World/Island/Mural.cs:17
+msgid "Set the piece in"
+msgstr "Das Stück einsetzen"
+
+#: scripts/World/Island/Mural.cs:17
+msgid "Look at it"
+msgstr "Ansehen"
+
+#: scripts/World/Island/Mural.cs:65
+msgid "It fits. Two pieces are still missing."
+msgstr "Es passt. Zwei Stücke fehlen noch."
+
+#: scripts/World/Island/Mural.cs:65
+msgid "One piece is still missing."
+msgstr "Ein Stück fehlt noch."
+
+#: scripts/World/Island/Mural.cs:74
+msgid "Five lights, four, three, two, one. And every time the dark had grown."
+msgstr "Fünf Lichter, vier, drei, zwei, eins. Und jedes Mal war das Dunkel gewachsen."
+
+#: scripts/World/Island/SealRow.cs:61
+msgid "They answered each other, almost to the last. Straighter."
+msgstr "Sie haben einander geantwortet, fast bis zum letzten. Gerader."
+
+#: scripts/World/Island/SealRow.cs:61
+msgid "It sings, and falls silent before the others have heard it."
+msgstr "Es singt und verstummt, bevor die anderen es gehört haben."
+
+#: scripts/World/Island/SealRow.cs:103
+msgid "Seal"
+msgstr "Siegel"
+
+#: scripts/World/Island/TheSink.cs:25
+msgid "With the wing you reach the light."
+msgstr "Mit dem Flügel erreichst du das Licht."
+
+#: scripts/World/Island/TheSink.cs:26
+msgid "With the bow you free the river."
+msgstr "Mit dem Bogen befreist du den Fluss."
+
+#: scripts/World/Island/TheSink.cs:27
+msgid "With the axe you wake the wood."
+msgstr "Mit der Axt weckst du den Wald."
+
+#: scripts/World/Island/TheSink.cs:28
+msgid "With the greatsword you light the forge."
+msgstr "Mit dem Großschwert entfachst du die Schmiede."
+
+#: scripts/World/Island/TheSink.cs:29
+msgid "With the spear you open the ground. We ask you not to."
+msgstr "Mit dem Speer öffnest du den Grund. Wir bitten dich, es nicht zu tun."
+
+#: scripts/World/Island/TheSink.cs:473
+msgid "Five hold the ground shut. All of them in one breath, or none."
+msgstr "Fünf halten den Grund verschlossen. Alle in einem Atemzug oder keines."
+
+#: scripts/World/Island/TheSink.Depths.cs:359
+msgid "Five in a circle. None of them looks out."
+msgstr "Fünf im Kreis. Keiner von ihnen blickt hinaus."
+
+#: scripts/World/Island/TheSink.Depths.cs:610
+msgid "The door is cold. Behind it something breathes in whenever you do."
+msgstr "Die Tür ist kalt. Dahinter atmet etwas ein, immer wenn du es tust."
+
+#: scripts/World/Island/WallLamp.cs:13
+msgid "Cold Lamp"
+msgstr "Kalte Lampe"
+
+#: scripts/World/Pond.cs:127
+msgid "Walk in, and you swim. Sprint makes you faster and takes your strength. Without strength you go under. Jump out of the water to catch hold of something."
+msgstr "Geh hinein, und du schwimmst. Rennen macht dich schneller und kostet Atem. Ohne Atem gehst du unter. Spring aus dem Wasser, um dich irgendwo festzuhalten."
+
+#: scripts/World/Sundial.cs:16
+msgid "Sundial"
+msgstr "Sonnenuhr"
+
+#: scripts/World/Sundial.cs:17
+msgid "Turn the hour"
+msgstr "Die Stunde drehen"
+
+#: scripts/World/TrialGround.cs:65
+msgid "Turn the dial, and the hours pass. B takes out the torch, and blocking stretches it out. What comes at night does not like fire."
+msgstr "Dreh die Sonnenuhr, und die Stunden vergehen. B holt die Fackel hervor, Blocken streckt sie nach vorn. Was in der Nacht kommt, mag kein Feuer."
+
+#: scenes/BreathlessVault.tscn:442
+msgid ""
+"Here the wind was born, and here it was swallowed.\n"
+"Two breaths are missing from the well. Bring them home."
+msgstr ""
+"Hier wurde der Wind geboren, und hier wurde er verschluckt.\n"
+"Dem Brunnen fehlen zwei Atemzüge. Bring sie heim."
+
+#: scenes/BreathlessVault.tscn:1120
+msgid ""
+"The well sleeps under eight petals of stone.\n"
+"West, the drifting stones. East, the bent wind. Each hall hides a breath."
+msgstr ""
+"Der Brunnen schläft unter acht Blütenblättern aus Stein.\n"
+"Im Westen die treibenden Steine. Im Osten der gebeugte Wind. Jede Halle verbirgt einen Atemzug."
+
+#: scenes/BreathlessVault.tscn:1360
+msgid ""
+"The drift stones ride on air. Strike one and it flees your blade\n"
+"until something stops it. Another stone will do.\n"
+"Strike the red stone to begin again."
+msgstr ""
+"Die Treibsteine reiten auf der Luft. Schlag einen, und er flieht vor deiner Klinge,\n"
+"bis etwas ihn aufhält. Ein anderer Stein genügt.\n"
+"Schlag den roten Stein, um neu zu beginnen."
+
+#: scenes/BreathlessVault.tscn:1615
+msgid "Dressed stone refuses the hand. Rough stone remembers it."
+msgstr "Behauener Stein weist die Hand ab. Rauer Stein erinnert sich an sie."
+
+#: scenes/BreathlessVault.tscn:2004
+msgid ""
+"One breath, three wheels.\n"
+"Strike a sail and it will throw the wind the other way."
+msgstr ""
+"Ein Atemzug, drei Räder.\n"
+"Schlag ein Segel, und es wirft den Wind zur anderen Seite."
+
+#: scenes/BreathlessVault.tscn:2288
+msgid ""
+"Leap, then spread your sails where the air climbs.\n"
+"Some vents breathe in turns: watch the rim.\n"
+"What is breathed at you can be breathed back. A shield will do."
+msgstr ""
+"Spring, und spann deine Segel auf, wo die Luft steigt.\n"
+"Manche Windschächte atmen abwechselnd: Achte auf den Rand.\n"
+"Was dir entgegengeatmet wird, kannst du zurückgeben. Ein Schild genügt."
+
+#: scenes/BreathlessVault.tscn:2672
+msgid ""
+"Borrun swallowed the wind and locked it under his shell.\n"
+"He is heavier than his own feet can stop. He spits what he cannot keep.\n"
+"Where he stamps, the floor lets go of its breath: rise, and fall on him."
+msgstr ""
+"Borrun verschluckte den Wind und schloss ihn unter seinem Panzer ein.\n"
+"Er ist schwerer, als seine Füße bremsen können. Was er nicht behalten kann, spuckt er aus.\n"
+"Wo er stampft, lässt der Boden seinen Atem los: Steig auf und stürz dich auf ihn."
+
+#: scenes/BreathlessVault.tscn:3109
+msgid "The wind knows the way up. Step into it."
+msgstr "Der Wind kennt den Weg nach oben. Tritt hinein."
+
+#: scenes/HourlessBelfry.tscn:595
+msgid ""
+"This tower told the highlands when to sleep.\n"
+"Then one evening its bells lost their tongues, and the evening stayed."
+msgstr ""
+"Dieser Turm sagte dem Hochland, wann es Zeit zum Schlafen war.\n"
+"Dann verloren seine Glocken eines Abends ihre Klöppel, und der Abend blieb."
+
+#: scenes/HourlessBelfry.tscn:1217
+msgid ""
+"Two halves of one sun, carried west and east on the last evening.\n"
+"Noon shines on both of their hiding places."
+msgstr ""
+"Zwei Hälften einer Sonne, am letzten Abend nach Westen und Osten getragen.\n"
+"Der Mittag scheint auf beide Verstecke."
+
+#: scenes/HourlessBelfry.tscn:1223
+msgid ""
+"Dusk sets the great stage on the ground, dawn lifts it to the first gallery, noon to the second.\n"
+"The bells know their hours. Whoever rings one moves the whole house."
+msgstr ""
+"Der Abend setzt die große Bühne auf den Boden, der Morgen hebt sie zur ersten Galerie, der Mittag zur zweiten.\n"
+"Die Glocken kennen ihre Stunden. Wer eine läutet, bewegt das ganze Haus."
+
+#: scenes/HourlessBelfry.tscn:1748
+msgid ""
+"Two ropes hold the bridge upright, and only a broad edge parts a rope.\n"
+"The second one is tied where no foot reaches. The axe does not mind."
+msgstr ""
+"Zwei Seile halten die Brücke aufrecht, und nur eine breite Schneide durchtrennt ein Seil.\n"
+"Das zweite ist dort festgemacht, wo kein Fuß hinkommt. Der Axt ist das gleich."
+
+#: scenes/HourlessBelfry.tscn:2288
+msgid ""
+"Here the great bells were cast.\n"
+"The gong calls the machines to work, if it is struck by someone who means it."
+msgstr ""
+"Hier wurden die großen Glocken gegossen.\n"
+"Der Gong ruft die Maschinen zur Arbeit, wenn ihn jemand schlägt, der es ernst meint."
+
+#: scenes/HourlessBelfry.tscn:2913
+msgid ""
+"When the tower was whole it rang the long peal, and the roof opened to the sky.\n"
+"Dawn rang second."
+msgstr ""
+"Als der Turm noch heil war, läutete er das lange Geläut, und das Dach öffnete sich zum Himmel.\n"
+"Der Morgen läutete als Zweiter."
+
+#: scenes/HourlessBelfry.tscn:3411
+msgid ""
+"The windlass that wound the bells was turned by the wind.\n"
+"One breath, three wheels, six sails."
+msgstr ""
+"Die Winde, die die Glocken aufzog, wurde vom Wind gedreht.\n"
+"Ein Atemzug, drei Räder, sechs Segel."
+
+#: scenes/HourlessBelfry.tscn:3910
+msgid ""
+"The throat of the tower swallows whoever walks and carries whoever sails.\n"
+"Every breath has its hour. Its bells hang where only a shot can wake them."
+msgstr ""
+"Die Kehle des Turms verschluckt, wer geht, und trägt, wer segelt.\n"
+"Jeder Atemzug hat seine Stunde. Ihre Glocken hängen, wo nur ein Schuss sie wecken kann."
+
+#: scenes/HourlessBelfry.tscn:3916
+msgid ""
+"Three bells that share one voice. They answer only when they are struck in one breath.\n"
+"Something long and thin would go through all of them."
+msgstr ""
+"Drei Glocken, die sich eine Stimme teilen. Sie antworten nur, wenn sie in einem Atemzug getroffen werden.\n"
+"Etwas Langes, Dünnes ginge durch alle hindurch."
+
+#: scenes/HourlessBelfry.tscn:3922
+msgid ""
+"The cage lets nothing in.\n"
+"But what is called home does not ask the bars."
+msgstr ""
+"Der Käfig lässt nichts hinein.\n"
+"Aber was heimgerufen wird, fragt nicht nach den Gittern."
+
+#: scenes/HourlessBelfry.tscn:4457
+msgid ""
+"The long peal climbs down from the light into the dark.\n"
+"Noon rang first."
+msgstr ""
+"Das lange Geläut steigt vom Licht hinab ins Dunkel.\n"
+"Der Mittag läutete zuerst."
+
+#: scenes/HourlessBelfry.tscn:5560
+msgid ""
+"Three stone singers, three hours. Each sings only in its own.\n"
+"Stone lungs hold nothing but the breath that left them. Hand it back."
+msgstr ""
+"Drei Steinsänger, drei Stunden. Jeder singt nur in der seinen.\n"
+"Lungen aus Stein fassen nur den Atem, der sie verlassen hat. Gib ihn zurück."
+
+#: scenes/HourlessBelfry.tscn:5752
+msgid ""
+"The stones drift until something stops them, and what stops them comes and goes.\n"
+"The signs in the floor tell when."
+msgstr ""
+"Die Steine treiben, bis etwas sie aufhält, und was sie aufhält, kommt und geht.\n"
+"Die Zeichen im Boden sagen, wann."
+
+#: scenes/HourlessBelfry.tscn:5940
+msgid ""
+"He guards the wall in front of him and trusts the wall behind.\n"
+"The hand that throws does not need to look at him. What comes home comes from there."
+msgstr ""
+"Er bewacht die Wand vor sich und vertraut der Wand dahinter.\n"
+"Die Hand, die wirft, braucht ihn nicht anzusehen. Was heimkehrt, kommt von dort."
+
+#: scenes/HourlessBelfry.tscn:6375
+msgid ""
+"Then came the tongue that says nothing and is heard by everyone.\n"
+"Midnight was last."
+msgstr ""
+"Dann kam der Klöppel, der nichts sagt und den doch alle hören.\n"
+"Die Mitternacht war die Letzte."
+
+#: scenes/TestRoom.tscn:183
+msgid "HeroQuest test room"
+msgstr "HeroQuest-Testraum"
+
+#: scenes/TestRoom.tscn:197
+msgid "STEP / JUMP HEIGHTS"
+msgstr "STUFEN- UND SPRUNGHÖHEN"
+
+#: scenes/TestRoom.tscn:355
+msgid "JUMP GAPS (1 m high)"
+msgstr "SPRUNGWEITEN (1 m hoch)"
+
+#: scenes/TestRoom.tscn:472
+msgid "CORRIDOR / TUNNEL (camera)"
+msgstr "GANG / TUNNEL (Kamera)"
+
+#: scenes/TestRoom.tscn:528
+msgid "SLOPES (walkable up to 46 deg)"
+msgstr "HÄNGE (begehbar bis 46 Grad)"
+
+#: scenes/TestRoom.tscn:553
+msgid "15 deg"
+msgstr "15 Grad"
+
+#: scenes/TestRoom.tscn:572
+msgid "30 deg"
+msgstr "30 Grad"
+
+#: scenes/TestRoom.tscn:591
+msgid "45 deg"
+msgstr "45 Grad"
+
+#: scenes/TestRoom.tscn:610
+msgid "55 deg"
+msgstr "55 Grad"
+
+#: scenes/TestRoom.tscn:624
+msgid "STAIRS"
+msgstr "TREPPEN"
+
+#: scenes/TestRoom.tscn:708
+msgid "0.2 m risers"
+msgstr "Stufen von 0,2 m"
+
+#: scenes/TestRoom.tscn:768
+msgid "0.275 m risers"
+msgstr "Stufen von 0,275 m"
+
+#: scenes/TestRoom.tscn:790
+msgid "TRAINING DUMMIES"
+msgstr "ÜBUNGSPUPPEN"
+
+#: scenes/TestRoom.tscn:833
+msgid "SWINGING LOG: jump, roll or block"
+msgstr "PENDELBALKEN: springen, rollen oder blocken"
+
+#: scenes/TestRoom.tscn:847
+msgid "MOVING PLATFORM"
+msgstr "BEWEGLICHE PLATTFORM"
+
+#: scenes/TestRoom.tscn:886
+msgid "ELEVATOR -> 4.7 m TOWER"
+msgstr "AUFZUG -> TURM, 4,7 m"
+
+#: scenes/TestRoom.tscn:925
+msgid "CROUCH TUNNEL (1.3 m)"
+msgstr "KRIECHTUNNEL (1,3 m)"
+
+#: scenes/TestRoom.tscn:965
+msgid "GNARL CAMP"
+msgstr "GNARL-LAGER"
+
+#: scenes/TestRoom.tscn:1098
+msgid "CLIMB & GLIDE HILL"
+msgstr "KLETTER- UND GLEITHÜGEL"
+
+#: scenes/TestRoom.tscn:1110
+msgid "cliff: climb | south ramp: walk up | summit: jump + Space to glide"
+msgstr "Wand: klettern | Südrampe: hinaufgehen | Gipfel: springen + Leertaste zum Gleiten"
+
+#: scenes/TestRoom.tscn:1127
+msgid "UPDRAFT"
+msgstr "AUFWIND"
+
+#: scenes/TestRoom.tscn:1142
+msgid "ARCHERY RANGE"
+msgstr "SCHIESSSTAND"
+
+#: scenes/TestRoom.tscn:1229
+msgid "THE BREATHLESS VAULT"
+msgstr "DAS ATEMLOSE GEWÖLBE"
+
+#: scenes/TestRoom.tscn:1345
+msgid "THE HOURLESS BELFRY"
+msgstr "DER GLOCKENTURM OHNE STUNDE"

@@ -19,6 +19,7 @@ public partial class TheSink : Section
     /// <summary>The colours of the wardens, from the first to the last: wind, light, river, wood, forge.</summary>
     public static readonly Color[] Signs = { new("35b5a6"), new("8fbf45"), new("e8953a"), new("d0483a"), new("8a72e8") };
     private static Color Sign(int i) => Signs[i].SrgbToLinear();
+    // [texts]
     private static readonly string[] Words =
     {
         "With the wing you reach the light.",
@@ -27,6 +28,7 @@ public partial class TheSink : Section
         "With the greatsword you light the forge.",
         "With the spear you open the ground. We ask you not to.",
     };
+    // [/texts]
 
     private Land.Hollow Hollow => Land.Sink;
     private Vector3 Middle => new(Land.SinkCenter.X, Hollow.Floor, Land.SinkCenter.Y);

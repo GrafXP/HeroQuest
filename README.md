@@ -13,7 +13,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
    - **Go on** appears once a journey has begun and continues it at its last fire, also after the game was closed. See [Saving](#saving).
    - **The island, fully equipped** is for looking around with every weapon and tool.
    - **Test area** is the practice meadow with the gates to both dungeons, also fully equipped.
-   - **Sound** sets how loud everything, the music and the sounds are. The pause has the same page.
+   - **Settings** holds the volume of everything, the music and the sounds, and the [language](#languages). The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test` and `-- --world` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
 4. To start in a dungeon, run `godot --path . res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`.
 
@@ -269,19 +269,47 @@ The files lie in `%APPDATA%/Godot/app_userdata/HeroQuest`:
 |---|---|
 | `journey.json` | The journey. Plain text, so it can be read and changed. |
 | `journey.old.json` | The entry before it. It steps in when the latest cannot be read. |
-| `settings.cfg` | The volume |
+| `settings.cfg` | The volume and the language |
 
 A new entry is written beside the old one and put in its place only when it is completely on the disk, so a crash cannot leave half a file. The disk work happens on another thread and costs no frame.
 
 **For new things on the island:** a one-time event calls `GameState.Finish("name")` and hands over what it gives in the same call. If an animation comes first, call it after the animation. Otherwise somebody who stops playing in between loses the gift for good. Fields can be added to `Journal.Page` at any time; older files get the default value. Raise `Journal.Current` only when old files must no longer be used.
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anew,damaged,coffer,painting,sound,loud` chooses scenarios. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
+`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anew,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
 
 | File | Role |
 |---|---|
 | `scripts/Core/Journal.cs` | Writes and reads the journey |
+| `scripts/Core/Settings.cs` | `settings.cfg`, and the switches of the command line |
 | `scripts/Audio/Loudness.cs` | The volume, on top of the mix in `default_bus_layout.tres` |
-| `scripts/UI/SoundPage.cs`, `MenuDial.cs` | The page with the three dials |
+| `scripts/UI/SettingsPage.cs`, `MenuDial.cs` | The page with the dials and the language |
+
+## Languages
+
+The game speaks **English and German**. On the first start it takes the language of Windows, or English if it does not know that one. The settings change it at once, also in the middle of a journey. `-- --lang=de` starts in German without changing the settings.
+
+The English text in the code is the key. `locale/de.po` holds the German text for each one; programs such as Poedit can open it. A text without a translation appears in English.
+
+**A new language** needs one file and no code: copy `locale/texts.pot` to `locale/fr.po`, set `Language` and `Plural-Forms` in its head, and translate. The entry "English" gets the name of the new language in that language ("Français"), and the settings show it. The font knows Latin, Greek and Cyrillic letters.
+
+**A new text in the game:** write it in English where it belongs, then run `python tools/texts.py --write`. It adds the text to all files, keeps the translations, and lists what is missing. The rules:
+
+| Where | How |
+|---|---|
+| `Remark`, `Whisper`, `Announce`, menu cards, `Tablet.Text`, `Label.Text`, `Prompt`, `Label`, `Title`, `Epithet` | Plain English. It is translated where it is shown. |
+| Drawn directly | `Lang.T("weak spot")` |
+| With parts | `Lang.T("Take   {0}", name)`, never `$"Take {name}"` or `"Take " + name`: other languages have another order |
+| One or many | `Lang.N("one heart", "{0} hearts", n)` |
+| With the name of a button | `Lang.K("{use}   go on")` |
+| Tables of names | Between the comments `// [texts]` and `// [/texts]` |
+
+Names cannot be inflected inside a sentence. Put them behind a colon ("Nehmen:   Fackel"), or write one whole sentence for each, as the bells of the belfry do. `python tools/texts.py` without anything checks the files and fails if a text or a part such as `{0}` is missing. `--suspects` lists sentences in the code that nobody would translate. The tests run in English.
+
+| File | Role |
+|---|---|
+| `scripts/Core/Lang.cs` | Finds the languages and the words |
+| `locale/*.po`, `locale/texts.pot` | The translations, and the empty template |
+| `tools/texts.py` | Collects and checks the texts |
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 

@@ -1,4 +1,3 @@
-using System.IO;
 using Godot;
 using HeroQuest.Core;
 
@@ -11,36 +10,25 @@ public static class Loudness
     /// <summary>The bus "World" is missing on purpose: the satchel turns that one down and up again.</summary>
     public static readonly (string Name, string[] Buses)[] Groups =
     {
-        ("Everything", new[] { "Master" }), ("Music", new[] { "Music" }), ("Sounds", new[] { "Sfx", "Ambience", "Interface" }),
+        (Lang.Key("Everything"), new[] { "Master" }), (Lang.Key("Music"), new[] { "Music" }), (Lang.Key("Sounds"), new[] { "Sfx", "Ambience", "Interface" }),
     };
     private static readonly int[] Steps = { Most, Most, Most };
     /// <summary>Decibels of every bus as the layout has them.</summary>
     private static float[] _mix;
-
-    private static string File => Path.Combine(Journal.Folder, "settings.cfg");
 
     public static int Of(int group) => Steps[group];
 
     public static void Set(int group, int step)
     {
         Steps[group] = Mathf.Clamp(step, 0, Most);
+        Settings.Set("sound", Groups[group].Name, Steps[group]);
         Apply(group);
     }
 
     /// <summary>Called once, before the first sound.</summary>
     public static void Load()
     {
-        var file = new ConfigFile();
-        if (file.Load(File) != Error.Ok) return;
-        for (int i = 0; i < Groups.Length; i++) Set(i, file.GetValue("sound", Groups[i].Name, Most).AsInt32());
-    }
-
-    public static void Save()
-    {
-        var file = new ConfigFile();
-        for (int i = 0; i < Groups.Length; i++) file.SetValue("sound", Groups[i].Name, Steps[i]);
-        DirAccess.MakeDirRecursiveAbsolute(Journal.Folder);
-        if (file.Save(File) is not Error.Ok and var error) GD.PushError($"The settings could not be saved: {error}");
+        for (int i = 0; i < Groups.Length; i++) Set(i, Settings.Get("sound", Groups[i].Name, Most).AsInt32());
     }
 
     private static void Apply(int group)

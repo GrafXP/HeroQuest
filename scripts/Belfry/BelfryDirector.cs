@@ -35,7 +35,7 @@ public partial class BelfryDirector : DungeonDirector
     /// <summary>The last bell has fallen and the sun is up.</summary>
     public bool Ended { get; private set; }
 
-    public BelfryDirector() => (Title, Subtitle) = ("The Hourless Belfry", "The bells fell silent at dusk, and dusk has not ended since.");
+    public BelfryDirector() => (Title, Subtitle) = (Core.Lang.Key("The Hourless Belfry"), Core.Lang.Key("The bells fell silent at dusk, and dusk has not ended since."));
 
     protected override VaultHud MakeHud() => new BelfryHud { Tower = this };
     protected override string EntrySting => "belfry_entered";
@@ -75,7 +75,7 @@ public partial class BelfryDirector : DungeonDirector
     }
 
     /// <summary>Explain a bell that stays silent, once in a while.</summary>
-    public void Say(HourBell bell) => Overlay.Whisper($"The bell of {bell.Hour.ToString().ToLowerInvariant()} has lost its tongue. Whoever keeps this tower must have torn it out.");
+    public void Say(HourBell bell) => Overlay.Whisper(bell.Hour.Silent());
 
     private void Count(Hour hour)
     {
@@ -127,8 +127,7 @@ public partial class BelfryDirector : DungeonDirector
         Music.Sting("breath_taken");
         int more = LongPeal.Count(h => !Knows(h));
         WakeTarget = .35f + .15f * (3 - more);
-        Overlay.Announce($"The Tongue of {hour}", hour == Hour.Midnight ? "All four bells can speak. The shaft waits for the long peal."
-            : $"Every bell of {hour.ToString().ToLowerInvariant()} can speak again.");
+        Overlay.Announce(hour.Tongue(), hour.Speaking());
     }
 
     public void SealTaken(string id)

@@ -8,8 +8,12 @@ public enum WeaponId { Sword, Greatsword, Spear, Axe, Bow }
 /// <summary>How a weapon travels when it is thrown. Hold and Release are clip seconds.</summary>
 public record ThrowDef(string Clip, float Hold, float Release, float Speed, float Gravity, int Damage, float SpinPerSecond, bool Pierces);
 
-public record WeaponDef(WeaponId Id, string Name, AttackDef[] Combo, AttackDef Spin, AttackDef Plunge, AttackDef Slam, bool Shield,
-    string SheatheClip, string DrawClip, ThrowDef Throw, float BladeFrom, float BladeTo);
+public record WeaponDef(WeaponId Id, string Title, AttackDef[] Combo, AttackDef Spin, AttackDef Plunge, AttackDef Slam, bool Shield,
+    string SheatheClip, string DrawClip, ThrowDef Throw, float BladeFrom, float BladeTo)
+{
+    /// <summary>The title in the language of the player. It is the same as in Items.</summary>
+    public string Name => Core.Lang.T(Title);
+}
 
 /// <summary>
 /// Every weapon the hero carries. Timings are clip seconds and match the arsenal section of

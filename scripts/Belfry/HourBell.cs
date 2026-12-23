@@ -20,7 +20,7 @@ public partial class HourBell : StaticBody3D, IHittable, INamed
     [Export] public float Chain;
 
     public int Rings { get; private set; }
-    public string Label => $"Bell of {Hour}";
+    public string Label => Hour.Bell();
     private Node3D _pivot;
     private ShaderMaterial[] _glow;
     private float _swing, _time, _deaf;

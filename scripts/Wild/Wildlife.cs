@@ -327,7 +327,7 @@ public partial class Wildlife : Node3D
             float near = one.Kind.Is(Ways.Soars) || one.Kind.Id == "dolphin" ? 34f : Mathf.Clamp(one.Kind.Height * 14f, 7f, 18f);
             if (one.GlobalPosition.DistanceTo(hero.GlobalPosition) > near) continue;
             GameState.Met.Add(one.Kind.Id);
-            if (hero.RemarkTime <= 0f && !Audio.Music.Fighting) hero.Remark($"{one.Kind.Name}. ({GameState.Met.Count} of {Bestiary.All.Length} animals)");
+            if (hero.RemarkTime <= 0f && !Audio.Music.Fighting) hero.Remark(Lang.T("{0}. ({1} of {2} animals)", one.Kind.Name, GameState.Met.Count, Bestiary.All.Length));
         }
     }
 

@@ -7,10 +7,14 @@ public enum Shelf { Arms, Provisions, Keepsakes, Treasures }
 
 /// <summary>
 /// One kind of thing. Hearts and Breath work at once; Mending brings a heart back every three seconds, that many
-/// times; Tireless and Unseen last so many seconds. Hint tells how a new tool is used.
+/// times; Tireless and Unseen last so many seconds. Tip tells how a new tool is used. Title, Text and Tip are the English
+/// texts; Name, Line and Hint are what the player reads.
 /// </summary>
-public sealed record Item(string Id, string Name, Shelf Shelf, string Line, int Hearts = 0, float Breath = 0f, int Mending = 0, float Tireless = 0f, float Unseen = 0f, string Hint = "")
+public sealed record Item(string Id, string Title, Shelf Shelf, string Text, int Hearts = 0, float Breath = 0f, int Mending = 0, float Tireless = 0f, float Unseen = 0f, string Tip = "")
 {
+    public string Name => Lang.T(Title);
+    public string Line => Lang.T(Text);
+    public string Hint => Lang.K(Tip);
     public bool Edible => Shelf == Shelf.Provisions;
     /// <summary>What it does, in a few words.</summary>
     public string Effect
@@ -18,12 +22,12 @@ public sealed record Item(string Id, string Name, Shelf Shelf, string Line, int 
         get
         {
             var parts = new List<string>();
-            if (Hearts > 0) parts.Add(Hearts == 1 ? "one heart" : $"{Hearts} hearts");
-            if (Breath >= 100f) parts.Add("all of your breath");
-            else if (Breath > 0f) parts.Add("some breath");
-            if (Mending > 0) parts.Add($"{Mending} hearts, one after the other");
-            if (Tireless > 0f) parts.Add($"no fatigue for {Tireless:0} seconds");
-            if (Unseen > 0f) parts.Add($"Umbers do not notice you for {Unseen / 60f:0} minutes");
+            if (Hearts > 0) parts.Add(Lang.N("one heart", "{0} hearts", Hearts));
+            if (Breath >= 100f) parts.Add(Lang.T("all of your breath"));
+            else if (Breath > 0f) parts.Add(Lang.T("some breath"));
+            if (Mending > 0) parts.Add(Lang.T("{0} hearts, one after the other", Mending));
+            if (Tireless > 0f) parts.Add(Lang.T("no fatigue for {0:0} seconds", Tireless));
+            if (Unseen > 0f) parts.Add(Lang.T("Umbers do not notice you for {0:0} minutes", Unseen / 60f));
             return string.Join(", ", parts);
         }
     }
@@ -32,16 +36,17 @@ public sealed record Item(string Id, string Name, Shelf Shelf, string Line, int 
 /// <summary>Everything that can be carried.</summary>
 public static class Items
 {
+    // [texts]
     public static readonly Item[] All =
     {
         // Arms and tools. The first two are there from the beginning.
         new("sword", "Sword & Shield", Shelf.Arms, "The shield is older than the sword. Both have been in the family longer than the house."),
-        new("greatsword", "Greatsword", Shelf.Arms, "Too heavy for haste. Breaks old walls and shells of stone.", Hint: "Takes both hands. Its blows break cracked walls."),
-        new("spear", "Spear", Shelf.Arms, "Keeps things at a distance. Thrown, it does not stop at the first thing it meets.", Hint: "It strikes far ahead. Thrown, it flies through everything in its line."),
-        new("axe", "Axe & Shield", Shelf.Arms, "Parts ropes and roots, and always finds the way back to the hand.", Hint: "{throw_weapon} throws it, and {throw_weapon} again calls it back. That works with every blade now."),
-        new("bow", "Bow", Shelf.Arms, "For all that is out of reach.", Hint: "Hold {block} to aim and {attack} to draw."),
-        new("torch", "Torch", Shelf.Arms, "Pitch, cloth and ash wood. What comes at night does not like it.", Hint: "{torch} takes it out in place of the shield. Holding {block} stretches it out."),
-        new("glider", "Glider", Shelf.Arms, "Sailcloth of the first warden. It remembers the wind.", Hint: "{jump} in the air opens it. Pull back to slow down."),
+        new("greatsword", "Greatsword", Shelf.Arms, "Too heavy for haste. Breaks old walls and shells of stone.", Tip: "Takes both hands. Its blows break cracked walls."),
+        new("spear", "Spear", Shelf.Arms, "Keeps things at a distance. Thrown, it does not stop at the first thing it meets.", Tip: "It strikes far ahead. Thrown, it flies through everything in its line."),
+        new("axe", "Axe & Shield", Shelf.Arms, "Parts ropes and roots, and always finds the way back to the hand.", Tip: "{throw_weapon} throws it, and {throw_weapon} again calls it back. That works with every blade now."),
+        new("bow", "Bow", Shelf.Arms, "For all that is out of reach.", Tip: "Hold {block} to aim and {attack} to draw."),
+        new("torch", "Torch", Shelf.Arms, "Pitch, cloth and ash wood. What comes at night does not like it.", Tip: "{torch} takes it out in place of the shield. Holding {block} stretches it out."),
+        new("glider", "Glider", Shelf.Arms, "Sailcloth of the first warden. It remembers the wind.", Tip: "{jump} in the air opens it. Pull back to slow down."),
 
         // Food.
         new("apple", "Meadow Apple", Shelf.Provisions, "They fall when nobody is looking.", Hearts: 1),
@@ -73,6 +78,7 @@ public static class Items
         new("breath_vessel", "Breath Vessel", Shelf.Treasures, "Your stamina runs deeper."),
         new("pocket", "Sewn-on Pocket", Shelf.Treasures, "Two more kinds of provisions fit into the satchel."),
     };
+    // [/texts]
 
     private static readonly Dictionary<string, Item> ById = new();
     static Items() { foreach (var item in All) ById[item.Id] = item; }

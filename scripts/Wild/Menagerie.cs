@@ -19,7 +19,7 @@ public partial class Menagerie : Node3D, IUsable
     private int _next;
     public Animal Called { get; private set; }
 
-    public string Prompt => "Call   " + Bestiary.All[_next].Name;
+    public string Prompt => Core.Lang.T("Call   {0}", Bestiary.All[_next].Name);
     public Vector3 Spot => GlobalPosition;
     public float Range => 1.9f;
     public string NextKind => Bestiary.All[_next].Id;
@@ -76,7 +76,7 @@ public partial class Menagerie : Node3D, IUsable
         Sfx.Play("stag_roar", GlobalPosition + Vector3.Up * 1.8f, -8f, 1.7f);
         Called = _wild.Call(kind.Id, Place(kind));
         if (Called != null) Called.Rotation = Vector3.Zero;
-        hero.Remark(kind.Name + (kind.Temper == Temper.Fierce ? ". Careful." : "."));
+        hero.Remark(kind.Temper == Temper.Fierce ? Core.Lang.T("{0}. Careful.", kind.Name) : kind.Name + ".");
     }
 
     private Vector3 Place(Species kind)

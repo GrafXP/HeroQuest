@@ -14,7 +14,7 @@ public partial class VaultDirector : DungeonDirector
     public int Seeds { get; private set; }
     public bool Awake { get; private set; }
 
-    public VaultDirector() => (Title, Subtitle) = ("The Breathless Vault", "Something down here swallowed the wind.");
+    public VaultDirector() => (Title, Subtitle) = (Core.Lang.Key("The Breathless Vault"), Core.Lang.Key("Something down here swallowed the wind."));
 
     public static VaultDirector Of(Node node) => Any(node) as VaultDirector;
 

@@ -425,7 +425,8 @@ public abstract partial class Animal : CharacterBody3D, IHittable, ILockable, IH
     public bool Afloat => Kind.Realm == Realm.Water || Water.At(GlobalPosition, out _);
     public Vector3 Spot => GlobalPosition;
     public float Range => Fallen ? 2f : Kind.Realm == Realm.Water ? 2f : 1.35f;
-    public string Prompt => (Fallen ? "Take   " : "Catch   ") + (Kind.Loot.Length > 0 && Fallen ? string.Join(", ", Kind.Loot.Select(l => Items.Of(l.Id).Name + (l.Count > 1 ? $" Ã—{l.Count}" : ""))) : Fallen ? "Feathers" : Kind.Name);
+    public string Prompt => !Fallen ? Lang.T("Catch   {0}", Kind.Name)
+        : Lang.T("Take   {0}", Kind.Loot.Length > 0 ? string.Join(", ", Kind.Loot.Select(l => Items.Of(l.Id).Name + (l.Count > 1 ? $" ×{l.Count}" : ""))) : Lang.T("Feathers"));
     public bool CanUse(PlayerController hero) => !_taken && (Fallen ? StateTime > .8f && (Kind.Loot.Length > 0 || Kind.Feathers > 0) : Slippery);
 
     public void Use(PlayerController hero)

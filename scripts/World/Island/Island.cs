@@ -17,6 +17,7 @@ namespace HeroQuest.World.Island;
 public partial class Island : Node3D
 {
     /// <summary>What appears below the name of a region on the first visit.</summary>
+    // [texts]
     private static readonly Dictionary<Land.Region, (string Name, string Line)> Names = new()
     {
         [Land.Region.HomeMeadows] = ("Home Meadows", "The wind has not turned here for a long time."),
@@ -28,7 +29,9 @@ public partial class Island : Node3D
         [Land.Region.SaltCoast] = ("Salt Coast", "White sand, white bones, white wood."),
         [Land.Region.Sink] = ("The Sink", "Nothing grows towards it."),
     };
+    // [/texts]
 
+    /// <summary>In English. Lang.T translates it where it is shown.</summary>
     public static string NameOf(Land.Region region) => Names.TryGetValue(region, out var name) ? name.Name : "";
 
     public Land Land { get; private set; }

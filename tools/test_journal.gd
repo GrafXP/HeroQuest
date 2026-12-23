@@ -1,10 +1,10 @@
-# Saving and the volume, played through the menus with real inputs. After dotnet build:
+# Saving, the volume and the language, played through the menus with real inputs. After dotnet build:
 #   godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd -- --only=keep,parting
 # Scenarios are independent, so run several processes side by side. Every process saves into an empty folder of its own.
 # "first" and "second" belong together and need two processes, one after the other, with the same -- --saves=<empty folder>.
 extends "res://tools/test_mechanics.gd"
 
-const PAGES := ["keep", "parting", "anew", "damaged", "coffer", "painting", "sound", "loud"]
+const PAGES := ["keep", "parting", "anew", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
 const MENU := "res://scenes/MainMenu.tscn"
 const ISLAND := "res://scenes/World.tscn"
 var saves := ""
@@ -267,10 +267,10 @@ func sound() -> bool:
     var mix := {}
     for bus in ["Master", "World", "Music", "Sfx", "Ambience", "Interface"]: mix[bus] = volume(bus)
     await again()
-    card("Sound").grab_focus()
+    card("Settings").grab_focus()
     await press("ui_accept")
     await tick(3)
-    check(root.gui_get_focus_owner().name == "Everything" and not card("Sound").is_visible_in_tree(), "the dials take the place of the menu")
+    check(root.gui_get_focus_owner().name == "Everything" and not card("Settings").is_visible_in_tree(), "the dials take the place of the menu")
     await press("ui_right")
     check(root.gui_get_focus_owner().get("Value") == 10 and volume("Master") == mix["Master"], "louder than ten there is not")
     await press("ui_down")
@@ -298,7 +298,7 @@ func sound() -> bool:
     root.push_input(up, true)
     await press("ui_cancel")
     await tick(3)
-    check(root.gui_get_focus_owner() == card("Sound") and card("SoundPage") == null, "and back")
+    check(root.gui_get_focus_owner() == card("Settings") and card("SettingsPage") == null, "and back")
     var text := FileAccess.get_file_as_string(saves.path_join("settings.cfg"))
     check(text.contains("Music=5") and text.contains("Sounds=0"), "it is written down: %s" % text.replace("\n", " "))
     return true
@@ -319,9 +319,63 @@ func loud() -> bool:
     check(paused and not tunes[0].stream_paused and is_zero_approx(volume("World")), "the page lets it play at full strength")
     await press("pause")
     await tick(3)
-    check(paused and card("SoundPage") == null and root.gui_get_focus_owner().name == "Sound" and tunes[0].stream_paused, "Esc leads back to the pause, not into the game")
+    check(paused and card("SettingsPage") == null and root.gui_get_focus_owner().name == "Settings" and tunes[0].stream_paused, "Esc leads back to the pause, not into the game")
     await press("pause")
     check(not paused, "and from there into the game")
+    return true
+
+## Every language can be chosen, changes everything at once, and is remembered.
+func tongues() -> bool:
+    check(TranslationServer.get_locale() == "en", "tests begin in English")
+    await again()
+    if not await enter("Journey"): return true
+    await press("pause")
+    card("Settings").grab_focus()
+    await press("ui_accept")
+    await tick(3)
+    for i in 3: await press("ui_down")
+    var choice := root.gui_get_focus_owner()
+    if not check(choice.name == "Language" and choice.get("Value") == 0, "the language stands below the dials"): return true
+    var seen := []
+    while true:
+        var tongue := TranslationServer.get_locale()
+        if tongue in seen: break
+        seen.append(tongue)
+        # A word with parts, a plural, a word in a table, the name of a button.
+        var line := "Day {0} will be lost. Choose again to begin anew"
+        check(tongue == "en" or tr("Go on") != "Go on" and tr(line) != line and tr(line).contains("{0}"), "%s speaks" % tongue)
+        await press("ui_right")
+        await tick(2)
+    check(seen.size() >= 2 and seen[0] == "en" and "de" in seen and TranslationServer.get_locale() == "en", "once round: %s" % [seen])
+    while TranslationServer.get_locale() != "de": await press("ui_accept")
+    await press("ui_cancel")
+    await tick(3)
+    check(FileAccess.get_file_as_string(saves.path_join("settings.cfg")).contains("language=\"de\""), "it is remembered")
+    await press("pause")
+    # The island speaks it as well.
+    await put(508., 822., Vector3(506, 0, 820))
+    await tick(20)
+    check(player.get("OfferedPrompt") == "Rest" and root.get_node("GameInput") != null, "the fire")
+    var thing: Node3D = world.get_node("Finds/Find_torch")
+    player.call("Teleport", thing.global_position + Vector3(0, .3, 0), 0.)
+    await tick(40)
+    check(player.get("OfferedPrompt") == "Nehmen:   Fackel", "names in prompts: %s" % player.get("OfferedPrompt"))
+    player.call("Remark", "A new day.")
+    check(player.get("Remarked") == "Ein neuer Tag.", "the hero as well: %s" % player.get("Remarked"))
+    await press("pause")
+    card("Menu").pressed.emit()
+    await arrive(MENU)
+    player = null
+    await tick(5)
+    check(card("GoOn").get("Line").begins_with("Tag 1") and card("GoOn").get("Line").contains("Heimwiesen"), "the saved journey: %s" % card("GoOn").get("Line"))
+    # A change in this menu reaches the line that is put together from parts.
+    card("Settings").pressed.emit()
+    await tick(3)
+    card("Language").grab_focus()
+    while TranslationServer.get_locale() != "en": await press("ui_right")
+    await press("ui_cancel")
+    await tick(3)
+    check(card("GoOn").get("Line").begins_with("Day 1"), "and back to English: %s" % card("GoOn").get("Line"))
     return true
 
 # ---- two processes ----------------------------------------------------------------------------

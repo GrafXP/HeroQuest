@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using HeroQuest.Combat;
 using HeroQuest.Core;
@@ -20,39 +21,40 @@ public partial class Hud : Control
     private float _fade;
     private float _spin;
 
-    private static readonly string[] Help =
+    // [texts]
+    private static readonly (string Keys, string Does)[] Help =
     {
-        "WASD / Left stick   Move",
-        "Mouse / Right stick Camera   Wheel  Zoom",
-        "Shift / RB / L3     Sprint (uses stamina)",
-        "Alt / CapsLock      Walk",
-        "Space / A           Jump",
-        "Ctrl / B            Roll (again mid-roll = chain,",
-        "                    late in a fall = landing roll)",
-        "C / L3              Crouch (sneak, fits 1.3 m gaps)",
-        "E / Tab / MMB / R3  Lock on  (flick mouse/stick: switch)",
-        "LMB / F / X / RT    Attack (tap x3 = combo)",
-        "  hold LMB          Charge -> release = Spin",
-        "  LMB in air        Jump attack (slams the ground)",
-        "RMB / Q / LB        Shield block (bow: aim in first person)",
-        "1-5, T / D-pad      Choose a weapon",
-        "V / hold D-pad down Sheathe or draw",
-        "G / D-pad up        Throw (hold to aim), again: call back",
-        "Bow: hold LMB / RT  Draw, release to shoot (wheel: zoom)",
-        "B / D-pad down      Torch  (hold block: stretch it out)",
-        "R / Y               Use: take, open, rest",
-        "X / Y               Eat what is at hand",
-        "I / Back            Satchel",
-        "Walk into steep rock  Climb  (Space: climb jump,",
-        "                    Space + back: kick off, Ctrl/B: let go)",
-        "Deep water          Swim  (Shift: faster, Space: leap out)",
-        "Space in the air    Open / close the glider",
-        "  LMB while gliding Drop into a plunging strike",
-        "H                   Simulate getting hit",
-        "F2  Animation viewer (Z / X switch clip)",
-        "F3  Slow motion   F4  Respawn",
-        "F1  Toggle this help   Esc / Start  Pause, main menu",
+        ("WASD / Left stick", "Move"),
+        ("Mouse / Right stick", "Camera (wheel: zoom)"),
+        ("Shift / RB / L3", "Sprint (uses stamina)"),
+        ("Alt / Caps Lock", "Walk"),
+        ("Space / A", "Jump"),
+        ("Ctrl / B", "Roll (again: chain, late in a fall: soft landing)"),
+        ("C / L3", "Crouch (sneak, fits 1.3 m gaps)"),
+        ("E / Tab / R3", "Lock on (flick mouse or stick: switch)"),
+        ("LMB / F / X / RT", "Attack (3 x: combo)"),
+        ("Hold LMB", "Charge, release: spin"),
+        ("LMB in the air", "Jump attack (slams the ground)"),
+        ("RMB / Q / LB", "Shield block (bow: aim in first person)"),
+        ("1-5, T / D-pad", "Choose a weapon"),
+        ("V / Hold D-pad down", "Sheathe or draw"),
+        ("G / D-pad up", "Throw (hold: aim), again: call back"),
+        ("Bow: hold LMB / RT", "Draw, release: shoot (wheel: zoom)"),
+        ("B / D-pad down", "Torch (hold block: stretch it out)"),
+        ("R / Y", "Use: take, open, rest"),
+        ("X / Y", "Eat what is at hand"),
+        ("I / Back", "Satchel"),
+        ("Walk into steep rock", "Climb (Space: leap, with back: kick off, Ctrl: let go)"),
+        ("Deep water", "Swim (Shift: faster, Space: leap out)"),
+        ("Space in the air", "Open or close the glider"),
+        ("LMB while gliding", "Drop into a plunging strike"),
+        ("H", "Simulate getting hit"),
+        ("F2", "Animation viewer (Z / X: switch clip)"),
+        ("F3 / F4", "Slow motion / respawn"),
+        ("F1", "Close this guide"),
+        ("Esc / Start", "Pause, main menu"),
     };
+    // [/texts]
 
     public override void _Ready()
     {
@@ -113,7 +115,7 @@ public partial class Hud : Control
             float alpha = Mathf.Min(1, _prompt);
             var pos = new Vector2(size.X - 190, size.Y - 58);
             DrawRect(new Rect2(pos, 160, 32), new Color(Ink, .72f * alpha));
-            DrawString(font, pos + new Vector2(14, 22), "F1    Field guide", HorizontalAlignment.Left, -1, 16, new Color(Gold, alpha));
+            DrawString(font, pos + new Vector2(14, 22), Lang.T("F1    Field guide"), HorizontalAlignment.Left, -1, 16, new Color(Gold, alpha));
         }
         if (camera != null)
         {
@@ -137,8 +139,7 @@ public partial class Hud : Control
         if (_player.Current == PlayerController.State.Viewer)
         {
             var a = _player.Animator;
-            string banner = $"ANIMATION VIEWER   {_player.ViewerClip}   ({_player.ViewerIndex + 1}/{a.Clips.Length})   " +
-                            $"{a.Position:0.00}s / {a.Length:0.00}s     Z / X switch   F2 exit";
+            string banner = Lang.T("ANIMATION VIEWER   {0}   ({1}/{2})   {3:0.00}s / {4:0.00}s     Z / X switch   F2 exit", _player.ViewerClip, _player.ViewerIndex + 1, a.Clips.Length, a.Position, a.Length);
             DrawPanel(new Rect2(size.X * 0.5f - 380, 16, 760, 34));
             Text(font, new Vector2(size.X * 0.5f - 365, 39), banner, 17, new Color(1f, 0.9f, 0.55f));
         }
@@ -169,20 +170,23 @@ public partial class Hud : Control
         {
             DrawRect(new Rect2(Vector2.Zero, size), new Color(0, 0, 0, _fade));
             if (_player.Current == PlayerController.State.Dead)
-                DrawString(font, new Vector2(0, size.Y * 0.5f), "You fell...", HorizontalAlignment.Center, size.X, 36,
+                DrawString(font, new Vector2(0, size.Y * 0.5f), Lang.T("You fell..."), HorizontalAlignment.Center, size.X, 36,
                     new Color(1f, 0.9f, 0.8f, _fade));
         }
 
         if (_showHelp)
         {
-            float w = 420, h = Help.Length * 19 + 34;
+            // The columns are as wide as the longest texts in them, whatever the language.
+            float Wide(string text) => font.GetStringSize(Lang.T(text), HorizontalAlignment.Left, -1, 14).X;
+            float left = Help.Max(l => Wide(l.Keys)) + 18f, w = left + Help.Max(l => Wide(l.Does)) + 26f, h = Help.Length * 19 + 34;
             var r = new Rect2(size.X - w - 16, 16, w, h);
             DrawPanel(r);
-            Text(font, r.Position + new Vector2(12, 22), "CONTROLS", 15, new Color(1f, 0.85f, 0.4f));
+            Text(font, r.Position + new Vector2(12, 22), Lang.T("CONTROLS"), 15, new Color(1f, 0.85f, 0.4f));
             float hy = r.Position.Y + 44;
-            foreach (var l in Help)
+            foreach (var (keys, does) in Help)
             {
-                Text(font, new Vector2(r.Position.X + 12, hy), l, 14, Colors.White);
+                Text(font, new Vector2(r.Position.X + 12, hy), Lang.T(keys), 14, Gold);
+                Text(font, new Vector2(r.Position.X + 12 + left, hy), Lang.T(does), 14, Colors.White);
                 hy += 19;
             }
         }

@@ -1,5 +1,6 @@
 using Godot;
 using HeroQuest.Combat;
+using HeroQuest.Core;
 using HeroQuest.Player;
 
 namespace HeroQuest.UI;
@@ -106,7 +107,7 @@ public partial class ArmsHud : Control
         DrawQuiver(font, size, a);
         DrawZoom(size, a);
         if (_hint > 0f)
-            Centered(font, size.Y - 26f, "Hold attack to draw, release to loose      Wheel zooms      Let go of block to lower the bow", 15, new Color(Pale, .8f * a * Mathf.Min(1f, _hint)), size.X);
+            Centered(font, size.Y - 26f, Lang.T("Hold attack to draw, release to loose      Wheel zooms      Let go of block to lower the bow"), 15, new Color(Pale, .8f * a * Mathf.Min(1f, _hint)), size.X);
     }
 
     /// <summary>The true point of impact, with a plumb line down from the point of aim.</summary>
@@ -123,7 +124,7 @@ public partial class ArmsHud : Control
             Diamond(p, 5.5f, new Color(tone, a));
             Diamond(p, 2.2f, new Color(Colors.White, a));
         }
-        string range = _impact.Hit ? $"{distance:0} m" : "out of range";
+        string range = _impact.Hit ? $"{distance:0} m" : Lang.T("out of range");
         Shadowed(font, c + new Vector2(96f, 6f), range, 17, new Color(tone, a));
         DrawLine(c + new Vector2(80f, 0f), c + new Vector2(91f, 0f), new Color(tone, .8f * a), 1.5f, true);
     }
@@ -139,16 +140,22 @@ public partial class ArmsHud : Control
             DrawRect(bar.Grow(3f), new Color(Ink, .85f * a));
             DrawRect(new Rect2(bar.Position, new Vector2(120f * h.Health / h.MaxHealth, 5f)), new Color(Red, a));
         }
-        if (weak) Centered(font, y + 31f, "weak spot", 14, new Color(Gold, a * (.7f + .3f * Mathf.Sin(_time * 9f))), c.X * 2f);
+        if (weak) Centered(font, y + 31f, Lang.T("weak spot"), 14, new Color(Gold, a * (.7f + .3f * Mathf.Sin(_time * 9f))), c.X * 2f);
     }
 
-    private static string NameOf(IHittable target) => target switch
+    // [texts]
+    private static string NameOf(IHittable target) => Lang.T(target switch
     {
         TrainingDummy => "Training Dummy",
         Dungeon.Boss boss => boss.FullName,
         INamed named => named.Label,
+        Gnarl => "Gnarl",
+        Dungeon.Clinker => "Clinker",
+        Dungeon.Whistler => "Whistler",
+        Night.Umber => "Umber",
         _ => target.GetType().Name,
-    };
+    });
+    // [/texts]
 
     private void DrawQuiver(Font font, Vector2 size, float a)
     {
@@ -204,7 +211,7 @@ public partial class ArmsHud : Control
         DrawCircle(c, 2.4f, new Color(Pale, a));
         float distance = _player.ThrowTarget().DistanceTo(_player.GlobalPosition);
         Shadowed(font, c + new Vector2(30f, 6f), $"{distance:0} m", 16, new Color(Pale, a));
-        Centered(font, c.Y + 62f, "release to throw", 14, new Color(Pale, .7f * a), size.X);
+        Centered(font, c.Y + 62f, Lang.T("release to throw"), 14, new Color(Pale, .7f * a), size.X);
     }
 
     private void DrawHitMarker(Font font, Vector2 c)
@@ -217,7 +224,7 @@ public partial class ArmsHud : Control
             DrawLine(c + d * gap, c + d * (gap + length), new Color(Ink, .8f * a), 5f, true);
             DrawLine(c + d * gap, c + d * (gap + length), color, 2.5f, true);
         }
-        if (_critical) Centered(font, c.Y - 44f, "WEAK SPOT", 17, color, c.X * 2f);
+        if (_critical) Centered(font, c.Y - 44f, Lang.T("WEAK SPOT"), 17, color, c.X * 2f);
     }
 
     // ---- medallion -------------------------------------------------------------------------
@@ -230,7 +237,7 @@ public partial class ArmsHud : Control
         Icon(_player.Weapon.Id, c, 1f, _player.WeaponAway ? new Color(Pale, .22f) : ready ? Pale : new Color(Pale, .5f));
         if (_player.WeaponAway)
             DrawArc(c, 20f, _time * 5f, _time * 5f + 4.2f, 28, Jade, 2.5f, true);
-        string state = _player.WeaponAway ? "G  call back" : ready ? _player.Weapon.Name : "sheathed";
+        string state = _player.WeaponAway ? Lang.K("{throw_weapon}  call back") : ready ? _player.Weapon.Name : Lang.T("sheathed");
         float width = font.GetStringSize(state, HorizontalAlignment.Left, -1, 14).X;
         Shadowed(font, new Vector2(Mathf.Min(c.X - width / 2f, size.X - width - 12f), c.Y + 62f), state, 14, new Color(Gold, ready ? .95f : .7f));
         if (_player.Weapon.Id == WeaponId.Bow)

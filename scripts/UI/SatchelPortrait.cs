@@ -122,7 +122,7 @@ public partial class SatchelPortrait : Control
         DrawCircle(Vector2.Zero, 92f, new Color("07172666"), true, -1f, true);
         DrawCircle(Vector2.Zero, 71f, new Color("07172677"), true, -1f, true);
         DrawSetTransform(Vector2.Zero);
-        DrawString(ThemeDB.FallbackFont, new Vector2(0, Size.Y - 14f), _pad ? "Right stick to rotate" : "Drag to rotate",
+        DrawString(ThemeDB.FallbackFont, new Vector2(0, Size.Y - 14f), Lang.T(_pad ? "Right stick to rotate" : "Drag to rotate"),
             HorizontalAlignment.Center, Size.X, 15, new Color(gold, .91f));
     }
 }

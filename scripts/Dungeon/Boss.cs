@@ -12,7 +12,14 @@ public abstract partial class Boss : Creature
     public abstract string Title { get; }
     public abstract string Epithet { get; }
     /// <summary>"Borrun, the Wind-Eater".</summary>
-    public string FullName => $"{Title}, {char.ToLowerInvariant(Epithet[0])}{Epithet[1..]}";
+    public string FullName
+    {
+        get
+        {
+            string epithet = Core.Lang.T(Epithet);
+            return $"{Core.Lang.T(Title)}, {char.ToLowerInvariant(epithet[0])}{epithet[1..]}";
+        }
+    }
     /// <summary>Has not noticed the hero yet.</summary>
     public abstract bool Asleep { get; }
     /// <summary>Still in its opening act. The music starts when that ends.</summary>
@@ -22,7 +29,7 @@ public abstract partial class Boss : Creature
     /// <summary>Which boss music plays, see Music.</summary>
     public virtual string Theme => "borrun";
     /// <summary>Title card for the victory.</summary>
-    public virtual (string Title, string Text) Farewell => ("Victory", $"{Title} has fallen.");
+    public virtual (string Title, string Text) Farewell => ("Victory", Core.Lang.T("{0} has fallen.", Core.Lang.T(Title)));
     /// <summary>Seconds from the last blow to the victory card.</summary>
     public virtual float DeathTime => 3.6f;
 

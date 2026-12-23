@@ -32,7 +32,7 @@ public static class Journal
         public Dictionary<string, float> Taken = new();
 
         /// <summary>For the menu.</summary>
-        public string Line => $"{GameState.Date(Day, Hour)}.   {Place}";
+        public string Line => $"{GameState.Date(Day, Hour)}.   {Lang.T(Place)}";
     }
 
     /// <summary>Raise it when old files can no longer be read.</summary>
@@ -56,9 +56,8 @@ public static class Journal
         get
         {
             if (_folder != null) return _folder;
-            const string flag = "--saves=";
-            if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(flag)) is { } named) return _folder = named[flag.Length..];
-            if (Engine.GetMainLoop().GetScript().VariantType == Variant.Type.Nil) return _folder = ProjectSettings.GlobalizePath("user://");
+            if (Settings.Flag("saves") is { } named) return _folder = named;
+            if (!Settings.Testing) return _folder = ProjectSettings.GlobalizePath("user://");
             _folder = Path.Combine(Path.GetTempPath(), "HeroQuest", $"test_{System.Environment.ProcessId}");
             if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
             return _folder;
