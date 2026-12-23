@@ -14,6 +14,8 @@ public static class Keys
         [GameInput.Use] = ("R", "Y"), [GameInput.Eat] = ("X", "Y"), [GameInput.Satchel] = ("I", "Back button"), [GameInput.Torch] = ("B", "D-pad down"), [GameInput.Throw] = ("G", "D-pad up"),
         [GameInput.Block] = ("the right mouse button", "LB"), [GameInput.Attack] = ("the left mouse button", "X"), [GameInput.Jump] = ("Space", "A"),
         ["page"] = ("Q  E", "LB  RB"), ["ui_accept"] = ("Enter", "A"), ["drop"] = ("G", "X"), ["ui_cancel"] = ("Esc", "B"),
+        // The arena has a gong for whoever plays with a gamepad.
+        [GameInput.Muster] = ("M", "Gong"), [GameInput.MusterAgain] = ("N", "Gong"), [GameInput.MusterOut] = ("K", "Gong"),
     };
     // [/texts]
 

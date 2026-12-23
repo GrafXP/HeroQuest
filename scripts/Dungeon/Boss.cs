@@ -7,7 +7,7 @@ using HeroQuest.Core;
 namespace HeroQuest.Dungeon;
 
 /// <summary>A creature with a room of its own (BossRoom), a name card, a health bar and its own music.</summary>
-public abstract partial class Boss : Creature
+public abstract partial class Boss : Creature, IGiant
 {
     public abstract string Title { get; }
     public abstract string Epithet { get; }

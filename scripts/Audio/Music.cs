@@ -110,7 +110,7 @@ public partial class Music : Node
     private readonly HashSet<ulong> _foes = new();
     private bool _fighting, _mourning;
     private float _fightTime, _calm, _scout, _rest = 1.4f, _duck = 1f;
-    private Boss _giant;
+    private IGiant _giant;
     private ulong _heroId;
     private Area _area;
 
@@ -244,7 +244,7 @@ public partial class Music : Node
         _giant = null;
         foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Enemies))
         {
-            if (node is Boss giant)
+            if (node is IGiant giant)
             {
                 if (giant.Hostile) _giant = giant;
                 continue;

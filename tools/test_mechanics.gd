@@ -282,7 +282,8 @@ func hunt() -> bool:
     # It dives and comes up somewhere else.
     var dived := false
     foe.set("_dig", 0.)
-    for i in 900:
+    # It only digs between two blows and not too close, so it can take a while.
+    for i in 2400:
         foe.set("_dig", minf(foe.get("_dig"), 0.) if not dived else 9.)
         look(foe.global_position)
         await tick(1, ["block"])

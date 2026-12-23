@@ -24,7 +24,7 @@ public static class Journal
         /// <summary>The last fire: the region it lies in, the spot in metres, and the view.</summary>
         public string Place = "";
         public float X, Y, Z, Yaw;
-        public int BonusHearts, Weapon, Arrows;
+        public int BonusHearts, Weapon, Arrows, Beaten;
         public float BonusStamina;
         public string[] Gear = { "sword" }, Known = { }, Done = { }, Met = { };
         public List<Satchel.Slot> Food = new(), Kept = new();
@@ -89,7 +89,7 @@ public static class Journal
         var page = new Page
         {
             Day = GameState.Day, Hour = GameState.Hour, Place = GameState.Place, X = fire.At.X, Y = fire.At.Y, Z = fire.At.Z, Yaw = fire.Yaw,
-            BonusHearts = GameState.BonusHearts, BonusStamina = GameState.BonusStamina, Weapon = GameState.Weapon, Arrows = GameState.Arrows,
+            BonusHearts = GameState.BonusHearts, BonusStamina = GameState.BonusStamina, Weapon = GameState.Weapon, Arrows = GameState.Arrows, Beaten = GameState.Beaten,
             Done = GameState.Done.ToArray(), Met = GameState.Met.ToArray(), Taken = GameState.Taken,
         };
         Satchel.Pack(page);
@@ -149,6 +149,7 @@ public static class Journal
         (GameState.Day, GameState.Hour, GameState.Place) = (page.Day, page.Hour, page.Place);
         (GameState.Resume, GameState.Return) = ((new Vector3(page.X, page.Y, page.Z), page.Yaw), true);
         (GameState.BonusHearts, GameState.BonusStamina, GameState.Weapon, GameState.Arrows) = (page.BonusHearts, page.BonusStamina, page.Weapon, page.Arrows);
+        GameState.Beaten = page.Beaten;
         GameState.Done.UnionWith(page.Done);
         GameState.Met.UnionWith(page.Met);
         foreach (var (key, when) in page.Taken) GameState.Taken[key] = when;

@@ -16,6 +16,8 @@ public partial class Campfire : Node3D, IFire, IUsable
     public bool Smoke = true;
     /// <summary>One can sit down here and let the hours pass.</summary>
     public bool Camp;
+    /// <summary>True as long as it is somebody else's fire.</summary>
+    public System.Func<bool> Guard;
 
     public bool Burning => IsInsideTree();
     public Vector3 Hearth => GlobalPosition;
@@ -164,7 +166,7 @@ public partial class Campfire : Node3D, IFire, IUsable
         if (_smoke != null) _smoke.Transparency = .82f * dark;
     }
 
-    public bool CanUse(PlayerController hero) => DayNight.Of(this) is { Skipping: false };
+    public bool CanUse(PlayerController hero) => DayNight.Of(this) is { Skipping: false } && Guard?.Invoke() != true;
 
     public void Use(PlayerController hero)
     {

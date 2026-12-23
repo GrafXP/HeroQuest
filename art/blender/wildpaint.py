@@ -122,7 +122,7 @@ class Skin(rk.MeshBuilder):
             masks.update({'Cap': 2., 'Crown': 3., 'Speculum': 3.})
         for poly, paint in zip(mesh.polygons, paints):
             base = rk.srgb_to_lin(rgb(paint[1:]) if paint.startswith('#') else colors[paint])
-            gloss = sheen.get(paint, .16 if wet else .03)
+            gloss = 2.4 if paint.startswith('Glow') else sheen.get(paint, .16 if wet else .03)
             for k in poly.loop_indices:
                 vi = mesh.loops[k].vertex_index
                 up = mesh.vertices[vi].normal.z

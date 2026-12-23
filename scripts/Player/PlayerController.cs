@@ -286,6 +286,7 @@ public partial class PlayerController : CharacterBody3D
             UpdateLock(dt);
         _stateTime += dt;
         _invulnerable = Mathf.Max(0f, _invulnerable - dt);
+        Snared = Current is State.Roll or State.Dead ? 0f : Mathf.Max(0f, Snared - dt);
         _blockImpactTimer = Mathf.Max(0f, _blockImpactTimer - dt);
 
         switch (Current)

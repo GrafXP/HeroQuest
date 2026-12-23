@@ -40,6 +40,7 @@ public partial class Island : Node3D
     public Waters Waters { get; private set; }
     public Larder Larder { get; private set; }
     public Wild.Wildlife Wildlife { get; private set; }
+    public Foes.Threats Threats { get; private set; }
     /// <summary>Milliseconds the land took to build.</summary>
     public double BuildTime { get; private set; }
     public Land.Region Region { get; private set; }
@@ -93,7 +94,9 @@ public partial class Island : Node3D
         Waters.Build(Land);
         AddChild(Larder = new Larder { Name = "Larder" });
         Larder.Build(Land);
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new Camps(), new Landmarks(), new Finds() })
+        // The camps tell it who lives there.
+        Threats = new Foes.Threats { Name = "Threats" };
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);
@@ -102,6 +105,8 @@ public partial class Island : Node3D
         AddChild(Wildlife = new Wild.Wildlife { Name = "Wildlife" });
         Wildlife.Build(Land);
         Wildlife.Watch(FindChildren("*Coffer", "", true, false).OfType<Coffer>());
+        AddChild(Threats);
+        Threats.Build(Land);
         AddChild(new Wild.Flutter { Name = "Flutter" });
         BuildTime = clock.Elapsed.TotalMilliseconds;
 

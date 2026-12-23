@@ -28,6 +28,8 @@ public static class GameState
     public static readonly HashSet<string> Done = new();
     /// <summary>Kinds of animals the hero has seen from close by.</summary>
     public static readonly HashSet<string> Met = new();
+    /// <summary>Enemies of the open land that have fallen.</summary>
+    public static int Beaten;
     /// <summary>Things that grow again: when they were taken, in days since the beginning.</summary>
     public static readonly Dictionary<string, float> Taken = new();
     /// <summary>Where the hero last rested on the island, to go on from there after a visit to the menu.</summary>
@@ -60,7 +62,7 @@ public static class GameState
     public static void Begin(bool full)
     {
         (BonusHearts, BonusStamina, Weapon, Arrows, Arrival, Hour, Day) = (0, 0f, 0, full ? 30 : 0, null, 9f, 0);
-        (Resume, Place, Return, Journey) = (null, "", false, !full);
+        (Resume, Place, Return, Journey, Beaten) = (null, "", false, !full, 0);
         Done.Clear();
         Taken.Clear();
         Met.Clear();

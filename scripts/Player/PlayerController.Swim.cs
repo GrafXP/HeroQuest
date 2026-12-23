@@ -48,7 +48,17 @@ public partial class PlayerController
     private void InitSwim() => AddChild(_spray = new WaterFx { Name = "WaterFx", Hero = this });
 
     /// <summary>Water at the hips slows the steps down.</summary>
-    private float WadePace => 1f - .52f * Mathf.Clamp((Under - .35f) / .85f, 0f, 1f);
+    private float WadePace => (1f - .52f * Mathf.Clamp((Under - .35f) / .85f, 0f, 1f)) * (Snared > 0f ? .42f : 1f);
+
+    /// <summary>Seconds for which a web still holds the feet. A roll tears it.</summary>
+    public float Snared { get; private set; }
+
+    public void Snare(float seconds)
+    {
+        if (Current is State.Dead or State.Viewer) return;
+        Snared = Mathf.Max(Snared, seconds);
+        Remark("My feet!");
+    }
 
     // ---- every tick ---------------------------------------------------------------------------------
     private void TickWater(float dt)

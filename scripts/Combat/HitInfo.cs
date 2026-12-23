@@ -45,6 +45,17 @@ public interface IProvokable
     void Provoke();
 }
 
+/// <summary>Has a health bar at the foot of the screen and music of its own.</summary>
+public interface IGiant : IHasHealth, IProvokable
+{
+    /// <summary>Still in its opening act. The music starts when that ends.</summary>
+    bool Waking { get; }
+    /// <summary>0 at the start of the fight. Higher stages add layers to the music.</summary>
+    int Stage { get; }
+    /// <summary>Which music plays, see Music.</summary>
+    string Theme { get; }
+}
+
 /// <summary>Implemented by anything the hero's sword (or a hazard) can hit.</summary>
 public interface IHittable
 {

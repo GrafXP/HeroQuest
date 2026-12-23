@@ -295,7 +295,7 @@ msgstr "Was sie bewachte, liegt im Schrein dahinter."
 msgid "Her wings are folded like a shield. They do not cover what comes from above, or from behind."
 msgstr "Ihre Flügel sind gefaltet wie ein Schild. Vor dem, was von oben oder von hinten kommt, schützen sie nicht."
 
-#: scripts/Core/GameState.cs:47
+#: scripts/Core/GameState.cs:49
 msgid "Day {0},  {1}:{2:00}"
 msgstr "Tag {0},  {1}:{2:00} Uhr"
 
@@ -541,27 +541,75 @@ msgstr "Gutes Fell"
 msgid "Four of them make a pocket for the satchel, given a camp fire and some patience."
 msgstr "Vier davon ergeben eine Tasche für den Beutel, mit einem Lagerfeuer und etwas Geduld."
 
-#: scripts/Core/Items.cs:77 scripts/Dungeon/Pickup.cs:73
+#: scripts/Core/Items.cs:77
+msgid "Twig from a Hill"
+msgstr "Zweig von einem Hügel"
+
+#: scripts/Core/Items.cs:77
+msgid "It grew on Old Barrowback. It is still green, and leans to where he went."
+msgstr "Er wuchs auf dem alten Hügelrücken. Er ist noch grün und neigt sich dorthin, wo der hingegangen ist."
+
+#: scripts/Core/Items.cs:78
+msgid "Spool of Silk"
+msgstr "Spule Seide"
+
+#: scripts/Core/Items.cs:78
+msgid "Mother Weft's last thread. It holds more than a rope, and it is never quite still."
+msgstr "Der letzte Faden von Mutter Gespinst. Er hält mehr als ein Seil und ist nie ganz still."
+
+#: scripts/Core/Items.cs:79
+msgid "Harbour Lamp"
+msgstr "Hafenlampe"
+
+#: scripts/Core/Items.cs:79
+msgid "It hung in the wreck on the Harbourmaster's back. Somebody had kept it filled."
+msgstr "Sie hing im Wrack auf dem Rücken des Hafenmeisters. Jemand hat sie immer nachgefüllt."
+
+#: scripts/Core/Items.cs:80
+msgid "Chip of the Ninth Stone"
+msgstr "Splitter des Neunten Steins"
+
+#: scripts/Core/Items.cs:80
+msgid "Whoever counts the splinters of it gets a different number every time."
+msgstr "Wer seine Splitter zählt, kommt jedes Mal auf eine andere Zahl."
+
+#: scripts/Core/Items.cs:81
+msgid "Tooth of Skarn"
+msgstr "Zahn von Skarn"
+
+#: scripts/Core/Items.cs:81
+msgid "Warm in the hand, even in the snow. Especially there."
+msgstr "Warm in der Hand, sogar im Schnee. Vor allem dort."
+
+#: scripts/Core/Items.cs:82
+msgid "Galewing's Feather"
+msgstr "Feder der Sturmschwinge"
+
+#: scripts/Core/Items.cs:82
+msgid "Longer than an arm. When it stirs, there will be wind."
+msgstr "Länger als ein Arm. Wenn sie sich regt, kommt Wind."
+
+#: scripts/Core/Items.cs:85 scripts/Dungeon/Pickup.cs:73
 msgid "Heart Vessel"
 msgstr "Herzgefäß"
 
-#: scripts/Core/Items.cs:77 scripts/Dungeon/Pickup.cs:73
+#: scripts/Core/Items.cs:85 scripts/Dungeon/Pickup.cs:73
 msgid "You can bear one more wound."
 msgstr "Du erträgst eine Wunde mehr."
 
-#: scripts/Core/Items.cs:78 scripts/Dungeon/Pickup.cs:79
+#: scripts/Core/Items.cs:86 scripts/Dungeon/Pickup.cs:79
 msgid "Breath Vessel"
 msgstr "Atemgefäß"
 
-#: scripts/Core/Items.cs:78 scripts/Dungeon/Pickup.cs:79
+#: scripts/Core/Items.cs:86 scripts/Dungeon/Pickup.cs:79
 msgid "Your stamina runs deeper."
 msgstr "Dein Atem reicht weiter."
 
-#: scripts/Core/Items.cs:79
+#: scripts/Core/Items.cs:87
 msgid "Sewn-on Pocket"
 msgstr "Aufgenähte Tasche"
 
-#: scripts/Core/Items.cs:79
+#: scripts/Core/Items.cs:87
 msgid "Two more kinds of provisions fit into the satchel."
 msgstr "Zwei weitere Sorten Vorräte passen in den Beutel."
 
@@ -605,6 +653,10 @@ msgstr "Enter"
 msgid "Esc"
 msgstr "Esc"
 
+#: scripts/Core/Keys.cs:18
+msgid "Gong"
+msgstr "Gong"
+
 #: scripts/Core/Lang.cs:33
 msgid "English"
 msgstr "Deutsch"
@@ -637,7 +689,7 @@ msgstr "Sieg"
 msgid "{0} has fallen."
 msgstr "{0} ist gefallen."
 
-#: scripts/Dungeon/Urn.cs:13 scripts/Weights/Cargo.cs:56
+#: scripts/Dungeon/Urn.cs:13 scripts/Foes/Shell.cs:25 scripts/Weights/Cargo.cs:58
 msgid "Lift"
 msgstr "Hochheben"
 
@@ -669,6 +721,396 @@ msgstr "Der Brunnen atmet"
 msgid "Ride the wind to the northern gallery."
 msgstr "Reite auf dem Wind zur nördlichen Galerie."
 
+#: scripts/Foes/Arena.cs:34
+msgid "Where"
+msgstr "Wo"
+
+#: scripts/Foes/Arena.cs:34
+msgid "In front of you"
+msgstr "Vor dir"
+
+#: scripts/Foes/Arena.cs:34
+msgid "All around you"
+msgstr "Rings um dich"
+
+#: scripts/Foes/Arena.cs:34
+msgid "Spread out"
+msgstr "Weit verteilt"
+
+#: scripts/Foes/Arena.cs:35
+msgid "They"
+msgstr "Sie"
+
+#: scripts/Foes/Arena.cs:35
+msgid "Attack at once"
+msgstr "Greifen sofort an"
+
+#: scripts/Foes/Arena.cs:35
+msgid "Wait to be found"
+msgstr "Warten, bis sie dich bemerken"
+
+#: scripts/Foes/Arena.cs:36 scripts/UI/SatchelMenu.cs:428
+msgid "Hearts"
+msgstr "Herzen"
+
+#: scripts/Foes/Arena.cs:37
+msgid "Wounds"
+msgstr "Wunden"
+
+#: scripts/Foes/Arena.cs:37
+msgid "As in the game"
+msgstr "Wie im Spiel"
+
+#: scripts/Foes/Arena.cs:37
+msgid "Heal at once"
+msgstr "Heilen sofort"
+
+#: scripts/Foes/Arena.cs:38
+msgid "Turns"
+msgstr "Reihenfolge"
+
+#: scripts/Foes/Arena.cs:38
+msgid "Two or three strike"
+msgstr "Zwei oder drei schlagen zu"
+
+#: scripts/Foes/Arena.cs:38
+msgid "Everybody strikes"
+msgstr "Alle schlagen zu"
+
+#: scripts/Foes/Arena.cs:39
+msgid "Light"
+msgstr "Licht"
+
+#: scripts/Foes/Arena.cs:39
+msgid "Day"
+msgstr "Tag"
+
+#: scripts/Foes/Arena.cs:39
+msgid "Evening"
+msgstr "Abend"
+
+#: scripts/Foes/Arena.cs:39
+msgid "Night"
+msgstr "Nacht"
+
+#: scripts/Foes/Arena.cs:41 scripts/UI/ArmsHud.cs:152
+msgid "Gnarl"
+msgstr "Gnarl"
+
+#: scripts/Foes/Arena.cs:41 scripts/UI/ArmsHud.cs:155
+msgid "Umber"
+msgstr "Umber"
+
+#: scripts/Foes/Arena.cs:41 scripts/UI/ArmsHud.cs:153
+msgid "Clinker"
+msgstr "Klinker"
+
+#: scripts/Foes/Arena.cs:41 scripts/UI/ArmsHud.cs:154
+msgid "Whistler"
+msgstr "Pfeifer"
+
+#: scripts/Foes/Arena.cs:122
+msgid "Nobody is on the list yet."
+msgstr "Noch steht niemand auf der Liste."
+
+#: scripts/Foes/Arena.cs:231
+msgid "Nobody is left"
+msgstr "Niemand ist übrig"
+
+#: scripts/Foes/Arena.cs:231
+msgid "{0} enemies in {1:0} seconds, {2} hearts lost"
+msgstr "{0} Gegner in {1:0} Sekunden, {2} Herzen verloren"
+
+#: scripts/Foes/Arena.cs:269
+msgid "Nobody is here"
+msgstr "Niemand ist hier"
+
+#: scripts/Foes/Arena.cs:269
+msgid "One enemy left"
+msgid_plural "{0} enemies left"
+msgstr[0] "Noch ein Gegner"
+msgstr[1] "Noch {0} Gegner"
+
+#: scripts/Foes/Arena.cs:270
+msgid "{muster}   choose enemies"
+msgstr "{muster}   Gegner wählen"
+
+#: scripts/Foes/Arena.cs:270
+msgid "{muster_again}   the same once more"
+msgstr "{muster_again}   dieselben noch einmal"
+
+#: scripts/Foes/Arena.cs:270
+msgid "{muster_out}   send them away"
+msgstr "{muster_out}   alle wegschicken"
+
+#: scripts/Foes/Arena.cs:292
+msgid "The Arena"
+msgstr "Die Arena"
+
+#: scripts/Foes/Arena.cs:292
+msgid "Nobody comes unless you call."
+msgstr "Niemand kommt, den du nicht rufst."
+
+#: scripts/Foes/Arena.cs:434
+msgid "Choose enemies"
+msgstr "Gegner wählen"
+
+#: scripts/Foes/Horde.cs:124
+msgid "Gnarling"
+msgstr "Gnarling"
+
+#: scripts/Foes/Horde.cs:125
+msgid "Gnarl Slinger"
+msgstr "Gnarl-Schleuderer"
+
+#: scripts/Foes/Horde.cs:126
+msgid "Gnarl Drummer"
+msgstr "Gnarl-Trommler"
+
+#: scripts/Foes/Horde.cs:127
+msgid "Gnarl Bulwark"
+msgstr "Gnarl-Bollwerk"
+
+#: scripts/Foes/Horde.cs:128
+msgid "Gnarl Warchief"
+msgstr "Gnarl-Kriegshäuptling"
+
+#: scripts/Foes/Horde.cs:129
+msgid "Bogling"
+msgstr "Moorling"
+
+#: scripts/Foes/Horde.cs:130
+msgid "Bog Lantern"
+msgstr "Moorlaterne"
+
+#: scripts/Foes/Horde.cs:131
+msgid "Barrow Knight"
+msgstr "Grabritter"
+
+#: scripts/Foes/Horde.cs:132
+msgid "Cinderling"
+msgstr "Glutling"
+
+#: scripts/Foes/Horde.cs:133
+msgid "Rimeback"
+msgstr "Reifrücken"
+
+#: scripts/Foes/Horde.cs:134
+msgid "Slag Golem"
+msgstr "Schlackengolem"
+
+#: scripts/Foes/Horde.cs:135
+msgid "Shrike"
+msgstr "Würger"
+
+#: scripts/Foes/Horde.cs:136
+msgid "Thornling"
+msgstr "Dornling"
+
+#: scripts/Foes/Horde.cs:137
+msgid "Gulper"
+msgstr "Schlinger"
+
+#: scripts/Foes/Horde.cs:138
+msgid "Spiderling"
+msgstr "Jungspinne"
+
+#: scripts/Foes/Horde.cs:139
+msgid "Weaver"
+msgstr "Weberin"
+
+#: scripts/Foes/Horde.cs:140
+msgid "Mosshorn"
+msgstr "Mooshorn"
+
+#: scripts/Foes/Horde.cs:141
+msgid "Brine Jelly"
+msgstr "Salzqualle"
+
+#: scripts/Foes/Horde.cs:142
+msgid "Drowned Deckhand"
+msgstr "Ertrunkener Matrose"
+
+#: scripts/Foes/Horde.cs:143
+msgid "Spouter"
+msgstr "Speischnecke"
+
+#: scripts/Foes/Horde.cs:144
+msgid "Gloomhound"
+msgstr "Düsterhund"
+
+#: scripts/Foes/Horde.cs:145
+msgid "Hollow Sentinel"
+msgstr "Hohler Wächter"
+
+#: scripts/Foes/Horde.cs:146
+msgid "Old Barrowback"
+msgstr "Der alte Hügelrücken"
+
+#: scripts/Foes/Horde.cs:147
+msgid "Mother Weft"
+msgstr "Mutter Gespinst"
+
+#: scripts/Foes/Horde.cs:148
+msgid "The Harbourmaster"
+msgstr "Der Hafenmeister"
+
+#: scripts/Foes/Horde.cs:149
+msgid "The Ninth Stone"
+msgstr "Der Neunte Stein"
+
+#: scripts/Foes/Horde.cs:150
+msgid "Skarn"
+msgstr "Skarn"
+
+#: scripts/Foes/Horde.cs:151
+msgid "Galewing"
+msgstr "Sturmschwinge"
+
+#: scripts/Foes/Proving.cs:18 scripts/Wild/Menagerie.cs:22
+msgid "Call   {0}"
+msgstr "Rufen:   {0}"
+
+#: scripts/Foes/Strongholds.cs:27
+msgid "Smoke Hollow"
+msgstr "Rauchmulde"
+
+#: scripts/Foes/Strongholds.cs:27
+msgid "The fire belongs to whoever is left."
+msgstr "Das Feuer gehört dem, der übrig ist."
+
+#: scripts/Foes/Strongholds.cs:28
+msgid "Drum Meadow"
+msgstr "Trommelwiese"
+
+#: scripts/Foes/Strongholds.cs:28
+msgid "For the first time in weeks one can hear the lake."
+msgstr "Zum ersten Mal seit Wochen hört man den See."
+
+#: scripts/Foes/Strongholds.cs:29
+msgid "The Warchief's Hall"
+msgstr "Die Halle des Häuptlings"
+
+#: scripts/Foes/Strongholds.cs:29
+msgid "The antlers above the gate are only antlers."
+msgstr "Das Geweih über dem Tor ist nur noch ein Geweih."
+
+#: scripts/Foes/Strongholds.cs:30
+msgid "The Open Graves"
+msgstr "Die offenen Gräber"
+
+#: scripts/Foes/Strongholds.cs:30
+msgid "Everybody lies where he belongs."
+msgstr "Jeder liegt wieder, wo er hingehört."
+
+#: scripts/Foes/Strongholds.cs:31
+msgid "Black Pools"
+msgstr "Schwarze Tümpel"
+
+#: scripts/Foes/Strongholds.cs:31
+msgid "The water is still. That is all it ever was."
+msgstr "Das Wasser ist still. Mehr war es nie."
+
+#: scripts/Foes/Strongholds.cs:32
+msgid "Hanging Wood"
+msgstr "Hängewald"
+
+#: scripts/Foes/Strongholds.cs:32
+msgid "Some of the cocoons are old. Some are not."
+msgstr "Manche der Kokons sind alt. Manche nicht."
+
+#: scripts/Foes/Strongholds.cs:33
+msgid "Stranded Boats"
+msgstr "Gestrandete Boote"
+
+#: scripts/Foes/Strongholds.cs:33
+msgid "Nobody waits for this crew any more."
+msgstr "Auf diese Mannschaft wartet niemand mehr."
+
+#: scripts/Foes/Strongholds.cs:34
+msgid "Slag Yard"
+msgstr "Schlackenhof"
+
+#: scripts/Foes/Strongholds.cs:34
+msgid "The heaps go cold."
+msgstr "Die Halden werden kalt."
+
+#: scripts/Foes/Strongholds.cs:35
+msgid "Shrike Rock"
+msgstr "Würgerfels"
+
+#: scripts/Foes/Strongholds.cs:35
+msgid "The sky above it is empty."
+msgstr "Der Himmel darüber ist leer."
+
+#: scripts/Foes/Strongholds.cs:36
+msgid "The Empty Watch"
+msgstr "Die leere Wache"
+
+#: scripts/Foes/Strongholds.cs:36
+msgid "Relieved, after all this time."
+msgstr "Abgelöst, nach all der Zeit."
+
+#: scripts/Foes/Threats.cs:354
+msgid "It is quiet here again."
+msgstr "Hier ist es wieder ruhig."
+
+#: scripts/Foes/Titan.cs:282
+msgid "Hard as stone there. It must have a softer side."
+msgstr "Hart wie Stein, hier. Irgendwo muss es weicher sein."
+
+#: scripts/Foes/Titans/Barrowback.cs:17
+msgid "the hill that walks"
+msgstr "der Hügel, der geht"
+
+#: scripts/Foes/Titans/Barrowback.cs:18
+msgid "The hill lies down, and this time it is one."
+msgstr "Der Hügel legt sich hin, und diesmal ist er einer."
+
+#: scripts/Foes/Titans/Galewing.cs:19
+msgid "the storm that nests"
+msgstr "der Sturm, der nistet"
+
+#: scripts/Foes/Titans/Galewing.cs:20
+msgid "The wind goes on without it."
+msgstr "Der Wind weht ohne sie weiter."
+
+#: scripts/Foes/Titans/Harbour.cs:18
+msgid "who still collects his toll"
+msgstr "der noch immer seinen Zoll eintreibt"
+
+#: scripts/Foes/Titans/Harbour.cs:19
+msgid "The beach is a beach again."
+msgstr "Der Strand ist wieder ein Strand."
+
+#: scripts/Foes/Titans/Ninth.cs:20
+msgid "that nobody has counted"
+msgstr "den niemand gezählt hat"
+
+#: scripts/Foes/Titans/Ninth.cs:21
+msgid "Eight stones, as in the old maps."
+msgstr "Acht Steine, wie auf den alten Karten."
+
+#: scripts/Foes/Titans/Skarn.cs:17
+msgid "the fire under the snow"
+msgstr "das Feuer unter dem Schnee"
+
+#: scripts/Foes/Titans/Skarn.cs:18
+msgid "The ground is only warm now."
+msgstr "Jetzt ist der Boden nur noch warm."
+
+#: scripts/Foes/Titans/Weft.cs:20
+msgid "who knits the wood shut"
+msgstr "die den Wald zustrickt"
+
+#: scripts/Foes/Titans/Weft.cs:21
+msgid "The wood lets go of what it held."
+msgstr "Der Wald gibt frei, was er festhielt."
+
+#: scripts/Foes/Titans/Weft.cs:226
+msgid "Spider's Egg"
+msgstr "Spinnenei"
+
 #: scripts/Night/NightWatch.cs:78
 msgid "The ground is moving. They will not like fire."
 msgstr "Der Boden bewegt sich. Feuer werden sie nicht mögen."
@@ -681,7 +1123,7 @@ msgstr "{use}   absetzen          {throw_weapon}   werfen"
 msgid "{use}   let go"
 msgstr "{use}   loslassen"
 
-#: scripts/Player/PlayerController.Carry.cs:194
+#: scripts/Player/PlayerController.Carry.cs:223
 msgid "There is no room for it here."
 msgstr "Dafür ist hier kein Platz."
 
@@ -689,19 +1131,23 @@ msgstr "Dafür ist hier kein Platz."
 msgid "Not now. I am well."
 msgstr "Jetzt nicht. Mir geht es gut."
 
-#: scripts/Player/PlayerController.Swim.cs:270
+#: scripts/Player/PlayerController.Swim.cs:60
+msgid "My feet!"
+msgstr "Meine Füße!"
+
+#: scripts/Player/PlayerController.Swim.cs:280
 msgid "Something smooth has carried me here."
 msgstr "Etwas Glattes hat mich hergetragen."
 
-#: scripts/Player/PlayerController.Torch.cs:170
+#: scripts/Player/PlayerController.Torch.cs:171
 msgid "A new day."
 msgstr "Ein neuer Tag."
 
-#: scripts/Player/PlayerController.Torch.cs:170
+#: scripts/Player/PlayerController.Torch.cs:171
 msgid "The sun stands high."
 msgstr "Die Sonne steht hoch."
 
-#: scripts/Player/PlayerController.Torch.cs:170
+#: scripts/Player/PlayerController.Torch.cs:171
 msgid "The light is going."
 msgstr "Das Licht schwindet."
 
@@ -720,22 +1166,6 @@ msgstr "Schwachstelle"
 #: scripts/UI/ArmsHud.cs:149
 msgid "Training Dummy"
 msgstr "Übungspuppe"
-
-#: scripts/UI/ArmsHud.cs:152
-msgid "Gnarl"
-msgstr "Gnarl"
-
-#: scripts/UI/ArmsHud.cs:153
-msgid "Clinker"
-msgstr "Klinker"
-
-#: scripts/UI/ArmsHud.cs:154
-msgid "Whistler"
-msgstr "Pfeifer"
-
-#: scripts/UI/ArmsHud.cs:155
-msgid "Umber"
-msgstr "Umber"
 
 #: scripts/UI/ArmsHud.cs:214
 msgid "release to throw"
@@ -897,7 +1327,7 @@ msgstr "Essen, was griffbereit ist"
 msgid "I / Back"
 msgstr "I / Back"
 
-#: scripts/UI/Hud.cs:46 scripts/UI/SatchelMenu.cs:301
+#: scripts/UI/Hud.cs:46 scripts/UI/SatchelMenu.cs:302
 msgid "Satchel"
 msgstr "Beutel"
 
@@ -973,53 +1403,103 @@ msgstr "Du bist gefallen ..."
 msgid "CONTROLS"
 msgstr "STEUERUNG"
 
-#: scripts/UI/MainMenu.cs:70
+#: scripts/UI/MainMenu.cs:71
 msgid "HeroQuest"
 msgstr "HeroQuest"
 
-#: scripts/UI/MainMenu.cs:87
+#: scripts/UI/MainMenu.cs:90
 msgid "Go on"
 msgstr "Weiterspielen"
 
-#: scripts/UI/MainMenu.cs:88
+#: scripts/UI/MainMenu.cs:91
 msgid "Sword and shield. Everything else has to be found"
 msgstr "Schwert und Schild. Alles andere musst du finden"
 
-#: scripts/UI/MainMenu.cs:90
+#: scripts/UI/MainMenu.cs:93
 msgid "A new journey"
 msgstr "Eine neue Reise"
 
-#: scripts/UI/MainMenu.cs:96
+#: scripts/UI/MainMenu.cs:99
 msgid "Day {0} will be lost. Choose again to begin anew"
 msgstr "Tag {0} geht verloren. Nochmal wählen für einen Neubeginn"
 
-#: scripts/UI/MainMenu.cs:105
+#: scripts/UI/MainMenu.cs:108
 msgid "The island, fully equipped"
 msgstr "Die Insel, voll ausgerüstet"
 
-#: scripts/UI/MainMenu.cs:105
+#: scripts/UI/MainMenu.cs:108
 msgid "To look around with every weapon and tool"
 msgstr "Zum Umsehen, mit allen Waffen und Werkzeugen"
 
-#: scripts/UI/MainMenu.cs:106
+#: scripts/UI/MainMenu.cs:109
 msgid "Test area"
 msgstr "Testgelände"
 
-#: scripts/UI/MainMenu.cs:106
+#: scripts/UI/MainMenu.cs:109
 msgid "The practice meadow and both test dungeons"
 msgstr "Die Übungswiese und beide Test-Dungeons"
 
-#: scripts/UI/MainMenu.cs:108 scripts/UI/PauseMenu.cs:38 scripts/UI/SettingsPage.cs:29
+#: scripts/UI/MainMenu.cs:110
+msgid "Arena"
+msgstr "Arena"
+
+#: scripts/UI/MainMenu.cs:110
+msgid "Call any enemies, as many as you like"
+msgstr "Gegner rufen, welche und so viele du willst"
+
+#: scripts/UI/MainMenu.cs:112 scripts/UI/PauseMenu.cs:38 scripts/UI/SettingsPage.cs:29
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: scripts/UI/MainMenu.cs:109 scripts/UI/PauseMenu.cs:41
+#: scripts/UI/MainMenu.cs:113 scripts/UI/PauseMenu.cs:41
 msgid "Quit"
 msgstr "Beenden"
 
-#: scripts/UI/MainMenu.cs:114
+#: scripts/UI/MainMenu.cs:118
 msgid "One moment..."
 msgstr "Einen Moment ..."
+
+#: scripts/UI/MusterMenu.cs:69
+msgid "Let them in"
+msgstr "Hereinlassen"
+
+#: scripts/UI/MusterMenu.cs:70
+msgid "Only these"
+msgstr "Nur diese"
+
+#: scripts/UI/MusterMenu.cs:71
+msgid "Empty the list"
+msgstr "Liste leeren"
+
+#: scripts/UI/MusterMenu.cs:72
+msgid "Send everybody away"
+msgstr "Alle wegschicken"
+
+#: scripts/UI/MusterMenu.cs:73 scripts/UI/SettingsPage.cs:55
+msgid "Back"
+msgstr "Zurück"
+
+#: scripts/UI/MusterMenu.cs:138
+msgid "Who shall come?"
+msgstr "Wer soll kommen?"
+
+#: scripts/UI/MusterMenu.cs:139
+msgid "Nobody yet"
+msgstr "Noch niemand"
+
+#: scripts/UI/MusterMenu.cs:139
+msgid "One enemy"
+msgid_plural "{0} enemies"
+msgstr[0] "Ein Gegner"
+msgstr[1] "{0} Gegner"
+
+#: scripts/UI/MusterMenu.cs:143
+msgid "A   one more          X   one less"
+msgstr "A   einer mehr          X   einer weniger"
+
+#: scripts/UI/MusterMenu.cs:143
+msgid "Click   one more          Right click   one less          0 to 9   as many as that"
+msgstr "Klick   einer mehr          Rechtsklick   einer weniger          0 bis 9   genau so viele"
 
 #: scripts/UI/PauseMenu.cs:25
 msgid "Pause"
@@ -1089,99 +1569,99 @@ msgstr "Fundstücke"
 msgid "Treasures"
 msgstr "Schätze"
 
-#: scripts/UI/SatchelMenu.cs:210
+#: scripts/UI/SatchelMenu.cs:211
 msgid "First call your weapon back."
 msgstr "Ruf erst deine Waffe zurück."
 
-#: scripts/UI/SatchelMenu.cs:219
+#: scripts/UI/SatchelMenu.cs:220
 msgid "Not in a fight. {eat} eats what is at hand, if there is time."
 msgstr "Nicht im Kampf. {eat} isst, was griffbereit ist, wenn Zeit dafür bleibt."
 
-#: scripts/UI/SatchelMenu.cs:220
+#: scripts/UI/SatchelMenu.cs:221
 msgid "It would do nothing for you now."
 msgstr "Das würde dir jetzt nichts bringen."
 
-#: scripts/UI/SatchelMenu.cs:306
+#: scripts/UI/SatchelMenu.cs:307
 msgid "{page}   turn the page          {ui_cancel}   close"
 msgstr "{page}   blättern          {ui_cancel}   schließen"
 
-#: scripts/UI/SatchelMenu.cs:420
+#: scripts/UI/SatchelMenu.cs:426
 msgid "Animals met   {0} of {1}"
 msgstr "Tiere entdeckt   {0} von {1}"
 
-#: scripts/UI/SatchelMenu.cs:421
-msgid "Hearts"
-msgstr "Herzen"
+#: scripts/UI/SatchelMenu.cs:427
+msgid "Enemies beaten   {0}"
+msgstr "Gegner besiegt   {0}"
 
-#: scripts/UI/SatchelMenu.cs:425
+#: scripts/UI/SatchelMenu.cs:432
 msgid "Breath"
 msgstr "Atem"
 
-#: scripts/UI/SatchelMenu.cs:431
+#: scripts/UI/SatchelMenu.cs:438
 msgid "Arrows"
 msgstr "Pfeile"
 
-#: scripts/UI/SatchelMenu.cs:445
+#: scripts/UI/SatchelMenu.cs:452
 msgid "The five gifts"
 msgstr "Die fünf Gaben"
 
-#: scripts/UI/SatchelMenu.cs:518
+#: scripts/UI/SatchelMenu.cs:525
 msgid "Something is missing here. Others have carried it before you."
 msgstr "Hier fehlt etwas. Andere haben es vor dir getragen."
 
-#: scripts/UI/SatchelMenu.cs:519
+#: scripts/UI/SatchelMenu.cs:526
 msgid "Room for more."
 msgstr "Platz für mehr."
 
-#: scripts/UI/SatchelMenu.cs:520
+#: scripts/UI/SatchelMenu.cs:527
 msgid "Things that belong somewhere else find their place here."
 msgstr "Was anderswo hingehört, findet hier seinen Platz."
 
-#: scripts/UI/SatchelMenu.cs:521
+#: scripts/UI/SatchelMenu.cs:528
 msgid "What stays with you for good."
 msgstr "Was für immer bei dir bleibt."
 
-#: scripts/UI/SatchelMenu.cs:537
+#: scripts/UI/SatchelMenu.cs:544
 msgid "Restores {0}"
 msgstr "Gibt {0}"
 
-#: scripts/UI/SatchelMenu.cs:548
+#: scripts/UI/SatchelMenu.cs:555
 msgid "{ui_accept}   eat it now"
 msgstr "{ui_accept}   jetzt essen"
 
-#: scripts/UI/SatchelMenu.cs:549
+#: scripts/UI/SatchelMenu.cs:556
 msgid "at hand:  {eat}"
 msgstr "griffbereit:  {eat}"
 
-#: scripts/UI/SatchelMenu.cs:549
+#: scripts/UI/SatchelMenu.cs:556
 msgid "{eat}   keep it at hand"
 msgstr "{eat}   griffbereit halten"
 
-#: scripts/UI/SatchelMenu.cs:550
+#: scripts/UI/SatchelMenu.cs:557
 msgid "{drop}   put one down"
 msgstr "{drop}   eins ablegen"
 
-#: scripts/UI/SatchelMenu.cs:552
+#: scripts/UI/SatchelMenu.cs:559
 msgid "in your hand"
 msgstr "in deiner Hand"
 
-#: scripts/UI/SatchelMenu.cs:552
+#: scripts/UI/SatchelMenu.cs:559
 msgid "{ui_accept}   take it"
 msgstr "{ui_accept}   in die Hand nehmen"
 
-#: scripts/UI/SatchelMenu.cs:564
+#: scripts/UI/SatchelMenu.cs:571
 msgid "Arrows do one to three, twice that in the head"
 msgstr "Pfeile verletzen um eins bis drei, am Kopf doppelt"
 
-#: scripts/UI/SatchelMenu.cs:565
+#: scripts/UI/SatchelMenu.cs:572
 msgid "Blows of {0}"
 msgstr "Hiebe mit {0}"
 
-#: scripts/UI/SatchelMenu.cs:566
+#: scripts/UI/SatchelMenu.cs:573
 msgid ", thrown {0}"
 msgstr ", geworfen {0}"
 
-#: scripts/UI/SatchelMenu.cs:567
+#: scripts/UI/SatchelMenu.cs:574
 msgid ", both hands"
 msgstr ", beidhändig"
 
@@ -1196,10 +1676,6 @@ msgstr "Zum Drehen ziehen"
 #: scripts/UI/SettingsPage.cs:47
 msgid "Language"
 msgstr "Sprache"
-
-#: scripts/UI/SettingsPage.cs:55
-msgid "Back"
-msgstr "Zurück"
 
 #: scripts/Weights/PushBlock.cs:25
 msgid "Take hold"
@@ -1220,10 +1696,6 @@ msgstr "Federn"
 #: scripts/Wild/Animal.cs:436
 msgid "There is no room for that in the satchel."
 msgstr "Dafür ist kein Platz im Beutel."
-
-#: scripts/Wild/Menagerie.cs:22
-msgid "Call   {0}"
-msgstr "Rufen:   {0}"
 
 #: scripts/Wild/Menagerie.cs:79
 msgid "{0}. Careful."
@@ -1341,11 +1813,15 @@ msgstr "Dornen"
 msgid "Dry as tinder, and tougher than the blade."
 msgstr "Trocken wie Zunder und zäher als die Klinge."
 
-#: scripts/World/Coffer.cs:23
+#: scripts/World/Coffer.cs:25
 msgid "Open"
 msgstr "Öffnen"
 
 #: scripts/World/Coffer.cs:143
+msgid "Not while one of them is still standing."
+msgstr "Nicht, solange noch einer von ihnen steht."
+
+#: scripts/World/Coffer.cs:151
 msgid "Locked. Somebody will have the key."
 msgstr "Verschlossen. Irgendwer wird den Schlüssel haben."
 
@@ -1357,11 +1833,11 @@ msgstr "Davon habe ich genug."
 msgid "My satchel has no room for another kind."
 msgstr "Für noch eine Sorte ist kein Platz im Beutel."
 
-#: scripts/World/Island/Campfire.cs:23
+#: scripts/World/Island/Campfire.cs:25
 msgid "Rest"
 msgstr "Rasten"
 
-#: scripts/World/Island/Campfire.cs:173
+#: scripts/World/Island/Campfire.cs:175
 msgid "Not while something is hunting you."
 msgstr "Nicht, solange etwas dich jagt."
 
@@ -1719,98 +2195,98 @@ msgstr ""
 "Dann kam der Klöppel, der nichts sagt und den doch alle hören.\n"
 "Die Mitternacht war die Letzte."
 
-#: scenes/TestRoom.tscn:184
+#: scenes/TestRoom.tscn:185
 msgid "HeroQuest test room"
 msgstr "HeroQuest-Testraum"
 
-#: scenes/TestRoom.tscn:198
+#: scenes/TestRoom.tscn:199
 msgid "STEP / JUMP HEIGHTS"
 msgstr "STUFEN- UND SPRUNGHÖHEN"
 
-#: scenes/TestRoom.tscn:356
+#: scenes/TestRoom.tscn:357
 msgid "JUMP GAPS (1 m high)"
 msgstr "SPRUNGWEITEN (1 m hoch)"
 
-#: scenes/TestRoom.tscn:473
+#: scenes/TestRoom.tscn:474
 msgid "CORRIDOR / TUNNEL (camera)"
 msgstr "GANG / TUNNEL (Kamera)"
 
-#: scenes/TestRoom.tscn:529
+#: scenes/TestRoom.tscn:530
 msgid "SLOPES (walkable up to 46 deg)"
 msgstr "HÄNGE (begehbar bis 46 Grad)"
 
-#: scenes/TestRoom.tscn:554
+#: scenes/TestRoom.tscn:555
 msgid "15 deg"
 msgstr "15 Grad"
 
-#: scenes/TestRoom.tscn:573
+#: scenes/TestRoom.tscn:574
 msgid "30 deg"
 msgstr "30 Grad"
 
-#: scenes/TestRoom.tscn:592
+#: scenes/TestRoom.tscn:593
 msgid "45 deg"
 msgstr "45 Grad"
 
-#: scenes/TestRoom.tscn:611
+#: scenes/TestRoom.tscn:612
 msgid "55 deg"
 msgstr "55 Grad"
 
-#: scenes/TestRoom.tscn:625
+#: scenes/TestRoom.tscn:626
 msgid "STAIRS"
 msgstr "TREPPEN"
 
-#: scenes/TestRoom.tscn:709
+#: scenes/TestRoom.tscn:710
 msgid "0.2 m risers"
 msgstr "Stufen von 0,2 m"
 
-#: scenes/TestRoom.tscn:769
+#: scenes/TestRoom.tscn:770
 msgid "0.275 m risers"
 msgstr "Stufen von 0,275 m"
 
-#: scenes/TestRoom.tscn:791
+#: scenes/TestRoom.tscn:792
 msgid "TRAINING DUMMIES"
 msgstr "ÜBUNGSPUPPEN"
 
-#: scenes/TestRoom.tscn:834
+#: scenes/TestRoom.tscn:835
 msgid "SWINGING LOG: jump, roll or block"
 msgstr "PENDELBALKEN: springen, rollen oder blocken"
 
-#: scenes/TestRoom.tscn:848
+#: scenes/TestRoom.tscn:849
 msgid "MOVING PLATFORM"
 msgstr "BEWEGLICHE PLATTFORM"
 
-#: scenes/TestRoom.tscn:887
+#: scenes/TestRoom.tscn:888
 msgid "ELEVATOR -> 4.7 m TOWER"
 msgstr "AUFZUG -> TURM, 4,7 m"
 
-#: scenes/TestRoom.tscn:926
+#: scenes/TestRoom.tscn:927
 msgid "CROUCH TUNNEL (1.3 m)"
 msgstr "KRIECHTUNNEL (1,3 m)"
 
-#: scenes/TestRoom.tscn:966
+#: scenes/TestRoom.tscn:967
 msgid "GNARL CAMP"
 msgstr "GNARL-LAGER"
 
-#: scenes/TestRoom.tscn:1099
+#: scenes/TestRoom.tscn:1100
 msgid "CLIMB & GLIDE HILL"
 msgstr "KLETTER- UND GLEITHÜGEL"
 
-#: scenes/TestRoom.tscn:1111
+#: scenes/TestRoom.tscn:1112
 msgid "cliff: climb | south ramp: walk up | summit: jump + Space to glide"
 msgstr "Wand: klettern | Südrampe: hinaufgehen | Gipfel: springen + Leertaste zum Gleiten"
 
-#: scenes/TestRoom.tscn:1128
+#: scenes/TestRoom.tscn:1129
 msgid "UPDRAFT"
 msgstr "AUFWIND"
 
-#: scenes/TestRoom.tscn:1143
+#: scenes/TestRoom.tscn:1144
 msgid "ARCHERY RANGE"
 msgstr "SCHIESSSTAND"
 
-#: scenes/TestRoom.tscn:1230
+#: scenes/TestRoom.tscn:1231
 msgid "THE BREATHLESS VAULT"
 msgstr "DAS ATEMLOSE GEWÖLBE"
 
-#: scenes/TestRoom.tscn:1346
+#: scenes/TestRoom.tscn:1347
 msgid "THE HOURLESS BELFRY"
 msgstr "DER GLOCKENTURM OHNE STUNDE"

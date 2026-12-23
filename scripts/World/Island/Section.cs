@@ -78,7 +78,7 @@ public abstract partial class Section : Node3D
     }
 
     /// <summary>A ring of stones with crossed logs and a fire.</summary>
-    protected void Hearth(Transform3D at, float size)
+    protected Campfire Hearth(Transform3D at, float size)
     {
         Paint.At = at;
         for (int i = 0; i < 9; i++) Paint.Boulder(Radial(i * Mathf.Tau / 9f) * .82f * size + Up(.04f), .22f * size, Paint("77797a"), .8f, .1f, 2, 6);
@@ -88,7 +88,7 @@ public abstract partial class Section : Node3D
             Paint.Shaft(-d + Up(.08f), d + Up(.24f), .09f, .08f, Paint("4b3a2f"), 6);
         }
         Paint.Ring(Up(.02f), .8f * size, .8f * size, Paint("3a322d"), 14);
-        Put(new Campfire { Size = size, Camp = true }, at);
+        return Put(new Campfire { Size = size, Camp = true }, at);
     }
 
     /// <summary>The surface over a hollow in the ground, in the same paint as the land around it.</summary>

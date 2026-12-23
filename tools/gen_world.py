@@ -386,6 +386,23 @@ import world_sink                                                               
 high, water, rivers[2], plants, path, grass, shade, roof, sink_places, _ = world_sink.dig(high, water, rivers[2], plants, path, grass, shade, KINDS)
 roofs.append(roof)
 
+# ---- camps and lairs of the enemies: also after everything else, so that no other tree moves -----------
+for place, p, r, height in plan.STRONGHOLDS + plan.LAIRS:
+    d = np.hypot(X - p[0], Y - p[1])
+    h = high[d < r].mean() if height is None else height
+    high = np.where(np.isnan(water), mix(high, h, 1 - smooth(r * .9, r * 1.55, d)), high)
+    far = np.hypot(plants[:, 1] - p[0], plants[:, 2] - p[1])
+    plants = plants[~(np.isin(plants[:, 0], (LEAF, FIR, SNAG, ROCK)) & (far < r + 1.5) | (plants[:, 0] == BUSH) & (far < r * .8))]
+    shade = shade * smooth(r - 4, r + 4, d)
+    if place == 'skarn':        # snow, and a round place in it that is warm
+        snow = np.maximum(snow, 1 - smooth(r * 1.4, r * 1.9, d)) * smooth(9.5, 11.5, d)
+        grass = grass * smooth(r * 1.4, r * 1.9, d)
+        path = np.maximum(path, .8 * (1 - smooth(9, 12, d)))
+        plants = plants[~(np.isin(plants[:, 0], (BUSH, FERN, FLOWERS, RUSHES, DRIFTWOOD)) & (np.hypot(plants[:, 1] - p[0], plants[:, 2] - p[1]) < r * 1.75))]
+    elif place not in dict((n, 0) for n, *_ in plan.LAIRS):
+        path = np.maximum(path, .85 * (1 - smooth(r * .3, r * .72, d)))
+        grass = grass * smooth(r * .3, r * .75, d)
+
 # ---- write --------------------------------------------------------------------------------------
 wide, deep_ = CELLS[0] + 1, CELLS[1] + 1
 

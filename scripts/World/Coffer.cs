@@ -18,6 +18,8 @@ public partial class Coffer : StaticBody3D, IUsable
     /// <summary>The key it needs, or "".</summary>
     [Export] public string Key = "";
     [Export] public int Arrows;
+    /// <summary>True as long as somebody is there who would not like it.</summary>
+    public System.Func<bool> Guard;
 
     public bool Open { get; private set; }
     public string Prompt => "Open";
@@ -135,6 +137,12 @@ public partial class Coffer : StaticBody3D, IUsable
 
     public void Use(PlayerController hero)
     {
+        if (Guard?.Invoke() == true)
+        {
+            Sfx.Play("coffer_locked", GlobalPosition + Vector3.Up * .5f);
+            hero.Remark("Not while one of them is still standing.");
+            return;
+        }
         if (Key != "" && !Satchel.Has(Key))
         {
             Sfx.Play("coffer_locked", GlobalPosition + Vector3.Up * .5f);

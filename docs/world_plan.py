@@ -53,6 +53,16 @@ CAMPS = [('Home fire', (506, 820), (0, 34)), ("Pilgrims' rest", (344, 692), (6, 
 VIEWS = [(204, 598), (690, 132), (1096, 262), (742, 872), (1040, 846)]
 FOES = [('G', (446, 660)), ('G', (690, 690)), ('G', (330, 330)), ('G', (930, 424)), ('G', (1054, 214)), ('C', (404, 500)), ('C', (640, 420)), ('C', (450, 150)), ('C', (1022, 556)), ('W', (292, 470)), ('W', (820, 140)),
         ('W', (690, 520)), ('W', (1056, 366))]
+# Camps and lairs of the enemies (docs/enemies.md): name, place, radius, and a height if it must not be the mean one.
+STRONGHOLDS = [
+    ('Smoke Hollow', (380, 822), 12, None), ('Drum Meadow', (1001, 614), 12, None), ("Chief's Hall", (1060, 380), 14, None), ('Open Graves', (314, 272), 12, None),
+    ('Black Pools', (285, 435), 12, None), ('Hanging Wood', (905, 243), 12, None), ('Stranded Boats', (1045, 711), 12, None), ('Slag Yard', (668, 228), 13, 26),
+    ('Shrike Rock', (331, 601), 10, None), ('Empty Watch', (458, 466), 11, None),
+]
+LAIRS = [
+    ('barrowback', (894, 487), 24, None), ('weft', (1012, 113), 20, None), ('harbour', (975, 843), 20, 2.1), ('ninth', (230, 239), 22, None),
+    ('skarn', (480, 209), 20, 46), ('galewing', (172, 682), 17, None),
+]
 SECRETS = [('glider', (112, 706), 'Skerry below the high cliffs'), ('glider', (1180, 520), 'Sea stack in the east'), ('glider', (640, 116), 'Ledge below the summit'),
            ('bow', (283, 572), 'Two lamps in the cliff wall'), ('bow', (704, 752), 'Chimes in the old oak'), ('bow', (770, 338), 'Bell across the river'),
            ('axe', (860, 806), 'Raised rope bridge'), ('axe', (296, 292), 'Root cellar on the moor'), ('axe', (208, 704), 'Hanging basket at the cliff'),

@@ -50,6 +50,8 @@ func leave():
     if current_scene: current_scene.free()
     root.get_node("GameInput").call("Settle")
 
+var threats := false
+
 func load_world():
     keys([])
     leave()
@@ -58,6 +60,8 @@ func load_world():
     current_scene = world
     # Every scenario starts by day.
     world.get_node("DayNight").set("Hour", 10.)
+    # Enemies have a suite of their own (test_foes.gd). Here nobody disturbs.
+    world.get_node("Threats").set("Active", threats)
     bind()
     await tick(5)
 
@@ -858,7 +862,7 @@ func arrive(scene: String, limit := 400) -> bool:
 
 func menu() -> bool:
     # After a visit to the island one can go on there: that card comes first then.
-    for choice in [["Journey", 0, "res://scenes/World.tscn"], ["World", 2, "res://scenes/World.tscn"], ["TestArea", 3, "res://scenes/TestRoom.tscn"]]:
+    for choice in [["Journey", 0, "res://scenes/World.tscn"], ["World", 2, "res://scenes/World.tscn"], ["TestArea", 3, "res://scenes/TestRoom.tscn"], ["Arena", 4, "res://scenes/Arena.tscn"]]:
         await open("res://scenes/MainMenu.tscn")
         check(root.gui_get_focus_owner() != null and root.gui_get_focus_owner().name == ("Journey" if choice[1] == 0 else "GoOn"), "the journey is chosen first")
         for i in choice[1]: await press("ui_down")

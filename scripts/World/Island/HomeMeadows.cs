@@ -510,7 +510,7 @@ public partial class HomeMeadows : Section
     private void GnarlDen(string name, float x, float z, float yaw)
     {
         var at = Stand(x, z, yaw);
-        Hearth(at, .85f);
+        var fire = Hearth(at, .85f);
         // Hides over crooked poles, bones, and a rag on a stick.
         foreach (var (px, pz, turn) in new[] { (-3.6f, 2.6f, .7f), (3.9f, 1.9f, -.8f) })
         {
@@ -550,7 +550,8 @@ public partial class HomeMeadows : Section
             var p = at * new Vector3(i == 0 ? -2.4f : 2.6f, 0, -1.6f);
             foes[i] = On(p.X, p.Z);
         }
-        Put(new Den { Name = name.Replace(" ", "") + "Foes", Foe = GD.Load<PackedScene>("res://scenes/Gnarl.tscn"), Spots = foes }, new Transform3D(Basis.Identity, at.Origin));
+        var den = Put(new Den { Name = name.Replace(" ", "") + "Foes", Foe = GD.Load<PackedScene>("res://scenes/Gnarl.tscn"), Spots = foes }, new Transform3D(Basis.Identity, at.Origin));
+        fire.Guard = () => den.Standing;
     }
 
     // ---- along the way --------------------------------------------------------------------------

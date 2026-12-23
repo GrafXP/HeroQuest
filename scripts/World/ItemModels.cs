@@ -107,6 +107,60 @@ public static class ItemModels
             case "den_key" or "yard_key": Key(p, id == "den_key"); break;
             case "shard_1" or "shard_2" or "shard_3": Plaster(p, id[^1] - '1'); break;
             case "pocket": Pocket(p); break;
+            case "barrow_twig":
+                p.Shaft(Vector3.Zero, new Vector3(.02f, .2f, 0), .016f, .012f, C("5c4433"), 6);
+                p.Shaft(new Vector3(.02f, .2f, 0), new Vector3(-.03f, .36f, .02f), .012f, .006f, C("5c4433"), 6);
+                p.Shaft(new Vector3(.02f, .18f, 0), new Vector3(.1f, .3f, -.02f), .009f, .005f, C("5c4433"), 5);
+                for (int i = 0; i < 8; i++)
+                {
+                    var from = i % 2 == 0 ? new Vector3(.01f - i * .006f, .2f + i * .022f, 0) : new Vector3(.04f + i * .01f, .21f + i * .014f, -.01f);
+                    Leaf(p, from, from + Radial(i * 2.1f) * .085f + Up(.02f), .026f);
+                }
+                p.Boulder(Up(-.005f), .035f, C("7b7f78"), .7f, .8f, 2, 7, true);
+                break;
+            case "weft_silk":
+                p.Shaft(Up(0f), Up(.025f), .075f, .075f, C("4a3b4e"), 12);
+                p.Shaft(Up(.025f), Up(.095f), .03f, .062f, C("e9e4d6"), 12);
+                p.Shaft(Up(.095f), Up(.165f), .062f, .03f, C("f6f2e8"), 12);
+                p.Shaft(Up(.165f), Up(.19f), .075f, .075f, C("4a3b4e"), 12);
+                for (int i = 0; i < 6; i++) p.Ring(Up(.045f + i * .02f), .062f - Mathf.Abs(i - 2.5f) * .008f, .006f, C(i % 2 == 0 ? "d7e85a" : "cfc8d6"), 16);
+                p.Shaft(new Vector3(.05f, .09f, .02f), new Vector3(.14f, .012f, .06f), .004f, .003f, C("f6f2e8"), 4);
+                break;
+            case "harbour_lamp":
+                p.Shaft(Up(0f), Up(.03f), .085f, .075f, C("4d5a5c"), 10);
+                p.Shaft(Up(.03f), Up(.15f), .055f, .055f, C("ffd98a"), 10);
+                for (int i = 0; i < 5; i++) p.Shaft(Radial(i * Mathf.Tau / 5f) * .066f + Up(.02f), Radial(i * Mathf.Tau / 5f) * .06f + Up(.17f), .007f, .007f, C("6f3b2e"), 5);
+                p.Shaft(Up(.15f), Up(.18f), .08f, .06f, C("4d5a5c"), 10);
+                p.Shaft(Up(.18f), Up(.215f), .05f, .015f, C("4d5a5c"), 10);
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 Bend(int k) => new(.045f * Mathf.Cos(k * Mathf.Pi / 8f), .215f + .05f * Mathf.Sin(k * Mathf.Pi / 8f), 0);
+                    p.Shaft(Bend(i), Bend(i + 1), .006f, .006f, C("a86a3a"), 5);
+                }
+                p.Boulder(new Vector3(.07f, .02f, .03f), .022f, C("d8d2c0"), .8f, 0f, 2, 6, true);
+                break;
+            case "ninth_chip":
+                p.Menhir(Vector3.Zero, new Vector3(.12f, .24f, .075f), .3f, C("8a8c8b"), .1f, .5f);
+                foreach (float y in new[] { .07f, .115f, .16f }) p.Beam(new Vector3(-.03f, y, .046f), new Vector3(.03f, y + .012f, .044f), .012f, .012f, C("8fe0ff"));
+                break;
+            case "skarn_tooth":
+                for (int i = 0; i < 7; i++)
+                {
+                    Vector3 On(int k) => new(.12f * Mathf.Sin(k * .16f), .3f * k / 7f, .02f * Mathf.Sin(k * .5f));
+                    p.Shaft(On(i), On(i + 1), .05f * (1f - i / 7.4f), .05f * (1f - (i + 1) / 7.4f), C(i == 0 ? "5a3a30" : "ece0c4") * (1f - i * .03f), 9);
+                }
+                for (int i = 0; i < 6; i++) p.Boulder(Radial(i * 1.05f) * .042f + Up(.012f), .018f, C(i % 2 == 0 ? "ff7a2a" : "38302f"), .8f, 0f, 2, 6, true);
+                break;
+            case "gale_feather":
+                p.Shaft(Vector3.Zero, new Vector3(.05f, .5f, 0), .009f, .003f, C("efe6cc"), 6);
+                for (int i = 0; i < 13; i++)
+                {
+                    float t = i / 13f, wide = .075f * Mathf.Sin(Mathf.Pi * Mathf.Pow(.12f + .86f * t, .8f));
+                    var on = new Vector3(.05f * (.16f + .84f * t), .5f * (.16f + .84f * t), 0);
+                    foreach (int side in new[] { -1, 1 })
+                        p.Quad(on, on + Up(.036f), on + new Vector3(side * wide * (side < 0 ? 1f : .6f), .075f, .006f), on + new Vector3(side * wide * (side < 0 ? 1f : .6f), .038f, .006f), C(i > 9 ? "25303f" : i % 4 == 3 ? "d9a23c" : "4f6a7c"));
+                }
+                break;
             default:
                 p.Boulder(Up(.1f), .1f, Chalk, 1, 0, 3, 9, true);
                 break;

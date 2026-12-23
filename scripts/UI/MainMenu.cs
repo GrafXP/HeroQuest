@@ -8,12 +8,12 @@ using static HeroQuest.World.Painter;
 namespace HeroQuest.UI;
 
 /// <summary>
-/// The first screen: choose between the island and the test area. Arguments after "--" skip it:
-/// --world or --at=x,z open the island, --test and --demo the test area.
+/// The first screen: choose between the island, the test area and the arena. Arguments after "--" skip it:
+/// --world or --at=x,z open the island, --test and --demo the test area, --arena the arena.
 /// </summary>
 public partial class MainMenu : Node3D
 {
-    public const string Scene = "res://scenes/MainMenu.tscn", WorldScene = "res://scenes/World.tscn", TestScene = "res://scenes/TestRoom.tscn";
+    public const string Scene = "res://scenes/MainMenu.tscn", WorldScene = "res://scenes/World.tscn", TestScene = "res://scenes/TestRoom.tscn", ArenaScene = "res://scenes/Arena.tscn";
 
     private Control _screen;
     private ColorRect _curtain;
@@ -33,6 +33,7 @@ public partial class MainMenu : Node3D
         var args = OS.GetCmdlineUserArgs();
         if (args.Any(a => a.StartsWith("--demo") || a == "--test")) { Skip(TestScene); return; }
         if (args.Any(a => a.StartsWith("--at=") || a == "--world")) { Skip(WorldScene); return; }
+        if (args.Contains("--arena")) { Skip(ArenaScene); return; }
 
         // Wind, but no birds and no music: those wait for a hero.
         AddToGroup("highland");
@@ -64,22 +65,24 @@ public partial class MainMenu : Node3D
         };
         _screen.AddChild(shade);
 
-        var column = new VBoxContainer { AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = 96, OffsetTop = -360, OffsetBottom = 360, OffsetRight = 580 };
-        column.AddThemeConstantOverride("separation", 14);
+        var column = new VBoxContainer { AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = 96, OffsetTop = -352, OffsetBottom = 352, OffsetRight = 580 };
+        column.AddThemeConstantOverride("separation", 10);
         _screen.AddChild(column);
         var title = new Label { Text = "HeroQuest" };
-        title.AddThemeFontSizeOverride("font_size", 76);
+        title.AddThemeFontSizeOverride("font_size", 64);
         title.AddThemeColorOverride("font_color", new Color("ffe2a1"));
         title.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, .55f));
         title.AddThemeConstantOverride("shadow_offset_y", 4);
         column.AddChild(title);
-        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
+        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 6) });
 
         MenuCard Card(string name, string text, string line, System.Action act)
         {
             var card = new MenuCard { Name = name, Title = text, Line = line };
             card.Pressed += act;
             column.AddChild(card);
+            // Seven of them have to fit below each other.
+            card.CustomMinimumSize = new Vector2(470, line == "" ? 50 : 80);
             return card;
         }
         MenuCard first = null;
@@ -104,6 +107,7 @@ public partial class MainMenu : Node3D
         first ??= anew;
         Card("World", "The island, fully equipped", "To look around with every weapon and tool", () => { GameState.Begin(true); Open(WorldScene); });
         Card("TestArea", "Test area", "The practice meadow and both test dungeons", () => { GameState.Begin(true); Open(TestScene); });
+        Card("Arena", "Arena", "Call any enemies, as many as you like", () => { GameState.Begin(true); Open(ArenaScene); });
         MenuCard settings = null;
         settings = Card("Settings", "Settings", "", () => SettingsPage.Open(column, settings));
         Card("Quit", "Quit", "", () => GetTree().Quit());

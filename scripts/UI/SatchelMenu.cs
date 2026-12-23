@@ -204,7 +204,8 @@ public partial class SatchelMenu : CanvasLayer
     /// <summary>The main thing one does with what is chosen: carry it, or eat it.</summary>
     private void Act()
     {
-        if (Chosen == "") return;
+        // A second press can arrive after the first one has closed the satchel.
+        if (Chosen == "" || _portrait == null) return;
         if (WeaponOf(Chosen) is >= 0 and var weapon)
         {
             if (_player.WeaponAway) { Say("First call your weapon back."); return; }
@@ -414,10 +415,16 @@ public partial class SatchelMenu : CanvasLayer
             var hero = Menu._player;
             float w = Size.X, y = Size.Y - 118f;
             if (Menu.Page == Shelf.Treasures) Gifts(font);
-            else Hills(Menu.Page == Shelf.Keepsakes ? -103f : Satchel.Room > 10 && Menu.Page == Shelf.Provisions ? 86f : -4f);
+            else
+            {
+                // Below the last row of things.
+                int things = Menu.Page switch { Shelf.Keepsakes => Satchel.Kept.Count(k => Items.Of(k.Id).Shelf == Shelf.Keepsakes), Shelf.Provisions => Satchel.Room, _ => 7 };
+                Hills(things > 10 ? 86f : things > 5 ? -4f : -103f);
+            }
             DrawLine(new Vector2(0, y - 26f), new Vector2(w, y - 26f), new Color(Gold, .22f), 1.5f, true);
             void Row(string name, float at) => DrawString(font, new Vector2(0, at + 6f), name, HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
             if (Menu.Page == Shelf.Treasures) DrawString(font, new Vector2(0, Size.Y + 52f), Lang.T("Animals met   {0} of {1}", GameState.Met.Count, Wild.Bestiary.All.Length), HorizontalAlignment.Right, w, 17, new Color(Gold, .85f));
+            if (Menu.Page == Shelf.Keepsakes && GameState.Beaten > 0) DrawString(font, new Vector2(0, Size.Y + 52f), Lang.T("Enemies beaten   {0}", GameState.Beaten), HorizontalAlignment.Right, w, 17, new Color(Gold, .85f));
             Row(Lang.T("Hearts"), y);
             float step = Mathf.Min(33f, (w - 104f) / Mathf.Max(1, hero.MaxHearts));
             for (int i = 0; i < hero.MaxHearts; i++) Glyphs.Draw(this, "heart", new Vector2(110f + i * step, y), .44f, 1f, shadow: i >= hero.Hearts);

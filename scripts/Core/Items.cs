@@ -73,6 +73,14 @@ public static class Items
 
         new("hide", "Good Hide", Shelf.Keepsakes, "Four of them make a pocket for the satchel, given a camp fire and some patience."),
 
+        // From the giants of the open land.
+        new("barrow_twig", "Twig from a Hill", Shelf.Keepsakes, "It grew on Old Barrowback. It is still green, and leans to where he went."),
+        new("weft_silk", "Spool of Silk", Shelf.Keepsakes, "Mother Weft's last thread. It holds more than a rope, and it is never quite still."),
+        new("harbour_lamp", "Harbour Lamp", Shelf.Keepsakes, "It hung in the wreck on the Harbourmaster's back. Somebody had kept it filled."),
+        new("ninth_chip", "Chip of the Ninth Stone", Shelf.Keepsakes, "Whoever counts the splinters of it gets a different number every time."),
+        new("skarn_tooth", "Tooth of Skarn", Shelf.Keepsakes, "Warm in the hand, even in the snow. Especially there."),
+        new("gale_feather", "Galewing's Feather", Shelf.Keepsakes, "Longer than an arm. When it stirs, there will be wind."),
+
         // For good.
         new("heart_vessel", "Heart Vessel", Shelf.Treasures, "You can bear one more wound."),
         new("breath_vessel", "Breath Vessel", Shelf.Treasures, "Your stamina runs deeper."),

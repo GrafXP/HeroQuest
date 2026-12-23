@@ -180,6 +180,8 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
             Face(to, dt, TurnSharpness);
             bool turnFree = _attacker == null || _attacker == this || !IsInstanceValid(_attacker)
                             || _attacker.Current != Mode.Attack;
+            // The other folk of a camp wait for their turn in the same line.
+            turnFree &= Foes.Foe.Strikers < 2;
             if (_cooldown <= 0f && turnFree && Facing.AngleTo(to.Normalized()) < Mathf.DegToRad(30f))
                 StartAttack();
             else

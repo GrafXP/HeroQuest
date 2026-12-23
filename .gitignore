@@ -5,3 +5,5 @@ obj/
 *.blend1
 /movie/
 __pycache__/
+
+/art/previews/foes/

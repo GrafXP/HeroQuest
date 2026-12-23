@@ -1,6 +1,6 @@
 # HeroQuest: game plan
 
-Draft 2, 22 December 2026. The island is being built now, section by section; section 6 says how far it is.
+Draft 2, 22 December 2026, last changed on 23 December. The island is being built now, section by section; section 6 says how far it is.
 **Decided** means you said so. Everything else is a proposal to change or throw out. All names are working titles.
 
 ![World map](world-map.png)
@@ -17,6 +17,9 @@ Draft 2, 22 December 2026. The island is being built now, section by section; se
 - The hero can swim. There is no horse; instead the island is full of animals that can be hunted.
 - Day and night pass, and monsters come in the night.
 - The hero has an inventory, with healing items and quest items.
+- The wardens are the lock, not the threat. The hero opens it without knowing.
+- The order of the dungeons, their themes and their items are final.
+- The open land has at least 25 kinds of enemies, in camps and roaming, up to huge sub-bosses that hide in it. Every kind has a pattern that can be learned. See [enemies.md](enemies.md).
 
 What has to be built for all this is in [mechanics.md](mechanics.md).
 
@@ -148,11 +151,13 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | 7. Grey Moor | Moor fire and stone circle |
 | 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
+**Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
+
 The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, the huts have closed doors, and the boat stays moored. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, seven coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
-**Usable as it is:** the hero with all moves, all five weapons, throwing and recall, the glider, three kinds of enemies, the boss framework, music that follows the action, and the test tools.
+**Usable as it is:** the hero with all moves, all five weapons, throwing and recall, the glider, 32 kinds of enemies, the boss framework, music that follows the action, and the test tools.
 
 **Usable in new dungeons:** vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, stones that rise, cracked walls, pendulums, gates and latches, things to carry, throw and push, plates that sink, scales, a lift with a counterweight.
 
@@ -160,28 +165,27 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 
 **Missing:**
 
-- local encounters outside the first three regions and ten of the fifteen secrets
-- enemies that find their way over longer distances (Gnarls now walk around trees, rocks and tents)
+- ten of the fifteen secrets, and people or stories in the last five regions
+- enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
 - six dungeons, five wardens and the thing beneath the land
 
 ## 8. Open questions
 
-1. **Story:** should the wardens turn out to be the lock, or be plain villains?
-2. **Chain:** would you change any theme, item or place in the order?
-3. **Old dungeons:** is it right to leave both out of the game?
-4. **What the secrets hold:** for now the barrow, the two lamps and the skerry give a heart vessel, the old oak and the hanging basket a breath vessel. Is that right?
-5. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
-6. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
-7. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?
-8. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
-9. **The Sink breathes.** This is new and only a proposal: every 22 seconds a cold wind rises from the depth and carries a glider out. It suits a thing that sleeps below, and it is the quick way up. Should it stay?
-10. **The five chains.** Today all five fall together when the five seals break. Proposal: one chain falls with each finished dungeon, and the eye of that warden goes out. Then the rim shows how far the story is, and the player sees what they are doing long before anyone says it.
-11. **Falling.** A fall never hurts. So the shortest way into the Sink is a jump of 75 m. Should high falls cost hearts?
-12. **How hard are the nights?** For now one or two Umbers come about every 30 to 60 seconds to whoever walks in the dark. Too many, too few?
-13. **The island in the lake** holds a Breath Vessel for swimmers until the mill stands there. Should it stay when the dungeon comes?
-14. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
-15. **Animals.** Are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
+1. **Old dungeons:** is it right to leave both out of the game?
+2. **What the secrets hold:** for now the barrow, the two lamps and the skerry give a heart vessel, the old oak and the hanging basket a breath vessel. Is that right?
+3. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
+4. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
+5. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?
+6. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
+7. **The Sink breathes.** This is new and only a proposal: every 22 seconds a cold wind rises from the depth and carries a glider out. It suits a thing that sleeps below, and it is the quick way up. Should it stay?
+8. **The five chains.** Today all five fall together when the five seals break. Proposal: one chain falls with each finished dungeon, and the eye of that warden goes out. Then the rim shows how far the story is, and the player sees what they are doing long before anyone says it.
+9. **Falling.** A fall never hurts. So the shortest way into the Sink is a jump of 75 m. Should high falls cost hearts?
+10. **How hard are the nights?** For now one or two Umbers come about every 30 to 60 seconds to whoever walks in the dark. Too many, too few?
+11. **The island in the lake** holds a Breath Vessel for swimmers until the mill stands there. Should it stay when the dungeon comes?
+12. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
+13. **Animals.** Are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
+14. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
 
 ## 9. Next planning steps
 

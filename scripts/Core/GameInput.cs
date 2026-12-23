@@ -48,6 +48,8 @@ public partial class GameInput : Node
     /// <summary>Eat what is at hand. Shares its gamepad button with Use, which comes first.</summary>
     public static readonly StringName Eat = "eat";
     public static readonly StringName Satchel = "satchel";
+    /// <summary>In the arena: choose the enemies, let the same ones in again, send them away.</summary>
+    public static readonly StringName Muster = "muster", MusterAgain = "muster_again", MusterOut = "muster_out";
 
     public override void _EnterTree()
     {
@@ -92,6 +94,9 @@ public partial class GameInput : Node
         Keys(Use, Key.R); Button(Use, JoyButton.Y);
         Keys(Eat, Key.X); Button(Eat, JoyButton.Y);
         Keys(Satchel, Key.I); Button(Satchel, JoyButton.Back);
+        Keys(Muster, Key.M);
+        Keys(MusterAgain, Key.N);
+        Keys(MusterOut, Key.K);
         Keys(DebugHit, Key.H);
         Keys(PrevAnim, Key.Z, Key.Bracketleft);
         Keys(NextAnim, Key.X, Key.Bracketright);

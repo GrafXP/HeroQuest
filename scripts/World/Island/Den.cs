@@ -16,6 +16,8 @@ public partial class Den : Node3D
     public float Wake = 80f, Sleep = 115f, Return = 240f;
 
     public int Awake { get; private set; }
+    /// <summary>Somebody still lives here, awake or not.</summary>
+    public bool Standing => _fallen == null || System.Array.Exists(_fallen, gone => !gone);
     private Node3D[] _foes;
     private bool[] _fallen;
     private float _tick, _away;

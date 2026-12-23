@@ -266,6 +266,48 @@ public static class Glyphs
                 Oval(-5, 7, 5, 9, Ink("60f5d2"), .3f);
                 Oval(-6, 4, 2.2f, 4, Ink("eafff8"), .3f);
                 break;
+            case "barrow_twig":
+                Oval(0, 23, 15, 7, Ink("7b7f78"));
+                Oval(-3, 21, 9, 4, Ink("70933a"));
+                Line(Ink("5c4433"), 4.5f, 0, 20, 2, 2, -5, -18);
+                Line(Ink("5c4433"), 3f, 1, 4, 14, -12);
+                foreach (var (x, y, lean, light) in new[] { (-13f, -4f, .5f, false), (-15f, -18f, .9f, true), (-3f, -25f, 1.7f, false), (9f, -2f, 2.4f, true), (22f, -15f, 2.6f, false), (13f, -22f, 1.9f, true) }) Oval(x, y, 9, 4.6f, Ink(light ? "99bc41" : "63943c"), lean);
+                break;
+            case "weft_silk":
+                Shape(Ink("cfc8d6"), -13, -17, 13, -17, 20, 0, 13, 17, -13, 17, -20, 0);
+                foreach (float y in new[] { -11f, -4f, 3f, 10f }) Line(Ink(y is -4f or 10f ? "d7e85a" : "f6f2e8"), 3.2f, -16, y + 2, 0, y + 4, 16, y);
+                Shape(Ink("4a3b4e"), -21, -26, 21, -26, 21, -17, -21, -17);
+                Shape(Ink("4a3b4e"), -21, 17, 21, 17, 21, 26, -21, 26);
+                Line(Ink("f6f2e8"), 2.2f, 15, 11, 25, 16, 22, 26, 30, 30);
+                break;
+            case "harbour_lamp":
+                c.DrawArc(P(0, -19), 9 * s, Pi, Tau, 14, Ink("a86a3a"), 3 * s, true);
+                Shape(Ink("4d5a5c"), -8, -21, 8, -21, 17, -11, -17, -11);
+                Shape(Ink("ffd98a"), -13, -11, 13, -11, 13, 14, -13, 14);
+                Oval(0, 3, 5, 9, Ink("fff3c8"));
+                foreach (float x in new[] { -13f, 0f, 13f }) Line(Ink("6f3b2e"), 2.6f, x, -11, x, 14);
+                Shape(Ink("4d5a5c"), -17, 14, 17, 14, 20, 24, -20, 24);
+                Dot(15, 21, 4.5f, Ink("d8d2c0"));
+                break;
+            case "ninth_chip":
+                Shape(Ink("6e7072"), -16, 24, -20, 0, -9, -25, 6, -27, 18, -8, 17, 24);
+                Shape(Ink("9a9c9a"), -10, 22, -13, 0, -5, -20, 5, -23, 12, -7, 11, 22);
+                Shape(Ink("70933a"), -9, -25, 6, -27, 12, -17, 0, -14, -13, -16);
+                foreach (var (y, k) in new[] { (-7f, 6f), (2f, 8f), (11f, 5f) }) Line(Ink("8fe0ff"), 3f, -k, y, k, y - 2);
+                break;
+            case "skarn_tooth":
+                Shape(Ink("ece0c4"), -14, 16, -11, -4, -1, -20, 17, -29, 10, -14, 8, 2, 9, 17);
+                Line(Ink("c9b48e"), 2.2f, -4, 14, -2, -2, 7, -18);
+                Shape(Ink("5a3a30"), -18, 14, 13, 14, 11, 27, -14, 27);
+                foreach (var (x, y) in new[] { (-10f, 19f), (-1f, 23f), (7f, 18f) }) Dot(x, y, 2.8f, Ink("ff7a2a"));
+                break;
+            case "gale_feather":
+                Shape(Ink("4f6a7c"), -19, 22, -21, 2, -8, -18, 14, -29, 20, -26, 16, -8, 2, 12, -13, 24);
+                Shape(Ink("25303f"), -8, -18, 14, -29, 20, -26, 18, -14, 4, -14);
+                Line(Ink("d9a23c"), 3f, -17, 4, -8, 9);
+                Line(Ink("d9a23c"), 3f, -11, -7, 2, 0);
+                Line(Ink("efe6cc"), 2.6f, -25, 29, -12, 14, 4, -7, 17, -27);
+                break;
             case "pocket":
                 Shape(Ink("6b4630"), -22, -12, 22, -12, 26, 20, 16, 29, -16, 29, -26, 20);
                 Shape(Ink("8f6242"), -19, -9, 19, -9, 22, 19, 14, 26, -14, 26, -22, 19);

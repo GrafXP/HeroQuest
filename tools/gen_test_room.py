@@ -46,6 +46,7 @@ CLOCK = ext_res('Script', 'res://scripts/World/DayNight.cs')
 TRIALS = ext_res('Script', 'res://scripts/World/TrialGround.cs')
 WILD = {n: ext_res('Script', f'res://scripts/Wild/{n}.cs') for n in ('Menagerie', 'Flutter')}
 PONDS = ext_res('Script', 'res://scripts/World/Pond.cs')
+PROVING = ext_res('Script', 'res://scripts/Foes/Proving.cs')
 WEIGHTS = ext_res('Script', 'res://scripts/World/WeighYard.cs')
 VAULT = {n: ext_res('Script', f'res://scripts/Dungeon/{n}.cs') for n in ('VaultProp', 'Portal', 'ArrivalPoint')}
 TARGET = ext_res('Script', 'res://scripts/World/ArcheryTarget.cs')
@@ -326,6 +327,7 @@ node('Valley', 'Node3D', script=f'ExtResource("{VALLEY}")')
 node('Pond', 'Node3D', script=f'ExtResource("{PONDS}")', position=vec3(*POND))
 node('Menagerie', 'Node3D', script=f'ExtResource("{WILD["Menagerie"]}")', position=vec3(-19, 0, 15.5))
 node('Flutter', 'Node3D', script=f'ExtResource("{WILD["Flutter"]}")')
+node('Proving', 'Node3D', script=f'ExtResource("{PROVING}")', position=vec3(27, 0, -13))
 node('TrialGround', 'Node3D', script=f'ExtResource("{TRIALS}")', position=vec3(40, 0, 23), rotation_degrees=vec3(0, -90, 0))
 
 node('WeighYard', 'Node3D', script=f'ExtResource("{WEIGHTS}")', position=vec3(0, 0, 52), rotation_degrees=vec3(0, 180, 0))

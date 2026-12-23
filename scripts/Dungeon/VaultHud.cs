@@ -18,7 +18,7 @@ public partial class VaultHud : Control
     private bool _open;
     private float _card, _whisper, _panel, _blink, _bossShown, _bossTrail = 1f;
     protected float Clock;
-    private Boss _boss;
+    private Combat.IGiant _boss;
 
     public override void _Ready()
     {
@@ -52,7 +52,7 @@ public partial class VaultHud : Control
     /// <summary>Cut to black and fade back in.</summary>
     public void Blink() => _blink = 1f;
 
-    public void ShowBoss(Boss boss, string name)
+    public void ShowBoss(Combat.IGiant boss, string name)
     {
         _boss = boss;
         if (boss != null) (_bossName, _bossTrail) = (name, 1f);
@@ -71,7 +71,7 @@ public partial class VaultHud : Control
         if (_whisper > 0f && (_whisper -= dt) <= 0f) _open = false;
         _panel = Mathf.MoveToward(_panel, _open ? 1f : 0f, dt * 5f);
         _blink = Mathf.MoveToward(_blink, 0f, dt * 1.4f);
-        bool boss = _boss != null && IsInstanceValid(_boss);
+        bool boss = _boss is GodotObject one && IsInstanceValid(one);
         _bossShown = Mathf.MoveToward(_bossShown, boss ? 1f : 0f, dt * 1.6f);
         if (boss) _bossTrail = Mathf.MoveToward(_bossTrail, (float)_boss.Health / _boss.MaxHealth, dt * .35f);
         QueueRedraw();
@@ -146,7 +146,7 @@ public partial class VaultHud : Control
     {
         // The text panel uses the same corner of the screen: move above it.
         float w = Mathf.Min(640f, size.X * .5f), x = size.X / 2f - w / 2f, y = size.Y - 46 - 96f * _panel;
-        float part = _boss != null && IsInstanceValid(_boss) ? (float)_boss.Health / _boss.MaxHealth : 0f;
+        float part = _boss is GodotObject one && IsInstanceValid(one) ? (float)_boss.Health / _boss.MaxHealth : 0f;
         Centered(font, y - 12, _bossName, 20, new Color(Gold, _bossShown), size.X);
         var bar = new Rect2(x, y, w, 9);
         DrawRect(bar.Grow(4f), new Color(Ink, .88f * _bossShown));

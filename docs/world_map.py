@@ -358,8 +358,23 @@ for name, at, off in CAMPS:
     text(name, X_ + off[0] * S * .5, Y_ + off[1] * 1.4, 31, ITALIC)
 for at in VIEWS:
     X_, Y_ = px(at); poly([(0, -20), (19, 12), (-19, 12)], fill('#2f5a73'), (X_, Y_)); poly([(0, -20), (19, 12), (-19, 12)], line(PAPER, 3), (X_, Y_)); c.drawCircle(X_, Y_ + 2, 5, fill(PAPER))
-for kind, at in FOES:
-    X_, Y_ = px(at); c.drawCircle(X_, Y_, 17, fill('#4a2a2a')); c.drawCircle(X_, Y_, 17, line(PAPER, 2.6)); text(kind, X_, Y_ + 9, 27, BOLD, PAPER, halo=None)
+def den(x, y_):
+    c.drawCircle(x, y_, 17, fill('#4a2a2a')); c.drawCircle(x, y_, 17, line(PAPER, 2.6)); text('G', x, y_ + 9, 27, BOLD, PAPER, halo=None)
+
+
+def camp(x, y_):
+    poly([(0, -23), (25, 16), (-25, 16)], fill('#4a2a2a'), (x, y_)); poly([(0, -23), (25, 16), (-25, 16)], line(PAPER, 3), (x, y_)); poly([(0, -4), (8, 15), (-8, 15)], fill('#d8662c'), (x, y_))
+
+
+def lair(x, y_):
+    star = [((25 if k % 2 == 0 else 12) * math.sin(k * math.pi / 8), -(25 if k % 2 == 0 else 12) * math.cos(k * math.pi / 8)) for k in range(16)]
+    poly(star, fill('#7a1f2b'), (x, y_)); poly(star, line(PAPER, 2.6), (x, y_)); c.drawCircle(x, y_, 5, fill(PAPER))
+
+
+for _, at in FOES[:2]: den(*px(at))         # the others were the first idea; docs/enemies.md has taken their place
+for name, at, *_ in STRONGHOLDS:
+    X_, Y_ = px(at); camp(X_, Y_); text(name, X_, Y_ + 50, 28, ITALIC, '#4a2a2a')
+for _, at, *_ in LAIRS: lair(*px(at))
 for item, at, _ in SECRETS: item_icon(item, *px(at), 21)
 
 for n, name, at, door, block, needs, gains, off in DUNGEONS:
@@ -429,7 +444,9 @@ def fire(x, y_):
 
 sign(fire, 'Camp: rest and return point')
 sign(lambda x, y_: (poly([(0, -20), (19, 12), (-19, 12)], fill('#2f5a73'), (x, y_)), c.drawCircle(x, y_ + 2, 5, fill(PAPER))), 'Viewpoint over the land')
-sign(lambda x, y_: (c.drawCircle(x, y_, 17, fill('#4a2a2a')), text('G', x, y_ + 9, 27, BOLD, PAPER, halo=None)), 'Enemies: Gnarl, Clinker, Whistler')
+sign(den, 'Gnarl den')
+sign(camp, 'Camp of the enemies')
+sign(lair, 'Lair of a giant, hidden')
 y += 62; text('Secrets, by the item they need', L, y, 36, BOLD, halo=None, align='l'); y += 6
 for k, item in enumerate(ITEMS):
     X_, Y_ = L + 36 + (k % 2) * 380, y + 48 + (k // 2) * 58

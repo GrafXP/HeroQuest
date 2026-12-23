@@ -36,6 +36,8 @@ public partial class Cargo : RigidBody3D, IUsable, IHittable, IWeighs
     /// <summary>For a jar that was an Urn before: surely a heart in it, or how likely one is.</summary>
     public bool Treat;
     public float Chance = .4f;
+    /// <summary>A jar has gone to pieces, and here.</summary>
+    public event Action<Vector3> Broke;
 
     private enum Mode { Loose, Standing, Held, Gone }
     private Mode _mode = Mode.Loose;
@@ -301,6 +303,7 @@ public partial class Cargo : RigidBody3D, IUsable, IHittable, IWeighs
         VaultKit.Shatter(GetParent(), at, new Color("b86a42"));
         if (!Returns) Urn.Spill(GetParent(), GlobalPosition, Treat, Chance);
         Above(GetTree(), GlobalPosition + Vector3.Up * Tall, Wide, this);
+        Broke?.Invoke(GlobalPosition);
         Lose();
     }
 
