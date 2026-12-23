@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeroQuest · Puzzle workbench</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e30;--teal:#12625c;--gold:#ffcd75;--line:#c9ccbf;--white:#fffdf5;--board:#17373b}
+body{margin:0;background:#eeeee5;color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:28px}
+header,footer,.bar,.controls,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{border-bottom:1px solid #aaa; padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;font: bold 24px Georgia,serif}
+.kicker,small{font:600 12px/1.5 "Segoe UI",sans-serif;letter-spacing:.11em;text-transform:uppercase}
+small{color:var(--teal)}
+h1{font: normal clamp(28px,4vw,44px)/1.12 Georgia,serif;margin:8px 0 12px}
+p{margin:8px 0 16px}
+a{color:var(--teal);text-underline-offset:3px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:22px 0}
+button,select{font:inherit;color:var(--ink);background:var(--white);border:1px solid #a6b4a8;border-radius:5px;padding:8px 12px;cursor:pointer}
+button:enabled:hover,select:hover{background:#e6f1e7;border-color:var(--teal)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #c77118;outline-offset:3px}
+nav button{text-align:left;font-size:15px;font-weight:600;border-color:transparent;background:transparent}
+nav span{display:block;font:italic 17px Georgia,serif;margin-bottom:4px}
+button[aria-pressed=true],button[aria-current=page],button[aria-current=page]:hover,button[aria-pressed=true]:hover{background:var(--teal);color:white}
+article{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+aside{padding:clamp(18px,3vw,36px);align-self:center;min-width:0}
+#drawing{display:grid;align-content:center;gap:18px;min-width:0;background-color:var(--board);color:#fdf9e8;padding:clamp(16px,3vw,36px);
+background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:24px 24px}
+#drawing .kicker{color:var(--gold)}
+#drawing svg{display:block;width:100%;overflow:visible}
+#drawing svg text{fill:currentColor;font:600 16px "Segoe UI",sans-serif}
+#drawing b{color:var(--gold)}
+.controls{gap:7px;margin:18px 0}
+.buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 0}
+#readout{padding:14px 0;border-top:1px solid var(--line);font-weight:600;margin-top:18px}
+#readout.won{color:var(--teal)}
+details{font-size:15px}
+summary{cursor:pointer;color:var(--teal);font-weight:600}
+footer{margin-top:16px;color:#425e59;font-size:14px}
+footer button{font-size:14px;padding:7px 13px}
+#moves{font-variant-numeric:tabular-nums}
+.shelf{display:grid;gap:12px}
+.load{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff30;padding:9px 0;align-items:center;gap:8px}
+.pieces{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.pieces i{display:grid;place-items:center;font:600 17px Georgia,serif;background:#b5d6d2;color:#182c2a;width:35px;height:35px;border-radius:5px}
+.pieces .w2{border-radius:50%;background:#d8dcc5}
+.pieces .w1{border-radius:3px 3px 12px 12px;background:var(--gold)}
+.row{justify-content:space-between;margin:6px 0}
+.row select{width:53%;padding:5px}
+.matrix,.bed{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.matrix div{display:grid;place-items:center;min-height:40px;font-size:14px;background:#ffffff0a;border-radius:4px}
+.matrix div.hole{background:#49706e;font-size:20px}
+.matrix div.lit,.bed button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:700}
+.matrix div.mark{border-bottom:4px solid var(--gold)}
+.matrix div.mark.lit{border-bottom-color:#e1882d}
+.bed{margin:auto;width:min(100%,370px)}
+.bed button{padding:0;aspect-ratio:1;font-size:18px;background:#c4dbd4;font-weight:600}
+.bed button:enabled:hover{background:#ffde99}
+.bed button.stud{border-bottom:5px solid #ca7914}
+.bed div{display:grid;place-items:center;background:#ffffff12;font-size:24px;color:var(--gold)}
+.bed div.connected{background:#42706b}
+.catches{display:grid;gap:5px}
+.catches div{display:flex;gap:13px;align-items:center;padding:10px;background:#ffffff0b;border-left:4px solid transparent}
+.catches div.done{border-left-color:var(--gold)}
+.catches span{font-size:22px;width:19px}
+@media(max-width:820px){nav{grid-template-columns:repeat(3,1fr)}article{grid-template-columns:1fr}main{max-width:620px;padding:16px}#drawing{padding:22px}#drawing svg{max-width:420px;margin:auto}nav span{display:inline;margin-right:6px}nav button{padding:8px 2px;text-align:center;font-size:14px}}
+@media(max-width:450px){main{padding:9px}nav{margin:12px 0;grid-template-columns:repeat(2,1fr)}#drawing{padding:14px}header{gap:3px}button{min-height:44px}aside{padding:16px}.matrix div{font-size:12px}.buttons button{font-size:14px}}
+</style>
+<main>
+<header>
+  <div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true"><path fill="#12625c" d="M16 0 32 8v13L16 36 0 21V8Z"/><path fill="#ffcd75" d="m16 5 4 11-4 13-4-13zM4 16l12-4 12 4-12 4z"/><circle cx="16" cy="16" r="3" fill="#17373b"/></svg>HeroQuest</div>
+  <div class="kicker">Dungeon plans &nbsp; / &nbsp; Puzzle workbench</div>
+</header>
+<nav aria-label="Choose a dungeon"></nav>
+<article>
+  <div id="drawing"></div>
+  <aside>
+    <small id="chapter"></small>
+    <h1 id="title"></h1>
+    <p id="brief"></p>
+    <div id="actions"></div>
+    <div id="readout" role="status"></div>
+    <details id="clue"><summary>Show a clue</summary><p></p></details>
+  </aside>
+</article>
+<footer>
+  <div class="controls"><button id="undo">Undo</button><button id="reset">Reset</button><span id="moves"></span></div>
+  <a id="book" target="_blank" rel="noopener">Open the room book ↗</a>
+</footer>
+</main>
+<script>
+"use strict";
+// Each tab is a small paper model of the decision in the room book.
+// Successful sequences can be inspected backwards with Undo.
+const $ = id => document.getElementById(id);
+const books = [
+  ["Monastery","Cliff Monastery","13–14","The freight lift","Divide all seven pieces between the bridge (at least 6), bellows (at least 3) and basket. The basket must lift a deck carrying you and the crowned iron. That load weighs 8.","A tie holds the lift still. Try saving one jar for the basket.","01-cliff-monastery"],
+  ["Lighthouse","Lighthouse","12–14","The return beam","Light the deep shell to uncover a third control. Then send the same beam up to the high eye. Each control flips two mirrors.","To climb on the right, the ray must turn north at D, then east at B. Work backwards from the eye.","02-lighthouse"],
+  ["Mill","Drowned Mill","13–14","Eight measures","Split the water evenly between Eight and Five. Each stroke continues until the source empties or the destination fills.","Try leaving exactly one empty measure in Three before filling Five again.","03-drowned-mill"],
+  ["Crypt","Overgrown Crypt","12–14","The five leaves","Light passes only through matching holes in both screens. For each marked group, light the two curtains and leave the middle leaf in shade. Cross all three gaps.","For the first gap, find a front face that admits both oak and ivy. Now use the rear screen to shade fern.","04-overgrown-crypt"],
+  ["Forge","Forge in the Snow","13–14","The iron negative","Select a letter and slide its bar one notch along its rail. Uncover the nine brass studs to join the top left inlet to the bottom right outlet. The pale trail shows how far the chalk reaches.","Make space for D to climb. E must slide one notch first. Then find room for F in the bottom left.","05-forge-in-the-snow"],
+  ["Beneath","Beneath the Land","13–16","The sixth weight","Leave one wet footprint at a time. While it holds a mechanism, perform a lasting action. Get a cast hand to the exit and keep six studs down while you throw.","Use the wind to reach the mirror. The cut trough holds the bridge open once the light changes. Heat must come before water.","06-beneath-the-land"]
+];
+const start = [
+  [-1,-1,-1,-1,-1,-1,-1],
+  {bits:[0,0,0,0],drained:false},
+  [8,0,0],
+  {front:0,rear:0,gap:0},
+  "FAAC.FBBC..G.EE.GHHD....D",
+  {print:-1,stage:0}
+];
+const histories = start.map(s => [s]);
+let page = 0, selected = "E";
+const state = () => histories[page].at(-1);
+function move(next) {
+  histories[page].push(next);
+  draw();
+}
+function button(id,label,locked=false,active=false) {
+  return `<button data-id="${id}" ${locked?"disabled":""} ${active?'aria-pressed="true"':""}>${label}</button>`;
+}
+function panel(visual,controls,message,won=false) {
+  $("drawing").innerHTML = visual;
+  $("actions").innerHTML = controls;
+  $("readout").textContent = (won?"Solved · ":"") + message;
+  $("readout").className = won?"won":"";
+}
+const label = text => `<div class="kicker">${text}</div>`;
+const diagram = (height,description,svg) => `<svg role="img" aria-label="${description}" viewBox="0 0 380 ${height}">${svg}</svg>`;
+
+const weights = [4,4,4,2,2,1,1];
+const destinations = ["Bridge","Bellows","Basket"];
+function freight(s) {
+  const totals = destinations.map((_,i)=>weights.reduce((sum,v,j)=>sum+(s[j]===i?v:0),0));
+  const pieces = i=>weights.map((v,j)=>s[j]===i?`<i class="w${v}">${v}</i>`:"").join("");
+  const visual = [-1,0,1,2].map(i=>`<div class="load"><div>${destinations[i]||"On the floor"}<br><b>${i<0?18-totals.reduce((a,b)=>a+b):totals[i]+" / "+[6,3,9][i]}</b></div><div class="pieces">${pieces(i)}</div></div>`).join("");
+  const controls = weights.map((v,j)=>`<label class="row">${["Iron I","Iron II","Iron III","Stone I","Stone II","Jar I","Jar II"][j]} · ${v}<select data-id="cargo${j}">${["Floor",...destinations].map((d,k)=>`<option value="${k-1}" ${s[j]===k-1?"selected":""}>${d}</option>`).join("")}</select></label>`).join("");
+  const won = totals.every((v,i)=>v>=[6,3,9][i]);
+  panel(label("Treasury · 18 studs")+visual+"<div>Deck 1 + rider 3 + crown 4 = <b>8</b></div>",controls,
+    won?"Both plates hold. The basket lifts the crowned iron.":totals[0]<6?"The bridge is up.":totals[1]<3?"The bellows have stopped.":totals[2]===8?"A perfect tie. The lift hangs still.":"The deck is heavier than the basket.",won);
+}
+
+function beam(s) {
+  const [a,b,c,d]=s.bits, high=a&&c&&!d&&!b;
+  let to="Bell", line="M20 100H112";
+  if(!a) line+="V30";
+  else {
+    line+="V250";
+    if(!c){line+="H20";to="Salt west of C"}
+    else {
+      line+="H265";
+      if(d){line+="V318";to="Deep shell"}
+      else if(b){line+="V100H170";to="Salt west of B"}
+      else {line+="V100H362";to="High eye"}
+    }
+  }
+  let svg=`<path d="M20 100H112V30M112 100V250H265V100H362M265 250V318" stroke="#70928f" stroke-width="3" stroke-dasharray="3 6" fill="none"/>
+  <text x="112" y="18" text-anchor="middle">Bell</text><text x="20" y="80">Lamp</text>
+  <text x="374" y="72" text-anchor="end">High eye</text><text x="265" y="345" text-anchor="middle">Deep shell ${s.drained?"✓":""}</text>
+  <path d="${line}" stroke="#ffcd75" stroke-width="6" fill="none"/>
+  <circle cx="20" cy="100" r="9" fill="#ffe7ac"/><circle cx="362" cy="100" r="12" fill="${high?"#ffcd75":"#467074"}"/><circle cx="265" cy="318" r="10" fill="${s.drained?"#ffcd75":"#467074"}"/>`;
+  s.bits.forEach((bit,i)=>{
+    const x=i%2?265:112,y=i<2?100:250;
+    svg+=`<g transform="translate(${x},${y})"><circle r="30" fill="#0c2729" stroke="#92cfc6" stroke-width="2"/><path d="M-18 ${bit?-18:18}L18 ${bit?18:-18}" stroke="#fff9ea" stroke-width="6"/><text x="-42" y="-25">${"ABCD"[i]}</text></g>`;
+  });
+  const controls=["AB","CD","BC"].map((v,i)=>button(v,["Turn AB","Shoot CD","Shoot BC"][i],(i===2&&!s.drained)||high)).join("");
+  panel(label("Lamp circuit")+diagram(355,"Beam ends at "+to,svg),`<div class="controls">${controls}</div>`,to+" · "+(high?"The lens turns.":s.drained?"Sleeve drained. BC is exposed.":"BC is underwater."),high);
+}
+
+const capacities=[8,5,3];
+function water(s) {
+  const won = s[0]===4 && s[1]===4;
+  const svg=s.map((v,i)=>{
+    const cap=capacities[i], x=i*128+16;
+    return `<g transform="translate(${x},0)"><rect width="92" y="255" height="5" fill="#bfdbd1"/>
+    <rect x="3" width="86" y="${255-v*26}" height="${v*26}" fill="#479e9f"/>
+    <path d="M0 ${255-cap*26}V255H92V${255-cap*26}" stroke="#c6dfd9" stroke-width="3" fill="none"/>
+    ${Array.from({length:cap},(_,j)=>`<path d="M0 ${255-(j+1)*26}h15" stroke="#c6dfd9" stroke-width="2"/>`).join("")}
+    <text x="46" y="${239-cap*26}" text-anchor="middle">${cap}</text>
+    <text x="46" y="292" text-anchor="middle">${v} / ${cap}</text></g>`
+  }).join("")+'<path d="M10 151H244" stroke="#ffcd75" stroke-width="3" stroke-dasharray="8 4"/>';
+  const controls=["01","02","10","12","20","21"].map(id=>{
+    const [i,j]=id;
+    return button(id,capacities[i]+" → "+capacities[j],won||s[i]===0||s[j]===capacities[j]);
+  }).join("");
+  panel(label("Measuring loft · Target 4 / 4 / 0")+diagram(314,"Levels "+s.join(", "),svg),`<div class="buttons">${controls}</div>`,won?"Both ferry halves are level.":s.join(" / ")+" measures · "+(s[1]===4?"Five is in position.":"The boats are apart."),won);
+}
+
+const faces=["Seed","Shoot","Tree"],front=["BCD","ABD","ABCE"],rear=["CDE","ABCD","ACD"];
+function leaves(s) {
+  const lit = [..."ABCDE"].map(ch=>front[s.front].includes(ch)&&rear[s.rear].includes(ch));
+  const won = s.gap===3, n = Math.min(2,s.gap), ready=lit[n]&&!lit[n+1]&&lit[n+2];
+  const cells=(fn)=>[..."ABCDE"].map(fn).join("");
+  const holes=(pattern)=>cells(ch=>pattern.includes(ch)?'<div class="hole">○</div>':'<div>×</div>');
+  const matrix=`<div class="matrix">
+    ${cells((ch,i)=>`<div>${["Oak","Fern","Ivy","Thorn","Willow"][i]}</div>`)}
+    ${holes(front[s.front])}${holes(rear[s.rear])}
+    ${cells((ch,i)=>`<div class="${lit[i]?"lit":""} ${i>=n&&i<=n+2?"mark":""}">${lit[i]?"Light":"Dark"}</div>`)}
+    ${cells((ch,i)=>`<div>${["Open","Span","Open"][i-n]||"·"}</div>`)}</div>`;
+  const controls=button("front","Front · "+faces[s.front],won)+button("rear","Rear · "+faces[s.rear],won)+button("cross","Cross",won||!ready);
+  panel(label("Paper theatre · Crossing "+(n+1)+" of 3")+matrix+"<div>Top row, front screen · Lower row, rear screen<br>○ Open slit &nbsp; × Covered</div>",`<div class="controls">${controls}</div>`,
+    won?"All three landings are open.":ready?"A solid span. Both curtains are open.":!lit[n]?"The near curtain is closed.":lit[n+1]?"The bridge has pulled back.":"The far curtain is closed.",won);
+}
+
+const studs=[0,1,2,7,12,17,22,23,24];
+function slide(s,bar,sign) {
+  const i=s.indexOf(bar), j=s.lastIndexOf(bar), step=j-i;
+  const k=sign<0?i-step:j+step;
+  if(s[k]!=="."||(step===1 && Math.floor(k/5)!==Math.floor(i/5))) return null;
+  const b=[...s];
+  b[k]=bar;
+  b[sign<0?j:i]=".";
+  return b.join("");
+}
+function mould(s) {
+  const count = studs.filter(i=>s[i]===".").length, won=count===9;
+  const chalk = new Set(s[0]==="."?[0]:[]);
+  for(const i of chalk) for(const j of [i-5,i+5,i+1,i-1]){
+    if(s[j]==="." && Math.abs(j%5-i%5)<=1)chalk.add(j);
+  }
+  let grid=[...s].map((ch,i)=>{
+    const goal=studs.includes(i);
+    if(ch===".")return `<div class="${chalk.has(i)?"connected":""}">${goal?"●":""}</div>`;
+    return `<button data-id="cell${i}" class="${goal?"stud":""}" aria-label="Select bar ${ch}${goal?", covers a stud":""}" aria-pressed="${ch===selected}">${ch}</button>`;
+  }).join("");
+  const horiz = s.lastIndexOf(selected)-s.indexOf(selected)===1;
+  const controls=button("back",selected+(horiz?" ← Left":" ↑ Up"),won||!slide(s,selected,-1))+button("next",selected+(horiz?" → Right":" ↓ Down"),won||!slide(s,selected,1));
+  panel(label("Inlet ↘")+`<div class="bed">${grid}</div><div><b>●</b> Exposed stud &nbsp; · &nbsp; Gold edge hides a stud</div>`,
+    `<div class="controls">${controls}</div>`,won?"The channel is clear for a full pour.":count+" of 9 studs clear · Chalk reaches "+chalk.size+" squares.",won);
+}
+
+const marks=["Wing","Leaf","Flame","Wave","Palm"];
+const tasks=["Fly up and shoot the mirror","Recall through the sling","Fill the hand with iron","Quench and tip the hand","Pierce all five hoops"];
+const latched=["Ladder down","Trough seated","Fingertips filled","Hand on plate","Gate caught"];
+const effect=["The vent is blowing.","The curtain is open.","The furnace is pouring.","Cold water is running.","The print adds three studs."];
+function printRoom(s) {
+  const won=s.stage===5;
+  const visual=latched.map((t,i)=>`<div class="${i<s.stage?"done":""}"><span>${i<s.stage?"✓":"○"}</span>${t}</div>`).join("");
+  const choices=marks.map((name,i)=>button("mark"+i,name,won||i>(s.stage===2?3:s.stage),i===s.print)).join("");
+  const action=won?"":button("act",tasks[s.stage],s.print<0);
+  const pressure=(s.stage>=4?3:0)+(s.print===4?3:0);
+  panel(label("Changes that last")+`<div class="catches">${visual}</div><div>Exit plate &nbsp; <b>${pressure} / 6</b></div>`,
+    `<div class="controls">${choices}</div><div class="controls">${action}</div>`,won?"The gate holds. The hand is free.":s.message||effect[s.print]||"No print yet. Step on Wing.",won);
+}
+
+const painters=[freight,beam,water,leaves,mould,printRoom];
+function draw() {
+  const focus=document.activeElement.dataset?.id;
+  painters[page](state());
+  const steps=histories[page].length-1;
+  $("moves").textContent=steps+" move"+(steps===1?"":"s");
+  $("undo").disabled=steps===0;
+  if(focus)document.querySelector('[data-id="'+focus+'"]')?.focus({preventScroll:true});
+}
+
+function openPage(index) {
+  page=index;
+  const [,name,rooms,title,goal,hint,book]=books[index];
+  $("chapter").textContent=name+" · Rooms "+rooms;
+  $("title").textContent=title;
+  $("brief").textContent=goal;
+  $("clue").open=false;
+  $("clue").querySelector("p").textContent=hint;
+  $("book").href=book+".md";
+  Array.from(document.querySelectorAll("nav button")).forEach((b,i)=>{
+    if(i===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
+  draw();
+}
+
+function play(id) {
+  const s=state();
+  if(page===1) {
+    const bits=s.bits.map((v,i)=>id.includes("ABCD"[i])?1-v:v);
+    move({bits,drained:s.drained||!!(bits[0]&&bits[2]&&bits[3])});
+  } else if(page===2) {
+    const [from,to]=[...id].map(Number),next=s.slice();
+    const poured=Math.min(s[from],capacities[to]-s[to]);
+    next[from]-=poured;
+    next[to]+=poured;
+    move(next);
+  } else if(page===3) {
+    if(id==="cross")move({...s,gap:s.gap+1});
+    else move({...s,[id]:(s[id]+1)%3});
+  } else if(page===4) {
+    if(id.startsWith("cell")){selected=s[+id.slice(4)];draw()}
+    else move(slide(s,selected,id==="back"?-1:1));
+  } else if(page===5) {
+    if(id.startsWith("mark"))move({...s,print:+id.slice(4),message:s.stage===2&&id==="mark3"?"Water runs through the empty mould.":""});
+    else if(s.stage===s.print)move({...s,stage:s.stage+1,message:latched[s.stage]+"."});
+    else move({...s,message:["The vent is still.","The sling is hidden.","The hand is empty.","The iron is still hot.","The door drops when you step away."][s.stage]});
+  }
+}
+const nav=document.querySelector("nav");
+nav.innerHTML=books.map((book,i)=>`<button><span>0${i+1}</span>${book[0]}</button>`).join("");
+const anchors=books.map(book=>book[0].toLowerCase());
+function showLocation() {
+  openPage(Math.max(0,anchors.indexOf(location.hash.slice(1))));
+}
+Array.from(nav.children).forEach((b,i)=>b.onclick=()=>{
+  if(i!==page)location.hash=anchors[i];
+});
+window.addEventListener("hashchange",showLocation);
+document.querySelector("article").addEventListener("click",event=>{
+  const b=event.target.closest("button[data-id]");
+  if(b&&!b.disabled)play(b.dataset.id);
+});
+$("actions").onchange=event=>{
+  const s=state().slice();
+  s[+event.target.dataset.id.slice(5)]=Number(event.target.value);
+  move(s);
+};
+$("undo").onclick=()=>{if(histories[page].length>1)histories[page].pop();draw()};
+$("reset").onclick=()=>{histories[page]=[start[page]];if(page===4)selected="E";draw()};
+showLocation();
+</script>
+</html>

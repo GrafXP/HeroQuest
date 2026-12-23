@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeroQuest · The long way home</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f4f1e6;--ink:#173735;--fine:#c6c7b6;--teal:#195f5a;--amber:#ffda87}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 "Segoe UI",sans-serif}
+main{max-width:1510px;margin:auto;padding:24px 3vw}
+header,.tools,.foot,.line,.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.tools,.foot{justify-content:space-between}
+.eyebrow{font:bold 12px/1.5 "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#32615b}
+h1,h2{font:normal clamp(30px,3vw,46px)/1.1 Georgia,serif;margin:3px 0 7px}
+h2{font-size:clamp(25px,2.2vw,36px);margin:10px 0 12px}
+p{margin:8px 0 16px}
+button,select{background:#fffdf6;color:var(--ink);border:1px solid #b8c0b0;border-radius:5px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{background:#dfebd9;border-color:var(--teal)}
+:focus-visible{outline:3px solid #ca5c1d;outline-offset:3px}
+a{color:var(--teal);text-underline-offset:3px}
+.tools{border-top:1px solid var(--fine);margin-top:15px;padding:14px 0;gap:10px;font-size:14px}
+select{font-weight:600;max-width:100%}
+label{display:flex;align-items:center;gap:8px;font-weight:600;max-width:100%}
+#count{font-variant-numeric:tabular-nums;font-weight:700}
+#layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(330px,1fr);align-items:start;border:1px solid var(--fine);background:#fffdf6;border-radius:9px;overflow:hidden}
+#left{background:#e7ede0;color:#153b38}
+#plot{position:relative;isolation:isolate;width:100%;aspect-ratio:1.2;overflow:hidden;background:#b7dbdd}
+canvas,svg#roads,#markers{position:absolute;width:100%;height:100%;inset:0;display:block}
+#roads{pointer-events:none}
+.pin{width:28px;height:28px;position:absolute;padding:0;display:grid;place-items:center;transform:translate(-50%,-50%);font-size:12px;font-weight:700;letter-spacing:.01em;line-height:1;background:var(--color);color:white;border:1.8px solid #fffdf1;box-shadow:0 1px 3px #183d3d80;border-radius:50%}
+.pin.cross{border-radius:6px;color:#ffe3a1;border-color:#ffe3a1}
+.pin.later{background:#fffaf0;color:var(--color);border:2px dashed var(--color);box-shadow:none}
+.pin.active,.pin:hover,.pin:focus-visible{z-index:4;background:#ffda87;color:#192e2c;border-color:#162e2d;box-shadow:0 0 0 3px #fff9dd,0 2px 8px 3px #24382a66}
+.pin.active{outline:2px solid #244743;outline-offset:3px}
+#legend{padding:12px 17px;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:13px}
+.key{width:13px;height:13px;display:inline-block;vertical-align:-2px;background:#245052;border-radius:50%;margin-right:4px}
+.key.cross{border-radius:3px;border:2px solid #c0841b}
+.key.later{background:#fffcf2;border:1.5px dashed #285254}
+#legend .camp{color:#983b23;font-size:16px}
+aside{padding:clamp(17px,2vw,32px);min-width:0}
+#place{font-size:14px;color:#586a61;margin:0 0 18px}
+#state{font-weight:600;font-size:14px;color:#215a47;border-left:3px solid currentColor;padding:2px 10px;margin-bottom:18px}
+#state.later{color:#864529}
+#trail{color:var(--color)}
+#clue{font:normal 19px/1.47 Georgia,serif;margin-bottom:14px}
+.group{border-top:1px solid #d9dbcb;margin-top:14px;padding-top:12px;font-size:14px}
+.group .eyebrow{margin-bottom:7px;font-size:11px}
+.group button,.jump{color:var(--teal);font-weight:600;font-size:14px;padding:5px 8px}
+.group>button{margin:2px 4px 2px 0}
+.line{gap:5px;margin:4px 0}
+details{border-top:1px solid #d9dbcb;margin-top:17px;padding-top:12px;font-size:15px}
+summary{cursor:pointer;font-weight:bold;color:var(--teal)}
+details h3{margin:18px 0 0;font-size:15px}
+#book{display:inline-block;margin-top:22px;font-size:14px}
+.foot{padding:15px 0;font-size:14px}
+#pick{max-width:min(100%,395px)}
+.choice{gap:8px}
+@media(max-width:980px){
+  main{max-width:790px;padding:18px}
+  #layout{grid-template-columns:1fr}
+  aside{padding:22px}
+  .tools{justify-content:flex-start}
+}
+@media(max-width:660px){
+  main{padding:10px}
+  header{gap:6px}
+  select{padding:9px;font-size:15px;min-width:0}
+  .tools label{display:grid;width:100%;grid-template-columns:54px 1fr}
+  .tools{gap:6px;margin-top:8px;padding:10px 0}
+  #count{display:block;margin-top:4px}
+  .pin{width:22px;height:22px;font-size:10px;border-width:1px}
+  #legend{font-size:12px;padding:9px;gap:4px 12px}
+  #plot{aspect-ratio:1.05}
+  aside{padding:16px}
+  #clue{font-size:18px}
+  .eyebrow{font-size:11px}
+  header>.eyebrow{display:none}
+  .pin.active{outline:1px solid #244743;outline-offset:2px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="eyebrow">HeroQuest &nbsp; / &nbsp; Island field guide</div>
+  <h1>The long way home</h1></div>
+  <label><select id="pick" aria-label="Go to any puzzle"></select></label>
+</header>
+<div class="tools">
+  <label>Trail <select id="filter" aria-label="Show one trail"></select></label>
+  <label>Story <select id="stage"></select></label>
+  <span id="count" role="status"></span>
+</div>
+<div id="layout">
+  <div id="left">
+    <div id="plot">
+      <canvas id="terrain" width="1440" height="1200" aria-label="Island relief at full lake, north up"></canvas>
+      <svg id="roads" aria-hidden="true"></svg>
+      <div id="markers" aria-label="Island puzzle locations"></div>
+    </div>
+    <div id="legend"><span><i class="key"></i>Reachable</span><span><i class="key later"></i>Later</span>
+    <span><i class="key cross"></i>Crossing or finale</span><span><b class="camp">▲</b> Camp</span><span>Dashed lines connect related puzzles</span></div>
+  </div>
+  <aside id="detail">
+    <div class="eyebrow" id="trail"></div>
+    <h2 id="name"></h2>
+    <p id="place"></p><div id="state"></div>
+    <div id="clue"></div>
+    <div id="needs" class="group"></div><div id="sends" class="group"></div>
+    <details id="response"><summary>Solution and what changes</summary><div id="answer"></div></details>
+    <a target="_blank" rel="noopener" id="book">Full trail notes ↗</a>
+  </aside>
+</div>
+<div class="foot"><div>Story stages include all earlier tools. Reachability assumes the local puzzles are solved. Terrain shows the full lake.</div>
+<a href="README.md">Design guide ↗</a></div>
+</main>
+<script id="survey" type="application/json">
+{
+ "books": {
+  "A": [
+   "Bread for the road",
+   "a-bread-for-the-road.md"
+  ],
+  "B": [
+   "Letters on the wind",
+   "b-letters-on-the-wind.md"
+  ],
+  "C": [
+   "The missing hour",
+   "c-the-missing-hour.md"
+  ],
+  "D": [
+   "Last boat across",
+   "d-last-boat-across.md"
+  ],
+  "E": [
+   "Where the deer went",
+   "e-where-the-deer-went.md"
+  ],
+  "F": [
+   "Fire under the snow",
+   "f-fire-under-the-snow.md"
+  ],
+  "G": [
+   "A coast on two charts",
+   "g-a-coast-on-two-charts.md"
+  ],
+  "H": [
+   "Both halves of a house",
+   "h-both-halves-of-a-house.md"
+  ],
+  "J": [
+   "The long way home",
+   "j-the-long-way-home.md"
+  ]
+ },
+ "pins": {
+  "A1": {
+   "title": "The upside-down loaf",
+   "place": "Home fire, by the cold oven",
+   "x": 506,
+   "z": 820,
+   "needs": "Open",
+   "duration": 2,
+   "hook": "Bread stamps on three loose firebricks show a whole ear of wheat, a half and a stalk. The impression in the ash runs the other way.",
+   "solution": "Fit stalk, half, whole from left to right into the oven door. Close the door like a printing press. The new impression lines up with the one in the ash.",
+   "result": "A flour stencil on the back of the door points to the forked milepost at A2. The oven yields one loaf.",
+   "recovery": "Lift the handle to tip the bricks back out. A failed print stays for comparison.",
+   "stage": 0
+  },
+  "A2": {
+   "title": "The sign that travelled",
+   "place": "Past the starting stones, beside the fork",
+   "x": 547,
+   "z": 775,
+   "needs": "A1",
+   "duration": 3,
+   "hook": "Three pointers share a spindle. One names the oak, one the barrow and one a road that points into a bank. Only the third has wheel grease on the underside.",
+   "solution": "Face the oak and barrow pointers along their respective tracks. Turn the greased one down until it rests on a worn peg. Roll the little hub along it. The sign is a detachable cart ramp.",
+   "result": "The hub stamps a two-wheel track on the oven stencil. Two torn corners show a chime and a grave lintel, leading to A3 and A4.",
+   "recovery": "A hub on the wrong slope rolls into a gutter and returns to the hand. The named pointers click at their bearings.",
+   "stage": 0
+  },
+  "A3": {
+   "title": "The oak kept count",
+   "place": "Old oak, beneath the three chimes",
+   "x": 668,
+   "z": 768,
+   "needs": "bow",
+   "duration": 3,
+   "hook": "When all three oak chimes have rung, little wooden boots drop on threads. A boot touches the flour below twice for every passenger. Six prints, some crossed, appear.",
+   "solution": "Turn the flour tray until left and right soles pair by tread pattern. Press one of the three small moulds once for each pair. The tray shows three passengers, though only two heights of boot hang above it.",
+   "result": "A brass three-seat spacer falls out. If A4 already supplied it, the drawing of a child holding a loaf slips out instead. The spacer fits A6. A small and a large tread together also identify which two calls to pair at E3.",
+   "recovery": "Brush the tray to repeat the dance. If the chimes were solved already, pull the wooden boot cord. Leave the Breath Vessel and its original condition alone.",
+   "stage": 2
+  },
+  "A4": {
+   "title": "Shelter for three",
+   "place": "Barrow, outside the cracked masonry",
+   "x": 474,
+   "z": 706,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "A bench has five hollows and a groove for a removable armrest. Two hollows have drain holes and rings of dried clay. The other three have heel scuffs.",
+   "solution": "Fit the two empty water jars into the draining hollows. Slide the armrest between the jars and the three seats. Sit on the scuffed side to tip the hidden hinge.",
+   "result": "The same three-seat spacer as A3 drops into a drawer. A second discovery adds a sketch of a child holding a loaf instead of a duplicate part. Inside the barrow a matching bench explains the sketch later.",
+   "recovery": "The jars are captive replicas that reset at the foot rail. The greatsword wall and its existing reward remain independent.",
+   "stage": 0
+  },
+  "A5": {
+   "title": "A cart that climbs",
+   "place": "Pilgrims’ rest, beside the last low terrace",
+   "x": 344,
+   "z": 692,
+   "needs": "Open",
+   "duration": 4,
+   "hook": "Two little carts share a rope up a bank. The empty uphill carriage rises too quickly for its fragile jug. A chalk throat on the flywheel admits just one tooth of difference.",
+   "solution": "The empty carts weigh the same. Leave the jug of 1 aboard the uphill one. Put an iron of 4 on the downhill cart and a stone of 2 beside the jug. Release at 4 against 3. Follow the rising cart up the stairs to collect the brake shoe.",
+   "result": "The catch holds the carts as steps across a broken terrace. The brake shoe fits the squealing wheel at A6.",
+   "recovery": "Too fast tips the jug into a net. Too slow leaves the carts put. A starter cord at each stop resets the rig and replaces the jug.",
+   "stage": 0
+  },
+  "A6": {
+   "title": "The last toll",
+   "place": "Toll house, on the start of the old road",
+   "x": 420,
+   "z": 604,
+   "needs": "A2 + A5 + A3 or A4",
+   "duration": 5,
+   "hook": "Two sets of tracks enter a covered weighbridge. Only the narrow tracks leave. The toll bar has a welcome notch at seven and a departure notch at four. A drawing shows three pairs of feet walking away. A practice board beside the scale has three boot marks. Stand on it with the spacer fitted and all three marks sink together.",
+   "solution": "Fit the ramp pattern, three-seat spacer and brake shoe. Put the iron of 4 in the cart. Stand on its running board. The spacer makes the hero count as three passengers. At seven the entrance opens. At the bell step off onto the fixed walkway, leaving four on the second scale. Pull the brake as the wheel settles into its groove.",
+   "result": "The weighbridge becomes a permanent shortcut through the ruin. The outgoing cart carries its iron drum along the spare track to J1. A little cast-iron wheel appears in the meadow at J5.",
+   "recovery": "A gate stops the cart where the weight fails. Walk beside it, change the load and pull again. No jump off a moving platform is required.",
+   "stage": 0
+  },
+  "B1": {
+   "title": "Reading upside down",
+   "place": "West lookout, clamped to the bench rail",
+   "x": 204,
+   "z": 598,
+   "needs": "Open",
+   "duration": 2,
+   "hook": "An old fabric viewfinder shows a rock spire, a sea lamp and a bell in the sky. The land is stitched upside down and the bell swings from the bottom of the cloth.",
+   "solution": "Pivot the frame about its horizontal axle. When the hem hangs down, the three cut-outs fit a carved panorama of the western skyline. Pull the exposed pin at the place where the two halves of the feather now meet.",
+   "result": "The pin releases a reel with the approaches to the skerry and the wall lamps drawn on its drum. A short pennant appears beside the ridge launch.",
+   "recovery": "Give the real landmarks generous sight cones. Etch the same silhouette into the bench for fog, trees and low draw distance.",
+   "stage": 0
+  },
+  "B2": {
+   "title": "A stone that ought to be missing",
+   "place": "Skerry, inside the ring of teeth",
+   "x": 112,
+   "z": 706,
+   "needs": "glider",
+   "duration": 4,
+   "hook": "One of seven standing stones is missing. In the blowhole sits a short seventh vane. On each gust its shadow whips past the empty socket and all the gulls turn their heads.",
+   "solution": "Use the two nearby footholds to sight through the gap. Ratchet the vane until its fork frames the gap from the blowhole side. Pin it. Open the glider over the original vent and touch the low cloth tail hanging in the plume.",
+   "result": "A spool sends a loop of striped line back towards the monastery. A second thread pulls a trial ribbon at B6 into the safe lane. Collect the existing vessel separately.",
+   "recovery": "The return vent always blows. A missed tail dips lower on the next pass. A freight cradle can re-arm it from the rock after a fall.",
+   "stage": 1
+  },
+  "B3": {
+   "title": "Two lights and one shadow",
+   "place": "Cliff lamp recess, by the outer threshold",
+   "x": 275,
+   "z": 572,
+   "needs": "bow",
+   "duration": 3,
+   "hook": "Once both lamps are lit, two enormous wing shadows overlap on a whitewashed return wall. One bird has three wings. Two different feathers are fixed to the same axle.",
+   "solution": "Shoot the feather on the nearer lamp to rotate its mask. Slide the distant lamp’s mask by the hand lever until both head shadows coincide. The remaining wing points down at a ring in the floor.",
+   "result": "Pulling the ring pays out a loop of striped line to B6, sharing the spool with B2. With both spools released the extra length opens a short ladder to the viewing shelf, whichever was first.",
+   "recovery": "The lamps keep their original state. The two masks reset at a foot pedal. With low lighting settings use the engraved outlines on the wall.",
+   "stage": 2
+  },
+  "B4": {
+   "title": "The letter that came back",
+   "place": "Lighthouse launch terrace, inland of the jump",
+   "x": 187,
+   "z": 505,
+   "needs": "B1 + glider",
+   "duration": 3,
+   "hook": "A tiny glider on a string launches towards the lighthouse and returns with a ripped corner. Watch its streamer. The first air current pushes out, the second pushes straight up, the third throws it back.",
+   "solution": "Set the three tabs on the reel to spread, fold, spread. On the lift the folded wing slips through a narrow hoop, then opens again and carries the mail over the returning current. Match the holes in the fabric to the tabs.",
+   "result": "The letter brings back a stamped return address and the release cam for B6. The model now repeats the flight to show the route to the Lighthouse.",
+   "recovery": "The tear shows which tab was wrong. Wind the toy back with the crank. Never interfere with the full-size glide or the player’s launch.",
+   "stage": 1
+  },
+  "B5": {
+   "title": "The postman’s false bottom",
+   "place": "Crane above the hanging basket",
+   "x": 213,
+   "z": 695,
+   "needs": "axe",
+   "duration": 4,
+   "hook": "The freed crane hook leaves a short chain on the plateau. A second hook inside the mast is visible through a split. Two lashings at different depths share a tarred stripe.",
+   "solution": "After the normal basket cut, plant the axe in the plain end post. Walk to the fork carved into the side rail and recall through both lashings. The first lets a counterweight drop, the second frees the false bottom in the winch.",
+   "result": "Recover a spare release cam for B6. With both cams found, the spare turns this hook into a small baggage hoist with a walkable lower stop, whichever cam was found first.",
+   "recovery": "The existing basket can already be gone. Keep the second hook in the fixed mast. A single cut stays cut. A missed recall leaves the aiming stripe visible.",
+   "stage": 4
+  },
+  "B6": {
+   "title": "The bag with no address",
+   "place": "Monastery forecourt, beside the outer rail",
+   "x": 249,
+   "z": 649,
+   "needs": "B1 + glider + B2 or B3 + B4 or B5",
+   "duration": 5,
+   "hook": "Two mail sacks are tied to one kite. When full it never clears the wall. Empty, it hits the lintel. A striped ribbon across a slit in the wall tells the height of the right load.",
+   "solution": "Fit the cam and striped line. A stone bag weighs two and a letter bag one. The kite itself weighs one and its sail can lift three. Remove the stone bag, leave the letters and glide from the little practice scaffold to a receiving balcony 14 m away and 6 m down across the practice yard. Trip the far cleat so the kite flies back empty above the arch.",
+   "result": "The cable whistle now answers at J1 and a small updraft returns the hero to the forecourt. A shutter near the launch points to the low carts on the road to the toll house.",
+   "recovery": "Put a stair and catch net under the short practice flight. Show the kite on either side via a rewind wheel. Never route the cable across the outdoor crown lift.",
+   "stage": 1
+  },
+  "C1": {
+   "title": "Three breakfasts",
+   "place": "Moor fire, on the stone outside the fire ring",
+   "x": 246,
+   "z": 392,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "A stone breakfast table has three burnt circles, each with the same chip on its rim. A copper cup on a pivot slides across all three. Beside it is a small sun on a curved handle.",
+   "solution": "Set the model sun to each of the morning, noon and evening notches from the rest menu. At each position put the chipped cup where the pointer meets the table and lower the handle. It stamps long, short, long tracks in the soot.",
+   "result": "The soot strip lifts off as a sight for C3. The first stamp points to the tall stones at C2. The two long ends face each other.",
+   "recovery": "Any matching hour outdoors counts too. The handle simulates light locally so the hero need never wait through a day or change the camp save.",
+   "stage": 0
+  },
+  "C2": {
+   "title": "The broken circle",
+   "place": "Thirteen stones around the moor pavement",
+   "x": 330,
+   "z": 382,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Three stones stand much lower than the rest. A raised ring on the pavement has thirteen sockets and a little model skyline with three gaps. The only short interval between low stones crosses the join in the ring.",
+   "solution": "Stand at the centre. Count the steps around the ring from low stone to low stone. There are five, five and three. Turn the model until its short interval covers the same pair and press the bronze peg at the start of the two successive long intervals.",
+   "result": "A sight with three slots rises out of the central rim. Its five-five-three spacing is copied onto the peat press at C3 and the farm screen at J2.",
+   "recovery": "Wrong alignment lights only matching gaps. Index the existing short stones as 2, 7 and 12 round the ring from zero. Use a clockwise arrow on the model.",
+   "stage": 0
+  },
+  "C3": {
+   "title": "A day pressed flat",
+   "place": "Peat cut on the shoulder southeast of the circle",
+   "x": 365,
+   "z": 410,
+   "needs": "C1 + C2",
+   "duration": 4,
+   "hook": "The three slits accept the soot strip both ways. Behind it a little shepherd moves a stick across wet peat. The short shadow disappears into a crack while the two long ones cross.",
+   "solution": "Hold the strip against the sight with the cup chips facing downhill. Slide the noon notch into the crack. Overlay the two long ends like folding a book. The holes they share make a single boot shape. Press its heel into the peat, then its toe.",
+   "result": "The press turns out a stencil with one blank square, used in C6. The shepherd walks towards a cellar and a row of stones on separate tracks.",
+   "recovery": "If the toe lands first the boot promptly fills with water. A drain pedal clears it. The reflected shoreline traced at G2 is a second clue to the fold.",
+   "stage": 0
+  },
+  "C4": {
+   "title": "A garden under the floor",
+   "place": "Dry lip south of the proposed root cellar",
+   "x": 297,
+   "z": 309,
+   "needs": "axe",
+   "duration": 4,
+   "hook": "An oak lid beside the cellar is tied into three fixed slots. Behind it the roots of three rows of onions have grown through a grating, leaving the last column empty. The outer rows end earlier than the middle one.",
+   "solution": "Cut the dry tie and slide the grating across a fresh chalk bed. Roll each row until its roots fit the stains on the lid. The root tips print a hook that ends one square beyond the last planted onion.",
+   "result": "The empty end square is the missing tile for the turning board at C6. Lift its stamped corner. A blocked drain clears and a little dry rest appears above the bog.",
+   "recovery": "The grate slides freely back. Keep the tie and the lid outside the optional cellar loot. Site them south of the graves so a fight cannot trap the player inside.",
+   "stage": 4
+  },
+  "C5": {
+   "title": "The late stone",
+   "place": "Eastern approach to the proposed row of moor stones",
+   "x": 274,
+   "z": 248,
+   "needs": "spear",
+   "duration": 4,
+   "hook": "Two standing stones ring together, a third answers late from under a turf mound. Three swivelling bronze sleeves in the approach can be threaded on one flight, except that the middle circle is a reflection in a puddle.",
+   "solution": "Crouch to see the real middle sleeve tucked below a stone lip. Stand again on the low step. Push the turf sled to lift that sleeve into the gap and throw the spear through all three real sleeves. They are 5 m apart.",
+   "result": "The late stone rises with the same hook tile as C4. Solving both C4 and C5 illuminates the blank square on the board at C6. The old row of stones still has its own prize.",
+   "recovery": "Only the outgoing throw counts. Each sleeve leaves a bright streak at its actual height. Pull the sled back from the near bank. Keep the lane outside the Ninth Stone’s arena and make the task safe without defeating it.",
+   "stage": 7
+  },
+  "C6": {
+   "title": "The hour with no sun",
+   "place": "Sheltered peat bench northeast of the circle",
+   "x": 363,
+   "z": 334,
+   "needs": "C3 + C4 or C5",
+   "duration": 5,
+   "hook": "A three-by-three board reads like a day. Across the top are three rising suns, across the bottom three setting suns. The centre row is blank except for the chipped cup at the east edge. A peat strip hides a spring.",
+   "solution": "Place the hook and the boot stencil together. The heel fits the cup at middle right and the toe points west. Step on middle right, centre, middle left, then turn south onto bottom left, the square beyond the hook’s turn. Hold the last slab down with the stone while pulling the spring lid up.",
+   "result": "An old fence of shutters rises along the bog, marking a dry line across it. The same pattern turns up in a field at J2, where it shows which strip of the old farm is safe.",
+   "recovery": "Track the ordered path on the board, not exact foot placement. The trailing edge gently rolls the strip home on a wrong step. The lift can be reopened from both ends.",
+   "stage": 4
+  },
+  "D1": {
+   "title": "Tickets against the current",
+   "place": "Ferry house, beside the western landing",
+   "x": 738,
+   "z": 622,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Four wooden tickets hang from a spare rope. Each has half a roof on one side and a hand on the other. On the outward run the roofs make a neat row. On the return every hand but one faces the boat.",
+   "solution": "Flip the ticket with the waving hand and run the small return crank. It hooks a shutter instead of a house. Use that shutter as a viewfinder towards the chapel tower.",
+   "result": "The back of the shutter is a rubbing of the chapel roof with the third ridge tile marked. Take the matching bronze handle for the windlass outside the chapel.",
+   "recovery": "At full lake a ferry ride shows the hands in motion. After the lake falls, pull a short loop of the grounded rope over the same four tickets. This puzzle works entirely on shore in either state.",
+   "stage": 0
+  },
+  "D2": {
+   "title": "The bell that floated",
+   "place": "Drowned Lane, at the chapel door",
+   "x": 794,
+   "z": 609,
+   "needs": "D1 + lake lowered",
+   "duration": 4,
+   "hook": "A bell rope ends at a block of cork by the door. A scale on the jamb covers the five metres between water marks. The cork has left a shiny trail up the post. The third roof tile rings hollow.",
+   "solution": "Raise the cork on the ticket handle to the old water mark. The rope tightens. Pull the bell cord from the ground and the third tile tips. A model boat slides across four roof silhouettes on a wire.",
+   "result": "The boat stops under the house with two chimney pots. Its outline appears on a spout at the dam. The bell lowers a second way out of the chapel tower.",
+   "recovery": "The old tide mark is visible from outside at both levels. A floating reed at full lake only previews the clue. The permanent solution is available once the lane is dry.",
+   "stage": 3
+  },
+  "D3": {
+   "title": "The well went sideways",
+   "place": "Well on Drowned Lane",
+   "x": 804,
+   "z": 600,
+   "needs": "lake lowered",
+   "duration": 4,
+   "hook": "The bucket returns full of flour dust. A line scratched across its rim matches a line on the well wall. The handle slips after three turns. At each turn the bucket swings past a different side opening.",
+   "solution": "Lower the bucket two clicks. Turn the well head towards the house with the millstone lintel so the rim scratches meet. Lower once more. The bucket goes sideways into a flour chute, trips a release and returns carrying a copper sieve.",
+   "result": "The sieve fits the little side race at D4. Mud on its underside reveals two clay rings and three boot marks, a hint for A4. The chute now produces one loaf.",
+   "recovery": "Wrong openings give a damp, dusty or empty bucket, with a pictogram on the rope drum. Wind up to retry. The interaction stays above the dry well curb.",
+   "stage": 3
+  },
+  "D4": {
+   "title": "A gate for minnows",
+   "place": "Dam crest, on a bracket above the spillway",
+   "x": 880,
+   "z": 680,
+   "needs": "D2 + D3",
+   "duration": 5,
+   "hook": "Behind a safety rail, a small cutaway channel has three gates. A model fish needs an unbroken rising stair of water from a single notch at the tail to four at the head. Each wheel raises two adjoining pools by one notch. All four pools start at one.",
+   "solution": "Insert the sieve under the twin-chimney spout. Starting at 1,1,1,1, raise the two upstream pools three times, then the middle pair once. The third pool is now too high. Pull the sieve drain on that pool twice to reach 1,2,3,4. Release the fish.",
+   "result": "The little side race opens downstream. Foam begins to turn a drum below the gorge at D6. The main dam stays open and the exposed village stays dry.",
+   "recovery": "Allow the gauge to reach five. Catch overflow and let the wheel reverse. A fish that meets a bad step returns to its starting bowl at once. Reset only these four pools.",
+   "stage": 3
+  },
+  "D5": {
+   "title": "Under the drawbridge",
+   "place": "Gorge rock beyond the raised rope bridge",
+   "x": 871,
+   "z": 806,
+   "needs": "axe",
+   "duration": 3,
+   "hook": "The lowered bridge casts a row of bars across a spinning drum. Every fourth bar is missing. Two ropes holding the drum brake pass behind the stone parapet.",
+   "solution": "Cross by the existing bridge. Plant the axe in a plain mooring post, move to the gap between the bar shadows and recall. The blade crosses both ropes. Turn the free drum until the blank interval coincides with the white paddle.",
+   "result": "The cable sets a fixed brake at D6. The now still paddle becomes a step to a dry ledge with smoked fish. Leave the original Breath Vessel on top.",
+   "recovery": "Cut one rope at a time if necessary. Grooves in the deck reproduce the stripe pattern at night. The bridge stays down and the dry ledge has a way back.",
+   "stage": 4
+  },
+  "D6": {
+   "title": "The boat that runs uphill",
+   "place": "East bank below the high road, beside a proposed delivery ramp",
+   "x": 901,
+   "z": 772,
+   "needs": "D4 + D5 + Mill cleared",
+   "duration": 5,
+   "hook": "Power from the restored mill turns a delivery screw. Foam from the little race drives a second one the other way. A wooden fishing boat can pass between them at two heights. Empty, it floats above both sets of teeth. Two fish are carved beside the low rail and one beside the high rail.",
+   "solution": "Lock the lower screw with the gorge brake. Add two stone fish of weight two to depress the boat onto the low rail. Release. At the halfway catch move one fish into the hanging tally basket. The hull rises by one tooth and the basket engages the upper drive. Re-engage for the final climb.",
+   "result": "A shallow header tank fills above the salt pans at J3. The boat takes the hero up a short bank on later visits. On the far side of the track a child has drawn a fish climbing a ladder.",
+   "recovery": "Inspection landings run the whole track. The screws stop in the wrong gear and the catch takes the boat. A lower return lever brings home only the demonstration cargo.",
+   "stage": 5
+  },
+  "E1": {
+   "title": "The little hoof",
+   "place": "Woodcutters’ camp, on the edge of the wood",
+   "x": 880,
+   "z": 326,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Two lines of deer tracks and a third line of round marks leave the cut stumps. They cross a muddy strip and disappear beneath a fallen branch. A hunting board has three hinged casts of the prints.",
+   "solution": "Follow the tracks away from the fire. The round marks occur only next to the same three bark scratches and are the end of a walking staff. Fold that cast aside and pair the two hoof casts by stride, one short and one long.",
+   "result": "A small gate under the branch hinges open. Inside are two carved reed calls, a little doe and a big one. A woven fence leads towards E2 and a line of posts points west to E3.",
+   "recovery": "Hardened tracks remain even during combat, night and respawn. Wrong casts leave an unmatched toe. The walking staff fits a visible stump hole.",
+   "stage": 0
+  },
+  "E2": {
+   "title": "The moving tree",
+   "place": "Watchtower roof, on the side facing the forest",
+   "x": 936,
+   "z": 392,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "From the tower a line of five pale trunks appears to form a fence. At the second viewing slit one trunk has changed sides relative to a distant snag. The sketched antler on the parapet has a gap.",
+   "solution": "Compare both slits. The nearest false trunk shifts farthest against the background. Point the folding antler at that trunk, then look along its long tine to locate a hinged arm at ground level. Descend and swing the arm away from the tree.",
+   "result": "The screen opens over the dry approach to E6. A pivoting wooden cut-out at E4 now shows which way the animal was moving.",
+   "recovery": "Etch both sight pictures into the parapet. A low rung just below the roof gives a second viewing height. The trunk can be operated directly if discovered first.",
+   "stage": 0
+  },
+  "E3": {
+   "title": "A reply too small for the bell",
+   "place": "River vault, outer wall facing the original bell",
+   "x": 762,
+   "z": 344,
+   "needs": "E1 + bow",
+   "duration": 4,
+   "hook": "When the far bell sounds, a large flap on the outer wall goes up, followed by a small one, then both together. The two reed calls fit the flap mouths. A pawl advances only on a correctly sized reply.",
+   "solution": "Sound the existing bell with an arrow. Swap the first two cries and keep the pair last. Answer small, large, both. The painted answer on the ledge shows a calf leading its parent home. A3’s paired boot prints echo this rule.",
+   "result": "The family call releases a bolt at E6. Silk cord wrapped round a carved fish shows the sequence for replay. Once E3 and E5 are both done the mechanism also lowers a short fishing stage.",
+   "recovery": "The existing nine-second vault remains its own challenge. The flaps record the order indefinitely at a repeater outside. Pull both reeds with the third, forked handle. No chord input or hearing is needed.",
+   "stage": 2
+  },
+  "E4": {
+   "title": "Five hunters, one trail",
+   "place": "Hunting stones at the northern edge of Rootwood",
+   "x": 1070,
+   "z": 176,
+   "needs": "Open",
+   "duration": 4,
+   "hook": "The five stones form a staggered row. Little brass eyes at different heights look inwards. Against a tree is a folding deer silhouette. From most angles the five hunters appear to be aiming at it.",
+   "solution": "Turn the cut-out sideways. From the calf-height sight, two stones hide behind the other three, leaving one clear corridor. Slide a small wooden deer through the corridor along its track, choosing the inside path at the first fork and the outside at the second.",
+   "result": "Its antler lifts a track template needed at E6. From the rear, two shutter halves become one little house, a clue to the view at H2. A goat path opens back towards the forest.",
+   "recovery": "The carriage backs out one fork on contact. A chalk arrow under the tail shows direction if E2 is still shut. The live animals never block the rail.",
+   "stage": 0
+  },
+  "E5": {
+   "title": "Knots that remember the wind",
+   "place": "Near the three knots in the east wood",
+   "x": 1062,
+   "z": 312,
+   "needs": "E1 + spear",
+   "duration": 4,
+   "hook": "Three loose seed rings swing across the wind from the eastern lookout. The fastest one blows through its own shadow twice on every swing. A branching cord links them to three low cleats.",
+   "solution": "Draw the shortest branch to the farthest cleat and the longest to the nearest. Equal free lengths make all three rings settle against their stops. From the paired hoof marks pierce them with one outward throw.",
+   "result": "The common cord opens the same bolt at E6 as the reed call. Either way it also tensions a canopy crossing that stays usable on the return. Keep the separate three-knot reward.",
+   "recovery": "Each unbalanced ring has spare cord trailing below it. Lift a cleat to try again. Once tied correctly the rings stay still. A second throw never adds hits to the first.",
+   "stage": 7
+  },
+  "E6": {
+   "title": "The fence that lets the small ones through",
+   "place": "Old hillside fence between tower and river",
+   "x": 843,
+   "z": 348,
+   "needs": "E2 + E4 + E3 or E5",
+   "duration": 5,
+   "hook": "The fence has a gap for an adult behind a low pivot gate for a calf. If either opens fully it catches the other. A three-way handle shows a hunter, a running deer and a bent branch. Two wooden walkers are waiting.",
+   "solution": "Fit the track template. Release the small walker under the first gate while the handle is at branch. At the midway detent choose deer to open the large gate. Return to branch after the adult enters. The little walker leaves first and tips the outer latch for the adult.",
+   "result": "The whole fence folds into a stile. Two lines of hoof marks are now visible by the covered farm ditch at J2, with the short stride diverging in the middle. The live herd may use the crossing later.",
+   "recovery": "The figures pause at each detent. The hunter setting returns both to the start. The real path to the farm and the vault remains open around the fence.",
+   "stage": 2
+  },
+  "F1": {
+   "title": "The mine breathed first",
+   "place": "Miners’ hut, on a cold spur of handrail",
+   "x": 614,
+   "z": 262,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Three copper pipes vanish north. Pinwheels on their ends barely move. Breathing on a polished plate fogs it in one patch, even though all three wear a fringe of ice.",
+   "solution": "Pump the little bellows once. Cover each pipe in turn with the sliding mitten. The centre one stops the fog when covered. Fit the supply hose there, leaving the two outside lines open for the return.",
+   "result": "The rail begins to tick as far as the collapsed gallery at F2. A portrait of three miners on the lid has a mitten symbol over the middle face.",
+   "recovery": "A strip of cloth flutters at the working pipe. A misconnected hose wheezes but can be lifted immediately. The camp never loses its fire.",
+   "stage": 0
+  },
+  "F2": {
+   "title": "The gallery that should stay shut",
+   "place": "Outer lip of the old gallery in the western peaks",
+   "x": 384,
+   "z": 168,
+   "needs": "F1 + greatsword",
+   "duration": 4,
+   "hook": "Two cracked vents run round the outside of the gallery. A small pressure gauge rattles when the frost lifts. A mine diagram shows steam going through the lower arch, with the upper arch holding up a lintel.",
+   "solution": "Wedge the upper air flap shut with a stone. Strike the lower scored plug with the greatsword. Pressure pushes a copper sleeve under the lintel. Only now lift the stone and let steam take the high vent to the ridge.",
+   "result": "Steam turns a small indicator at F6. A low crawl under the supported lintel reveals a hot stone bench and a harmless rehearsal of the winding order for F5.",
+   "recovery": "If the upper plug breaks first, a safety grate catches the lintel. Crank the prop upright at the entrance to reform both disposable plugs. The actual gallery wall and treasure are independent.",
+   "stage": 6
+  },
+  "F3": {
+   "title": "The horizon in a cup",
+   "place": "Summit lookout, beside the cairn",
+   "x": 690,
+   "z": 132,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Three cups of frozen water lean at different angles on the bench. Their old waterlines all show the same level. Each cup has a notch facing a different spur of rock.",
+   "solution": "Rotate each cup in its cradle until the old waterline is flat against the distant horizon. Put the triangular lid over all three and turn it until the notches admit light. Look down the two exposed sight tubes.",
+   "result": "One tube shows a stepped shelf below the summit and the other points east. A copper plumb bob drops from the lid. It fits either F4 or F5.",
+   "recovery": "Use the built-in bubble grooves if the distance is hazy. The dry basin keeps the bob until taken. Duplicate the sight at the foot of the lookout if the bench moves.",
+   "stage": 0
+  },
+  "F4": {
+   "title": "Water that falls upwards",
+   "place": "Proposed ledge below the summit, on its own rock shelf",
+   "x": 640,
+   "z": 116,
+   "needs": "F3 + glider",
+   "duration": 4,
+   "hook": "A hanging cup beneath a spring is dry. Above it, water frozen in a bent tube appears to run uphill. The tube crosses a narrow saddle in the rock and descends to a much lower spout.",
+   "solution": "Glide down from the marked spur. Hook the plumb bob over the far end to pull that outlet below the waterline. Fill the high bend once with a stroke of the hand pump. Open the low valve to start the siphon.",
+   "result": "Cold water runs to the F6 jacket. A second trickle darkens the empty square at C6. The shelf has a warm return vent and a line of resting steps above the new spout. The separate ledge find is untouched.",
+   "recovery": "Check the actual descent before dressing the ledge. The return vent works on arrival even with the spring dry. A bad prime spills back into the top basin.",
+   "stage": 1
+  },
+  "F5": {
+   "title": "Three silent icicles",
+   "place": "Rock apron beside the proposed icicle row",
+   "x": 728,
+   "z": 112,
+   "needs": "F3 + spear",
+   "duration": 4,
+   "hook": "The icicle carving shows three thin mouths, but mufflers keep the wind from playing them. Three shutters share one cord. Hanging a weight on one closes its neighbour.",
+   "solution": "Use the bob at the middle hook to expose the outer two, then pull the return cord over the centre guide and clip it to the wall. Move the bob to the single counterhook to draw the last shutter up. Pierce the exposed brass plugs in a single throw from the snow line.",
+   "result": "Water from a second spring enters the same F6 jacket. With both springs running a side trough melts out a roofed path to the lookout. Leave the main row of icicles for its own prize.",
+   "recovery": "Use separate replaceable ice covers over the brass fittings. Letting go before clipping returns the mechanism to rest and keeps the bob on its tether. The last position is stable for aiming.",
+   "stage": 7
+  },
+  "F6": {
+   "title": "Hot enough to carry",
+   "place": "Lower foothills, on the abandoned southern return pipe",
+   "x": 550,
+   "z": 284,
+   "needs": "F2 + F4 or F5",
+   "duration": 5,
+   "hook": "A buried pump needs three successive strokes, marked on its flywheel by bands at one, three and two notches. Steam raises the needle by two, spring water drops it by one. It starts at zero and a fourth notch vents the whole cylinder.",
+   "solution": "Give it steam, then water to reach one. Seat the first tooth. Give it steam to reach three. Seat the second. Give it water to fall to two and seat the last. The needle remains where it was after each tooth.",
+   "result": "A low steam line wakes a piston at J4. The handrails at F1 and along the southern path become warm. An outline of two mittens holding hands appears at the shelter above the pump.",
+   "recovery": "A wrong stroke returns to the last seated notch. Pressure relief is loud and harmless. Once latched the fire survives every visit, including the thaw after the Forge.",
+   "stage": 6
+  },
+  "G1": {
+   "title": "The boat on the ceiling",
+   "place": "Home wreck, inside the sheltered shallows",
+   "x": 608,
+   "z": 862,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "A second coastline is scratched into the underside of the wreck’s deck. Hanging a small cork boat underneath puts the sail below the keel. Two nail holes line up with the jetty.",
+   "solution": "Float the cork boat in the shallow trough. Tip the deck panel down over it. In the reflection both sail and coastline are upright. Turn the panel until the nails and jetty posts meet, then slide out the sideways compass.",
+   "result": "A trace of Quiet Bay and an empty square for a headland fit together on the compass. The headland resembles the lookout at G2. A handrail rises along the shallow approach.",
+   "recovery": "Use a still pool only ankle deep. An inlaid picture at the bottom provides the same reading with reflections off. The nearby coffer keeps its original loot.",
+   "stage": 0
+  },
+  "G2": {
+   "title": "When the horizon breaks",
+   "place": "Southern lookout above Quiet Bay",
+   "x": 742,
+   "z": 872,
+   "needs": "G1",
+   "duration": 3,
+   "hook": "The folded chart from the wreck shows two coves. When opened on the bench, the shoreline has three notches. The two outer notches have the same line of nail holes.",
+   "solution": "Fold the short coast back along the holes and hold the middle cove against the real headland. A little route line now goes straight through the paper. Push the brass needle through both layers and turn it over.",
+   "result": "The two holes pin the north edge of the chart at G6. A fold mark shaped like a chipped cup hints at C3. The reverse shows a wall and a stack as alternative sources of a second bearing.",
+   "recovery": "Four scored creases make the fold reversible. A mismatched crease leaves the ship split across the edge. No sight line across the entire island is required.",
+   "stage": 0
+  },
+  "G3": {
+   "title": "The wet side of a wall",
+   "place": "Beach north of the planned cracked sea wall",
+   "x": 1068,
+   "z": 686,
+   "needs": "greatsword",
+   "duration": 4,
+   "hook": "Two stone breakwaters have dry lichen on opposite sides. The older one has shell marks high above the sand. Between them a hollow face rattles with loose stones when struck.",
+   "solution": "Compare shell heights to find the edge that used to face the water. Break the scored facing at that height. A balance beam projects with a stone hung at the landward end. Move its fulcrum until the carved wave is level with the shell marks.",
+   "result": "A chart strip with two little arches slides out. It provides the depth reading for G6. Lowered masonry forms a crouch passage back to the coast path, clear of the boats camp.",
+   "recovery": "Only the scored facing breaks. Rubble on a chain is collected by a lever. Put this clue outside the existing sea-wall cache and provide a sheltered approach from the north.",
+   "stage": 6
+  },
+  "G4": {
+   "title": "A gull with four wings",
+   "place": "Shore above the sea arch, facing offshore",
+   "x": 1054,
+   "z": 446,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Two fixed brass gulls stand on near posts at different distances from the edge. Viewed through a shore rail, one gull flies through the distant arch and one seems to perch on top of it.",
+   "solution": "Walk sideways until the two bodies coincide against the gap under the arch. Lower the upper sight vane to align the wings. The combined shadow points to the far left mooring pin. Turn it to raise a pennant on the east launch.",
+   "result": "A local tide board records the arch gap as a shallow V. G6 uses this bearing. The new pennant also gives a safe place to start G5.",
+   "recovery": "Give the sight a wide standing strip, a catch fence and a duplicate silhouette beyond the posts. The arch itself is offshore. Nobody must swim to the map pin.",
+   "stage": 0
+  },
+  "G5": {
+   "title": "The sea has a back door",
+   "place": "East launch overlooking the proposed stack at 1180, 520",
+   "x": 1122,
+   "z": 524,
+   "needs": "glider",
+   "duration": 5,
+   "hook": "A pale hook is painted on the cliff edge. Its arrow points away from the stack. On the stack itself two shutters frame only open sea. A small gull above them faces backwards.",
+   "solution": "Glide to the stack. Look back at the cliff through the shutters. Adjust the two narrow slits until the hook painted on the cliff joins the stroke on the rail. Pull the hook-shaped catch. The mirror on the back of the vane drops into the salt spray.",
+   "result": "The reflected half-chart gives the same depth reading as G3. With both readings a pulley raises a cache of smoked fish on the launch side. The stack’s own return wind and glider prize stay available independently.",
+   "recovery": "Reserve a shoulder around 9 m above sea level on the proposed stack. From this pin the leg is about 58 m and costs about 15 m of steady descent. Give the return vent a summit of 60 m above the sea and a fallback coastal landing. Check real terrain and wind before committing.",
+   "stage": 1
+  },
+  "G6": {
+   "title": "The pilot saw it twice",
+   "place": "Headland lookout southeast of the salt pans",
+   "x": 1040,
+   "z": 846,
+   "needs": "G2 + G4 + G3 or G5",
+   "duration": 5,
+   "hook": "A tabletop chart shows nine plots like the salt works. The keel pins hold north at the top. The shallow V sits at the middle of the left edge, but the depth strip places two shallow rocks at the north and south ends of the east column.",
+   "solution": "Lay the strip on the seaward side of the hinged frame. Flip the chart left to right as in the wreck, keeping north up. The two shallow rocks now occupy the upper and lower west corners. Lay the V over the dip in the middle of the east edge. Close the frame onto the soft salt sheet.",
+   "result": "A mask with holes at northwest, southwest and middle east rises on the gantry at J3. A low semaphore points to it from the headland. A striped pole shows the calm approach from Salt huts.",
+   "recovery": "A hinge lets the player compare direct and reflected coastlines. Wrong masks leave one hole partly covered. Allow free retries and keep all orientation marks on the frame.",
+   "stage": 1
+  },
+  "H1": {
+   "title": "The toll without a booth",
+   "place": "Edge camp, outside the fire ring",
+   "x": 478,
+   "z": 556,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "Two worn milestones stand on a model of the broken road. The strides between prints get shorter at the edge. Turning the model makes a little cart knock twice, wait and knock once.",
+   "solution": "Walk the small line of paving beside the model. Take two close pressure slabs, leave the cracked slab alone and finish on the far one. The silent gap is a missing stone, not a timed pause. Drop the lever at the far end.",
+   "result": "The keeper’s answering rhythm, two knocks then one, appears on a strip of punched copper. It fits the valve at H5. A drawing of a split shutter directs the eye to the far rim.",
+   "recovery": "A scrape under the wrong slab tips the pegs back out. The stones stay firm. A mallet beside the model replays the sequence at walking speed.",
+   "stage": 0
+  },
+  "H2": {
+   "title": "The room with no floor",
+   "place": "Rim house, by the surviving chimney",
+   "x": 627,
+   "z": 448,
+   "needs": "Open",
+   "duration": 3,
+   "hook": "One green shutter and half a tiled sill stick out into empty air. The chimney has two channels. Looking down one shows only rubble. The other shows a little green rectangle among fallen tiles.",
+   "solution": "Swing the surviving shutter against the chimney to turn the brass viewing elbow. From the safe side of the wall, line up the two roof edges in its inset mirror. Lift the latch through the broken third slat.",
+   "result": "A cord hidden inside the chimney goes taut beside the fallen window at H4. The frame holds a picture of its lower half. Look below a missing tile for a stone with a handprint.",
+   "recovery": "Use a fixed inset view from the chimney and a shutter diagram for low visibility. If H4 is solved first, the lower cord pulls the latch into sight. Keep the first mural shard accessible.",
+   "stage": 0
+  },
+  "H3": {
+   "title": "The dry waterfall",
+   "place": "Cellar on the descent, outside the mural frame",
+   "x": 529,
+   "z": 448,
+   "needs": "Open",
+   "duration": 4,
+   "hook": "Behind the fall, three pots catch drips. A crack in the middle pot feeds the last one. Covering the first two together makes the third sing. The wet mark on the wall is broken into two short lines and one long one.",
+   "solution": "Turn the cracked pot so it drains into the third. Put both small lids on the two shallow mouths. When the last float rises, draw out the melody roll and run a finger along the three raised marks.",
+   "result": "Copy the same two-then-one spacing as H1. The wall now leaks into a hollow handprint at H4. Both records together point out a tucked-away view of the broken road. No mural piece is spent.",
+   "recovery": "The little header fills on demand even if the particle effect is culled. The pots sit on a shelf off the ledge. Returning a lid restores the drips.",
+   "stage": 0
+  },
+  "H4": {
+   "title": "The window in the ground",
+   "place": "Floor of the Sink, among the fallen half of the house",
+   "x": 593,
+   "z": 467,
+   "needs": "Open",
+   "duration": 4,
+   "hook": "A window lies almost flat amid the rubble. Its shutter matches the one above. Lifting the window by hand turns the view of the house upside down. Four green slats fold separately.",
+   "solution": "Leave the slat under the missing third tile folded. Raise the other three until their white edges complete the zigzag scratched across the window. Rotate the whole sash upright on its hinge. It catches a hook under the chimney cord.",
+   "result": "The window becomes the lower jaw of the bellows at H5. If H2 is unfinished, it stays propped open and a streak of light points back to the chimney. The handprint clue works dry too.",
+   "recovery": "The lower view works first. The cord can go taut later. The frame has its own latch and stands away from the shaft. Provide a way back up for visitors without a glider, including a climbable bypass of the one-way drop on the return ledges.",
+   "stage": 0
+  },
+  "H5": {
+   "title": "The echo that goes up",
+   "place": "Stone apron north of the great seal, outside its moving disc",
+   "x": 577,
+   "z": 464,
+   "needs": "H2 + H4 + H1 or H3 + glider",
+   "duration": 5,
+   "hook": "A paper vane blows flat when the Sink breathes in. The window bellows lift a small cloth bird on the outbreath. It catches on the second of four crooked hoops overhead. Each hoop has a tied flap.",
+   "solution": "Fit the punched strip. Set the flaps to lift, lift, pass, lift, matching the gap in the strip. The first full exhale takes the bird through all four. On any later exhale ride the real updraft and bank out to touch the broad trailing pennant above the north rim.",
+   "result": "A return pulse reaches the speaking tube at H6. The cloth bird remains at the rim as a wind indicator. Its tail curls towards the return ledges by the northern river.",
+   "recovery": "On a miss the pennant waits at the top. Start outside the eye. When the seal is down, offer the bird’s independent practice bellows and an outside-the-shaft vent on the north wall. Never require moving the story lift to finish.",
+   "stage": 1
+  },
+  "H6": {
+   "title": "Speaking against the water",
+   "place": "Dry lip west of the waterfall feed",
+   "x": 480,
+   "z": 425,
+   "needs": "H5",
+   "duration": 4,
+   "hook": "Water runs towards the Sink. A brass throat faces the other way. A row of reeds moves from the ravine end to the river end when the bird calls. The first two bends have plugs.",
+   "solution": "Lift the outlet plug first. Turn the two elbows so their wide mouths face back towards the pulse. Open the inlet last. Test with the handle. Three moving reeds should now return the wave towards the mountain, while the stream continues downhill.",
+   "result": "A valve at J4 begins answering with short knocks. An old handrail extends across the broken side of the upper path. A small carving on it shows the old road going round the hole.",
+   "recovery": "A backwash spits leaves out of the first misaligned joint. Rotate it in place. A manual diaphragm replays the bird after the great seal opens and after the ending.",
+   "stage": 1
+  },
+  "J1": {
+   "title": "A parcel for the other side",
+   "place": "Low apron between the ascent and the toll road",
+   "x": 368,
+   "z": 654,
+   "needs": "A6 + B6 + glider",
+   "duration": 6,
+   "hook": "A cart arrives with an iron drum. A kite circles above it trawling empty hooks. A bundle of letters is plastered against the wrong side of a grille. A forked peg has one groove at ground height and another overhead.",
+   "solution": "Put the drum on the low axle, feed the kite line **under** the peg and send the cart downhill. The drum unwinds a high loop across the grille. Glide from the upper ramp through that loop, 13 m across and 6 m down, to pull the mailbag clear. Return to the parked cart on foot and wind the line over the high groove so it picks up the bag on the way back.",
+   "result": "A short mail lift now bypasses the bank up to the walking shelf. The letter has a long bench with a loaf and a mitten nailed to its two ends. At J5 this means the **baker and miner occupy the ends**, in either order.",
+   "recovery": "The cart waits at both stops. A missed glide leaves the loop in place. A lever switches grooves without unwinding progress. The letter is embossed on the cart and on the western napkin at J5.",
+   "stage": 1
+  },
+  "J2": {
+   "title": "The last to cross",
+   "place": "Old farm, on the line of the broken road",
+   "x": 722,
+   "z": 372,
+   "needs": "C6 + E6",
+   "duration": 6,
+   "hook": "Two deer shapes and a walking stick lie in a raised field. The moor shutters reveal a strip of dry ground shaped like a boot. The long prints go straight across. The short ones turn. A wide plank lies along the ditch.",
+   "solution": "Turn the shutter tracing until the heel meets the farm gate. Place the plank across the bend where the short prints leave the long ones. Set the walking stick in the far bank socket as a pivot. Release the little walker first. The plank swings round behind it to bridge the second gap for the long walker. Follow the stick across last.",
+   "result": "The plank locks as a shortcut into the farmyard. A relief shows a hoof and a keel on a shared seat board, with the hoof at the left. At J5 the **herder sits immediately left of the pilot**.",
+   "recovery": "If the long walker goes first it tips the plank too early. The figures roll back into the yard, showing the muddy footprint where the short one stopped. The tracing can always be turned from dry land.",
+   "stage": 4
+  },
+  "J3": {
+   "title": "A message in the salt",
+   "place": "Nine existing evaporation pans at the salt works",
+   "x": 926,
+   "z": 802,
+   "needs": "D6 + G6",
+   "duration": 7,
+   "hook": "The boat’s header tank feeds a row of tipping buckets. The pilot’s mask swings across the pans. White salt starts on the four edge middles. The mask asks for just the two west corners and the middle of the east side.",
+   "solution": "Face the compass nick at the top of the gantry. Each bucket flips its own pan and its orthogonal neighbours between white and wet. Tip all four corners, the centre and the east middle, in any order. Lower the mask. Sunlight or the lamp underneath passes through exactly three clean holes.",
+   "result": "The salt crust breaks along a dry footway across the wet pans. A rubbing shows a hoof, an empty seat, then a mitten under a right-pointing arrow. At J5 the **miner sits two places to the right of the herder**.",
+   "recovery": "Lift the handle halfway to preview the affected pans. Pull again to undo any tip. A brine flush restores the initial pattern. The mask and the tactile ridges work after dark.",
+   "stage": 5
+  },
+  "J4": {
+   "title": "The warm end of the wire",
+   "place": "West bank above the bend in the river to the Sink",
+   "x": 457,
+   "z": 367,
+   "needs": "F6 + H6",
+   "duration": 6,
+   "hook": "The hill sends a steady stroke of steam. The ravine answers twice and then once. The cylinder has two sliding sleeves. Its diagram shows a long channel with three windows and a break where the metal has buckled.",
+   "solution": "Feed the steady stroke into the outer sleeve first so the metal expands past the break. Engage its pawl. Route the two close pulses into the inner sleeve and skip the third slot on its timing comb. The isolated last pulse now drops a rivet through both. Close the steam and then open the cooling bypass.",
+   "result": "A broken section of the river path gains a warm cable handhold. A pair of enamel mugs slides out on one tray, keel left and mitten right, touching. At J5 the **pilot sits immediately left of the miner**.",
+   "recovery": "A hand crank cycles the four slots a step at a time. Early cooling pops the rivet into the catch tray and leaves the loaded comb in place. The valve assembly is on a dry bank, away from the moving waterfall.",
+   "stage": 6
+  },
+  "J5": {
+   "title": "The extra place",
+   "place": "Long table south of the starting stones",
+   "x": 575,
+   "z": 815,
+   "needs": "any two of J1–J4",
+   "duration": 8,
+   "hook": "Four bowls on a long bench have four little figures beside them. A fifth bowl sits on the opposite side. A single loaf spans two touching boards carved with wheat and hoof prints. Any two returning routes have left pictures on the napkins.",
+   "solution": "Stand on the side of the single bowl, facing the bench. The loaf makes baker and herder neighbours. Combine it with the two or more delivered napkins. From left to right seat **baker, herder, pilot, miner**. Leave the opposite bowl empty and sit there yourself. The cutlery clicks together into a map of the four roads round the Sink.",
+   "result": "A shelter unfolds around the table. Each restored crossing adds its own travelling scene in the painted tabletop. With all four, swing the four map leaves up to make a lantern showing the waving hand from the ferry. It lights at each of the eight camps. The existing story ending stays unchanged.",
+   "recovery": "Wrong neighbours leave a gap in the loaf or an incomplete picture on a napkin. Move one guest at a time or swap a pair. Read clues from the single-bowl side only. Replay the scene and add later routes without resetting the solution.",
+   "stage": 4
+  }
+ },
+ "stages": [
+  "Start",
+  "glider",
+  "bow",
+  "lake lowered",
+  "axe",
+  "Mill cleared",
+  "greatsword",
+  "spear"
+ ],
+ "grid": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANDc1AAAAAAAAAAAAAAAAAAAAAAAAAAAAADQ2N0RLR0I1ADUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjIyMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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ODc2Nzc3NjY2NTU1Njc3ODk5ODk5OTk5OTg3NjU0MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAS1x0eGxsbG54gHlqbWphW1VGSWOGeWNJX32dtNHg5+rs5/X69f///////PL////////////////////36efEvKeWjpKboJ6XkpGYpJ2kvtnXycrCpKK70eXh2866tI+Ei3h1XE4/AAAAAAAAAAAAADQzOj4/Pz4+Pzw6Ojk6OTg4ODg4ODg3NzY2Nzg4ODk5OTk5OTk5OTk4NzY1NDMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABATmF6hImNk5iWkop+d2pqZmJjan+IgXOAiHylwNXi7O78/////////////////////////////////fv///vZybCnoJygqKefpqeerMDMz9zl19/m4OXi5ezezsjBuK2mj4qAclA6MwAAAAAAAAAzMzg5PUFCQkFDQkA/Pj08Ozo5OTg4ODk4ODg4ODg5OTk5OTk5OTk5OTk5ODc2NTMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElQVWR6gomRoKakmZaOfHZ7e2Z4jZOPkJikpJ2vytbg8v3/////////////////////////////+vT8/fb+///t1NbKsqitsre1vLWkqr/V3N77+Pv7//////Dg0s3HurGtqZmOhVpHOTMyNjMAADQ6QUFCQkNFRkZHR0ZFQkE+PTw7Ojk5OTk5OTk5OTk6Ojo5OTk5OTk5OTk5OTg3NTQyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANlRYYm1xfoKKn6elpKGVj5GXhX6NlJ2dq6urprG82Ob1///////////////////////////////47env+/X2/////vHaxbS3vL23wLqrqsLk6/P///////////Ti19DHv7GxqpWUj3JPSEBAP0dNR0hPT0tJSEdHSkxLSkhHRkNBPz48Ozo6Ojo6Ojo6Ojo6Ozs5OTk5OTk5OTk5Ojk3NjQzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1T11lc3t7fH6PpqWjn5aPlqKsqrWqqbK5tLCyrMDQ4e3///////////////////////////////Hg4Obu/PX3/f////703MPDxMW9wsHAt87+/////////////+zg2NDLx7itm5WUlYBrUE9PT1VUVFZUU1BMT05OUE9NTEpIR0VDQT8+PTw7Ozs7Ozs7Ozs7Ozs6OTk5OTk5OTk5OTk3NTQzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABNUFxze3x8foCJl5+hnaWrsrm4ucTIwcfHvrm7us/m7fD/////////////////////////////79jL1t/k+/X2/f3///7v49vW0NHJyczWz/r//////////////+zk2dDP0MSznZqalox4YFheXF1eX1pUVFJSU1JRUVFQT0xKSUdFQ0E/Pj09PTw8PDw8PT09PT07Ojk5OTk5OTk5ODc2NTQyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBHV2h4fX5+goiHiJimq7G5ur3AxM7W1M7JxcLK3erx/f/////////////////////////////uzr67xdHi/Pbz8fb6/v3v4djY39zX1N3r6v/////z+vz6+v//++zk4dbXz8i+qp+dlpN5c29kX2ZhXFZTU1VVUlBQUVFQT01LSklHRUNBPz8/Pj0+Pj09Pj4/Pz89Ozk5OTk5OTk5NzY2NTQyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P0ZHVWlzeXt6gYiEiJilq7Kzub3IzNDX187O1dTe7fT6/////////////////////////////+7Pra21vM7h///18Onv8eDY2NPR2OTs8/T8///////k8vP09P3/+vDp5N7SysC+tKikmpaDeHRtbGZfW1ZSUVNTUVBQUFBQT05MS0pJR0VCQUA/Pz8/Pz8/QEBBQUA/PTs6OTk5OTk4NzY2NTQyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANEFGR0lPUWVmbG1senp5gZWdq6+ttMHQ0NXe49/i7Pf28/v/////////////////////////////9tCspKu6x9fp/v//8ejo59rh2MnHz97p8/z//////+vc3eTu8Pf6+e3r6N7KwMC6saelnYt8cG5ybGRdWlZTUVBQUE9QUE9PT05NTEtJR0VDQkFAQEFBQUFBQUJCQkJAPz08Ozo6OTk4NzY2NTQyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2QUhISU9bXF5cXl5lc3R3eo+jp6mqr7nP0Njg3PH1+/389///////////////////+/v////////sxLKjnqq8y9jh7Pf9/urp4N/h0sTHyMre8f7/////5tXS1NnY3eTw8+zr6eLIwb24rKWgkYN6dXRtZ2JdWldTUE9PT09PT09PTk9OTEtJR0VEQ0JBQkJCQkJCQkNDQ0NCQT8/PTw7Ojk4NzY1NDMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADU1SVZVVl1aWVtbW15kbHN4fY+dp6usrK/C1eHh3e77/f7////////////////////07Of6/////+XIq56YlJqwvMzh4fD28+/q39zh08fFxcnQ5fr//+vZ1c/Mzc7R1dXZ3+Xl5NbCv7qtnJmSioR7dXRvZmJbWVZSUE9PT09PT05OTk9OS0pIR0VFRENDQ0NDQ0NERERERERDQkA/Pj07Ojk4NzY1MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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SEhJUFZdZ3N4eXh1c3mBh46VkZWWkIOAdnRzdXl0bGVgYGBgYGBgYGFoc3Z6e31/fX18eXd1dnd5g46fno+CgHeBjoaRnKCTeHFpZGFfXVtYVQEBTUxLSUdGRUVFRklLTExLSkhHSUtNT1BRUE1KSEhJS01OT1BQUE9PT09QUFFRUFBQT05NTExLSklJSEdGRURDQkFAP0BBRUNQW2NiYmJXRzsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEA/QEFCREZHSUpLS0tKSktLS0hHR0dGRUVGR0dHSElTX21ycWxnY2p0eHd4e319fX5zZGYBamxtamJgYGBgYGBgYGFla3F6fH6AfXx6d3FwcG9yeIGNkId3eHFxbHB+lJiGal1bYGFeW1ZWVE4BAUlJR0ZFREREREVHSEhHRkZHSElLTE1OTEpIR0hKS01PUFBQT09OTk5PT1BRUFBQT09OTUxMS0tKSUhHRURDQ0JBRUdGSE9YYmJiYmJhUjMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz9AQUJERkdJS0xMTExLS0tLS0ZGR0hIRkVFRUZGRUVMWWVqZV1cW11qcXFydHZ3dmxmXl8BY2JmY2JgYGBgYGBgYGFkaGpyfH9/fHp3cW9tbGxxcXJ4enNoam5qXGJqf4ReTUxMUFtcVlRRTktJAQFHRkVEQ0NDQ0NERUVFREVFRkdISUlJSUhHR0hJS01PUFBPTk5NTU1NTk9QUFBQUE9OTk1NTUxLSklIRkVEQ0NUT0xWWl9hYmJiYmJhX0g8NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBCQ0VGR0lKTExMTExMTEtLS0ZGRkdIR0ZFRURERUVGUFdWVVNUVVtjamprbXBxcWVbWFlgAV9fXl9gYGBgYGBgYGFjZWludnt6eHVxbmxraWlra2plZ2JZWlpWXFxcYWBNTExMTFBVUE5NS0lIRwEBRENCQkJCQkNDQ0NDQ0NERUVGRkdHRkZGR0hJS0xOT09PTk1MTEtMTE5QUlFQUFBPT05OTU1MS0pIR0VFRE9dW1deYGFiYmJiYmJhYF5KQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEJERUdISEpLTExMTExMTExLS0ZGRkdISEdHRUREQ0RESE5HRUpOUVRbY2NlZ2hmY1pWVlVWAVtZWlpcXmBgYGBfXl9hY2RpcHFydXBrampqZGJjXldPT05OR0hNU1RTT1BMTExMTE1OTEtKSUhHRkUBQ0JBQUFBQUJCQkJCQkJDQ0NDQ0REREVGR0hISUtNTk5OTU1MTEtLTE5PUVJRUVBQT09PTk1NTEpJR0ZFRVZcXV5hYmJiYmJjY2JhYF5YSgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFR0hJSktMTExMTExMTExMS0VFRkdISUhIR0ZEQ0JCQ0NBQEBDRk9SV11fYGJdV1VRUlJSVlVXWFdUV1pcXFxbWl1iYmRkampucG1lZGdrZV1cT0lHRkZFREVGR0lKSkxMTExMTExLSkpJSEdGRkVDAUFBQEBAQUFBQUFBQkJCQkJCQkJCQ0RFRkdHSEpMTU1NTU1NTUxMTE1OUFJSUlFQUFBPT05NTUtKSUhGR1BYXWBjY2NiYmJjZGNiYF5aTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4SElKS0tMTExMTExMTExMS0RERUdISUlJSEdFRENCQUFBQUA/P0NOVVZXWVtWUktOT09PUQFTUlBQUFFTVFRWV1pdYmNkZGhqaWlqZmhmYFdRS0dHRkVFRERFRkdISUpMTExMTEtKSklJSEdGRURDAQFAQEBAQEBAQEBAQUFCQUFBQUJDRERFRkZHR0lKTE1NTU1NTU5NTU1OT1FTU1JSUlFQT09OTUxLS0pITFBYXmJjZGNiYmJjZGRiYV9ZTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADUAO0dJS0xMTExMTExMTExMTERDREZHSUpKSUhHRkVEQ0JAPz8/P0BHTk1PUVRQTklMTUxMTAFNTUxMTU1OT1BSVFZaYmRiXmBjY2NmZF9fWU9KR0ZFREREREVFRkdISUlKS0xMS0pKSUlIR0ZFRUNCQQFAQD8/Pz8/P0BAQEFBQUFBQkNEREVFRkZGR0hJS01NTU1NTU5PTk5PUFJUVFVVVFJRUFBPTk5NTExLU1lcYGNkZGNiYWJjY2NiYV9aSDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0MkhISUpMTExMTExMTExMTENDREZHSElJSUlIR0dGRENCQT8/Pz9BREZISkxMSElKSklJSUlJSUlJSUpLTE1OT1FVW19dWlZbXFxdW1dVT0pHRkVERERFRUVFRkdHSElJSUlJSUlJSUhIR0ZFRENCQUABPz8/Pj4+Pz8/QEBBQUFCQ0RFRUVGRkdHRkdISk1NTU1NTU5PUFBRUlNVVldXVVRTUlFRUE9PTk1OVV1eYWNkZGJhYWFhYWFhYF5aUTw3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOElNTExMTExMTExMTUJDREZGR0hKSklJSUlIRkRDQUFAQEBBQUJCRUdHR0dHR0dHR0hHR0dISElJSktMTU5QU1VVVFNUVlZVVFBNSkdGRUREREVFRUVFRkdHSEhISEhJSUlJSEhHRkVEQ0JBQUABPz8+Pj4+Pj8/QEBAQUFDREVGRkdISEhIR0dISUxNTU1NTU5QUVJTVFVWV1hYV1VUU1JSUlFQUE9WXF5gYmNkY2JhYGBgYGBfXl1bV047AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAElOTExMTExMTExLTEFCREVFRkdJSkpKSklIR0ZEQkFBQUFAQEFCQ0RFRUVFRkZGR0cBR0hISEhJSUpLTExNTk9QUFBRUlFQT0xKR0ZERENERUVFRUVFRkdHSEhISEhISEhISEdHRkVDQkJBQUFAAT4+PT0+Pj8/Pz9AQUJDRUZHSElKSkpJSEhISktNTU1NTk9RUlRVVVZXV1hYV1ZWVFNTU1JRUE9cXl9hYmRkY2JhYF9fX15eXV1bVk87AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADpPTU1MTExMTEtLSkFCQ0NERUdISkpKSkpJSEZFQ0NDQkJBQUBAQUJCQ0REREVGR0cBR0hISEhISUlJSkpLS01NTk9PT05NS0lIRkREQ0NERUVFRUVFRkdHSEhISEhISEhIR0dGRURDQkFBQUFAAT49PT0+Pj4/Pz9AQUJERUdISUpLTEtLSklKS0xNTk9PT1BSU1RVVldXWFhYV1ZVVVRTU1JRT1RdXmBhY2RkY2JhYWBfX15dXVxaV1FBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDS0xNTExMTExLS0BBQkNDRUdISkpKSkpKSEdGRUREQ0NDQkFBQUFCQ0NEREVGR0cBSEhHR0hISEhJSUlJSktLTExMTEtKSUhGRURDQ0NERUVFRUVFRkdISEhISElISEdHRkZGRURDQkFBQUFAAQE9PT0+Pj4/Pz9AQUNERkhJSkxNTU1MS0tLTE1OT1BRUVJTVFRVVldYWFhXVlZVVVNTUlJQT11gX2FiY2RkY2NiYmFgX15dXFxaV1NHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODVBTUxMTExMSj9AQUJDRUdISkpKSkpKSEdGRkZFRUREQ0JCQkJCQkNERUZGRwEBSEdHR0dHR0dISEhJSUlJSktKSklJSEdGRURDQ0NERUVFRUVFRkdISElJSUlJSEdGRkZFRENCQkFBQUFAPwE+PT0+Pj8/Pz9AQUNERkhKS01OTk5NTUxNTU5PUFFSUlNTVFRUVVdYWFhXVlVVU1JSUVFQT11iYGJkZWVkY2NiYmJhYF9eXVtZV0E2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg7Tk1NTU1OSD9BQUJDRUdISkpKSkpKSEhISEdGRUVFRENDQ0JCQkNERUZGRwFHSEdHR0dHR0dHR0hISElJSUlJSEhHR0ZGRURERENEREVFRUVGRkdHSElJSUlISEdGRkVFRENCQkFBQUA/PgE+PT4+Pz8/QEBAQUNFR0lKTE1OT09OTk1OT09QUVJSUlJSU1NUVVdXV1dWVlVUU1JRUVBPUF9hYmVnZ2ZkY2JiYmJiYWBeXVtZVTsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADY5Tk5OTk5MR0JBQUJERUdISkpKSkpKSklJSklIRkZFRURERENDQ0NERUVGRwFISEdHR0ZGRkdHR0hISEhISEhISEdHRkZGRUVERERERUVGRkZGRkZHSEhJSUlISEdGRkVEQ0NCQkJBQUA/Pj4BPj4/Pz9AQEBAQUNFR0lKTE1OT09PTk5OT1BRUlJRUVFRUlNUVVZXV1ZWVlRTUlFRUFBPVV1iZWhpaWdlY2JhYWJiYmBeXVtbRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQAOU5OTk9HQUNBQUNERUdISkpLS0xMTEtLS0tJSEdGRUVFRUVERERERUVGAUdISEdHR0ZGR0dHR0dHSEhISEhHR0dHR0dGRkZFRUVFRkZGRkZGRkZHR0hJSUhISEdGRkVEQ0NCQkJBQD8+Pj4BPj8/QEBBQUFBQkNFR0lKTE1OTk9PT09PUFBRUlFRUFBQUFJTVFVWVlZWVVRTUlFQUE9OXF5jZmpramlnZGNhYWJjYmBfXV5SAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2OUJOT1BMRURBQkNERkdJSktLTE5OTk5NTUxLSUhHRkZGRkZFRUVFRUZGAUhISEdHR0dHR0dISEhHR0hIR0dHR0dHR0dHR0dGRkVGRkZHR0dGRkZGR0dHSEhISEdHRkRDQ0NCQkFAPz8+Pj4BAT9AQEFBQUFBQkNFR0hKS0xNTk9QUVBQUFBQUVFRUVBPT1BSU1RUVVVWVVRTUlFQT05NXFxjaWtra2loZmRiYWJjYmFfXUY4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2PUFOT1BLR0RCQ0RFRkhJSktMTU5PT1BPT01MSklIR0dHR0ZGRkZGRkYBAUhISEhHR0dHR0dISEhHR0hIR0dHR0dISEhIR0dHR0ZGR0dHR0dGRkZGRkZGR0dISEdHRURDQ0JCQUFAPz4+Pj4+AT5AQUFBQUFCQkNFRkhJS0tMTU9QUlJRUE9PT1BRUlFPT09RUlNTVFVWVlRTUlFQT01OWF1lamtramppZ2ViYWJjYmFgVzgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO0hPUFFLSEVDREVGR0dISktMTU5PUFBQUE5NS0pJSUhIR0dHR0dHR0YBR0hISEhHR0dHR0dISEhISEhISEhHR0dISEhISEhIR0dHSEhIR0dGRkVFRUVGRkdHR0dGRURDQkJCQUA/Pz4+Pj4+AQE/QUFBQUFCQkNFRkhJSktMTU9RUlJSUE9PT1BRUlFQT09RUlJSU1VWVlVUU1FQTk1OWV1oamtqamppaGViYWJiYmBfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOk1PUE9LSEVDRUVGR0hISktMTE1OT1FRUE9OTEtKSklJSEhHR0dHR0cBR0hISEhHR0ZGR0dISElJSUlISEhISEdHSEhISEhISEhISEhISEdHRkVFREVFRkZHR0ZGRURDQ0JBQUA/Pj4+Pj0+PgEBP0FBQUFBQkNERkdISktNTk9RUlNTU1FQT1BRUlJRUFFRUlJSVFZXVlVUUlFPTk1NUWRoampqaWloZ2RiYWFhX082AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABISE1OT01JR0RDREVGR0hJSkpLTE1OT1BRUFBPTk1MS0pKSUhIR0dHR0ZGSEhISEhHR0ZGRkdISElJSkpJSUhISEhHR0dHSEhJSUlJSUlJSEhHRkVERUVFRUZGRkZFRERDQkJBQD8/Pj4+PT09PT4BAT5BQUFBQkNERUZHSUtNT1BSVFVVVVNRUFBRUlJTUlJSUlNUVVdXVlVTUlBPTU1NW2VnaWppaWhnZmNhYGBgSDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADlOTExNTklGREFDREVHSElJSkpLTU9PUFBRUFBQT05NTEtKSUhIR0dHR0ZGSEhHR0dHRkZGRkdISElKSkpKSUlJSUhHR0dHSElJSkpKSkpJSUhHRkVFRUVFRUVGRkVERENDQkFAQD8+Pj4+PT09PT4+AQE+QEFBQkJDREVGSEpNT1JUVVVVVVVTUVBRUlNUVFRUVFRVV1dWVVRTUU9OTk1NY2VnaGlpaGdmZGJhYF9eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARk5NTEtLTEVEQEBDREZHSElKSktMT1BQUFBRUVFRUE9OTUtKSEhISEdHSEcBSEdHR0dGRkZGRkdHSEhJSkpKSkpKSUlIR0dHSElKS0tLSkpKSUlIR0ZGRUVFRUVFRUVEQ0NDQkFAPz8+Pj4+PT09Pj4+PgEBPkBBQUJCQ0RFR0lMT1JVVVVVVVVUUVFSU1RVVVVVVVdYWFdWVVRSUU9NTk1fY2VmZ2hnZ2ZlY2JgX15dAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABITk5NTEtLSUJCP0BCREZHSElLS0xNUFBQUFBRUlNSUVBPTUtKSUhISEhISEcBR0dHR0dGRkZGR0dISEhJSkpKSkpKSklIR0hISUlKS0tLS0pKSklJSEdGRkVFRUVFRUVEQ0NDQkFAPz4+Pj4+PT0+Pj4+Pj8BAQFAQUFBQkNERkhKTVJVVVVVVVVUUlJTVFVVVVZWV1lZWFdWVVRTUU9NTlNgYmRmZmZlZWVkY2FfXl5eOQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE1QT05NTEtKQUBAQEFCREVHSUpMTE1OUFBQUFBRU1VUU1FPTUxKSUlJSUhISEdGAUdHR0dGR0dHSEhISEhJSUpKSkpKSklISEhJSUpLS0tLS0tLSkpJSEhHRkZGRUVGRkVFRENDQkFAPz8+Pj4+Pj4+Pj8/Pj4/AQE+QEBBQUJDRUZJS1BUVVVVVVVUU1RUVVVVVVZXWVtaWVhWVVRTUVBOTlFfYmNlZWRjY2NjYmBfXl5dVgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAU1RRT05NTEpAPT4/QEFCQ0VHSUtMTU5PUFBQUFBSVFZVVFFPTkxLSkpJSUlJSEdHAQFHR0dHR0dISElISEhJSUlJSkpKSkpJSUlKSktLTEtLS0tLSkpJSUhIR0ZGRkZGRkZFRURCQUFAPz8/Pz8/Pj8/Pz8/Pz8/PgEBPz9AQEFCREVHSU1SVFVVVVVVVVVVVVVVVldZW1taWVhXVlVTUVBOTk9eYWNkZGNhYWFhYWBfXl1dXDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADdRVFNRUE5NTEo7PD4+QEFCREVISkxNTk9QUVFRUVJUVVZVVFJQTkxLSkpKSUlJSEhHR0YBR0dHR0hJSUlJSUlJSUlJSkpLS0pKSkpLS0xMTExMTExLS0pKSklISEdHR0dGRkZFRUNCQUBAPz8/Pz8/Pz8/Pz9AQD8/Pj4BAT8/QEFCQ0RGSEpOUlRUVVZWV1dWVlZWV1laW1pZWVhXVlVTUU9NTVNcX2FjY2JgX19fX19eXl1dXT0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBTU1JRUE9OTEc8PD4/QEJDREZISkxOT1FSU1JSUlRVVVRUU1JQTkxLS0pKSklJSEhISEgBAUdHR0hJSUlKSkpJSUlJSktLS0tLS0tLTExMTExMTExLS0tLSkpJSEhIR0dGRkZFRENCQUBAQD8/QEBAPz8/P0BBQUA/Pz4+AT8/QEBBQkNERkhKTVBSVFZYWVhXV1dXWFlaWllZWFdWVVRSUE9NTVVaXV9hYWBeXV1eXl5eXl1cXDoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE1TUlFQUE9OTEk+PD4/QUJDRUZISkxOUFJTVFNTVFRUU1NSUlFQTk1LS0pKSUlJSUlJSUlIAQFHSEhJSkpKS0pKSUlKSktMTExMTExMTExMTU1NTUxMS0tLS0pKSUhIR0dGRkVERENCQUFAQEBAQEBAQD8/QEFBQkFAPz8+AT4/QEBAQUJDREZIS05QU1ZYWlpZWFhZWVlaWVhYV1ZUU1JRT05MSk5WWV5fX15cW1tcXF1dXVxbWUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZRUFBQUE9NS0c/PT4/QUJDREZISktOUVNUVVRUVFRTUlFRUVBPTk1MS0pJSUlJSUlJSUlJSAEBR0hJSkpLS0tKSkpLS0xMTExMTExNTU1NTU1OTU1MTExLS0tKSUlIR0dGRkVEQ0JCQUFBQUFBQEBAQEFBQUJCQkFAQD8/AT4/Pz9AQEFBQ0RGSUxOUlVYWVpaWVlZWVlZWVhXVlRTUVBPTkxLSUpWV1tdXlxbWlpbW1xcXFtaWVE9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQUFBQT05NTElCPD4/QEFCQ0VHSUtOUFNVVlVUVFNTUVFQUE9OTU1MS0lISElJSkpKSUlJSUlGAUhJSktLS0tLS0tLTExMTE1NTU1NTU1NTU5OTk5NTExLS0tKSUlIR0dGRUVEQ0NCQUFBQUFBQUBAQUFCQkNDQkJBQD8/AT8/Pz8/Pz9AQUNFR0pNT1RWWFlZWVlZWVlYWFhWVFNRUE5NTEtKSUlWVVhbXFtZWVlZWltbW1pZWVhXVgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3UFBQT05NTU1GPD4+P0BCQ0VHSEpNT1FTVFRTU1NTUlBQT05OTUxLSklIR0hJSkpKSkpKSklJAUZKSktLS0tLS0xMTE1NTU1NTU1OTk5OTk5OT05NTExLS0tKSUlIR0dGRUVEQ0NCQUFBQUFBQUFBQkJDQ0NDQkFBQD8/AT8/Pj4+Pj4/QEFDRUdLTVFUVldYWFlZWFhXV1ZVU1JQT01MS0pJSElUU1ZZW1pZWVlZWVpaWllYWFdXVlIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUFBOT05OTUxDPT4+P0BBQ0RGSElMTk9RU1NSUlNSUlBPT05NTEtKSUdHR0hJSkpLSkpLSkpKSAFIS0xMS0tLTExMTE1OTk5OTk5OTk5PT09PT05NTExLS0tKSUlIR0dGRkVEQ0NCQUFBQUFBQUFCQ0RERENDQkFAQEABAT8/Pj4+PT0+P0BBQ0VISk5RU1RWVldWVVRUVFNSUVBPTk1MS0pJR0lQU1ZYWlpZWVlZWVlZWVhYV1ZWVlY8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADhHTU5NTUpDPj4+P0BBQ0RGR0lLTE5QUlJSUlJSUlBPTk1MTEpJSEZGRkdJSktLS0tLS0tLSgFGS0xMTExLTExMTU1OT09PT09PT09PT09PTk5NTExLS0tKSklISEdHRkVEQ0NCQUFBQUFBQUJDRERFRENDQkFBQEABPj8/Pj49PT09Pj4/QUNGSEpNT1FTVFNRT05PT09OTk9OTUxMS0lIR05RU1ZYWlpZWVlZWVlZWVhXVlZVVkoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3RkpNS0Y/Pz4+PkBCQ0RFRkhKS01QUlJSUlJSUU9OTUxLS0pJR0ZGRkdISktLTExMTExMS0YBSE1MTExMTExMTU5OT09PUFBQUFBQUE9PTk5NTExLS0tLSklJSEhHRkVEQ0NDQkFBQUFBQUNERUVFRURDQkFBQD8BPz8+Pj09PT09PT0/QEJERklKTE5PT09NTEtMTExLS0xNTExLSklIRlBRU1ZZWlpZWVlZWVlYWFdWVlVHQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0RUZKR0I+Pj4+Pj9BQ0RFR0hJS0xPUlJSUlJSUU9NTEtKSklISEdGR0dJSktMTU1NTU1NTUgBR0xNTExMTU1NTU5PT1BQUFBQUVFRUFBPT0tOTUxMTEtLSkpJSUhHRURDQ0NDQ0JBQUFBQkNERUZGRURDQkFBQT4BQD8+Pj09PT09PT0+P0FDRUdISUpLTExLS0tLS0pJSUpLTEtLSklIRlBRVFZYWVpZWVlZWVlYV1ZWTjkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAREVIRUA+Pj4+Pj9BQ0VGR0hKS01PUVJSUlJSUE5NS0pJSUlISEdHR0hJSktMTU5OTk5OTkkBAUlOTU1NTU1NTk5PT1BRUVJSUlJSUVFQUE9OTU1MTEtLS0pKSUhGRURDQkJDQ0JCQUFCQkNERUZGRUVEQkJBQAEBQD8+PT09PT09PT0+P0BBQ0RGR0dISktLS0tLS0pIR0hISUpKSUlHRk9TU1ZYWVlZWVlZWVhXVlZIADYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEZHRUA/Pj4+Pj9BREVGR0hKS01OUFFRUVFQT01MSklJSEhISEhISElKS0xNTk5OTk5OTkxHAUdNTk5OTk5OTk9OUFFSU1NTVVRTU1NSTFBPTk1NTExLS0pJSEdGRENCQkNDQ0NCQkJCQ0RERUVGRkVEQ0JBPwE+QD8+Pj09PT09PT4+Pz9AQUJDREVGSEpLS0tLS0lGRkZGR0hJSUhHR0tQUlRWWFhYWFhYV1ZWVlQ9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO0dIRkJAPj4+Pj9CREVGRkhKS01PTk5OTk5NTUxLSklISEhISEhJSUpKS0xNTk5PT09OTk5KAQFKT09PT09PT1BRUlNTVFVWVlZVVVRTU1JQT05NTExLS0pJSEZFQ0NDQ0NDQ0NDQ0NDQ0RERUVFRUVEQ0JBAQE/QD8+Pj09PD09PT4+Pj4/P0BBQkJDRUhKS0tLSUdERERFRUZHSEhHRkdOUFNVVldYV1dWVlVVVTYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1SExMSURBPj0+PkBCQ0VFRkhKS01OTk1MS0tLS0tKSUhISEhISElJSktLTExNTk9PT09PTk9NRwFGS09PT1BQUFFSU1RVVVZWVlZVVVVOVFNSUU9NTEtLSkpJSEZEQ0NDQ0NDQ0RERERERERERUVFRUVEQ0JAAQFAQD8/Pj09PT0+Pj4+PT09Pj4/P0BBQUNGSElIRkRCQ0NDREVGR0dGRUVJTVBTVVZXV1ZWVVRUVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBSEpLTERCPj0+P0BCQ0VGR0lKS0xNTUxLS0pKSklJSEhHR0dISElKS0tMTE1NTk9PT09PT09PSQEBSExQUFFSU1NUVFVVVlZWVlZVVVVNVFRTUlFOTUtLSklIR0ZEQ0NDQ0NERERFRUVFRUVFRUVFRUREQ0NAAQFBQEA/Pj49PT4+Pj49PTw8PT0+Pj4+Pz9BQ0RDQkFBQUJCQkNERUVFREVGSk5RU1VWVlZVVFRUSQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFHSElKS0VDPj0+QEFDREVHSElLTE1MTEtKSkpJSUhISEdHR0dISUlKS0xNTU1NTk5PT09PT1BQTUcBAUhMUVJUVVVVTlVVVFRVVVJRU1NLVFRTUlFPTUxLSklIR0ZERENDRERERUVFRUZGRkZFRUVEREREQ0NAAQFBQUBAPz8+Pj4/Pj49PDw8PDw9PT09PT0+P0BAQEBAQEBBQUFCQ0NEQ0NFSEtPUVNVVVVUVFRNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6QUJFRkdISUZDPj4/QEJDRUhJSUpLTExLSkpJSUlISEhHR0dHR0dISUpLTE1OTk5NTk5PT09PUFBQUEpGAQFJTVNVVlVVVFNSTkRAQUFAQUtKU1NTU1FQTkxLSklIR0ZFREREREVFRUVGRkZGRkZGRUVERERDQ0JBPgFAQUFAQEA/Pz8/Pj09PDw8PDw8PDw8PDw9Pj8/Pz8/Pz9AQEBBQUFCQkJDRUhOT1FTVFRTTz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADZAQUNERUZHR0ZDQD9AQUNESEpKSkpKTExKSUhISEhHR0dHR0dHSEhISUpMTU5OTk5OTk5OTk5PUFBQUE5KRgFGSExRVVVUUUM/PDk4NjM0PD9FUFJOUFJRT01MSklJSEdGRURFRUVGRkZGRkdHR0dGRkVERENDQkJCPwE/QUFBQEBAQEA/Pj49PT08PDw8PDw7Ozw8PT4+Pj4+Pj8/Pz8/QEBAQEBBQkZJTU5RUlJTOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0/QEFCQ0RFR0ZFPz5AQkRFSUpKSkpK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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2ZWVmZ2NiZGlrbXFxc25dUVZLTE5PUElJSUpLTE1NTU1OTk5PT09PTk5OT09PT09PT09PT09PT09PT09QUFFSUlRVVlZVVVVUUk9LPz4+Pz8+PkdPUVJSUlFQT01LSklJSEhHR0ZFRUVFRUVFRURDQUA/AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE+Pj09PDs5ODg4ODk5Ojw+QURHSk1QUlRVVldYWFdWSzYAAAAAAAAAADo5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAYWVpa2pqaHB0eHZ0dHNlUVBLTE1PUVFISUlKS0xNTU1OTk9PT09PTk5OTk5OT09PT09PT09PT09PT09QUFFRUlNTVFVVVVVVVFNTUlBRUE5JUFFRUlJSUlBPTUtKSUhISEdHRkZFRUVFRUVERENCQD8+AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAT49PDs5ODk5OTk6Oz0/QURHSk1PUlRVV1hYWFhXVFIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADxJYGhtcHR0dXd4eXp7e3teTUpLTE1PUVJLSUpKS0tMTE1OTk9PT09PTk5OTk5OTk9PT09PT05PTk5PTk5PT1BQUVFSU1NUVVVVVVVUVFFTUlJSSVJSUlJSUE9NTEpJSEdHR0dHRkZFRUVFRUREQ0JBPz4BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE+PDs6OTk5Ojo7PD1AQkRHSkxPUVRVV1hYWFhXVVE6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBRX2hwdHh4eXl6e3x8fHt7T0xMTE1PUFJTSUlKSkpLTE1NTk5PT09PT05OTk5OTk5OTk5OTk5OTk5OTk1NTU5PUFBRUVJTVFVVVVVVVVNUU1NTSlJSUlFQT05MS0lIR0dGRkZGRkZFRUVFRURDQkFAPwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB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WlxdX2BiY2RlZlRKS0pKSkpJSEhHR0dHR0ZFRUVFRUVEQ0JCQkFBQUFCQ0NEREREREVFRUVFRUVGRkZHR0dHR0dHRkZGR0dISUlJSUhIR0dHR0dHRkZGRkdHR0ZFQ0E/AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBPj9BQkNEREREREREQ0JCQT8+Pj09PT4+PjYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE5ucnl6e3t8fn+BgoeMjpCWm5qakXBkYWFXVFVXWFhZWltdXmBiY2NkZVZOS0tKSkpJSEdHR0dHR0ZFRUVFRUVEQ0JCQkFBQUFCQ0RERERERERFRUVFRUVFRUZGR0dHR0dHR0ZGRkdISElJSUhISEhIR0dHR0dHR0dISEhGRUNBPwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE+P0BBQ0RERERERERDQ0JAPz4+Pj49PT4+PjYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGFzdXp7e3t7e31/gYOJjo+Wl5WQcWBXU1NTVVZXWFhZWltcXl9hYmNkXlZOS0tLSkpJSEdHRkZGRkZFRUVFRURDQkJBQUFBQUFCQ0NERENDRERERERERERFRUVGRkdHR0dHR0ZGRkdISElJSEhJSUhISEdHR0dHR0dISElIR0VCQT8+AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAT4/QEFDQ0NERERERENDQkA/Pjw9Pj4+Pj8/PQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF1zeXt7e3t7e3t9gIGEiI+QkI6LYlRTU1NTVFVWVldYWVpbXV5gYWNfV1ZNTExLS0pJSEdGRkZGRkVFRUVFRENCQUFBQUFBQUJCQkNDQ0NDQ0NERERDQ0REREVFRUZGR0dHR0dGRkdISEhISEhISEhIR0hISEdHR0dHSElJSEZEQ0FAPz8+Pj4+Pj8/Pz8/Pz8+AQEBAQEBAQEBAQEBAQEBAQEBPz9AQUNEQ0NDQ0NDQ0NCQT8+PDs7Pj4+Pz8/NzQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAENdc3t7e3t7e3t8f4CChIWHiIeHYVVUUlNTU1RUVVZXWFlaXF1eX2FcVlVNTExLS0pJSEdGRkVFRUVERERDQkFBQEBAQEFBQUJCQkNDQ0NDQ0NDQ0NDQ0NERERERUVFRkZHR0dHR0dHSEhHR0dHR0dHR0hISEhHR0dHSElJSEhHRUNCQUBAPz8/P0BAQEBAQEA/AQEBAQEBAQEBAQEBAQEBPj8/QEFCQ0REQ0JCQkJCQkJBQD48Ozo5Oz4/P0A/NzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADJDcXt7e3t7e3t8f4CAgYGBgoOEalVTUVJSU1NTVFVXWFlaW1xdXVxaWFVOTEtLSkpJSEdGRUVFRUREQ0NCQUBAQEBAQEBBQUJCQkNDQ0NDQ0NDQkJCQkJDQ0NDRERFRUZGR0dHR0dHR0dHR0dHR0dHR0dISEdHR0dHSEhJSUhJR0VEQ0JBQUBAQEFBQUFBQUFAOwEBAQFAQEBAQD8/Pz8/QEBBQkJDRERDQkJBQUFBQUFAPjw7Ojk5OTo9Pz47NAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADlGbXt7e3t7e3t8f39/fn5+f39/dFtTT1BRUlJTU1RVV1hZWltcXFtZWVdQS0tKSklJSEdGRUVFRUREQ0JBQEBAQEBAQEBAQUFCQ0NDRERDQ0JCQkFCQkJCQkJCQ0RERUVGR0dHR0dGRkdHR0dHR0dHR0dHR0dHR0dHR0hISEhISUdGRENCQkJBQUFCQkJDQ0NAOQEBPkNDQ0NCQkFBQUFBQUJCQ0NDQ0NCQkFBQD8/Pz8+PDo5ODg3Nzc5Ozs6MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADU/ZHl7e3t7e3t9f359fHx8e3x6blpOTk9QUFJTU1RUVldYWVtcW1lZWVhRS0pKSUlIR0ZGRUVFRURDQ0JBQEBAQEBAQEBAQEFCQkNDQ0NDQ0JBQUFBQUJCQUFCQkJDREVFRkdHR0ZGRkdHR0dHR0dHR0dHR0dHR0dHR0dHSEhISElIRkVEQ0NDQ0NDQ0REREQ8AQE5QUVFRUVFRENDQ0NDQ0NERENDQkJBQUA/Pz8+PT08Ojk4Nzc2NTU1NjYzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMAAAAAAABHTGh6e3t7e3x+fn9/e3l5amheV01NTk5PUFFRUlNUVVZXWVpcW1lZWVdRTUpJSUhHRkZFRUVFRERDQkFBQEBAQkNDQkBAQEFBQkNDQ0NDQkJBQEBBQUFBQUFBQUJCQ0RFRkZGRkZGRkZGRkdHR0dHRkZGR0dHR0dHRkZGR0dISEhISEdFRERERERERUVFRkI5AQE9RkdHR0dHRkZFRURERERDQ0JCQUFAPz8+Pj09PDs5NzU1NTU1NTQzMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQkA+AAAAAABHR0lnent8fX5/f314ZWRiU0tIRktMTU1OT1BQUVJTVFVWWFpbXFtZWFRRTUpISEdHRkVEREVFRERDQkFAQEBBREVFQ0FAQEFBQkJCQkJCQkFAQEBAQEBAQUFBQUFCQ0RERUVFRUVFRkZGRkZHR0dGRkZGR0dHR0dHRkZGRkdHSEhISEdHRkZFRUZGRkdHSD0BATlASUpJSUlJSUhHRkZGRURDQkJBQEA/Pj09PTw7Ojk3NDQ0NDQ0MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAAAAAAABAPk1PXWRyeXl2Y1hNSUxNSUVFR0lLS0xNTk5PUFFSU1RVV1lbXF1bVk9NS0hIR0dGRURERERERERDQkFAQEBCREBAREFAQEBBQUJCQkJBQUBAQEBAQEBAQEFBQUFBQkNDREREREVFRUVGRkZGR0ZGRkVGRkdHSEdHRkZGRkZHR0dIR0dHR0dHR0dISElJRzsBATpDSkpKSkpKSklIR0dGRENCQUFAPz49PT08Ozo5OTg1NDQ0NDMzMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO0A6AAAAAAA2SEpGUlxqamFcVUU/QEJERERFR0hJSktMTE1OT1BRUlNUVlhaW1tVT01JSEdHRkZFRERERERERERDQkFAQEBBQ0REQ0BAQEBAQUFBQUFAQEA/Pz8/P0BAQEBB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PT4/QEFCQ0RERENCQUFAPz8+PT08PDw8PT08PT0+Pj4+Pj4+PT08Ozo6Ojo6Ojo7Ozs7Ozs7Ozs7Ozs7Ojk4ODg4ODg3Nzc3ODg4OTk6Ozs8PDw9PT0+Pj4/QEFBQkNDQ0NDQ0NCQkNDRERERURDQz1JSTo+QUFAPz08PDw8PDw8PD0+P0BBQkA+PTs6ODc2NTU0MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzNDU3ODk5ODk5ODk6Oz0+P0BBQkJDRENCQUA/Pz8/Pj08PDw8PDw8PD09Pj4+Pj49PTw7Ojo6Ojo6Ojo6Ojs7Ozs7Ozs7Ozo5OTg3Nzc3Nzc3Nzc3ODg5OTk6Ozs8PT09PT09PT4/P0BBQUJCQ0NDQ0JCQkJDQ0RERERDPwEBODo/QD8/Pjw7PDw8PDw7Ozw8Pj9AQUA+PTw6OTg3NzY1NDMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyMzU2Nzc3ODg4Nzg5Ojs8PT9AQUFCQ0NCQT8/Pz8/Pz09PDw8PDw8PDw9PT09PT49PTs7Ojo6Ojo6OTo6Ojs7Ozs7Ozs7Ojk4ODc2NjY2NjY2Njc3ODg5OTk6Ozs8PD09PT09PT4+Pz9AQEFBQkJDQ0JBQUFCQ0NDQ0NBOgEBAT5APz49PDs6Ojs7Ozo5OTo7PDs7Ozw9PTs6Ojk4Nzc2NTQzMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyMzQ1NTY2Njc3Nzc3ODo7PD4/QEFCQ0JBQD8/Pz8/Pz49PDw8PDs7Ozw8PDw9PT09PDs7Ojo6Ojo6OTo6Ozs8Ozs7Ozs6OTk3NjY2NTU1NTU0NTY3ODg5OTo6Ozs8PDw8PT09Pj4+Pj4/QEBBQUJCQkJBQUFCQkNDQ0I/OAEBOj8/Pj08Ozo5ODg4ODc3ODg4NzY1NTY4Ozw7Ozo5ODc3NjU1NDMyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMzNDQ1NTU2NjY2Nzk6Ozw+QEFCQkJBQD8/Pz8/Pz49PTw8PDs7Ozs8PDw8PT09PTw7Ojo6Ojo6OTo7Ozs8PDs7Ozo5ODg2NTQ0NDQ0NDQzMzQ1Nzg5OTo6Ozs7Ozw8PD09PT4+Pj4+Pz9AQUFCQkFBQUFBQkJCQkE8AQEBPEA+PTw7Ojk4NjU1NTU2Nzc2NTQ0NDQ1Nzs8Ozo5ODg3NjY2NTU0MgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjMzMzQ0NDU2Nzg5Ojs9Pj9AQUFAPj4/Pz8/Pj09PTw8PDw7Ozw8PDw8PT09PTw8Ozo6Ojo6Ojo6Ozs7Ozs7Ojk4NzY1NDMzMzMzMzMyMzM0Njg5OTo6Ozs7Ozs7Ozw8PT09PT0+Pj8/QEFBQUFBQUFBQkJCQT85AQE4Pj8+PDs7Ojg2NTQ0NDQ1NjY1NDQ0NDQ0NTg7Ozs6OTg3Nzc3NjY1NAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzQ1Njc3OTo7PT0+QEA/Pj09Pj49PT09PTw8PDw8PDw8PDw8PD09PT08Ozs7Ojo6Ojo6Ojs7Ozs6OTg3NjU0MzIAAAAAAAAAMzQ0NTc4OTo7Ozw7Ozs7Ozs7PDw8PT09Pj4/P0BBQUFBQUFBQkJCQT0BAQE7Pz89PDs6OTc2NDMAADM0NTU0NDQ0NDQ0NDY5Ojo6OTk4Nzc3NzY1NTMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADM0NTU2ODk6Ozw9Pj8+PTw8PDs7PD09PDw8PDw8PDw7PDw8PT09Pj09PDs7Ojo6Ojo6Ojo7Ozo5ODg2NTMyAAAAAAAAAAAAMjM0NTY4OTo7Ozw7Ozs7Ozs7Ozw8PDw9PT0+Pj9AQEBBQUFCQkJCQDkBAQE8QD89PDo6OTc1MwAAAAAzNDQ0NDQ0NDQ0NDU4OTk5OTk5ODg3Nzc2NTMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzNDQ1Njg5Ojs8PT49PTw7Ozo6Ozs7Ozs8PDs7PDs7Ozw8PT09Pj49PDs7Ojo6Ojo6Ojo6Ojk5ODY1NDMAAAAAAAAAAAAAADM0NTU2ODo6Ozw8Ozs7Ozo6Ojs7Ozw8PDw9PT4/QEBAQUFCQkJCPwEBATg+QD49Ozo5ODc0MgAAAAAAMzQ0NDQ0NDQ0NDU3ODg4ODg4ODg3NzY2NDIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzM0NTc4OTo8PT08Ozs6OTk5OTk5Ojo7Ozs7Ozs7Ozw8PD09Pj09PDs7Ojo6Ojs6Ojo6OTk4NzU0MzIAAAAAAAAAAAAAADIzNDU2Nzk6Ozs8PDw7Ozo6Ojo6Ozs7Ozs8PT0+Pz9AQUFBQkJCPAEBATs/Pz48Ozk4NzY0AAAAAAAAADIzMzMzNDQ0NDU2Nzc3Nzc3Nzc3NjY1MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADI0NTY3ODk7PDw6Ojk5ODg4ODc3ODk5OTo6Ojs7Ozw8PD09PT09PDs7Ojo7Ozs6Ojo6Ojk4NzU0MwAAAAAAAAAAAAAAAAAzNDU1Nzg5Ojs7Ozw7Ojk5OTk6Ojs6Ojs7PD0+Pj9AQEFBQUJAOQEBATw/Pz48Ojg3NjQzMgAAAAAAAAAAADIzMzMzNDQ1NTY2NjY2NjY2NjU0MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyNDU3Nzg5Ojo5OTg4Nzc2NjY2Njc4ODg5OTo6Ozs7PDw8PT09PDw7Ozs7Ozs7Ojo6Ojk4NjU0MwAAAAAAAAAAAAAAAAAyMzQ1Njg5Ojo7Ozs7Ojk4OTk5Ojo6Ojo7Ozw9Pj8/QEBBQUE+NwEBOD0/Pjw6OTc2NTQzMgAAAAAAAAAAAAAAAAAAADIzNDU1NTU1NTY2NTQzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzQ1Njc4OTk4ODc2NjU0NDQ0NTY3Nzc4ODk6Ojs7Ozs8PT09PDw8PDs7Ozs7Ojo6Ojk3NjQzMgAAAAAAAAAAAAAAAAAAADM0NTY4OTk6Ojs7Ojk4ODk5OTk5OTo6Ozw8PT4+Pz9AQEA8AQEBOT0+PDs5ODc2NDMyAAAAAAAAAAAAAAAAAAAAAAAAMzMzNDQzNDQ0NDMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADM0NDU3ODg3NjY1NDMzMzMzNDQ1Njc3Nzg5Ojo6Ozs8PD08PDw8PDw8Ozs7Ojo5OTg3NTQzAAAAAAAAAAAAAAAAAAAAAAAzNDU2Nzk5OTo6OTg4ODg4ODg5OTk6Ozs8PD0+Pj4/Pz45AQEBOTw8Ozk4Nzc2NDMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIyMjMyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzQ1NjY2NTQzMwAAAAAAMjM0NDY2Nzc4OTk6Ojs7PD09PD09PT08Ozs6Ojk4ODc2NTQzAAAAAAAAAAAAAAAAAAAAAAAAMzM0Njc4OTk5ODg3ODg4ODc4ODg5Ojo7PD09PT4+PzwBAQE4Ojs6ODc2NjY1NDMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMzNDQ0NDMAAAAAAAAAAAAyMzQ1Njc4ODg5OTo7Ozw8PT09PT08Ozs6OTg4NzY1NDMyAAAAAAAAAAAAAAAAAAAAAAAAADM0NTY3Nzg4Nzc3Nzc3NjY2Njc3ODg5Ozw8PT09PTsBAQE3Ojk4NjU1NDQ0MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzMzMgAAAAAAAAAAAAAAMjM0NTY3Nzg4OTk5Ojo7PT09PT08Ozs6OTg3NjU0MzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAzNDU2Nzc3Nzc3NzY2NTU1NTU1NTY4OTo7Ozw8OzcBAQE2ODc2NTQzMzMzMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIzMzQ1Njc3ODg4OTk6Ozw8PDw7Ozo5ODc2NTU0MwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzNDQ1NjY2Njc3NjU1NDQ0NDQ0NDU2ODk6Ojs7OgEBATc2NzY1NDMzMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzQ0NTY2Njc3ODg5Ojo6Ozs6Ojk4NzY2NTQzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyMzM0NTY2NjY2NTQ0MzMyMjIyMzQ1Njc4OTk5OQEBATU2NTU0MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjM0NDU1NjY2Nzg4ODk5OTk5ODg3NjU1NTQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjMzNTY2NjY1NDMyAAAAAAAAMjM0NTU2Nzg4NgEBATU1NDQzMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzQ0NTU1Njc3Nzc4ODk5ODc2NTQ0MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIzNDY2NjU0MwAAAAAAAAAAADIzMzQ1NTY2NQEBNjQ0MzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzNDQ0NTU2NjY3Nzg4NzY1NDMyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyNDQ1NDMyAAAAAAAAAAAAAAAAMjMzMzQ0AQABNTMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjIyMjMzMzQ0NDU1Njc3NjU0MzIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzMgAAAAAAAAAAAAAAAAAAAAAAAAAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzM0NDU1NDMyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyMzMzMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADU4ODgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADo6PD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANTo6PD45AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADo7PDg1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6OzcAMzQzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANjc0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1NTMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+ "rivers": [
+  [
+   [
+    700,
+    190
+   ],
+   [
+    704,
+    195
+   ],
+   [
+    708,
+    199
+   ],
+   [
+    712,
+    203
+   ],
+   [
+    716,
+    208
+   ],
+   [
+    720,
+    212
+   ],
+   [
+    724,
+    217
+   ],
+   [
+    728,
+    221
+   ],
+   [
+    732,
+    226
+   ],
+   [
+    735,
+    231
+   ],
+   [
+    739,
+    236
+   ],
+   [
+    742,
+    241
+   ],
+   [
+    745,
+    246
+   ],
+   [
+    748,
+    251
+   ],
+   [
+    751,
+    257
+   ],
+   [
+    753,
+    262
+   ],
+   [
+    755,
+    268
+   ],
+   [
+    757,
+    273
+   ],
+   [
+    759,
+    279
+   ],
+   [
+    762,
+    284
+   ],
+   [
+    764,
+    290
+   ],
+   [
+    767,
+    295
+   ],
+   [
+    770,
+    300
+   ],
+   [
+    774,
+    305
+   ],
+   [
+    778,
+    310
+   ],
+   [
+    782,
+    314
+   ],
+   [
+    786,
+    318
+   ],
+   [
+    791,
+    322
+   ],
+   [
+    795,
+    326
+   ],
+   [
+    800,
+    330
+   ],
+   [
+    804,
+    335
+   ],
+   [
+    807,
+    339
+   ],
+   [
+    810,
+    345
+   ],
+   [
+    812,
+    350
+   ],
+   [
+    813,
+    356
+   ],
+   [
+    812,
+    362
+   ],
+   [
+    811,
+    368
+   ],
+   [
+    810,
+    374
+   ],
+   [
+    808,
+    380
+   ],
+   [
+    806,
+    385
+   ],
+   [
+    804,
+    391
+   ],
+   [
+    802,
+    397
+   ],
+   [
+    801,
+    402
+   ],
+   [
+    800,
+    408
+   ],
+   [
+    799,
+    414
+   ],
+   [
+    800,
+    420
+   ],
+   [
+    802,
+    426
+   ],
+   [
+    805,
+    431
+   ],
+   [
+    808,
+    437
+   ],
+   [
+    811,
+    441
+   ],
+   [
+    815,
+    446
+   ],
+   [
+    819,
+    451
+   ],
+   [
+    823,
+    455
+   ],
+   [
+    827,
+    460
+   ],
+   [
+    831,
+    464
+   ],
+   [
+    834,
+    469
+   ],
+   [
+    838,
+    474
+   ],
+   [
+    841,
+    479
+   ],
+   [
+    844,
+    484
+   ],
+   [
+    846,
+    490
+   ],
+   [
+    849,
+    495
+   ],
+   [
+    850,
+    501
+   ],
+   [
+    852,
+    507
+   ]
+  ],
+  [
+   [
+    880,
+    682
+   ],
+   [
+    878,
+    687
+   ],
+   [
+    875,
+    693
+   ],
+   [
+    873,
+    698
+   ],
+   [
+    871,
+    704
+   ],
+   [
+    869,
+    710
+   ],
+   [
+    868,
+    715
+   ],
+   [
+    868,
+    721
+   ],
+   [
+    869,
+    727
+   ],
+   [
+    871,
+    733
+   ],
+   [
+    873,
+    739
+   ],
+   [
+    876,
+    744
+   ],
+   [
+    878,
+    749
+   ],
+   [
+    881,
+    755
+   ],
+   [
+    883,
+    761
+   ],
+   [
+    884,
+    767
+   ],
+   [
+    884,
+    773
+   ],
+   [
+    883,
+    779
+   ],
+   [
+    881,
+    784
+   ],
+   [
+    879,
+    790
+   ],
+   [
+    877,
+    795
+   ],
+   [
+    874,
+    801
+   ],
+   [
+    871,
+    806
+   ],
+   [
+    869,
+    811
+   ],
+   [
+    866,
+    817
+   ],
+   [
+    864,
+    822
+   ],
+   [
+    861,
+    828
+   ],
+   [
+    859,
+    833
+   ],
+   [
+    857,
+    839
+   ],
+   [
+    855,
+    845
+   ],
+   [
+    853,
+    850
+   ],
+   [
+    851,
+    856
+   ],
+   [
+    849,
+    862
+   ],
+   [
+    847,
+    867
+   ],
+   [
+    845,
+    873
+   ],
+   [
+    843,
+    879
+   ],
+   [
+    841,
+    884
+   ],
+   [
+    839,
+    890
+   ],
+   [
+    837,
+    896
+   ],
+   [
+    836,
+    901
+   ],
+   [
+    834,
+    907
+   ],
+   [
+    832,
+    913
+   ],
+   [
+    831,
+    919
+   ],
+   [
+    829,
+    925
+   ],
+   [
+    828,
+    930
+   ]
+  ],
+  [
+   [
+    430,
+    206
+   ],
+   [
+    432,
+    212
+   ],
+   [
+    434,
+    217
+   ],
+   [
+    436,
+    223
+   ],
+   [
+    438,
+    229
+   ],
+   [
+    440,
+    234
+   ],
+   [
+    442,
+    240
+   ],
+   [
+    444,
+    246
+   ],
+   [
+    445,
+    252
+   ],
+   [
+    446,
+    257
+   ],
+   [
+    446,
+    263
+   ],
+   [
+    445,
+    269
+   ],
+   [
+    443,
+    275
+   ],
+   [
+    441,
+    281
+   ],
+   [
+    439,
+    286
+   ],
+   [
+    437,
+    292
+   ],
+   [
+    434,
+    297
+   ],
+   [
+    432,
+    303
+   ],
+   [
+    430,
+    309
+   ],
+   [
+    430,
+    315
+   ],
+   [
+    430,
+    321
+   ],
+   [
+    432,
+    326
+   ],
+   [
+    435,
+    331
+   ],
+   [
+    439,
+    336
+   ],
+   [
+    443,
+    340
+   ],
+   [
+    447,
+    345
+   ],
+   [
+    452,
+    349
+   ],
+   [
+    456,
+    353
+   ],
+   [
+    460,
+    357
+   ],
+   [
+    465,
+    361
+   ],
+   [
+    468,
+    366
+   ],
+   [
+    471,
+    371
+   ],
+   [
+    474,
+    377
+   ],
+   [
+    476,
+    382
+   ],
+   [
+    478,
+    388
+   ],
+   [
+    481,
+    393
+   ],
+   [
+    483,
+    399
+   ],
+   [
+    485,
+    404
+   ],
+   [
+    488,
+    410
+   ],
+   [
+    492,
+    415
+   ],
+   [
+    496,
+    419
+   ],
+   [
+    500,
+    424
+   ],
+   [
+    504,
+    428
+   ],
+   [
+    508,
+    432
+   ],
+   [
+    513,
+    436
+   ],
+   [
+    517,
+    440
+   ],
+   [
+    521,
+    443
+   ],
+   [
+    524,
+    446
+   ]
+  ]
+ ],
+ "camps": {
+  "Home fire": [
+   506,
+   820
+  ],
+  "Pilgrims' rest": [
+   344,
+   692
+  ],
+  "Moor fire": [
+   246,
+   392
+  ],
+  "Edge camp": [
+   478,
+   556
+  ],
+  "Ferry house": [
+   738,
+   622
+  ],
+  "Woodcutters' camp": [
+   880,
+   326
+  ],
+  "Miners' hut": [
+   614,
+   262
+  ],
+  "Salt huts": [
+   984,
+   726
+  ]
+ }
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {pins,books,grid,camps,stages,rivers}=JSON.parse($("survey").textContent);
+const ids=Object.keys(pins);
+const colours={A:"#8b4428",B:"#1f637a",C:"#664588",D:"#24548d",E:"#275c3b",F:"#8c3334",G:"#88590b",H:"#574560",J:"#183c3a"};
+const stageNames=["Starting equipment","Glider","Bow","Lake lowered","Axe","Mill cleared","Greatsword","Spear"];
+const svg=$("roads"), plot=$("plot");
+let current="A1";
+const refs=id=>id==="J5"?["J1","J2","J3","J4"]:(pins[id].needs.match(/[A-HJ]\d/g)||[]);
+const follows=id=>ids.filter(k=>refs(k).includes(id));
+function text(node,value){$(node).textContent=value}
+function addOption(select,value,name){$(select).add(new Option(name,value))}
+function el(name,content,cls){let n=document.createElement(name);n.textContent=content;if(cls)n.className=cls;return n}
+function jump(id){
+  const b=el("button",id+"  "+pins[id].title,"jump");
+  b.onclick=()=>choose(id);return b;
+}
+function choose(id){
+  if(!pins[id])id="A1";
+  if($("filter").value && $("filter").value!==id[0])$("filter").value="";
+  if(location.hash.slice(1)!==id)location.hash=id;
+  current=id;$("pick").value=id;
+  $("response").open=false;
+  show();
+}
+function show(){
+  const id=current, k=id[0], p=pins[id], ok=p.stage<=+$("stage").value;
+  text("trail",id+"   /   "+books[k][0]);$("trail").style.setProperty("--color",colours[k]);
+  text("name",p.title);text("place",p.place+"  ·  "+p.x+", "+p.z+"  ·  "+p.duration+" min");
+  text("clue",p.hook);
+  text("state",ok?(p.needs==="Open"?"Open from the start":"Reachable at this stage"):"First possible with "+stageNames[p.stage].toLowerCase());
+  $("state").className=ok?"":"later";
+  let n=$("needs");n.replaceChildren(el("div",id==="J5"?"Needs any two crossings":"Needs","eyebrow"));
+  if(id==="J5"){for(const r of refs(id))n.append(jump(r))}
+  else for(let group of p.needs.split(" + ")){
+    let row=el("div","","line");
+    for(let v of group.split(" or ")){
+      if(row.childNodes.length)row.append(" or ");
+      row.append(pins[v]?jump(v):v==="Open"?"No earlier puzzle":v);
+    }
+    n.append(row);
+  }
+  n=$("sends");n.replaceChildren(el("div","Leads to","eyebrow"));
+  for(const dest of follows(id))n.append(jump(dest));
+  if(id==="J5")n.append("The long table and the lantern at eight camps.");
+  $("answer").replaceChildren();
+  for(const [title,key] of [["Solution","solution"],["What changes","result"],["Another try","recovery"]]){
+    $("answer").append(el("h3",title),el("p",p[key].replaceAll("**","")));
+  }
+  $("book").href=books[k][1];
+  mapPins();
+}
+function relief(){
+  const canvas=$("terrain"),ctx=canvas.getContext("2d");
+  const h=(x,y)=>heights.charCodeAt(Math.max(0,Math.min(199,y))*240+Math.max(0,Math.min(239,x)));
+  const layer=document.createElement("canvas");layer.width=240;layer.height=200;
+  const pen=layer.getContext("2d"),im=pen.createImageData(240,200);
+  const rgb=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.min(1,Math.max(0,t)));
+  for(let j=0;j<200;j++)for(let i=0;i<240;i++){
+    let v=h(i,j),x=i*5,z=j*5;
+    let tint=rgb([232,217,175],[175,192,134],(v-50)/31);
+    const noise=9*Math.sin(.043*x+.022*z)+14*Math.cos(.04*z-.05*x);
+    tint=rgb(tint,[108,163,118],(270-Math.hypot(x-969,(z-218)*.91)+noise)/135);
+    tint=rgb(tint,[182,174,149],(214-Math.hypot((x-339)*.91,z-324)+noise)/110);
+    tint=rgb(tint,[145,136,145],(105-Math.hypot(x-572,z-478)+noise*.33)/39);
+    if(v>88)tint=rgb(tint,[222,218,199],(v-88)/66);
+    if(v>132)tint=rgb(tint,[244,245,234],(v-132)/45);
+    let light=(h(i+1,j)-h(i-1,j)+h(i,j+1)-h(i,j-1))*.018;
+    light=1+Math.max(-.29,Math.min(.19,light));
+    if(v>1 && Math.floor(v/18)!==Math.floor(h(i,j-1)/18))light-=.08;
+    if(v<2) {tint=v?[98,164,175]:[163,205,208];light=1}
+    im.data.set([...tint.map(c=>c*light),255],4*(i+j*240));
+  }
+  pen.putImageData(im,0,0);
+  ctx.drawImage(layer,0,0,1440,1200);
+  ctx.scale(1.2,1.2);
+  ctx.lineJoin="round";ctx.strokeStyle="#579aab";ctx.lineWidth=6;
+  for(let line of rivers){ctx.beginPath();line.forEach(([x,z])=>ctx.lineTo(x,z));ctx.stroke()}
+  ctx.strokeStyle="#183b3425";ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let x=0;x<=1200;x+=100){ctx.moveTo(x,0);ctx.lineTo(x,1000)}
+  for(let z=0;z<=1000;z+=100){ctx.moveTo(0,z);ctx.lineTo(1200,z)}
+  ctx.stroke();
+  ctx.fillStyle="#193f38c0";ctx.textAlign="center";ctx.font="bold 18px Georgia";
+  for(let [name,x,y] of [["GREY MOOR",255,354],["HIGH CLIFFS",204,766],["THE SINK",590,550],
+    ["HOME MEADOWS",471,883],["MILL WATER",860,534],["SALT COAST",1015,779],["ROOTWOOD",956,267],["FORGE PEAKS",553,148]]){
+    ctx.save();ctx.lineWidth=4;ctx.strokeStyle="#faf4d99c";ctx.strokeText(name,x,y);ctx.fillText(name,x,y);ctx.restore()
+  }
+  ctx.fillStyle="#863922";ctx.lineWidth=2;ctx.strokeStyle="#fff4db";
+  for(let [x,y] of Object.values(camps)){ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+8,y+6);ctx.lineTo(x-8,y+6);ctx.closePath();ctx.stroke();ctx.fill()}
+  ctx.fillStyle="#254e51";ctx.font="bold 21px Georgia";ctx.fillText("N",69,57);
+  ctx.beginPath();ctx.moveTo(69,68);ctx.lineTo(81,116);ctx.lineTo(69,104);ctx.lineTo(57,116);ctx.closePath();ctx.fill();
+  ctx.fillRect(53,940,100,3);ctx.fillRect(53,934,3,12);ctx.fillRect(150,934,3,12);ctx.fillText("100 m",103,973);
+}
+function path(points,colour,dashed=false,weight=1.5){
+  const item=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+  item.setAttribute("points",points.map(p=>p.join(",")).join(" "));
+  item.setAttribute("stroke",colour);item.setAttribute("stroke-width",weight);
+  if(dashed)item.setAttribute("stroke-dasharray","5 4");
+  item.setAttribute("fill","none");
+  svg.append(item);
+}
+function mapPins(){
+  const w=plot.clientWidth, h=plot.clientHeight, s=matchMedia("(max-width:660px)").matches?22:28;
+  const filter=$("filter").value, stage=+$("stage").value;
+  let visible=ids.filter(id=>!filter||id[0]===filter);
+  const ready=visible.filter(k=>pins[k].stage<=stage).length;
+  text("count",ready+" of "+visible.length+" reachable");
+  svg.replaceChildren();svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  const at={};
+  const cl=(x,m)=>Math.max(s/2+7,Math.min(m-s/2-7,x));
+  // Keep labels apart, including the two ends of the broken house.
+  for(let k of visible){
+    const p=pins[k], x=p.x*w/1200, y=p.z*h/1000;
+    let best=null, distance=Infinity;
+    for(let r=0;r<w;r+=4){
+      for(let a=0;a<24;a++){
+        let u=cl(x+r*Math.cos(Math.PI*a/12),w),v=cl(y+r*Math.sin(Math.PI*a/12),h);
+        if(Object.values(at).some(([i,j])=>Math.max(Math.abs(i-u),Math.abs(j-v))<s+4))continue;
+        if(Object.values(camps).some(([i,j])=>Math.hypot(i*w/1200-u,j*h/1000-v)<s*.65+3))continue;
+        const water=heights.charCodeAt(Math.floor(v*200/h)*240+Math.floor(u*240/w))<2;
+        let cost=Math.hypot(u-x,v-y)+(water&&r>0?12:0);
+        if(cost<distance){best=[u,v];distance=cost}
+      }
+      if(best&&r>=distance)break;
+    }
+    at[k]=best||[cl(x,w),cl(y,h)];
+    if(Math.hypot(x-at[k][0],y-at[k][1])>5)path([[x,y],at[k]],"#25483f",false,1.2);
+  }
+  for(let k of visible)for(let r of refs(k)){
+    if(!at[r]||(!filter&&k!==current&&r!==current))continue;
+    const colour=colours[r[0]];
+    path([at[r],at[k]],"#fff8ddaf",false,4);
+    path([at[r],at[k]],colour,true,2);
+  }
+  for(let k of ids){
+    const b=$("point"+k);
+    b.hidden=!at[k];b.style.display=b.hidden?"none":"grid";
+    if(!at[k])continue;
+    b.style.left=at[k][0]+"px";b.style.top=at[k][1]+"px";
+    b.className="pin"+(k[0]==="J"?" cross":"")+(k===current?" active":"")+(pins[k].stage>stage?" later":"");
+    b.setAttribute("aria-pressed",String(k===current));
+  }
+}
+addOption("filter","","All trails");
+for(let [k,[name]] of Object.entries(books))addOption("filter",k,k+" · "+name);
+stageNames.forEach((name,i)=>addOption("stage",i,name));
+$("stage").value=7;
+for(let id of ids){
+  addOption("pick",id,id+" · "+pins[id].title);
+  const b=el("button",id);b.id="point"+id;
+  b.style.setProperty("--color",colours[id[0]]);b.title=id+" · "+pins[id].title;
+  b.setAttribute("aria-label",b.title);b.onclick=()=>choose(id);
+  $("markers").append(b);
+}
+$("stage").onchange=show;
+$("pick").onchange=e=>choose(e.target.value);
+$("filter").onchange=e=>{
+  let k=e.target.value;
+  choose(k && current[0]!==k ? k+"1" : current);
+};
+window.addEventListener("hashchange",()=>{if(current!==location.hash.slice(1))choose(location.hash.slice(1))});
+const heights=atob(grid);
+relief();
+choose(location.hash.slice(1)||"J5");
+new ResizeObserver(mapPins).observe(plot);
+</script>
+</body>
+</html>
