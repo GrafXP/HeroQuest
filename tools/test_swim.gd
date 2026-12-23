@@ -290,6 +290,8 @@ func satchel_swim() -> bool:
     await press("satchel")
     for i in 6: await process_frame
     check(paused, "but the satchel opens")
+    var portrait := bag().find_child("Portrait", true, false)
+    check(portrait.get_node("Studio/Animator").get("Current") == "Idle" and state() == SWIM, "the portrait stands even over deep water")
     bag().call("Turn", 1)
     for i in 4: await process_frame
     await press("ui_accept")

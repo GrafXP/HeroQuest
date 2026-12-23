@@ -17,6 +17,8 @@ public partial class PlayerAnimator : Node
     /// <summary>Glider grip bar in model space; matches GLIDER_BAR in build_hero.py (forward 0.04, height 1.8).</summary>
     [Export] public Vector3 GliderMount = new(0, 1.8f, 0.04f);
     [Export] public string GliderScene = "res://assets/props/glider.glb";
+    /// <summary>The inventory uses the same rig and weapon poses without traversal or world effects.</summary>
+    [Export] public bool Preview { get; set; }
 
     // Left boot contact on frame zero for ground motion, left hand for climbing.
     private static readonly string[] PhaseLockedClips =
@@ -106,12 +108,18 @@ public partial class PlayerAnimator : Node
         ToonMaterials.ApplyHero(Model);
         SetupScarf();
         SetupBladeMarkers();
-        SetupGlider();
-        SetupClimbIK();
+        if (!Preview)
+        {
+            SetupGlider();
+            SetupClimbIK();
+        }
         _gear = Model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
             .Where(m => m.Name.ToString().Contains("Sword") || m.Name.ToString().Contains("Shield")).ToArray();
         SetupPack();
         SetupArsenal();
+        if (Preview)
+            foreach (MeshInstance3D mesh in Model.FindChildren("*", "MeshInstance3D", true, false))
+                mesh.SetInstanceShaderParameter("studio_light", true);
         _upper = new UpperBody { Name = "UpperBody", Source = _player };
         Skeleton.AddChild(_upper);
         Skeleton.MoveChild(_upper, 0);   // before the climbing IK and the scarf
@@ -222,7 +230,7 @@ public partial class PlayerAnimator : Node
         left.AddChild(Bow);
         _leftFist = new Node3D { Name = "Fist", Transform = Bow.Transform };
         left.AddChild(_leftFist);
-        _leftFist.AddChild(Torch = new TorchModel { Name = "Torch", Visible = false });
+        _leftFist.AddChild(Torch = new TorchModel { Name = "Torch", Visible = false, Preview = Preview });
         var slung = new BowModel { Transform = chest * new Transform3D(new Basis(Vector3.Back, new Vector3(-.866f, -.5f, 0), new Vector3(-.5f, .866f, 0)), new Vector3(.09f, 1.3f, -.2f)) };
         _pack.AddChild(slung);
         (_inHand[(int)WeaponId.Bow], _onBack[(int)WeaponId.Bow]) = (Bow, slung);

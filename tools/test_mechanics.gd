@@ -157,6 +157,13 @@ func torch() -> bool:
     await press("torch")
     await tick(40)
     check(player.get("TorchOut") and player.get("TorchLit"), "the torch burns")
+    var audio := root.get_node("Audio")
+    var sparks: int = audio.call("CountOf", "torch_light")
+    await press("satchel")
+    var portrait := bag().find_child("Portrait", true, false)
+    check(portrait.get_node("Studio/Animator").get("Torch").get("Lit"), "the preview shows the flame")
+    check(audio.call("CountOf", "torch_light") == sparks, "the portrait does not light another torch in the world")
+    await press("satchel")
     # It takes the place of the shield.
     await tick(20, ["block"])
     check(player.get("Brandishing") and not player.call("Guards", player.global_position + player.get("Facing") * 2.), "stretched out, and no guard")
@@ -498,6 +505,44 @@ func eating() -> bool:
     check(umbers().is_empty(), "whoever smells of earth is left alone")
     return true
 
+func inspect_portrait():
+    var portrait: Control = bag().find_child("Portrait", true, false)
+    var eye: Camera3D = portrait.get_node("Studio/Orbit")
+    var rig := portrait.get_node("Studio/Animator")
+    var live: Node = player.get_node("Animator")
+    var pose: float = live.get("Position")
+    var start: float = rig.get("Position")
+    var front := eye.transform
+    var world_camera := root.get_camera_3d().global_transform
+    check(eye.get_world_3d() != player.get_world_3d(), "the inventory has its own scene")
+    await tick(12, ["look_right"])
+    keys([])
+    check(rig.get("Current") == "Idle" and rig.get("Position") > start, "the portrait idles while the game waits")
+    check(eye.position.distance_to(front.origin) > .5, "the right stick orbits the portrait")
+    var side := eye.transform
+    var cursor := portrait.get_global_transform_with_canvas() * (portrait.size * .5)
+    var click := InputEventMouseButton.new()
+    click.button_index = MOUSE_BUTTON_LEFT
+    click.pressed = true
+    click.position = cursor
+    root.push_input(click, true)
+    var motion := InputEventMouseMotion.new()
+    motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+    motion.relative = portrait.get_global_transform_with_canvas().basis_xform(Vector2(90, 38))
+    motion.position = cursor + motion.relative
+    root.push_input(motion, true)
+    click.pressed = false
+    click.position = motion.position
+    root.push_input(click, true)
+    check(eye.position.distance_to(side.origin) > 1. and eye.position.y > side.origin.y, "dragging turns and tilts the camera")
+    click.double_click = true
+    click.pressed = true
+    root.push_input(click, true)
+    click.pressed = false
+    root.push_input(click, true)
+    check(eye.transform.is_equal_approx(front), "double click returns to the front")
+    check(live.get("Position") == pose and root.get_camera_3d().global_transform == world_camera, "the live pose and camera are untouched")
+
 func satchel() -> bool:
     for id in ["bread", "honey", "ringcap"]: bag().call("Put", id, 2)
     await stand(Vector3(12, 0, -14), Vector3(12, 0, -20))
@@ -505,10 +550,13 @@ func satchel() -> bool:
     await press("satchel")
     await tick(2)
     check(bag().get("Open") and paused, "it opens and the game waits")
+    await inspect_portrait()
     check(bag().get("PageName") == "Arms" and bag().get("Chosen") == "sword" and bag().get("Places") == 7, "arms and tools first")
     await press("ui_right")
     await press("ui_accept")
     check(player.get("_weapon") == GREAT, "the greatsword is taken")
+    var studio := bag().find_child("Portrait", true, false).get_node("Studio")
+    check(studio.find_children("Greatsword*", "MeshInstance3D", true, false).any(func(m): return m.is_visible_in_tree()), "the new weapon appears in the portrait")
     var bill := func(key: int):
         for down in [true, false]:
             var e := InputEventKey.new()
@@ -533,6 +581,7 @@ func satchel() -> bool:
     await press("ui_cancel")
     await tick(3)
     check(not bag().get("Open") and not paused and state() == MOVE, "closed again")
+    check(not is_instance_valid(studio), "closing frees the portrait")
     await tick(20)
     check(player.get("Drawn") and player.get("_weapon") == GREAT, "with the greatsword in the hands")
     await press("pause")

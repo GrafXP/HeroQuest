@@ -11,6 +11,7 @@ public partial class TorchModel : Node3D
 {
     private const float Head = .56f;
     public bool Lit { get; private set; }
+    internal bool Preview { get; init; }
     /// <summary>Middle of the flame, in the world.</summary>
     public Vector3 Flame => GlobalPosition + _up * (Head + .1f);
     /// <summary>How far it is stretched out towards the front, 0..1.</summary>
@@ -44,12 +45,15 @@ public partial class TorchModel : Node3D
         });
         AddChild(_light = new OmniLight3D
         {
-            Position = Vector3.Up * (Head + .35f), LightColor = VaultKit.Flame, OmniRange = 15f, OmniAttenuation = 1.15f, LightEnergy = 0f, ShadowEnabled = true, OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid, ShadowBias = .06f, Visible = false,
+            Position = Vector3.Up * (Head + .35f), LightColor = VaultKit.Flame, OmniRange = 15f, OmniAttenuation = 1.15f, LightEnergy = 0f, ShadowEnabled = !Preview, OmniShadowMode = OmniLight3D.ShadowMode.DualParaboloid, ShadowBias = .06f, Visible = false,
         });
         AddChild(_halo = Campfire.Halo(.3f));
         _halo.Position = Vector3.Up * (Head + .1f);
-        _crackle = SoundLoop.On(this, "fire", 0f, Vector3.Up * Head, .3f);
-        _crackle.Pitch = _crackle.PitchScale = 1.25f;
+        if (!Preview)
+        {
+            _crackle = SoundLoop.On(this, "fire", 0f, Vector3.Up * Head, .3f);
+            _crackle.Pitch = _crackle.PitchScale = 1.25f;
+        }
         _last = GlobalPosition;
     }
 
@@ -72,6 +76,7 @@ public partial class TorchModel : Node3D
         Lit = on;
         _fire.Emitting = on;
         _core.Visible = on;
+        if (Preview) return;
         _crackle.Level = on ? .8f : 0f;
         Sfx.Play(on ? "torch_light" : "torch_out", Flame);
         if (!on) return;
@@ -95,7 +100,7 @@ public partial class TorchModel : Node3D
         GlobalBasis = new Basis(side, _up, side.Cross(_up));
 
         _glow = Mathf.MoveToward(_glow, Lit ? 1f : 0f, dt * 4f);
-        float dark = 1f - DayNight.LightAt(this), flicker = 1f + .09f * Mathf.Sin(_time * 11f) + .07f * Mathf.Sin(_time * 17.3f + 1f) + .05f * Mathf.Sin(_time * 5.1f);
+        float dark = Preview ? 0f : 1f - DayNight.LightAt(this), flicker = 1f + .09f * Mathf.Sin(_time * 11f) + .07f * Mathf.Sin(_time * 17.3f + 1f) + .05f * Mathf.Sin(_time * 5.1f);
         _light.LightEnergy = _glow * flicker * Mathf.Lerp(1.1f, 3.6f, dark);
         _light.Visible = _glow > .01f;
         _halo.Visible = _glow > .01f && dark > .02f;

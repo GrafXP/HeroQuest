@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using HeroQuest.Audio;
-using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Dungeon;
 using HeroQuest.Player;
@@ -12,7 +11,7 @@ namespace HeroQuest.UI;
 
 /// <summary>
 /// The open satchel: arms, provisions, keepsakes and treasures. The game waits meanwhile. The hero himself stands on
-/// the left, as he is at this moment. Mouse, keyboard and gamepad share one highlight.
+/// the left, wearing his current gear. Mouse, keyboard and gamepad share one highlight.
 /// </summary>
 public partial class SatchelMenu : CanvasLayer
 {
@@ -32,7 +31,7 @@ public partial class SatchelMenu : CanvasLayer
     private Leaf _leaf;
     private Ledger _ledger;
     private readonly List<Tab> _tabs = new();
-    private Camera3D _mirror;
+    private SatchelPortrait _portrait;
     private string _note = "";
     private float _noteTime;
 
@@ -88,7 +87,7 @@ public partial class SatchelMenu : CanvasLayer
         if (!open)
         {
             _screen.QueueFree();
-            (_screen, _mirror) = (null, null);
+            (_screen, _portrait) = (null, null);
             return;
         }
         Build();
@@ -128,25 +127,10 @@ public partial class SatchelMenu : CanvasLayer
             _board.AddChild(tab);
             _tabs.Add(tab);
         }
-        // The hero, seen from the front by a second camera in the same world.
-        var frame = new SubViewportContainer { Position = new Vector2(28f, 92f), Size = new Vector2(330f, 520f), Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
-        var view = new SubViewport { Msaa3D = Viewport.Msaa.Msaa2X, HandleInputLocally = false };
-        frame.AddChild(view);
-        _board.AddChild(frame);
-        view.AddChild(_mirror = new Camera3D { Fov = 30f, Near = .1f, Far = 160f, PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off });
-        var facing = _player.Facing;
-        var center = _player.GlobalPosition + Vector3.Up * .93f;
-        var eye = center + facing.Rotated(Vector3.Up, -.32f) * 4.3f + Vector3.Up * .35f;
-        var ray = PhysicsRayQueryParameters3D.Create(center, eye, Layers.World, new() { _player.GetRid() });
-        var hit = _player.GetWorld3D().DirectSpaceState.IntersectRay(ray);
-        if (hit.Count > 0)
+        _board.AddChild(_portrait = new SatchelPortrait
         {
-            // No room for a step back: closer, with a wider view.
-            eye = center.Lerp((Vector3)hit["position"], .9f);
-            _mirror.Fov = Mathf.Clamp(30f * 4.3f / Mathf.Max(.8f, eye.DistanceTo(center)), 30f, 80f);
-        }
-        _mirror.GlobalTransform = new Transform3D(Basis.Identity, eye).LookingAt(center);
-        _mirror.MakeCurrent();
+            Name = "Portrait", Hero = _player, Position = new Vector2(28f, 92f), Size = new Vector2(330f, 520f),
+        });
 
         _grid = new GridContainer { Columns = Columns, Position = new Vector2(392f, 104f) };
         _grid.AddThemeConstantOverride("h_separation", 10);
@@ -220,6 +204,7 @@ public partial class SatchelMenu : CanvasLayer
         {
             if (_player.WeaponAway) { Say("First call your weapon back."); return; }
             _player.Take(weapon);
+            _portrait.Equip();
             Sfx.Ui("satchel_put");
             foreach (var card in _grid.GetChildren()) ((Slot)card).QueueRedraw();
             _leaf.QueueRedraw();

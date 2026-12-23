@@ -40,6 +40,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Use: take, open, set in, rest at a fire, turn the sundial, catch small animals | R | Y |
 | Eat what is at hand. It takes a good second, and a hit interrupts it. On a gamepad the button uses things first, if there is something to use. | X | Y |
 | Satchel. The game waits while it is open. | I | Back |
+| Rotate and tilt the hero preview | Drag over the hero. Double-click to reset. | Right stick |
 | Simulate getting hit | H | |
 | Animation viewer (Z / X switch clips) | F2 | |
 | Slow motion ×0.25 / respawn / help | F3 / F4 / F1 | |
@@ -211,7 +212,9 @@ Run `godot --path . --resolution 1600x900 --disable-vsync --audio-driver Dummy -
 
 ## The satchel
 
-Four pages: **arms, provisions, keepsakes, treasures**. The hero stands on the left as he is at that moment, with his hearts, breath and arrows. Next to a thing stand its story, what it does and which key does it. Only provisions have limits: five of a kind and six kinds, and every sewn-on pocket makes room for two more. Everything else can neither be dropped nor lost.
+The satchel has four pages for **arms, provisions, keepsakes and treasures**. The hero idles on the left in a separate, consistently lit scene. Drag to turn and tilt the view or use the right stick. Equipment changes appear immediately. The hero in the world stays paused, even mid-jump or while swimming.
+
+Next to each item are its story, effects and controls. Provisions start with space for six kinds, five of each. Every extra pocket holds two more kinds. Everything else can neither be dropped nor lost.
 
 | Provisions | What they do | Where |
 |---|---|---|
@@ -249,6 +252,7 @@ What was picked grows again after some days. Jars hold food now and then. In the
 | `scripts/Core/Keys.cs` | Names of buttons for the texts, for whichever device was used last: `{eat}` becomes X or Y |
 | `scripts/Player/PlayerController.Satchel.cs` | Eating, effects, the moment of finding |
 | `scripts/UI/SatchelMenu.cs`, `PouchHud.cs`, `Glyphs.cs` | The pages; the quick slot, notes and cards in the game; the pictures of all things |
+| `scenes/SatchelStudio.tscn`, `scripts/UI/SatchelPortrait.cs` | Inventory lighting, idle pose and orbit camera |
 | `scripts/World/Forage.cs`, `Keepsake.cs`, `Coffer.cs`, `ItemModels.cs` | Things that grow, things that wait, coffers, and their models |
 | `scripts/World/Island/Larder.cs`, `Finds.cs`, `Mural.cs` | Where food grows, where the finds lie, the painting |
 
