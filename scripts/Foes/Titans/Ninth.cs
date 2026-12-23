@@ -105,7 +105,7 @@ public partial class Ninth : Titan
             stone.GlobalPosition = _middle + Vector3.Down * 6f;
             _stones.Add(stone);
         }
-        Sfx.Play("stone_slide", _middle, 6f, .6f);
+        Keep(Sfx.Play("stone_slide", _middle, 6f, .6f));
     }
 
     private void Gather()

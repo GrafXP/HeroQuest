@@ -62,7 +62,9 @@ public partial class Foe
         (Now, Into, _landed, _moved, _aside, _closed) = (blow, 0f, 0, false, false, false);
         Aim = Allowed(Hero?.GlobalPosition ?? GlobalPosition + Facing);
         Look.Play(blow.Clip, .09f, 1f, true);
-        Say(blow.Tell);
+        // A humming, a whirling or a deep breath lasts until the first hit, and no longer.
+        _tell.End();
+        _tell = Say(blow.Tell, seconds: blow.At.Length > 0 ? blow.At[0] * Blow.F : 0f);
         Begins(blow);
     }
 
@@ -78,6 +80,7 @@ public partial class Foe
     private void PutAway()
     {
         Close();
+        _tell.End();
         (Now, _verse) = (null, null);
         if (Airborne) Land();
         if (Vanishing) Appear();

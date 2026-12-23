@@ -47,7 +47,7 @@ public partial class Skarn : Titan
 
     protected override bool Rising(float dt)
     {
-        if (StateTime < dt * 1.5f) { Sfx.Play("borrun_inhale", GlobalPosition, 6f, .6f); }
+        if (StateTime < dt * 1.5f) { Keep(Sfx.Play("borrun_inhale", GlobalPosition, 6f, .6f)); }
         Boil(dt, GlobalPosition);
         return StateTime > 1.4f;
     }

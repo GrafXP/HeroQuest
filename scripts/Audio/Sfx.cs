@@ -15,6 +15,36 @@ public partial class Sfx : Node
     private const float InventoryDb = -8f;
     /// <summary>Physics frames in which the same sound does not start twice.</summary>
     private const ulong Gap = 3;
+    /// <summary>How often the same sound can be heard at once. In a horde the nearest ones win.</summary>
+    private const int Copies = 5;
+
+    /// <summary>One of the voices. A recording that loops gets an end when it starts (Left), or it would go on for ever.</summary>
+    private sealed class Channel
+    {
+        public AudioStreamPlayer3D Player;
+        public string Name = "";
+        /// <summary>Counts up with every sound, so that nobody ends one that is no longer theirs.</summary>
+        public ulong Turn;
+        /// <summary>Seconds until it fades, and how fast it does.</summary>
+        public float Left, Fade;
+        public bool Busy => Player.Playing;
+    }
+
+    /// <summary>A sound that has been started. Whoever made it can end it early. Once it is over, this does nothing.</summary>
+    public readonly struct Voice
+    {
+        private readonly int _slot;
+        private readonly ulong _turn;
+        internal Voice(int slot, ulong turn) => (_slot, _turn) = (slot, turn);
+
+        public void End(float fade = .12f)
+        {
+            if (_turn == 0 || !IsInstanceValid(_it)) return;
+            var channel = _it._voices[_slot];
+            if (channel.Turn != _turn || !channel.Busy || channel.Left <= 0f) return;
+            (channel.Left, channel.Fade) = (0f, Mathf.Max(.01f, fade));
+        }
+    }
 
     private sealed class Entry
     {
@@ -40,7 +70,8 @@ public partial class Sfx : Node
 
     private static Sfx _it;
     private readonly Dictionary<string, Entry> _entries = new();
-    private readonly List<(AudioStreamPlayer3D Player, string[] Name)> _voices = new();
+    private readonly List<Channel> _voices = new();
+    private ulong _turns;
     private readonly List<AudioStreamPlayer> _flat = new();
     private int _next, _nextFlat;
     private Tween _mixFade;
@@ -69,7 +100,7 @@ public partial class Sfx : Node
         {
             var voice = new AudioStreamPlayer3D { Bus = "Sfx", PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off };
             AddChild(voice);
-            _voices.Add((voice, new string[1]));
+            _voices.Add(new Channel { Player = voice });
         }
         for (int i = 0; i < FlatVoices; i++)
         {
@@ -101,27 +132,68 @@ public partial class Sfx : Node
             AudioServer.GetBusVolumeDb(bus), open ? db : 0f, open ? .16 : .25);
     }
 
-    /// <summary>A sound in the world. db and pitch adjust this one play, skip starts further into the recording.</summary>
-    public static void Play(string name, Vector3 at, float db = 0f, float pitch = 1f, float skip = 0f)
+    /// <summary>
+    /// A sound in the world. db and pitch adjust this one play, skip starts further into the recording. A recording that
+    /// loops ends after so many seconds, or after one round. What lasts longer than that is a SoundLoop on its source.
+    /// </summary>
+    public static Voice Play(string name, Vector3 at, float db = 0f, float pitch = 1f, float skip = 0f, float seconds = 0f)
     {
-        if (TooFar(name, at) || Pick(name) is not { } picked) return;
-        // Round robin, preferring voices that have finished.
-        int slot = _it._next;
-        for (int i = 0; i < Voices; i++)
+        if (TooFar(name, at) || _it?.Crowded(name, at) is not { } slot || Pick(name) is not { } picked) return default;
+        if (slot < 0)
         {
-            int k = (_it._next + i) % Voices;
-            if (_it._voices[k].Player.Playing) continue;
-            slot = k;
-            break;
+            // Round robin, preferring voices that have finished.
+            slot = _it._next;
+            for (int i = 0; i < Voices; i++)
+            {
+                int k = (_it._next + i) % Voices;
+                if (_it._voices[k].Busy) continue;
+                slot = k;
+                break;
+            }
+            _it._next = (slot + 1) % Voices;
         }
-        _it._next = (slot + 1) % Voices;
-        var (voice, label) = _it._voices[slot];
-        label[0] = name;
+        var channel = _it._voices[slot];
+        var voice = channel.Player;
+        (channel.Name, channel.Turn) = (name, ++_it._turns);
+        bool endless = picked.Stream is AudioStreamWav { LoopMode: not AudioStreamWav.LoopModeEnum.Disabled };
+        (channel.Left, channel.Fade) = (!endless ? float.MaxValue : seconds > 0f ? seconds : (float)picked.Stream.GetLength() / Mathf.Max(.05f, pitch), .15f);
         voice.Stream = picked.Stream;
         voice.GlobalPosition = at;
         Place(voice, picked.Sound, db);
         voice.PitchScale = pitch * picked.Pitch;
         voice.Play(skip);
+        return new Voice(slot, channel.Turn);
+    }
+
+    /// <summary>-1: there is room for this sound. Otherwise the voice it takes over from a copy further away, or null if it is the furthest itself.</summary>
+    private int? Crowded(string name, Vector3 at)
+    {
+        int copies = 0, last = -1;
+        var ear = IsInsideTree() ? GetViewport().GetCamera3D() : null;
+        float far = ear == null ? 0f : ear.GlobalPosition.DistanceSquaredTo(at);
+        for (int i = 0; i < _voices.Count; i++)
+        {
+            var channel = _voices[i];
+            if (channel.Name != name || !channel.Busy || channel.Left <= 0f) continue;
+            copies++;
+            float d = ear == null ? 0f : ear.GlobalPosition.DistanceSquaredTo(channel.Player.GlobalPosition);
+            if (d >= far) (far, last) = (d, i);
+        }
+        return copies < Copies ? -1 : last < 0 ? null : last;
+    }
+
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        foreach (var channel in _voices)
+        {
+            if (!channel.Busy || channel.Left == float.MaxValue) continue;
+            if ((channel.Left -= dt) > 0f) continue;
+            // Down to nothing first: a sound that is cut off clicks.
+            float gone = -channel.Left / channel.Fade;
+            if (gone >= 1f) channel.Player.Stop();
+            else channel.Player.VolumeDb += Mathf.LinearToDb(Mathf.Max(.02f, 1f - gone)) - Mathf.LinearToDb(Mathf.Max(.02f, 1f - Mathf.Max(0f, gone - dt / channel.Fade)));
+        }
     }
 
     /// <summary>A sound without a place: the interface and the hero's own state.</summary>
@@ -139,8 +211,8 @@ public partial class Sfx : Node
     public static void Hush(string name)
     {
         if (!IsInstanceValid(_it)) return;
-        foreach (var (voice, label) in _it._voices)
-            if (label[0] == name && voice.Playing) voice.Stop();
+        foreach (var channel in _it._voices)
+            if (channel.Name == name && channel.Busy) channel.Player.Stop();
     }
 
     /// <summary>How often a sound has started, for the tests.</summary>

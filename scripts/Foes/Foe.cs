@@ -94,7 +94,12 @@ public partial class Foe : CharacterBody3D, IHittable, ILockable, IHasHealth, IP
     }
 
     public override void _EnterTree() => All.Add(this);
-    public override void _ExitTree() => All.Remove(this);
+    public override void _ExitTree()
+    {
+        All.Remove(this);
+        // The last cry may outlast the body, everything else may not.
+        if (!Fallen) Hush();
+    }
 
     public override void _Ready()
     {
@@ -141,6 +146,7 @@ public partial class Foe : CharacterBody3D, IHittable, ILockable, IHasHealth, IP
         _leaving = true;
         Look.Want = 0f;
         CollisionLayer = 0;
+        Hush();
     }
 
     /// <summary>The clip it lies in wait with.</summary>
@@ -617,9 +623,21 @@ public partial class Foe : CharacterBody3D, IHittable, ILockable, IHasHealth, IP
         Look.Play(run ? "Run" : "Walk", .15f, Mathf.Clamp(speed / (run ? Kind.Run : Kind.Walk), .4f, 1.8f));
     }
 
-    protected void Say((string Name, float Db, float Pitch) what, float louder = 0f)
+    /// <summary>seconds: how long a recording that loops is to last.</summary>
+    protected Sfx.Voice Say((string Name, float Db, float Pitch) what, float louder = 0f, float seconds = 0f) =>
+        what.Name == "" ? default : Keep(Sfx.Play(what.Name, LockPoint, what.Db + louder, what.Pitch / Mathf.Lerp(1f, Size, .6f), seconds: seconds));
+
+    private readonly Sfx.Voice[] _voices = new Sfx.Voice[6];
+    private int _voice;
+    /// <summary>The warning before the blow that is on its way.</summary>
+    private Sfx.Voice _tell;
+
+    /// <summary>This sound belongs to it, and ends when it falls or leaves.</summary>
+    protected Sfx.Voice Keep(Sfx.Voice voice) => _voices[_voice = (_voice + 1) % _voices.Length] = voice;
+
+    private void Hush()
     {
-        if (what.Name != "") Sfx.Play(what.Name, LockPoint, what.Db + louder, what.Pitch / Mathf.Lerp(1f, Size, .6f));
+        foreach (var voice in _voices) voice.End();
     }
 
     // ---- being hit -------------------------------------------------------------------------------------------------------
@@ -754,6 +772,7 @@ public partial class Foe : CharacterBody3D, IHittable, ILockable, IHasHealth, IP
         CollisionMask = Layers.World;
         Velocity = push * .5f;
         Look.Play("Death", .08f, 1f, true);
+        Hush();
         Say(Kind.Cry);
         if (Kind.Burns) RemoveFromGroup(IBurns.Group);
         Fell?.Invoke(this);
