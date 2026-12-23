@@ -137,6 +137,8 @@ public partial class Grass : Node3D
         return new Plot { Blades = Layer(_tuft), Flowers = Layer(_flower) };
     }
 
+    [ThreadStatic] private static float[] _sheet;
+
     /// <summary>Runs in the background: only reads the land.</summary>
     private (float[], float[], float, float) Sow((int X, int Z) cell)
     {
@@ -145,7 +147,9 @@ public partial class Grass : Node3D
         float low = 1e9f, high = -1e9f;
         float[] Kind(int tries, bool flower)
         {
-            var list = new List<float>(tries * Stride / 2);
+            // Thousands of tufts are sown while the hero runs. One sheet of paper for all of them keeps the garbage collector quiet.
+            var sheet = _sheet ??= new float[Math.Max(Tries, FlowerTries) * Stride];
+            int filled = 0;
             for (int k = 0; k < tries; k++)
             {
                 float x = (cell.X + rng.NextSingle()) * Patch, z = (cell.Z + rng.NextSingle()) * Patch, dice = rng.NextSingle();
@@ -161,9 +165,14 @@ public partial class Grass : Node3D
                 (low, high) = (Mathf.Min(low, y), Mathf.Max(high, y));
                 float light = Range(.8f, 1.24f) * (1f - .28f * shade - .12f * wood);
                 float r = light * Range(.78f, 1.1f) * (1f + .5f * moor), g = light * (1f - .2f * moor), b = light * Range(.75f, 1.2f) * (1f + .35f * moor + .25f * peaks);
-                list.AddRange(new[] { cos, 0, sin, x, 0, tall, 0, y, -sin, 0, cos, z, r, g, b, 1 });
+                var row = sheet.AsSpan(filled, Stride);
+                filled += Stride;
+                (row[0], row[1], row[2], row[3]) = (cos, 0, sin, x);
+                (row[4], row[5], row[6], row[7]) = (0, tall, 0, y);
+                (row[8], row[9], row[10], row[11]) = (-sin, 0, cos, z);
+                (row[12], row[13], row[14], row[15]) = (r, g, b, 1);
             }
-            return list.ToArray();
+            return sheet.AsSpan(0, filled).ToArray();
         }
         var blades = Kind(Tries, false);
         var flowers = Kind(FlowerTries, true);

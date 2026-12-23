@@ -28,7 +28,7 @@ public partial class Pickup : Node3D
 
     public override void _Ready()
     {
-        if (Id != "" && GameState.Done.Contains(Id)) { QueueFree(); return; }
+        if (Id != "" && GameState.Done.Contains(Id)) { _taken = true; QueueFree(); return; }
         if (Kind == Treasure.Arrows)
         {
             _mesh = Player.WeaponKit.Make("Quiver", this);

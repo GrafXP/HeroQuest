@@ -12,8 +12,8 @@ namespace HeroQuest.Wild;
 
 /// <summary>
 /// Keeps the land alive. Every animal has a home that suits its kind; the homes are found from the shape of the
-/// island, always the same ones. The animals themselves only exist while the hero is near. Whoever has been hunted
-/// comes back after some days.
+/// island, always the same ones. The animals themselves only exist while the hero is near. They arrive so far away
+/// that they are not to be seen yet, or behind his back. Whoever has been hunted comes back after some days.
 /// </summary>
 public partial class Wildlife : Node3D
 {
@@ -28,39 +28,46 @@ public partial class Wildlife : Node3D
         public Coffer Watched;
         public bool Family;
         public readonly List<Animal> Out = new();
+        /// <summary>How many of them are still waiting for their turn to arrive.</summary>
+        public int Coming;
     }
 
     /// <summary>Days until a home is full again, and how many animals there are at once at most.</summary>
     private const float Regrow = 2f;
-    public const int Most = 64;
+    public const int Most = 110;
 
     public readonly List<Hold> Homes = new();
     private static readonly List<Vector3> Snags = new();
     private Land _land;
     private float _tick, _age;
-    public int Awake => Homes.Sum(h => h.Out.Count);
+    private Vector3 _was;
+    private readonly Queue<(Hold Hold, int Place)> _coming = new();
+    private readonly List<(float Rank, Hold Hold)> _wanted = new();
+    public int Awake => Homes.Sum(h => h.Out.Count + h.Coming);
     [Export] public bool Active = true;
 
     // ---- where they live ---------------------------------------------------------------------------------
     private readonly record struct Wish(string Id, int Homes, int Few, int Many, float Apart);
     private static readonly Wish[] Wishes =
     {
-        new("deer", 17, 3, 6, 75f), new("hare", 34, 1, 3, 34f), new("fox", 12, 1, 1, 80f), new("hedgehog", 16, 1, 2, 40f), new("goat", 17, 2, 4, 34f), new("wolf", 10, 3, 4, 90f), new("bear", 6, 1, 1, 110f), new("boar", 11, 1, 3, 60f),
-        new("adder", 15, 1, 1, 36f), new("otter", 7, 2, 2, 50f), new("frog", 16, 3, 5, 24f), new("crab", 20, 2, 4, 28f), new("seal", 8, 3, 5, 60f),
-        new("finch", 34, 5, 9, 38f), new("duck", 9, 4, 6, 42f), new("gull", 16, 3, 6, 50f), new("owl", 11, 1, 1, 50f), new("heron", 9, 1, 2, 50f), new("eagle", 7, 1, 2, 110f), new("raven", 7, 2, 4, 70f),
-        new("trout", 13, 4, 7, 26f), new("bream", 16, 7, 11, 40f), new("pike", 3, 1, 1, 60f), new("dolphin", 6, 3, 3, 130f),
+        new("deer", 20, 3, 6, 68f), new("hare", 40, 1, 3, 31f), new("fox", 14, 1, 1, 74f), new("hedgehog", 19, 1, 2, 37f), new("goat", 20, 2, 4, 32f), new("wolf", 10, 3, 4, 90f), new("bear", 6, 1, 1, 110f), new("boar", 11, 1, 3, 60f),
+        new("adder", 16, 1, 1, 35f), new("otter", 8, 2, 2, 46f), new("frog", 19, 3, 5, 22f), new("crab", 23, 2, 4, 26f), new("seal", 9, 3, 5, 56f),
+        new("finch", 40, 5, 9, 35f), new("duck", 10, 4, 6, 39f), new("gull", 19, 3, 6, 46f), new("owl", 13, 1, 1, 46f), new("heron", 10, 1, 2, 46f), new("eagle", 8, 1, 2, 100f), new("raven", 8, 2, 4, 64f),
+        new("trout", 15, 4, 7, 24f), new("bream", 18, 7, 11, 37f), new("pike", 3, 1, 1, 60f), new("dolphin", 6, 3, 3, 130f),
     };
 
     public void Build(Land land)
     {
         _land = land;
+        Animal.Prepare();
         Snags.Clear();
         foreach (var plant in land.Plants) if (plant.Kind == Land.Plant.Snag) Snags.Add(plant.At);
-        var dice = new System.Random(1222);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         foreach (var wish in Wishes)
         {
             var kind = Bestiary.Of(wish.Id);
+            // Each kind has its own dice: more hares do not send the deer to other places.
+            var dice = new System.Random(1222 + System.Array.IndexOf(Bestiary.All, kind));
             int found = 0;
             for (int i = 0; i < 26000 && found < wish.Homes; i++)
             {
@@ -203,58 +210,96 @@ public partial class Wildlife : Node3D
     }
 
     // ---- coming and going -----------------------------------------------------------------------------------
+    /// <summary>The first moment at a new place. The whole picture is new, so everybody may be there at once.</summary>
+    private bool Fresh => _age < 1.5f;
+
     public override void _PhysicsProcess(double delta)
     {
+        if (!Active) { while (_coming.TryDequeue(out var left)) left.Hold.Coming--; return; }
+        if (DungeonDirector.Hero(this) is not { } hero) return;
+        Eye.Open(this);
+        var at = hero.GlobalPosition;
+        _age += (float)delta;
+        if (at.DistanceSquaredTo(_was) > 900f) (_age, _tick) = (0f, 0f);
+        _was = at;
+        // One at a time, so that no picture has to wait for a whole herd.
+        for (int i = Fresh ? 8 : 1; i > 0 && _coming.TryDequeue(out var next); i--)
+        {
+            next.Hold.Coming--;
+            Bring(next.Hold, next.Place, Fresh);
+        }
         if ((_tick -= (float)delta) > 0f) return;
         _tick = .4f;
-        _age += .4f;
-        if (!Active || DungeonDirector.Hero(this) is not { } hero) return;
         Meet(hero);
         bool night = DayNight.Of(this) is { Night: true };
-        int awake = Awake;
-        var at = hero.GlobalPosition;
+        int awake = 0;
+        _wanted.Clear();
         foreach (var hold in Homes)
         {
             hold.Out.RemoveAll(a => !IsInstanceValid(a) || a.IsQueuedForDeletion());
-            float far = hold.At.DistanceTo(at);
-            bool time = (hold.Kind.Hours & (night ? Hours.Night : Hours.Day)) != 0;
-            if (hold.Out.Count > 0)
+            awake += hold.Out.Count + hold.Coming;
+            float far = hold.At.DistanceTo(at), wake = hold.Kind.Wake;
+            bool time = (hold.Kind.Hours & (night ? Hours.Night : Hours.Day)) != 0, away = far > wake + 30f;
+            if (hold.Out.Count + hold.Coming > 0)
             {
-                if (far > hold.Kind.Wake + 30f || !time) foreach (var one in hold.Out.ToArray()) if (one.GlobalPosition.DistanceTo(at) > (far > hold.Kind.Wake + 30f ? hold.Kind.Wake * .8f : 45f) && !one.Hostile) one.QueueFree();
+                if (away || !time)
+                    foreach (var one in hold.Out)
+                    {
+                        if (one.Leaving || one.Hostile) continue;
+                        float d = one.GlobalPosition.DistanceTo(at);
+                        // Whose hours are over goes home when nobody looks.
+                        if (away ? d > wake * .8f : d > 60f || d > 20f && !Eye.Sees(one.GlobalPosition)) one.Leave();
+                    }
                 continue;
             }
-            if (!time || far > hold.Kind.Wake || awake >= Most || hold.Watched is { Open: true }) continue;
-            // Not out of thin air before the hero's eyes, unless they come from far above or below.
-            if (far < 24f && hold.Kind.Realm == Realm.Land && _age > 3f) continue;
-            awake += Bring(hold);
+            if (!time || far > wake || hold.Watched is { Open: true } || !Fresh && Seen(hold, far)) continue;
+            _wanted.Add((far / wake, hold));
+        }
+        // Those who live closest come first.
+        _wanted.Sort((a, b) => a.Rank.CompareTo(b.Rank));
+        foreach (var (_, hold) in _wanted)
+        {
+            if (awake >= Most) break;
+            for (int i = 0; i < hold.Count; i++)
+            {
+                if (Missing(hold, i)) continue;
+                _coming.Enqueue((hold, i));
+                hold.Coming++;
+                awake++;
+            }
         }
     }
 
-    private int Bring(Hold hold)
+    /// <summary>Whether somebody who arrives here now would come out of thin air before the hero's eyes.</summary>
+    private bool Seen(Hold hold, float far)
+    {
+        if (far < 24f && hold.Kind.Realm == Realm.Land) return true;
+        var spot = hold.At + Vector3.Up * (hold.Kind.Is(Ways.Soars) ? hold.Kind.Cruise : hold.Kind.Height);
+        if (far > hold.Kind.Wake * .8f || !Eye.Sees(spot)) return false;
+        using var ray = PhysicsRayQueryParameters3D.Create(Eye.At, spot, Layers.World);
+        return GetWorld3D().DirectSpaceState.IntersectRay(ray).Count == 0;
+    }
+
+    private static string KeyOf(Hold hold, int i) => $"{hold.Key}/{i}";
+    private static bool Missing(Hold hold, int i) => GameState.Taken.TryGetValue(KeyOf(hold, i), out float when) && GameState.Now - when < Regrow;
+
+    private void Bring(Hold hold, int i, bool atOnce)
     {
         var kind = hold.Kind;
-        Animal first = null;
-        int brought = 0;
-        for (int i = 0; i < hold.Count; i++)
-        {
-            string key = $"{hold.Key}/{i}";
-            if (GameState.Taken.TryGetValue(key, out float when) && GameState.Now - when < Regrow) continue;
-            var one = Animal.Make(kind);
-            bool young = kind.Id == "duck" && hold.Family && i > 0;
-            (one.Leader, one.Rank, one.Young, one.Crowned) = (first, kind.Id == "duck" && hold.Family && i == 0 ? -1 : i, young, kind.Id == "deer" && i == 0);
-            one.Size = young ? .46f : kind.Id == "deer" ? i == 0 ? 1.08f : i == 3 ? .62f : .9f + .02f * i : .9f + .2f * GD.Randf();
-            one.Home = hold.At;
-            if (one is Beast beast) beast.Ledges = hold.Ledges;
-            if (one is Bird bird) bird.Watched = hold.Watched;
-            one.Position = ToLocal(Start(hold, i));
-            one.Rotation = new Vector3(0, GD.Randf() * Mathf.Tau, 0);
-            one.Killed += () => GameState.Taken[key] = GameState.Now;
-            AddChild(one);
-            first ??= one;
-            hold.Out.Add(one);
-            brought++;
-        }
-        return brought;
+        string key = KeyOf(hold, i);
+        var one = Animal.Make(kind);
+        bool young = kind.Id == "duck" && hold.Family && i > 0;
+        (one.Leader, one.Rank, one.Young, one.Crowned) = (hold.Out.Find(IsInstanceValid), kind.Id == "duck" && hold.Family && i == 0 ? -1 : i, young, kind.Id == "deer" && i == 0);
+        one.Size = young ? .46f : kind.Id == "deer" ? i == 0 ? 1.08f : i == 3 ? .62f : .9f + .02f * i : .9f + .2f * GD.Randf();
+        one.Home = hold.At;
+        if (one is Beast beast) beast.Ledges = hold.Ledges;
+        if (one is Bird bird) bird.Watched = hold.Watched;
+        one.Position = ToLocal(Start(hold, i));
+        one.Rotation = new Vector3(0, GD.Randf() * Mathf.Tau, 0);
+        one.Killed += () => GameState.Taken[key] = GameState.Now;
+        if (atOnce) one.AtOnce();
+        AddChild(one);
+        hold.Out.Add(one);
     }
 
     private Vector3 Start(Hold hold, int i)
@@ -276,9 +321,9 @@ public partial class Wildlife : Node3D
     /// <summary>The hero remembers every kind that has been seen from close by.</summary>
     private void Meet(PlayerController hero)
     {
-        foreach (var node in GetTree().GetNodesInGroup(Animal.Group))
+        foreach (var one in Animal.All)
         {
-            if (node is not Animal { Fallen: false } one || GameState.Met.Contains(one.Kind.Id)) continue;
+            if (one.Fallen || GameState.Met.Contains(one.Kind.Id)) continue;
             float near = one.Kind.Is(Ways.Soars) || one.Kind.Id == "dolphin" ? 34f : Mathf.Clamp(one.Kind.Height * 14f, 7f, 18f);
             if (one.GlobalPosition.DistanceTo(hero.GlobalPosition) > near) continue;
             GameState.Met.Add(one.Kind.Id);
@@ -289,7 +334,7 @@ public partial class Wildlife : Node3D
     /// <summary>A dolphin near a drowning swimmer? Then the way to the shore is free of charge.</summary>
     public static bool Rescues(PlayerController hero)
     {
-        foreach (var node in hero.GetTree().GetNodesInGroup(Animal.Group))
+        foreach (var node in Animal.All)
             if (node is Fish { Fallen: false } one && one.Kind.Is(Ways.Friend) && one.GlobalPosition.DistanceTo(hero.GlobalPosition) < 55f) return true;
         return false;
     }
@@ -306,7 +351,7 @@ public partial class Wildlife : Node3D
     public Animal Call(string id, Vector3 at, int count = 1)
     {
         var hold = new Hold { Kind = Bestiary.Of(id), At = at, Count = count, Key = $"call{Homes.Count}@{at.X:0.0}" };
-        Bring(hold);
+        for (int i = 0; i < count; i++) if (!Missing(hold, i)) Bring(hold, i, false);
         return hold.Out.FirstOrDefault();
     }
 }

@@ -29,6 +29,7 @@ public partial class Menagerie : Node3D, IUsable
     {
         AddToGroup(IUsable.Group);
         AddChild(_wild = new Wildlife { Name = "Wildlife", TopLevel = true });
+        AddChild(new Flutter { Name = "Flutter" });
         void Live(string id, float x, float z, int count, float y = 0f, bool family = false) =>
             _wild.Homes.Add(new Wildlife.Hold { Kind = Bestiary.Of(id), At = new Vector3(x, y, z), Count = count, Key = $"meadow_{id}{x:0}", Family = family });
         float level = World.Pond.Level;

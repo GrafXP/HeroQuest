@@ -60,7 +60,7 @@ public abstract partial class Creature : CharacterBody3D, IHittable, ILockable, 
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
-        Hero ??= GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        Hero ??= GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         StateTime += dt;
         Think(dt);
         if (Gravity > 0f)
@@ -117,7 +117,7 @@ public abstract partial class Creature : CharacterBody3D, IHittable, ILockable, 
     protected void Steer(Vector3 direction, float speed, float dt, float accel = 14f)
     {
         var want = direction.LengthSquared() > 1e-4f ? direction.Normalized() * speed : Vector3.Zero;
-        foreach (var node in GetTree().GetNodesInGroup("enemies"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Enemies))
         {
             if (node == this || node is not Node3D other) continue;
             var away = Flat(GlobalPosition - other.GlobalPosition);

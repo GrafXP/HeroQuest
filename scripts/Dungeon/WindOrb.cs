@@ -87,10 +87,10 @@ public partial class WindOrb : Node3D, IHittable
 
     private void StrikeEnemies(Vector3 from, Vector3 to)
     {
-        foreach (var node in GetTree().GetNodesInGroup("enemies"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Enemies))
         {
             if (node is not ILockable { CanLock: true } foe || node is not IHittable struck) continue;
-            if (foe.LockPoint.DistanceTo(to) > (node.IsInGroup("boss") ? 1.7f : .75f)) continue;
+            if (foe.LockPoint.DistanceTo(to) > (node.IsInGroup(Core.Groups.Boss) ? 1.7f : .75f)) continue;
             struck.TakeHit(new HitInfo
             {
                 Source = DungeonDirector.Hero(this), Origin = from, Direction = (Velocity with { Y = 0 }).Normalized(),

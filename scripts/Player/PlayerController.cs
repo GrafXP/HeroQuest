@@ -904,7 +904,7 @@ public partial class PlayerController : CharacterBody3D
     {
         ILockable below = null;
         float nearest = PlungeReach;
-        foreach (var node in GetTree().GetNodesInGroup("lockable"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Lockable))
         {
             if (node is not ILockable { CanLock: true } foe || GlobalPosition.Y - foe.LockPoint.Y < 1f) continue;
             float away = new Vector2(foe.LockPoint.X - GlobalPosition.X, foe.LockPoint.Z - GlobalPosition.Z).Length();
@@ -979,7 +979,7 @@ public partial class PlayerController : CharacterBody3D
     private static bool NotClimbable(Godot.Collections.Dictionary hit)
     {
         for (var n = hit["collider"].AsGodotObject() as Node; n != null; n = n.GetParent())
-            if (n.IsInGroup("hittable") || n.IsInGroup("noclimb") || World.Island.Land.Current is { } land && n.IsInGroup(World.Island.Ground.Group) && land.IsSmooth((Vector3)hit["position"]))
+            if (n.IsInGroup(Core.Groups.Hittable) || n.IsInGroup("noclimb") || World.Island.Land.Current is { } land && n.IsInGroup(World.Island.Ground.Group) && land.IsSmooth((Vector3)hit["position"]))
                 return true;
         return false;
     }
@@ -1494,7 +1494,7 @@ public partial class PlayerController : CharacterBody3D
         var reference = side != 0 && HasLock ? DirToLock() : -_camera.FlatBasis.Z;
         Node3D best = null;
         float bestScore = float.MaxValue;
-        foreach (var node in GetTree().GetNodesInGroup("lockable"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Lockable))
         {
             if (node is not Node3D candidate || candidate == exclude || node is not ILockable lockable || !lockable.CanLock)
                 continue;
@@ -1705,7 +1705,7 @@ public partial class PlayerController : CharacterBody3D
     {
         Vector3? best = null;
         float bestScore = float.MaxValue;
-        foreach (var node in GetTree().GetNodesInGroup("hittable"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Hittable))
         {
             if (node is not Node3D t)
                 continue;

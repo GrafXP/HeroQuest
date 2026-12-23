@@ -6,11 +6,19 @@ uniform sampler2D land_a : filter_linear, repeat_disable; // moor, wood, peaks, 
 uniform sampler2D land_b : filter_linear, repeat_disable; // path, sand, snow, grass
 uniform sampler2D land_c : filter_linear, repeat_disable; // distance to the shore, shade of trees, cliffs, region
 uniform vec2 land_size = vec2(1217., 1025.);
+// Between these two distances the points move to where the next coarser net has them. See Ground.cs.
+uniform vec3 eye;
+instance uniform vec2 morph = vec2(1e9, 2e9);
 varying vec3 world;
 varying vec3 up;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+	float later = smoothstep(morph.x, morph.y, distance(eye.xz, world.xz));
+	VERTEX.y += CUSTOM0.x * later;
+	world.y += CUSTOM0.x * later;
+	vec3 turned = vec3(CUSTOM0.y, sqrt(max(0., 1. - dot(CUSTOM0.yz, CUSTOM0.yz))), CUSTOM0.z);
+	NORMAL = normalize(mix(NORMAL, turned, later));
 	up = NORMAL;
 }
 #include "res://shaders/brush.gdshaderinc"

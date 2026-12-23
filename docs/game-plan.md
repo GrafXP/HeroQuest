@@ -181,7 +181,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 12. **How hard are the nights?** For now one or two Umbers come about every 30 to 60 seconds to whoever walks in the dark. Too many, too few?
 13. **The island in the lake** holds a Breath Vessel for swimmers until the mill stands there. Should it stay when the dungeon comes?
 14. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
-15. **Animals.** Are there too many or too few, and are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
+15. **Animals.** Are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
 
 ## 9. Next planning steps
 

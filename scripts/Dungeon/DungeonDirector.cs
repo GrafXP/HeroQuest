@@ -24,7 +24,7 @@ public abstract partial class DungeonDirector : Node3D
     public static DungeonDirector Any(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup("vault") as DungeonDirector : null;
     /// <summary>The overlay of whatever place this is, dungeon or island. Null in the test meadow.</summary>
     public static VaultHud Hud(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup(VaultHud.Group) as VaultHud : null;
-    public static PlayerController Hero(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup("player") as PlayerController : null;
+    public static PlayerController Hero(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController : null;
 
     /// <summary>Camera shake that fades with distance.</summary>
     public static void Rumble(Node3D source, float amount, float range)

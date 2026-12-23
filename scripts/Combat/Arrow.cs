@@ -111,7 +111,7 @@ public partial class Arrow : Node3D
         if (hit.Target == null)
         {
             Fx.Dust(GetParent(), hit.Point, .35f);
-            Wild.Animal.Noise(GetTree(), hit.Point, 9f);
+            Wild.Animal.Noise(hit.Point, 9f);
             Sfx.Play("arrow_stone", hit.Point);
             Stick(null, velocity);
             _spare = true;

@@ -7,7 +7,7 @@ namespace HeroQuest.Dungeon;
 public partial class VaultHud : Control
 {
     protected static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2"), Red = new("ef4245");
-    public const string Group = "overlay";
+    public static readonly StringName Group = "overlay";
     private const float CardTime = 4.2f, WhisperTime = 5f;
 
     public int Seeds;

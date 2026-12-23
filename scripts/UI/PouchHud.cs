@@ -29,7 +29,7 @@ public partial class PouchHud : Control
 
     public override void _Process(double delta)
     {
-        _player ??= GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        _player ??= GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         if (_player == null) return;
         float dt = (float)(delta / Mathf.Max(Engine.TimeScale, .01));
         _time += dt;

@@ -75,7 +75,7 @@ public partial class PlayerController
     private void ReadArms(float dt)
     {
         for (int i = 0; i < Arsenal.All.Length; i++)
-            if (Input.IsActionJustPressed(GameInput.WeaponSlot + (i + 1)) && Owns(i)) Want(i);
+            if (Input.IsActionJustPressed(GameInput.WeaponSlots[i]) && Owns(i)) Want(i);
         int step = (Input.IsActionJustPressed(GameInput.WeaponNext) ? 1 : 0) - (Input.IsActionJustPressed(GameInput.WeaponPrev) ? 1 : 0);
         if (step != 0)
         {

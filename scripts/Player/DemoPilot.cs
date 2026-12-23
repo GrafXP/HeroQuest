@@ -175,7 +175,7 @@ public partial class DemoPilot : Node
     private string EnemyStatus()
     {
         var s = "";
-        foreach (var node in GetTree().GetNodesInGroup("enemies"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Enemies))
             if (node is Combat.Gnarl g && g.GlobalPosition.DistanceTo(_player.GlobalPosition) < 14f)
                 s += $" {g.Name}={g.Current}:{g.Health}";
         return s;

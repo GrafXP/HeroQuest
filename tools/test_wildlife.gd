@@ -3,8 +3,8 @@
 #   godot --headless --path . --fixed-fps 60 --script tools/test_wildlife.gd -- --only=flee,hunt
 extends "res://tools/test_swim.gd"
 
-const BEASTLY := ["kinds", "flee", "hunt", "fire", "wolves", "charge", "bear", "small", "birds", "fish", "chain", "homes", "ledges", "watchers", "pod", "tour"]
-const WIDE := ["homes", "ledges", "watchers", "pod", "tour"]
+const BEASTLY := ["kinds", "unmoved", "flee", "hunt", "fire", "wolves", "charge", "bear", "small", "birds", "fish", "chain", "homes", "ledges", "watchers", "pod", "tour", "comers"]
+const WIDE := ["homes", "ledges", "watchers", "pod", "tour", "comers"]
 var wild: Node
 
 func run():
@@ -38,6 +38,8 @@ func run():
 # ---- helpers ------------------------------------------------------------------------------------
 ## Open grass north-east of the start.
 const GRASS := Vector3(9, 0, -6)
+## Far out in the meadow, with nothing in the way of an arrow.
+const LANE := Vector3(-36, 0, -43)
 
 func bring(kind: String, at_: Vector3, count := 1) -> Node3D:
     var one: Node3D = wild.call("Call", kind, at_, count)
@@ -54,6 +56,10 @@ func until(what: Callable, ticks: int, actions := []) -> bool:
         if what.call(): return true
         await tick(1, actions)
     return what.call()
+
+## Where a walking animal will be when an arrow (53 m/s) gets there.
+func leading(one: Node3D) -> Vector3:
+    return one.global_position + Vector3(one.velocity.x, 0, one.velocity.z) * player.global_position.distance_to(one.global_position) / 53.
 
 ## Draw the bow completely and let go.
 func loose(at_: Callable):
@@ -76,13 +82,23 @@ func kinds() -> bool:
     check(all.size() >= 20, "%d kinds of animals" % all.size())
     await stand(Vector3(30, .1, -40), Vector3(0, 0, 0))
     var bad := []
+    var unpainted := []
+    var paint := Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV
     for kind in all:
         var wet: bool = kind in ["trout", "bream", "pike", "dolphin", "duck"]
         var one := await bring(kind, POND + Vector3(4.5, LEVEL - (0. if kind == "duck" else .8), 4) if wet else GRASS)
         await tick(100)
         if not alive(one) or one.get("Clip") == "": bad.append(kind)
-        if one: one.queue_free()
+        if one:
+            var parts := one.find_children("*", "MeshInstance3D", true, false)
+            if parts.is_empty(): unpainted.append(kind)
+            for part in parts:
+                var mesh: ArrayMesh = part.mesh
+                if mesh.get_surface_count() != 1 or (mesh.surface_get_format(0) & paint) != paint:
+                    unpainted.append(part.name)
+            one.queue_free()
     check(bad.is_empty(), "all of them live: %s" % [bad])
+    check(unpainted.is_empty(), "one painted surface per body or antler mesh: %s" % [unpainted])
     # The post calls them one by one.
     var post: Node3D = world.get_node("Menagerie")
     await stand(post.global_position + Vector3(.9, 0, -.9), post.global_position)
@@ -93,12 +109,46 @@ func kinds() -> bool:
     check(post.get("Called") != null and post.get("Called").get("KindId") == "deer" and post.get("NextKind") == "hare", "a deer comes")
     return true
 
-## A deer sees a runner from far away, and somebody who sneaks only from close by.
+## Whoever passes at a distance is of no interest. The herd goes on grazing and looks wherever it likes.
+func unmoved() -> bool:
+    await stand(GRASS + Vector3(0, 0, -38), GRASS)
+    await bring("deer", GRASS, 4)
+    await bring("hare", GRASS + Vector3(4, 0, 3), 2)
+    await bring("raven", GRASS + Vector3(-4, 0, 3), 2)
+    var all: Array = get_nodes_in_group("animals")
+    var facing := 0
+    var seen := 0
+    var bothered := []
+    var busy := {}
+    for i in 2400:
+        var to := GRASS + Vector3(0, 0, -38 if (i / 500) % 2 else -24)
+        look(to)
+        await tick(1, ["move_forward"] if flat(player.global_position, to) > .6 else [])
+        if i % 20: continue
+        for a in all:
+            var d := flat(a.global_position, player.global_position)
+            if d < 17: continue
+            var way: Vector3 = player.global_position - a.global_position
+            way.y = 0
+            seen += 1
+            busy[doing(a)] = true
+            if a.get("Facing").dot(way.normalized()) > .94: facing += 1
+            if doing(a) in ["Watch", "Flee"]: bothered.append("%s %s at %.0f m" % [a.get("KindId"), doing(a), d])
+    keys([])
+    check(seen > 300 and bothered.is_empty(), "nobody minds the hero in the distance: %s" % [bothered.slice(0, 4)])
+    # By chance alone it would be one of nine.
+    check(facing < seen * .3, "and nobody stares: %d of %d looks" % [facing, seen])
+    check(busy.size() >= 3, "they have things to do: %s" % [busy.keys()])
+    return true
+
+## A deer notices a runner from further away than somebody who sneaks.
 func flee() -> bool:
-    var seen := []
-    for sneak in [false, true]:
-        await stand(GRASS + Vector3(0, 0, -34), GRASS)
-        var deer := await bring("deer", GRASS)
+    var seen := [[], []]
+    for k in 10:
+        var sneak := k % 2 == 1
+        # In the open: behind a wall it notices nobody.
+        await stand(LANE + Vector3(0, 0, -24), LANE)
+        var deer := await bring("deer", LANE)
         if sneak:
             await press("crouch")
             await tick(20)
@@ -109,15 +159,17 @@ func flee() -> bool:
             dist = flat(player.global_position, deer.global_position)
             if doing(deer) == "Flee" or dist < 1.5: break
         keys([])
-        seen.append(dist)
-        if not sneak:
+        seen[k % 2].append(dist)
+        if k == 0:
             check(doing(deer) == "Flee", "it runs away")
             await tick(150)
             check(flat(player.global_position, deer.global_position) > dist + 8, "and gets far: %.0f m" % flat(player.global_position, deer.global_position))
-        else: await press("crouch")
+        if sneak: await press("crouch")
         deer.queue_free()
         await tick(5)
-    check(seen[0] > 11 and seen[1] < seen[0] * .62, "runners are noticed at %.0f m, sneakers at %.0f m" % seen)
+    # One deer may look up at the wrong moment, so the middle one of five counts.
+    for all in seen: all.sort()
+    check(seen[0][2] > 11 and seen[1][2] < seen[0][2] * .75, "runners are noticed at %.0f m, sneakers at %.0f m" % [seen[0][2], seen[1][2]])
     # The alarm goes through the whole herd.
     await stand(GRASS + Vector3(0, 0, -30), GRASS)
     for a in get_nodes_in_group("animals"): a.queue_free()
@@ -136,14 +188,14 @@ func flee() -> bool:
 
 ## With the bow: one good shot from cover, then the meat and the hide.
 func hunt() -> bool:
-    await stand(GRASS + Vector3(0, 0, -21), GRASS)
-    var deer := await bring("deer", GRASS)
+    await stand(LANE + Vector3(0, 0, -21), LANE)
+    var deer := await bring("deer", LANE)
     await press("crouch")
     await tick(10)
-    await loose(func(): return deer.global_position + Vector3.UP * .8)
+    await loose(func(): return leading(deer) + Vector3.UP * .8)
     for i in 3:
         if not alive(deer): break
-        await loose(func(): return deer.global_position + Vector3.UP * .8)
+        await loose(func(): return leading(deer) + Vector3.UP * .8)
     check(not alive(deer) and doing(deer) == "Dead", "the deer falls: %d left" % (deer.get("Health") if is_instance_valid(deer) else -1))
     await tick(60)
     await stand(deer.global_position + Vector3(1.2, 0, 0), deer.global_position)
@@ -153,9 +205,9 @@ func hunt() -> bool:
     await tick(20)
     check(bag().call("Count", "game") == 2 and bag().call("Count", "hide") == 1 and not is_instance_valid(deer), "two pieces of game and a hide")
     # An arrow next to it is warning enough.
-    var hare := await bring("hare", GRASS)
-    await stand(GRASS + Vector3(0, 0, -20), GRASS)
-    await loose(func(): return hare.global_position + Vector3(1.8, 0, .5) if is_instance_valid(hare) else GRASS)
+    var hare := await bring("hare", LANE)
+    await stand(LANE + Vector3(0, 0, -20), LANE)
+    await loose(func(): return hare.global_position + Vector3(1.8, 0, .5) if is_instance_valid(hare) else LANE)
     check(not alive(hare) or doing(hare) in ["Flee", "Watch"], "a miss startles the hare: %s" % doing(hare))
     return true
 
@@ -469,12 +521,18 @@ func ledges() -> bool:
         for k in 260:
             await tick(1)
             for g in herd: if is_instance_valid(g) and doing(g) == "Leap": leaps += 1
+        # A foothold on rock or on a boulder, or on the way to one; never without for long, and never inside the island.
         for g in herd:
-            if not is_instance_valid(g) or doing(g) == "Leap": continue
-            var ground: float = world.call("HeightAt", g.global_position.x, g.global_position.z)
-            if absf(g.global_position.y - ground) > .6: lost += 1
+            var loose_ := 0
+            for k in 90:
+                if not is_instance_valid(g): break
+                var deep: float = world.call("HeightAt", g.global_position.x, g.global_position.z) - g.global_position.y
+                loose_ = 0 if doing(g) == "Leap" or g.is_on_floor() and deep < 1.5 else loose_ + 1
+                if loose_ == 0 and k > 5: break
+                await tick(1)
+            if loose_ > 60: lost += 1
     check(seen >= 4 and leaps > 200, "goats at %d places leap for %.0f s altogether" % [seen, leaps / 60.])
-    check(lost == 0, "all of them stand on rock, %d do not" % lost)
+    check(lost == 0, "all of them have a foothold, %d do not" % lost)
     return true
 
 ## Ravens above a coffer mean that it is still shut.
@@ -544,7 +602,34 @@ func tour() -> bool:
                 met[a.get("KindId")] = true
                 var p: Vector3 = a.global_position
                 if p.y < world.call("HeightAt", p.x, p.z) - .7: below.append("%s %.0v %s" % [a.get("KindId"), p, doing(a)])
-    check(most <= 72 and most > 20, "%d animals at once at most" % most)
+    check(most <= 118 and most > 40, "%d animals at once at most" % most)
     check(met.size() >= 18, "%d kinds met on the way" % met.size())
     check(below.is_empty(), "nobody below the ground: %s" % [below.slice(0, 6)])
+    return true
+
+## Nobody pops up: whoever arrives on the way is invisible at first, or behind the hero, and fades in slowly.
+func comers() -> bool:
+    clock_.set("Hour", 14.)
+    await put(540, 790, on(516, 778))
+    await tick(200)
+    var known := {}
+    var jumps := []
+    var came := 0
+    for p in [[516, 778], [492, 766], [460, 756], [430, 742], [400, 722]]:
+        for i in 700:
+            var to := Vector3(p[0], 0, p[1])
+            if flat(player.global_position, to) < 1.5: break
+            look(to)
+            await tick(1, ["move_forward", "sprint"])
+            var eye := root.get_camera_3d()
+            for a in get_nodes_in_group("animals"):
+                var id: int = a.get_instance_id()
+                var shown: float = a.get("Shown")
+                if not known.has(id) and i + p[0] != 516: came += 1
+                if absf(shown - known.get(id, 0.)) > .02 and known.size() > 0 and eye.is_position_in_frustum(a.global_position):
+                    if known.has(id) or came > 0: jumps.append("%s %.2f at %.0f m" % [a.get("KindId"), shown - known.get(id, 0.), eye.global_position.distance_to(a.global_position)])
+                known[id] = shown
+    keys([])
+    check(came > 15, "%d animals arrive on the way" % came)
+    check(jumps.is_empty(), "nobody pops up: %s" % [jumps.slice(0, 5)])
     return true

@@ -28,6 +28,21 @@ public sealed class Painter
     /// </summary>
     private readonly bool _wound;
 
+    /// <summary>
+    /// While this is on, every corner also remembers where it goes when its shape folds up: posts into their axis,
+    /// clumps of leaves into their middle. The plants change their level of detail that way (foliage.gdshader).
+    /// </summary>
+    public bool Folds;
+    private readonly List<float> _fold = new();
+    private (Vector3 A, Vector3 B)? _core;
+
+    private void Fold(Vector3 p)
+    {
+        if (!Folds) return;
+        var way = _core is { } core ? At.Basis * (Geometry3D.GetClosestPointToSegment(p, core.A, core.B) - p) : Vector3.Zero;
+        _fold.Add(way.X); _fold.Add(way.Y); _fold.Add(way.Z);
+    }
+
     public Painter(int seed, bool wound = true) => (_rng, _wound) = (new System.Random(seed), wound);
 
     public float Range(float low, float high) => Lerp(low, high, _rng.NextSingle());
@@ -59,6 +74,7 @@ public sealed class Painter
         void Vertex(Vector3 p)
         {
             _v.Add(At * p);
+            Fold(p);
             _n.Add(normal);
             _c.Add(blade ? new Color(paint * (.53f + p.Y * 2.6f), p.Y * 3.2f) : new Color(paint, wind));
         }
@@ -80,6 +96,7 @@ public sealed class Painter
         foreach (var p in new[] { a, b, c })
         {
             _v.Add(At * p);
+            Fold(p);
             _n.Add(normal);
             _c.Add(new Color(paint, wind));
             if (Firm) _hard.Add(At * p);
@@ -93,10 +110,16 @@ public sealed class Painter
         data[(int)Mesh.ArrayType.Vertex] = _v.ToArray();
         data[(int)Mesh.ArrayType.Normal] = _n.ToArray();
         data[(int)Mesh.ArrayType.Color] = _c.ToArray();
+        Mesh.ArrayFormat extra = 0;
+        if (Folds)
+        {
+            data[(int)Mesh.ArrayType.Custom0] = _fold.ToArray();
+            extra = (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift);
+        }
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data, flags: extra);
         mesh.SurfaceSetMaterial(0, material);
-        _v.Clear(); _n.Clear(); _c.Clear();
+        _v.Clear(); _n.Clear(); _c.Clear(); _fold.Clear();
         return mesh;
     }
 
@@ -120,6 +143,8 @@ public sealed class Painter
         var right = h.Cross(Abs(h.Z) < .95f ? Vector3.Back : Vector3.Up).Normalized();
         var front = right.Cross(h);
         Vector3 Edge(float a) => right * Cos(a) + front * Sin(a);
+        var outer = _core;
+        _core = (p, q);
         for (int i = 0; i < sides; i++)
         {
             var u = Edge(Tau * i / sides);
@@ -134,11 +159,14 @@ public sealed class Painter
                 Tri(q, q + tip * u, q + tip * v, col);
             }
         }
+        _core = outer;
     }
 
     /// <summary>A ball of leaves.</summary>
     public void Crown(Vector3 p, float size, Color col, float flatten = 1)
     {
+        var outer = _core;
+        _core ??= (p, p);
         var ring = new Vector3[9, 3];
         for (int i = 0; i < 9; i++)
         {
@@ -155,6 +183,7 @@ public sealed class Painter
                 Quad(ring[i, j], ring[i, j + 1], ring[k, j + 1], ring[k, j], col * (.54f + .36f * j) * Range(.81f, 1.2f), .3f);
             Tri(ring[i, 2], ring[k, 2], p + Up(size * .69f * flatten), col * 1.15f, .3f);
         }
+        _core = outer;
     }
 
     public void Shrubs(Vector3 p, float radius)
@@ -434,14 +463,18 @@ public sealed class Painter
             var c = rim[k].Lerp(cap[k], .31f);
             var lift = (a - inside).Normalized() * .004f;
             var seam = tint.Lerp(Chalk, .34f);
+            _core = (a, c);
             Face(a + lift, b + lift, b.Lerp(cap[k], .072f) + lift, inside, seam, .004f);
             Face(b + lift, c + lift, b.Lerp(cap[k], .072f) + lift, inside, seam, .004f);
+            _core = null;
         }
     }
 
     /// <summary>A few leaves seen from far away: a rounded cap over a pointed underside.</summary>
     public void Clump(Vector3 p, float r, Color col, int sides = 6, float wind = .3f, float flat = .8f)
     {
+        var outer = _core;
+        _core ??= (p, p);
         var ring = new Vector3[2, sides];
         for (int i = 0; i < sides; i++)
         {
@@ -457,6 +490,7 @@ public sealed class Painter
             Face(ring[1, i], ring[1, k], p + Up(r * flat * .86f), p, Shade(col, Range(1.05f, 1.16f)), wind);
             Face(ring[0, i], ring[0, k], p - Up(r * flat * .6f), p, Shade(col, Range(.42f, .52f)), wind);
         }
+        _core = outer;
     }
 
     /// <summary>Choose the habit and all branch tips before drawing so the same tree survives a change of detail.</summary>
@@ -520,6 +554,7 @@ public sealed class Painter
             }
             Shaft(fork - Up(.43f), joint, girth * .53f, .113f, bark, 6);
             Shaft(joint - Up(.08f), tip + Up(size * .22f), .128f, .046f, bark, 5);
+            _core = (tip, tip);
             Crown(tip, size, col, depth);
             for (int j = 0; j < 4; j++)
             {
@@ -529,6 +564,7 @@ public sealed class Painter
                 Clump(bud, size * Range(.37f, .58f), Shade(col, Range(.89f, 1.35f)), 6, .32f, depth);
                 Spray(bud + dir * size * .34f, dir, size * .23f, col);
             }
+            _core = null;
         }
     }
 
@@ -567,6 +603,7 @@ public sealed class Painter
                 float a = (i + j * .62f) * Tau / count;
                 rim[i] = center + (Radial(a) * (i % 2 == 0 ? 1.06f : .71f) + Up(i % 2 == 0 ? -.13f : .09f)) * wide * Range(.86f, 1.12f);
             }
+            _core = (center, center);
             for (int i = 0; i < count; i++)
             {
                 var a = rim[i];
@@ -580,6 +617,7 @@ public sealed class Painter
                     Spray(a - outwards * wide * .08f, outwards, wide * .25f, col);
                 }
             }
+            _core = null;
         }
     }
 
@@ -614,6 +652,7 @@ public sealed class Painter
         {
             var p = Radial(i * 2.4f) * (i == 0 ? 0f : detail == 0 ? .62f : .4f) + Up(i == 0 ? .52f : .3f);
             float r = i == 0 ? .74f : Range(.42f, .6f);
+            _core = (p, p);
             if (detail == 0)
             {
                 Crown(p, r, Shade(leaves, Range(.85f, 1.12f)), .9f);
@@ -624,6 +663,7 @@ public sealed class Painter
                 }
             }
             else Clump(p, r * 1.25f, leaves, 5, .3f, .8f);
+            _core = null;
         }
     }
 

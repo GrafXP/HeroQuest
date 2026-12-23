@@ -67,7 +67,7 @@ public partial class Hud : Control
 
     public override void _Process(double delta)
     {
-        _player ??= GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        _player ??= GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         if (Input.IsActionJustPressed(GameInput.ToggleHelp))
         {
             _showHelp = !_showHelp;
@@ -211,9 +211,9 @@ public partial class Hud : Control
 
     private void DrawHealthBars(Camera3D camera)
     {
-        foreach (var node in GetTree().GetNodesInGroup("lockable"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Lockable))
         {
-            if (node is not IHasHealth h || node is not Node3D n || h.Health <= 0 || n.IsInGroup("boss"))
+            if (node is not IHasHealth h || node is not Node3D n || h.Health <= 0 || n.IsInGroup(Core.Groups.Boss))
                 continue;
             bool locked = n == _player.LockTarget;
             if (h.Health >= h.MaxHealth && !locked)
@@ -228,7 +228,7 @@ public partial class Hud : Control
             DrawLine(rect.Position - Vector2.Down * 2, rect.Position + new Vector2(w, -2), new Color(Gold, .83f), 1);
             if (locked) Diamond(c - new Vector2(46, 0), 4, Gold);
             DrawRect(new Rect2(rect.Position, new Vector2(w * h.Health / h.MaxHealth, hgt)),
-                n.IsInGroup("enemies") ? new Color(0.95f, 0.35f, 0.25f) : new Color(0.95f, 0.8f, 0.35f));
+                n.IsInGroup(Core.Groups.Enemies) ? new Color(0.95f, 0.35f, 0.25f) : new Color(0.95f, 0.8f, 0.35f));
         }
     }
 

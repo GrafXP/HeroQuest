@@ -7,15 +7,17 @@ namespace HeroQuest.World.Island;
 
 /// <summary>
 /// The ground of the whole island in tiles of 64 m. All tiles are always there: detailed around the
-/// camera, coarser further away. Detail is built in the background when the hero comes near.
+/// camera, coarser further away. Detail is built in the background when the hero comes near. Before a tile
+/// changes, all of its points have already moved to where the coarser net has them, so nobody sees the change.
 /// </summary>
 public partial class Ground : Node3D
 {
-    public const string Group = "island_ground";
+    public static readonly StringName Group = "island_ground";
     private const int Side = 64;
+    private static readonly StringName Eye = "eye";
     /// <summary>Metres between the points of each level of detail, and how far from the tile it is used.</summary>
     private static readonly int[] Steps = { 1, 2, 4, 8 };
-    private static readonly float[] Reach = { 70f, 180f, 420f, 1e9f };
+    private static readonly float[] Reach = { 70f, 200f, 440f, 1e9f };
 
     private sealed class Tile
     {
@@ -25,7 +27,8 @@ public partial class Ground : Node3D
         public readonly Task<Shape>[] Work = new Task<Shape>[Steps.Length];
     }
 
-    private sealed record Shape(Vector3[] Points, Vector3[] Normals);
+    /// <summary>Later: for each point how far it rises on the way to the next level, and x and z of its normal there.</summary>
+    private sealed record Shape(Vector3[] Points, Vector3[] Normals, float[] Later);
 
     private static readonly int[][] Triangles = new int[Steps.Length][];
     private readonly List<Tile> _tiles = new();
@@ -70,6 +73,7 @@ public partial class Ground : Node3D
         foreach (var tile in _tiles) Want(tile, eye);
         Parallel.ForEach(_tiles, tile => Start(tile, tile.Wanted).RunSynchronously());
         foreach (var tile in _tiles) Show(tile, tile.Wanted);
+        _paint.SetShaderParameter(Eye, eye);
         _seen = eye;
     }
 
@@ -88,10 +92,17 @@ public partial class Ground : Node3D
     {
         if (_land == null || GetViewport().GetCamera3D() is not { } camera) return;
         var eye = camera.GlobalPosition;
+        _paint.SetShaderParameter(Eye, eye);
         if (eye.DistanceSquaredTo(_seen) > 36f)
         {
             _seen = eye;
-            foreach (var tile in _tiles) Want(tile, eye);
+            foreach (var tile in _tiles)
+            {
+                Want(tile, eye);
+                // The next finer net is on its way before it is needed.
+                int next = tile.Wanted - 1;
+                if (next >= 0 && tile.Levels[next] == null && tile.Work[next] == null && Away(tile, eye) < Reach[next] + 24f) Start(tile, next).Start();
+            }
             _busy = true;
         }
         if (!_busy) return;
@@ -111,11 +122,16 @@ public partial class Ground : Node3D
         }
     }
 
+    /// <summary>Distance to the square itself, so that the tile underfoot is always the finest.</summary>
+    private static float Away(Tile tile, Vector3 eye)
+    {
+        float dx = Mathf.Max(0f, Mathf.Max(tile.X - eye.X, eye.X - tile.X - Side)), dz = Mathf.Max(0f, Mathf.Max(tile.Z - eye.Z, eye.Z - tile.Z - Side));
+        return Mathf.Sqrt(dx * dx + dz * dz);
+    }
+
     private static void Want(Tile tile, Vector3 eye)
     {
-        // Distance to the square itself, so that the tile underfoot is always the finest.
-        float dx = Mathf.Max(0f, Mathf.Max(tile.X - eye.X, eye.X - tile.X - Side)), dz = Mathf.Max(0f, Mathf.Max(tile.Z - eye.Z, eye.Z - tile.Z - Side));
-        float far = Mathf.Sqrt(dx * dx + dz * dz);
+        float far = Away(tile, eye);
         int level = 0;
         while (far > Reach[level]) level++;
         // Keep the finer mesh a little longer than needed, or walking on the border would swap it all the time.
@@ -135,13 +151,16 @@ public partial class Ground : Node3D
             data[(int)Mesh.ArrayType.Vertex] = shape.Points;
             data[(int)Mesh.ArrayType.Normal] = shape.Normals;
             data[(int)Mesh.ArrayType.Index] = Triangles[level];
+            data[(int)Mesh.ArrayType.Custom0] = shape.Later;
             var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data, flags: (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
             mesh.SurfaceSetMaterial(0, _paint);
             tile.Levels[level] = mesh;
             tile.Work[level] = null;
         }
         tile.Node.Mesh = tile.Levels[level];
+        // Done a little early: the camera may be some metres ahead of the last look at the distances.
+        tile.Node.SetInstanceShaderParameter("morph", new Vector2(Reach[level] * .72f, Reach[level] - 8f));
         tile.Node.CastShadow = level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
         tile.Shown = level;
     }
@@ -152,12 +171,22 @@ public partial class Ground : Node3D
         int n = Side / step + 1;
         var points = new Vector3[n * n + 4 * n];
         var normals = new Vector3[points.Length];
+        var later = new float[points.Length * 3];
+        Vector3 Normal(int x, int z, int r) => new Vector3(_land.Point(x - r, z) - _land.Point(x + r, z), 2f * r, _land.Point(x, z - r) - _land.Point(x, z + r)).Normalized();
+        bool coarsest = step == Steps[^1];
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 int x = x0 + i * step, z = z0 + j * step, r = Mathf.Max(1, step / 2);
                 points[j * n + i] = new Vector3(x, _land.Point(x, z), z);
-                normals[j * n + i] = new Vector3(_land.Point(x - r, z) - _land.Point(x + r, z), 2f * r, _land.Point(x, z - r) - _land.Point(x, z + r)).Normalized();
+                normals[j * n + i] = Normal(x, z, r);
+                // The next net lacks every second point. There, this one ends up in the middle of an edge or of the diagonal.
+                int u = i % 2 * step, v = j % 2 * step;
+                var (ax, az, bx, bz) = u > 0 && v > 0 ? (x + u, z - v, x - u, z + v) : (x - u, z - v, x + u, z + v);
+                var turned = coarsest ? normals[j * n + i] : ((Normal(ax, az, step) + Normal(bx, bz, step)) * .5f).Normalized();
+                int k = (j * n + i) * 3;
+                later[k] = coarsest ? 0f : (_land.Point(ax, az) + _land.Point(bx, bz)) * .5f - points[j * n + i].Y;
+                (later[k + 1], later[k + 2]) = (turned.X, turned.Z);
             }
         for (int side = 0; side < 4; side++)
             for (int i = 0; i < n; i++)
@@ -165,8 +194,9 @@ public partial class Ground : Node3D
                 int from = Rim(side, i, n), to = n * n + side * n + i;
                 points[to] = points[from] + Vector3.Down * (1f + step * 1.6f);
                 normals[to] = normals[from];
+                for (int k = 0; k < 3; k++) later[to * 3 + k] = later[from * 3 + k];
             }
-        return new Shape(points, normals);
+        return new Shape(points, normals, later);
     }
 
     private static int Rim(int side, int i, int n) => side switch { 0 => i, 1 => (n - 1) * n + i, 2 => i * n, _ => i * n + n - 1 };

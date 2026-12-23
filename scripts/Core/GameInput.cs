@@ -8,44 +8,46 @@ namespace HeroQuest.Core;
 /// </summary>
 public partial class GameInput : Node
 {
-    public const string MoveForward = "move_forward";
-    public const string MoveBack = "move_back";
-    public const string MoveLeft = "move_left";
-    public const string MoveRight = "move_right";
-    public const string LookLeft = "look_left";
-    public const string LookRight = "look_right";
-    public const string LookUp = "look_up";
-    public const string LookDown = "look_down";
-    public const string Jump = "jump";
-    public const string Sprint = "sprint";
-    public const string Walk = "walk";
-    public const string Roll = "roll";
-    public const string Attack = "attack";
-    public const string Block = "block";
-    public const string Crouch = "crouch";
-    public const string LockOn = "lock_on";
-    public const string Sheathe = "sheathe";
-    public const string Throw = "throw_weapon";
-    public const string WeaponNext = "weapon_next";
-    public const string WeaponPrev = "weapon_prev";
+    // Names, not strings: a string would become a new object of the engine every time somebody asks for a key.
+    public static readonly StringName MoveForward = "move_forward";
+    public static readonly StringName MoveBack = "move_back";
+    public static readonly StringName MoveLeft = "move_left";
+    public static readonly StringName MoveRight = "move_right";
+    public static readonly StringName LookLeft = "look_left";
+    public static readonly StringName LookRight = "look_right";
+    public static readonly StringName LookUp = "look_up";
+    public static readonly StringName LookDown = "look_down";
+    public static readonly StringName Jump = "jump";
+    public static readonly StringName Sprint = "sprint";
+    public static readonly StringName Walk = "walk";
+    public static readonly StringName Roll = "roll";
+    public static readonly StringName Attack = "attack";
+    public static readonly StringName Block = "block";
+    public static readonly StringName Crouch = "crouch";
+    public static readonly StringName LockOn = "lock_on";
+    public static readonly StringName Sheathe = "sheathe";
+    public static readonly StringName Throw = "throw_weapon";
+    public static readonly StringName WeaponNext = "weapon_next";
+    public static readonly StringName WeaponPrev = "weapon_prev";
     /// <summary>Direct selection: weapon_1 to weapon_5.</summary>
     public const string WeaponSlot = "weapon_";
-    public const string ZoomIn = "zoom_in";
-    public const string ZoomOut = "zoom_out";
-    public const string ToggleHelp = "debug_help";
-    public const string AnimViewer = "debug_anim_viewer";
-    public const string SlowMo = "debug_slow_mo";
-    public const string Respawn = "debug_respawn";
-    public const string DebugHit = "debug_hit";
-    public const string PrevAnim = "debug_prev_anim";
-    public const string NextAnim = "debug_next_anim";
-    public const string Pause = "pause";
-    public const string Torch = "torch";
+    public static readonly StringName[] WeaponSlots = { "weapon_1", "weapon_2", "weapon_3", "weapon_4", "weapon_5" };
+    public static readonly StringName ZoomIn = "zoom_in";
+    public static readonly StringName ZoomOut = "zoom_out";
+    public static readonly StringName ToggleHelp = "debug_help";
+    public static readonly StringName AnimViewer = "debug_anim_viewer";
+    public static readonly StringName SlowMo = "debug_slow_mo";
+    public static readonly StringName Respawn = "debug_respawn";
+    public static readonly StringName DebugHit = "debug_hit";
+    public static readonly StringName PrevAnim = "debug_prev_anim";
+    public static readonly StringName NextAnim = "debug_next_anim";
+    public static readonly StringName Pause = "pause";
+    public static readonly StringName Torch = "torch";
     /// <summary>Rest at a fire, and later: take, read, talk.</summary>
-    public const string Use = "use";
+    public static readonly StringName Use = "use";
     /// <summary>Eat what is at hand. Shares its gamepad button with Use, which comes first.</summary>
-    public const string Eat = "eat";
-    public const string Satchel = "satchel";
+    public static readonly StringName Eat = "eat";
+    public static readonly StringName Satchel = "satchel";
 
     public override void _EnterTree()
     {

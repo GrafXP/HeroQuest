@@ -101,7 +101,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
-        _player ??= GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        _player ??= GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         _modeTime += dt;
         _cooldown -= dt;
 
@@ -387,7 +387,7 @@ public partial class Gnarl : CharacterBody3D, IHittable, ILockable, IHasHealth, 
     {
         var want = direction.LengthSquared() > 1e-4f ? direction.Normalized() * speed : Vector3.Zero;
         // Keep a little space between Gnarls so they do not stack up on the hero.
-        foreach (var node in GetTree().GetNodesInGroup("enemies"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Enemies))
         {
             if (node == this || node is not Node3D other)
                 continue;

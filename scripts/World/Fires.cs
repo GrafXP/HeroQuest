@@ -15,7 +15,7 @@ public interface IFire
 /// <summary>Catches fire when a torch is held against it. Nodes also join the group "burns".</summary>
 public interface IBurns
 {
-    const string Group = "burns";
+    static readonly StringName Group = "burns";
     bool CanBurn { get; }
     /// <summary>Where the torch has to touch it, and within how many metres.</summary>
     Vector3 Tinder { get; }

@@ -37,7 +37,7 @@ public partial class Ambience : Node
             int sfx = AudioServer.GetBusIndex("Sfx");
             if (sfx >= 0) AudioServer.SetBusEffectEnabled(sfx, 0, area == Area.Vault);
         }
-        var hero = GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        var hero = GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         // The wind freshens with the height above the meadow.
         float height = hero == null ? 0f : World.Island.Land.Current != null ? Mathf.Clamp((hero.GlobalPosition.Y - 14f) / 90f, 0f, 1f) : Mathf.Clamp(hero.GlobalPosition.Y / 12f, 0f, 1f);
         _gust += dt;

@@ -5,11 +5,24 @@ render_mode cull_disabled, specular_disabled;
 #include "res://shaders/brush.gdshaderinc"
 // Leaves closer to the camera than this thin out, so that a treetop never covers the hero.
 uniform vec2 clearing = vec2(2.6, 6.);
+// Position of the camera, also while the shadows are drawn. See Plants.cs.
+uniform vec3 eye;
+// Distances between which this level of detail fades in (x, y; negative: always there) and out (z, w).
+instance uniform vec4 span = vec4(-1., -1., 1e9, 1e9);
+// 1 if nothing follows: then the plant shrinks instead. 2 if what follows casts no shadow: then the shadow shrinks.
+instance uniform float last = 0.;
 global uniform vec4 day_sky;
 varying float gap;
 varying vec3 pos;
 varying flat float weight;
 void vertex() {
+	// The next level grows out of the middle of this one, then this one folds up inside of it.
+	float far = distance(eye, MODEL_MATRIX[3].xyz);
+	float enter = span.y > 0. ? clamp((far - span.x) / (span.y - span.x), 0., 1.) : 1.;
+	float leave = clamp((far - span.z) / max(span.w - span.z, 1.), 0., 1.);
+	if (enter <= 0. || leave >= 1.) VERTEX = vec3(0.);
+	else if (last > .5 && (last < 1.5 || IN_SHADOW_PASS)) VERTEX = (VERTEX + CUSTOM0.xyz * (1. - smoothstep(0., .55, enter))) * (1. - smoothstep(0., 1., leave));
+	else VERTEX += CUSTOM0.xyz * max(1. - smoothstep(0., .55, enter), smoothstep(.45, 1., leave));
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	pos = p;
 	weight = COLOR.a;

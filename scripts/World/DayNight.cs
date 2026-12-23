@@ -10,7 +10,7 @@ namespace HeroQuest.World;
 /// </summary>
 public partial class DayNight : Node3D
 {
-    public const string Group = "clock";
+    public static readonly StringName Group = "clock";
     public const float Sunrise = 5f, Sunset = 21f;
     /// <summary>The hour at which the scenes were painted: with it the light is exactly the one in the scene file.</summary>
     public const float Painted = 15.76f;

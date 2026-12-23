@@ -187,8 +187,8 @@ public partial class Fish : Animal
     // ---- the pike ---------------------------------------------------------------------------------------------------
     private void Prowl()
     {
-        foreach (var node in GetTree().GetNodesInGroup(Group))
-            if (node is Animal { Fallen: false } meal && System.Array.IndexOf(Kind.Prey, meal.Kind.Id) >= 0 && meal.GlobalPosition.DistanceTo(GlobalPosition) < 16f) { _prey = meal; _patience = 7f; Enter(Mode.Hunt); return; }
+        foreach (var meal in All)
+            if (!meal.Fallen && System.Array.IndexOf(Kind.Prey, meal.Kind.Id) >= 0 && meal.GlobalPosition.DistanceTo(GlobalPosition) < 16f) { _prey = meal; _patience = 7f; Enter(Mode.Hunt); return; }
     }
 
     private void Hunt(float dt)
@@ -256,5 +256,6 @@ public partial class Fish : Animal
     }
 
     protected override Basis Tilt() => new Basis(Vector3.Right, _pitch) * new Basis(Vector3.Back, _roll);
+    protected override int Pace => Far > 45f && Current == Mode.Cruise ? 3 : 1;
     protected override void Move(float dt) => GlobalPosition += Velocity * dt;
 }

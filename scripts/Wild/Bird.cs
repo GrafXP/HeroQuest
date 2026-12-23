@@ -19,7 +19,7 @@ public partial class Bird : Animal
     /// <summary>What the ravens fly around.</summary>
     public Node3D Watched;
 
-    private Vector3 _goal, _center;
+    private Vector3 _goal, _center, _gaze;
     private float _next, _bank, _climb, _around, _ring, _turn, _beat, _side = 1f;
     private bool _onWater;
     private Animal _prey;
@@ -32,6 +32,7 @@ public partial class Bird : Animal
     {
         base._Ready();
         _side = Rng.Randf() < .5f ? -1f : 1f;
+        _gaze = Facing;
         _next = Rng.RandfRange(1f, 7f);
         _onWater = Is(Ways.Floats) && Water.At(GlobalPosition, out var wet) && wet.Depth > .3f;
         if (Is(Ways.Soars) && Rng.Randf() < (Kind.Id == "eagle" ? .92f : .5f))
@@ -129,11 +130,13 @@ public partial class Bird : Animal
         if (_onWater || Young && Water.At(GlobalPosition, out _)) { Enter(Mode.Paddle); return; }
         if (Clip is not ("Idle" or "Peck")) Play("Idle", .2f);
         if (StateTime > 5f) Fright = null;
-        if (Is(Ways.Perches) && Hero != null && Far < Kind.Sight) Face(Flat(ToHero), dt, 1.2f);   // owls look back
+        if (Is(Ways.Perches)) Face(_gaze, dt, 2.5f);
         if (StateTime < _next) return;
         _next = Rng.RandfRange(1.5f, 7f);
         StateTime = 0f;
         float dice = Rng.Randf();
+        // From a branch there is something to see on every side.
+        if (dice < .6f) _gaze = Facing.Rotated(Vector3.Up, Rng.RandfRange(-1.3f, 1.3f));
         if (dice < .45f && !Is(Ways.Perches)) Play(Clip == "Peck" ? "Idle" : "Peck", .15f, false, Rng.RandfRange(.85f, 1.15f));
         else if (dice < .72f && Mathf.Abs(GlobalPosition.Y - Home.Y) < 2f && !Is(Ways.Perches))
         {
@@ -175,8 +178,9 @@ public partial class Bird : Animal
             }
             var to = Flat(_goal - GlobalPosition);
             if (to.Length() > .6f) want = to.Normalized() * (scared ? 2.4f : .55f);
-            if (want != Vector3.Zero && !(Water.At(GlobalPosition + want.Normalized() * 1.6f, out var ahead) && ahead.Depth > .3f)) { want = Vector3.Zero; _turn = Mathf.Min(_turn, .5f); }
         }
+        // Whoever follows does not take the short cut across the land either.
+        if (want != Vector3.Zero && !(Water.At(GlobalPosition + want.Normalized() * (Young ? .6f : 1.6f), out var ahead) && ahead.Depth > (Young ? .1f : .3f))) { want = Vector3.Zero; _turn = Mathf.Min(_turn, .5f); }
         if (!scared && Fright != null && Far > Kind.Near * 1.3f) Fright = null;
         var v = Flat(Velocity).MoveToward(want + wet.Flow * .8f, 2.5f * dt);
         Velocity = new Vector3(v.X, (wet.Level - GlobalPosition.Y) * 8f, v.Z);
@@ -244,8 +248,8 @@ public partial class Bird : Animal
     private bool Quarry()
     {
         _prey = null;
-        foreach (var node in GetTree().GetNodesInGroup(Group))
-            if (node is Animal { Fallen: false } meal && meal.Kind.Id is "hare" or "trout" or "bream" && meal.GlobalPosition.DistanceTo(GlobalPosition) < 75f && (Hero == null || meal.GlobalPosition.DistanceTo(Hero.GlobalPosition) > 12f)) { _prey = meal; return true; }
+        foreach (var meal in All)
+            if (!meal.Fallen && meal.Kind.Id is "hare" or "trout" or "bream" && meal.GlobalPosition.DistanceTo(GlobalPosition) < 75f && (Hero == null || meal.GlobalPosition.DistanceTo(Hero.GlobalPosition) > 12f)) { _prey = meal; return true; }
         return false;
     }
 
@@ -281,6 +285,7 @@ public partial class Bird : Animal
     private void Settle()
     {
         _bank = 0f;
+        _gaze = Facing;
         Velocity = Vector3.Zero;
         Fright = null;
         _next = Rng.RandfRange(1f, 5f);
@@ -329,6 +334,10 @@ public partial class Bird : Animal
         float pitch = Current == Mode.Land ? 0f : Mathf.Clamp(Mathf.Atan2(Velocity.Y, speed) * (Current == Mode.Swoop ? .6f : .5f), -.9f, .6f);
         return new Basis(Vector3.Right, pitch) * new Basis(Vector3.Back, _bank);
     }
+
+    protected override int Pace => Far < 62f || Current is Mode.Land or Mode.Swoop or Mode.Tumble ? 1 : Airborne || Far < 100f ? 3 : 6;
+    /// <summary>Over the rock, not through it, even when nobody thinks about it for a moment.</summary>
+    protected override void Coast(float dt) => Move(dt);
 
     protected override void Move(float dt)
     {

@@ -13,7 +13,7 @@ public partial class ArrivalPoint : Marker3D
         GameState.Arrival = null;
         Callable.From(() =>
         {
-            if (GetTree().GetFirstNodeInGroup("player") is not PlayerController player) return;
+            if (GetTree().GetFirstNodeInGroup(Core.Groups.Player) is not PlayerController player) return;
             player.SetCheckpoint(GlobalPosition, GlobalRotation.Y);
             player.Teleport(GlobalPosition, GlobalRotation.Y);
         }).CallDeferred();

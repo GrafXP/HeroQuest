@@ -112,9 +112,9 @@ The cottages have closed doors and the boat stays moored. The island dungeons, r
 **In the game** (`scripts/World/Island/`):
 
 - `Land` holds the numbers and answers questions such as `HeightAt` and `WaterAt`. x and z in the game are the numbers of the plan.
-- `Ground` shows 64 m tiles in four levels of detail. Detail is built in the background when the hero comes near. The collision always has the full detail.
+- `Ground` shows 64 m tiles in four levels of detail. Detail is built in the background when the hero comes near. Before a tile changes, the shader (`island.gdshader`) has already moved its points to where the coarser net has them, so the change cannot be seen. The collision always has the full detail.
 - `Grass` sows patches of 12 m around the camera and takes them along. The same patch always looks the same.
-- `Plants` chooses meshes by distance for 4,360 trees including snags, 4,263 bushes and 2,002 boulders. Ferns, wildflowers, rushes, gravel and driftwood use shorter viewing distances and have no collision.
+- `Plants` chooses meshes by distance for 4,360 trees including snags, 4,263 bushes and 2,002 boulders. Ferns, wildflowers, rushes, gravel and driftwood use shorter viewing distances and have no collision. Levels of detail do not pop: over a stretch of some metres a plant has both, the simpler one grows out of the middle of every clump, then the finer one folds up inside of it (`foliage.gdshader`; `Painter.Folds` stores where each point folds to). Trees are cut into pieces of land, so that the engine can leave out what is not in the picture or in a shadow map.
 - `Waters` draws the sea, the lake and the rivers, and says how fast they flow at each place.
 - `HomeMeadows`, `HighCliffs`, `TheSink`, `Camps`, `Landmarks` and `Bridges` each use `Section` to bake scenery and collision from `Painter` meshes. The shelves, ledges and paths of the cliffs are cut in `tools/gen_world.py`.
 - `Hoist` is a lift that the hero's weight sets going, `WallLamp` a lamp for arrows, `HangingBasket` falls when its rope is cut, `Den` keeps enemies only while the hero is near. Rock inside the `smooth` circles of the generator cannot be climbed.
@@ -166,7 +166,7 @@ Water slows the steps down from the knees on. Where it is deeper than 1.32 m the
 
 ## Animals and hunting
 
-24 kinds of animals live on the island, about 324 homes of them. Nobody placed them by hand: at the start the game looks for ground that suits each kind (`Likes` in `Wildlife.cs`). They exist only while the hero is near, 64 at most. Fierce ones on land keep away from the start and the camps. An animal that was hunted comes back after two days.
+24 kinds of animals live on the island, about 360 homes of them. Nobody placed them by hand: at the start the game looks for ground that suits each kind (`Likes` in `Wildlife.cs`). They exist only while the hero is near, 110 at most. They arrive far away or behind his back and fade in on the way closer; the further away, the less each one costs. Fierce ones on land keep away from the start and the camps. An animal that was hunted comes back after two days.
 
 | | Kinds | Where |
 |---|---|---|
@@ -182,26 +182,32 @@ Water slows the steps down from the knees on. Where it is deeper than 1.32 m the
 | | Old Pike | The deep part of the lake. Bites swimmers |
 | **Friend** | Grey Dolphin | Off the coast. Swims along, and carries a drowning hero ashore without the loss of a heart |
 
+- **They mind their own business.** Nobody looks up when the hero passes in the distance. Only whoever comes too close (`Near` in `Species.cs`) makes them run, or attack. Those who stand their ground give a short warning first.
 - **They hunt each other.** Foxes go after hares and birds, wolves after deer, eagles and pike after what is small enough. The rest of a herd runs as soon as one of them does.
 - **Two ravens** sit near every coffer that nobody has opened yet. Look up to find one.
-- **Sneaking counts.** Animals see and hear. Crouching, walking, standing still, coming from behind and the dark all help; running, fighting and a burning torch do the opposite.
+- **Sneaking counts.** Animals see and hear. Crouching, walking, standing still, coming from behind and the dark all help; running, fighting and a burning torch do the opposite. Whoever runs is heard from behind, too.
 - **Hunting.** An arrow does double damage to an animal that has not noticed the hero. One that misses scares everything around the place where it lands. Fish, frogs and crabs can also be caught with the use key by somebody who sneaks up on them.
 - **What it gives.** Raw game, raw fish and good hides. Feathers become arrows at once.
 - **At a camp fire** the whole catch is roasted in one go, and four hides make a pocket for the satchel, twice at most.
 - **Animals met** are counted on the treasures page of the satchel.
 - **Butterflies, dragonflies and fireflies** are always around the hero, depending on the hour and the place.
 
-To meet them all, use the post with the horn north of the pond in the test area. It calls every kind, one after the other.
+To meet them all, use the post with the horn north of the pond in the test area. It calls every kind, one after the other. See [all 24 species](art/previews/wildlife.png) and [the insects](art/previews/insects.png) up close.
 
 | File | |
 |---|---|
 | `scripts/Wild/Species.cs` | All numbers of all kinds: health, speed, senses, damage, loot. Start here to tune |
 | `scripts/Wild/Animal.cs`, `Beast.cs`, `Bird.cs`, `Fish.cs` | Shared body and senses; land, air, water |
 | `scripts/Wild/Wildlife.cs` | Where they live, coming and going, ledges, ravens, the rescue |
-| `scripts/Wild/Menagerie.cs`, `Flutter.cs` | The animals of the test area; butterflies and fireflies |
+| `scripts/Wild/Menagerie.cs`, `Flutter.cs` | The animals of the test area; butterflies and fireflies (`shaders/flutter.gdshader`, `shaders/spark.gdshader`) |
+| `scripts/Wild/Eye.cs` | What the camera sees, for all animals together |
 | `scripts/Player/PlayerController.Presence.cs` | How noticeable the hero is |
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_wildlife.gd` plays all of it. `-- --only=kinds,flee,hunt,fire,wolves,charge,bear,small,birds,fish,chain,homes,ledges,watchers,pod,tour` chooses scenarios.
+`godot --headless --path . --fixed-fps 60 --script tools/test_wildlife.gd` plays all of it. `-- --only=kinds,unmoved,flee,hunt,fire,wolves,charge,bear,small,birds,fish,chain,homes,ledges,watchers,pod,tour,comers` chooses scenarios.
+
+The Blender builder uses `art/blender/wildpaint.py` to bake colours and contact shadows into each skin. Each mesh has one surface. Antlers are separate so the same deer can appear with or without them. In `shaders/wildlife.gdshader`, UV.x controls gloss and glow, and UV.y identifies the parts that vary between individuals.
+
+Run `godot --path . --resolution 1600x900 --disable-vsync --audio-driver Dummy --script tools/bench_wildlife.gd` to measure 72 animated animals up close, then the meadow, lake and beach with the simulation running. Each view gets 90 warm-up frames and 480 measured frames.
 
 ## The satchel
 

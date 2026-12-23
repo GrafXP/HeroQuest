@@ -6,7 +6,7 @@ namespace HeroQuest.World;
 /// <summary>Something the hero can use with a key while standing next to it. Nodes also join the group "usable".</summary>
 public interface IUsable
 {
-    const string Group = "usable";
+    static readonly StringName Group = "usable";
     /// <summary>What the key does here, one or two words.</summary>
     string Prompt { get; }
     Vector3 Spot { get; }

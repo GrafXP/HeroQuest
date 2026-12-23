@@ -1,10 +1,19 @@
 // Cel shading of the hero and the creatures, shared by hero.gdshader and viewmodel.gdshader.
 global uniform vec3 day_fill; // white by day and in dungeons, dark blue at night
+#ifdef WILDLIFE
+#define pigment COLOR
+// Keep the broad metal reflection off the pupils. They carry their own catchlights.
+#define polish (UV.x <= 1.0 ? min(UV.x, .16) : 0.0)
+#define glow max(0.0, UV.x - 1.0)
+const float softness = .32;
+const float hair = 0.;
+#else
 uniform vec4 pigment : source_color = vec4(1.0);
 uniform float polish = 0.0;
 uniform float glow = 0.0;
 uniform float softness = 0.0;
 uniform float hair = 0.0;
+#endif
 
 void fragment() {
 	ALBEDO = pigment.rgb;

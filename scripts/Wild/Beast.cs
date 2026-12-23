@@ -9,8 +9,8 @@ using HeroQuest.World;
 namespace HeroQuest.Wild;
 
 /// <summary>
-/// Everything that walks, hops or crawls. Calm animals graze, wander about their home and rest. What happens when
-/// the hero comes near depends on their temper, and on the special ways of each kind.
+/// Everything that walks, hops or crawls. Calm animals graze, wander about their home and rest, and take no notice of
+/// the hero in the distance. What happens when he comes too close depends on their temper, and on the ways of each kind.
 /// </summary>
 public partial class Beast : Animal
 {
@@ -25,7 +25,7 @@ public partial class Beast : Animal
 
     private const float RearLength = 76f / 30f, LeapFrom = 6f / 30f, LeapTo = 20f / 30f;
     private Vector3 _goal, _way = Vector3.Forward, _leapFrom, _push;
-    private float _next = 1f, _cool, _turn, _stuck, _patience, _dodge, _hunger, _leapTime, _leapRest;
+    private float _next = 1f, _cool, _turn, _stuck, _patience, _dodge, _hunger, _leapTime, _leapRest, _wedged;
     private bool _struck, _roared, _wet;
     private Animal _prey;
     private static ulong _lastBite;
@@ -73,8 +73,10 @@ public partial class Beast : Animal
             Warn(Hero.GlobalPosition);
             Run();
         }
-        else if (Current is Mode.Calm or Mode.Roam or Mode.Rest && Notices(Kind.Sight)) Enter(Mode.Watch);
     }
+
+    /// <summary>Those who stand their ground look up shortly before it is too late. That is the only warning.</summary>
+    private float Warning => Kind.Near * 1.8f;
 
     private void Stand()
     {
@@ -82,21 +84,20 @@ public partial class Beast : Animal
         bool close = Notices(Kind.Near);
         if (close && Is(Ways.Ball)) { Say(Kind.Alarm); Enter(Mode.Ball); return; }
         if (close && Kind.Damage > 0 && _cool <= 0f) { Hostilities(true); Enter(Mode.Hunt); return; }
-        if (Current is Mode.Calm or Mode.Roam or Mode.Rest && Notices(Kind.Sight))
+        // Whoever comes running drives a goat up the wall.
+        if (Is(Ways.Cliffs) && Ledges.Length > 0 && Hero is { Presence: > 1f } && Notices(Kind.Near * 3f)) { Fright = Hero.GlobalPosition; Say(Kind.Alarm); Run(); }
+        else if (Current is Mode.Calm or Mode.Roam or Mode.Rest && !Is(Ways.Ball) && Notices(Warning))
         {
             Say(Kind.Alarm, -2f);
             Enter(Mode.Watch);
         }
-        // Whoever comes running drives a goat up the wall.
-        else if (Is(Ways.Cliffs) && Current == Mode.Watch && Hero.Presence > 1f && Far < Kind.Near * 3f && Ledges.Length > 0) { Fright = Hero.GlobalPosition; Run(); }
     }
 
     private void Prowl()
     {
         if (Current is Mode.Hunt or Mode.Circle or Mode.Warn && _prey == null) return;
         if (_cool > 0f || Hero == null || Hero.InWater || Kind.Hours == Hours.Night && Current == Mode.Rest && Far > 6f) return;
-        if (!Notices(Kind.Near)) { if (Current is Mode.Calm or Mode.Roam && Notices(Kind.Sight)) Enter(Mode.Watch); return; }
-        Rouse();
+        if (Notices(Kind.Near)) Rouse();
     }
 
     private void Rouse()
@@ -111,7 +112,7 @@ public partial class Beast : Animal
             Enter(Is(Ways.Charge) ? Mode.Warn : Mode.Hunt);
         }
         if (Is(Ways.Pack))
-            foreach (var node in GetTree().GetNodesInGroup(Group))
+            foreach (var node in All)
                 if (node is Beast mate && mate != this && mate.Kind == Kind && !mate.Fallen && mate.Current is Mode.Calm or Mode.Roam or Mode.Rest or Mode.Watch && mate.GlobalPosition.DistanceSquaredTo(GlobalPosition) < 900f) mate.Join();
     }
 
@@ -152,12 +153,20 @@ public partial class Beast : Animal
         }
     }
 
-    private void Settle() { Enter(Mode.Calm); _next = Rng.RandfRange(2.5f, 9f); Play(Rng.Randf() < .6f && Has("Graze") ? "Graze" : "Idle", .3f); }
+    private void Settle()
+    {
+        Enter(Mode.Calm);
+        _next = Rng.RandfRange(2.5f, 9f);
+        // Now and then one lifts its head, at nothing in particular.
+        float dice = Rng.Randf();
+        if (dice > .88f && Has("Look")) { _next = Rng.RandfRange(1.5f, 3.5f); Play("Look", .25f); }
+        else Play(dice < .62f && Has("Graze") ? "Graze" : "Idle", .3f);
+    }
 
     private void Calm(float dt)
     {
         Halt(dt);
-        if (Clip is not ("Graze" or "Idle")) Play("Idle", .3f);
+        if (Clip is not ("Graze" or "Idle" or "Look")) Play("Idle", .3f);
         if (StateTime > 6f) Fright = null;
         if (Kind.Prey.Length > 0 && (_hunger -= dt) <= 0f) { _hunger = Rng.RandfRange(9f, 22f); if (Stalk()) return; }
         // Nobody stands alone far away from the others.
@@ -174,7 +183,8 @@ public partial class Beast : Animal
         for (int i = 0; i < 6; i++)
         {
             var spot = around + Painter.Radial(Rng.Randf() * Mathf.Tau) * reach * Mathf.Sqrt(Rng.Randf());
-            if (!Fits(spot)) continue;
+            // Not on its own accord into the arms of somebody it would run away from. It knows nothing of those who sneak.
+            if (!Fits(spot) || Kind.Temper == Temper.Timid && Hero is { Hearts: > 0, Presence: > .5f } && Flat(spot - Hero.GlobalPosition).Length() < Kind.Near) continue;
             _goal = spot;
             Enter(Mode.Roam);
             _next = Rng.RandfRange(4f, 11f);
@@ -202,8 +212,8 @@ public partial class Beast : Animal
     {
         Halt(dt);
         Play(Has("Look") ? "Look" : "Idle", .2f);
-        if (Hero != null && Far < Kind.Sight * 1.7f) Face(Flat(ToHero), dt, Kind.Temper == Temper.Timid ? 2.2f : 5f);
-        if (StateTime > 3.5f && !Notices(Kind.Sight)) Settle();
+        if (Hero != null && Far < Warning * 1.5f) Face(Flat(ToHero), dt, 5f);
+        if (StateTime > 2.5f && !Notices(Warning)) Settle();
         // After a while the grass is more interesting again.
         else if (StateTime > 11f && Hero is { Presence: < .8f }) Settle();
     }
@@ -248,7 +258,7 @@ public partial class Beast : Animal
         Gait();
         if (Is(Ways.Cliffs) && Ledges.Length > 0 && _leapRest <= 0f && Ledge(fear) is { } up) { Jump(up); return; }
         bool safe = Flat(GlobalPosition - fear).Length() > Kind.Sight * 1.15f || StateTime > _patience + 3f;
-        if (StateTime > 1.2f && safe) { Fright = null; Enter(Mode.Watch); }
+        if (StateTime > 1.2f && safe) { Fright = null; Settle(); }
     }
 
     /// <summary>The first way near this one that is not blocked by rock, water or an abyss.</summary>
@@ -355,7 +365,10 @@ public partial class Beast : Animal
         if (t > 0f)
         {
             float rise = _goal.Y - _leapFrom.Y, arc = .7f + Mathf.Max(0f, rise) * .35f + Mathf.Max(0f, -rise) * .1f;
-            GlobalPosition = _leapFrom.Lerp(_goal, t) + Vector3.Up * (4f * arc * t * (1f - t));
+            var at = _leapFrom.Lerp(_goal, t) + Vector3.Up * (4f * arc * t * (1f - t));
+            // Over the edge of the rock, not through it.
+            if (World.Island.Land.Current is { } land) at.Y = Mathf.Max(at.Y, land.HeightAt(at.X, at.Z));
+            GlobalPosition = at;
         }
         if (t < 1f) return;
         GlobalPosition = _goal;
@@ -365,7 +378,7 @@ public partial class Beast : Animal
         _leapRest = Rng.RandfRange(.15f, .5f);
         if (Fright is { } fear && fear.DistanceTo(GlobalPosition) < Kind.Sight && Ledge(fear) is { } next) { Jump(next); return; }
         Fright = null;
-        Enter(Mode.Watch);
+        Settle();
     }
 
     // ---- attacking ---------------------------------------------------------------------------------------------------
@@ -526,9 +539,9 @@ public partial class Beast : Animal
         if (Leader != null || Kind.Temper == Temper.Fierce && Kind.Hours == Hours.Night && DayNight.Of(this) is { Night: false }) return false;
         Animal best = null;
         float near = 26f * 26f;
-        foreach (var node in GetTree().GetNodesInGroup(Group))
+        foreach (var meal in All)
         {
-            if (node is not Animal { Fallen: false } meal || System.Array.IndexOf(Kind.Prey, meal.Kind.Id) < 0 || Mathf.Abs(meal.GlobalPosition.Y - GlobalPosition.Y) > 3f) continue;
+            if (meal.Fallen || System.Array.IndexOf(Kind.Prey, meal.Kind.Id) < 0 || Mathf.Abs(meal.GlobalPosition.Y - GlobalPosition.Y) > 3f) continue;
             float d = meal.GlobalPosition.DistanceSquaredTo(GlobalPosition);
             if (d < near) (best, near) = (meal, d);
         }
@@ -594,7 +607,7 @@ public partial class Beast : Animal
     private void Rally()
     {
         if (!Is(Ways.Pack)) return;
-        foreach (var node in GetTree().GetNodesInGroup(Group))
+        foreach (var node in All)
             if (node is Beast mate && mate != this && mate.Kind == Kind && !mate.Fallen && mate.Current is Mode.Calm or Mode.Roam or Mode.Rest or Mode.Watch) mate.Join();
     }
 
@@ -619,10 +632,11 @@ public partial class Beast : Animal
     {
         var want = way.Normalized() * speed;
         // Room for the others.
-        foreach (var node in GetTree().GetNodesInGroup(Group))
+        var here = GlobalPosition;
+        if (!Distant) foreach (var node in All)
             if (node is Beast mate && mate != this && !mate.Fallen)
             {
-                var off = Flat(GlobalPosition - mate.GlobalPosition);
+                var off = Flat(here - mate.GlobalPosition);
                 float room = (Kind.Radius + mate.Kind.Radius) * 1.5f + .25f, d = off.Length();
                 if (d > .01f && d < room) want += off / d * (room - d) * 3f;
             }
@@ -645,20 +659,45 @@ public partial class Beast : Animal
         else Play("Walk", .2f, false, Mathf.Clamp(v / Kind.Walk, .4f, 2.2f));
     }
 
+    /// <summary>
+    /// Wedged between two rocks without a foothold, or on the way down a cliff, a goat leaps to the nearest ledge.
+    /// Whoever got under the ground comes up again.
+    /// </summary>
+    private void Free(World.Island.Land land, float dt)
+    {
+        var at = GlobalPosition;
+        bool under = at.Y < land.HeightAt(at.X, at.Z) - 1.5f;
+        bool falls = Ledges.Length > 0 && !Fallen && Velocity.Y < -13f;
+        _wedged = !under && (IsOnFloor() || GetRealVelocity().Length() > 1f) ? 0f : _wedged + dt;
+        if (_wedged < .35f && !falls) return;
+        (_wedged, Velocity) = (0f, Vector3.Zero);
+        if (Fallen || Ledges.Length == 0) { if (under) GlobalPosition = land.On(at.X, at.Z) + Vector3.Up * .1f; return; }
+        var near = Ledges.MinBy(l => l.DistanceSquaredTo(at));
+        if (under || falls && Far > 62f) GlobalPosition = near + Vector3.Up * .05f;
+        else Jump(near);
+    }
+
+    /// <summary>So far away that nobody sees whether it walks around a tree.</summary>
+    private bool Distant => World.Island.Land.Current != null && Far > 62f && Current is Mode.Calm or Mode.Roam or Mode.Rest;
+    protected override int Pace => !Distant || Ledges.Length > 0 && !IsOnFloor() ? 1 : Far < 100f ? 3 : 6;
+    protected override void Coast(float dt) { if (Ledges.Length == 0) GlobalPosition += Flat(Velocity) * dt; }
+
     protected override void Move(float dt)
     {
         if (Current == Mode.Leap) return;
         if (Current == Mode.Bathe) { GlobalPosition += Velocity * dt; Lean = Lean.Lerp(Vector3.Up, dt * 5f); return; }
-        // Far away nobody sees whether it walks around a tree.
-        if (World.Island.Land.Current is { } land && Far > 62f && Current is Mode.Calm or Mode.Roam or Mode.Rest)
+        // Those on ledges wait, as soon as they have a foothold: a step at the same height would lead into the rock.
+        if (Distant && Ledges.Length > 0 && IsOnFloor()) return;
+        if (Distant && Ledges.Length == 0 && World.Island.Land.Current is { } land)
         {
             var at = GlobalPosition + Flat(Velocity) * dt;
-            if (Ledges.Length == 0) at.Y = land.HeightAt(at.X, at.Z);
+            at.Y = land.HeightAt(at.X, at.Z);
             GlobalPosition = at;
             return;
         }
         Velocity = Velocity with { Y = IsOnFloor() && Velocity.Y <= 0f ? 0f : Mathf.Max(-30f, Velocity.Y - 24f * dt) };
         MoveAndSlide();
+        if (World.Island.Land.Current is { } ground) Free(ground, dt);
         var up = IsOnFloor() ? GetFloorNormal() : Vector3.Up;
         Lean = Lean.Lerp(Vector3.Up.Lerp(up, Kind.Height > 1f && !Is(Ways.Cliffs) ? .7f : .85f), 1f - Mathf.Exp(-7f * dt));
     }

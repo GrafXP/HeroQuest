@@ -22,9 +22,17 @@ public partial class SkyHud : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
     }
 
+    /// <summary>A menu over the picture: no hint shines through from below.</summary>
+    public override void _Notification(int what)
+    {
+        if (what != NotificationPaused) return;
+        _offer = 0f;
+        QueueRedraw();
+    }
+
     public override void _Process(double delta)
     {
-        _player ??= GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        _player ??= GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         if (_player == null) return;
         float dt = (float)(delta / Mathf.Max(Engine.TimeScale, .01));
         if (_player.Offered != null) _prompt = _player.Offered.Prompt;

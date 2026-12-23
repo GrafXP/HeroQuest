@@ -175,7 +175,7 @@ public partial class Music : Node
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        var hero = GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        var hero = GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         var area = Ambience.AreaOf(GetTree());
         ulong id = hero?.GetInstanceId() ?? 0;
         if (id != _heroId || area != _area)
@@ -236,7 +236,7 @@ public partial class Music : Node
     {
         bool hunted = false;
         _giant = null;
-        foreach (var node in GetTree().GetNodesInGroup("enemies"))
+        foreach (var node in GetTree().GetNodesInGroup(Core.Groups.Enemies))
         {
             if (node is Boss giant)
             {

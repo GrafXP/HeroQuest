@@ -144,7 +144,7 @@ public static class Glyphs
                 Oval(7, -6, 24, 17, Ink(done ? "8a4a22" : "b04a40"), -.62f);
                 Oval(9, -8, 19, 12.5f, Ink(done ? "b86f36" : "d8705f"), -.62f);
                 foreach (float x in new[] { -2f, 7f, 16f }) Line(Ink(done ? "5e2f16" : "f0c9b4"), 2.4f, x - 3, -4 - x * .5f, x + 5, -13 - x * .5f);
-                if (done) foreach (float x in new[] { -6f, 6f, 18f }) Line(Ink("f3e6cf"), 1.8f, x, -28, x + 3, -32, x - 1, -37);
+                if (done) foreach (float x in new[] { -7f, 5f, 17f }) Line(Ink("f3e6cf"), 1.8f, x, -26, x + 1.8f, -28, x + 2, -30, x, -32.5f, x - 2, -35, x - 1.8f, -37, x, -39);
                 break;
             case "rawfish":
                 Shape(Ink("56603c"), 16, 0, 31, -13, 27, 0, 31, 13);
