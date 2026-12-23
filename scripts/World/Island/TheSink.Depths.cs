@@ -194,31 +194,6 @@ public partial class TheSink
         return tool.Commit();
     }
 
-    private void Mist(string name, Vector3 at, float radius, int amount, float size, float sight)
-    {
-        var haze = new StandardMaterial3D
-        {
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, VertexColorUseAsAlbedo = true,
-            BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, BillboardKeepScale = true, AlbedoTexture = Campfire.Puff,
-        };
-        var fade = new Gradient();
-        fade.SetColor(0, new Color(.8f, .92f, .95f, 0f));
-        fade.SetColor(1, new Color(.8f, .9f, .96f, 0f));
-        fade.AddPoint(.25f, new Color(.84f, .94f, .97f, .17f));
-        var grow = new Curve();
-        grow.AddPoint(new Vector2(0, .35f));
-        grow.AddPoint(new Vector2(1, 1f));
-        var mist = new CpuParticles3D
-        {
-            Name = name, Position = at, Amount = amount, Lifetime = 3.4f, Preprocess = 3.4f, ColorRamp = fade, ScaleAmountCurve = grow, Mesh = new QuadMesh { Size = Vector2.One * size, Material = haze },
-            EmissionShape = CpuParticles3D.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up, EmissionRingRadius = radius, EmissionRingInnerRadius = 0f, EmissionRingHeight = .4f,
-            Direction = Vector3.Up, Spread = 60f, InitialVelocityMin = .5f, InitialVelocityMax = 1.8f, Gravity = Vector3.Up * .12f, ScaleAmountMin = .6f, ScaleAmountMax = 1.2f,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = sight,
-        };
-        mist.AddToGroup(DayNight.Pale);
-        AddChild(mist);
-    }
-
     // A strip of mountain silhouettes above each panel. Below it the road is swallowed.
     private void PaintedHour(int i)
     {

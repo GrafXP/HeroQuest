@@ -727,6 +727,13 @@ func journey() -> bool:
     # The other tools stand on firm ground, where one can get at them.
     for id in ["glider", "bow", "axe", "greatsword", "spear"]:
         var tool: Node3D = world.get_node("Finds/Find_" + id)
+        if id == "axe":
+            # This one lies in the drowned hall of the mill. The bow comes before it, and lets the lake fall.
+            player.call("Teleport", tool.global_position + Vector3(0, 2.5, 0), 0.)
+            await tick(60)
+            check(state() == SWIM and not player.get("OfferedPrompt").begins_with("Take"), "nobody dives for the axe: '%s'" % player.get("OfferedPrompt"))
+            world.call("Ebb", true)
+            await tick(5)
         player.call("Teleport", tool.global_position + Vector3(0, .3, 0), 0.)
         await tick(40)
         check(player.is_on_floor() and player.get("OfferedPrompt").begins_with("Take") and player.global_position.distance_to(tool.global_position) < 1.5, "%s can be reached: %.1v, %s" % [id, player.global_position, player.get("OfferedPrompt")])

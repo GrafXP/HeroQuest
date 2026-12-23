@@ -70,6 +70,19 @@ public abstract partial class Section : Node3D
         return mesh;
     }
 
+    /// <summary>What has been painted since the last call, as a body that something else may move. It has been painted around its own origin.</summary>
+    protected AnimatableBody3D Loose(string name, Transform3D at, float sight, string group = "")
+    {
+        Paint.At = Transform3D.Identity;
+        Paint.Firm = false;
+        var body = new AnimatableBody3D { Name = name, CollisionLayer = Layers.World, CollisionMask = 0, SyncToPhysics = false };
+        body.AddToGroup("noclimb");
+        if (group != "") body.AddToGroup(group);
+        if (Paint.TakeBody() is { } shape) body.AddChild(new CollisionShape3D { Shape = shape });
+        body.AddChild(new MeshInstance3D { Mesh = Paint.Bake(Material), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided, VisibilityRangeEnd = sight });
+        return Put(body, at);
+    }
+
     protected T Put<T>(T node, Transform3D at) where T : Node3D
     {
         node.Transform = at;

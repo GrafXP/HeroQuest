@@ -96,7 +96,7 @@ public partial class Island : Node3D
         Larder.Build(Land);
         // The camps tell it who lives there.
         Threats = new Foes.Threats { Name = "Threats" };
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);
@@ -108,6 +108,8 @@ public partial class Island : Node3D
         AddChild(Threats);
         Threats.Build(Land);
         AddChild(new Wild.Flutter { Name = "Flutter" });
+        // Animals and enemies choose their places on the land as it was in the beginning. Only then the lake falls.
+        if (Core.GameState.Done.Contains(Sluice.Id)) Ebb(true);
         BuildTime = clock.Elapsed.TotalMilliseconds;
 
         var layer = new CanvasLayer { Layer = 2 };
@@ -152,6 +154,14 @@ public partial class Island : Node3D
             _listen = .3f;
             Listen(at);
         }
+    }
+
+
+    /// <summary>The dam is open: the lake sinks, and whoever lives in it looks for another place. atOnce: long ago.</summary>
+    public void Ebb(bool atOnce)
+    {
+        Waters.Ebb(atOnce);
+        Wildlife.Ebb();
     }
 
     // For the tests, which cannot see Land.

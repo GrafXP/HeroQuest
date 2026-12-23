@@ -343,9 +343,14 @@ for i in range(5):
     c.drawCircle(X_, Y_ + i * 17, 8.5 - i * .7, fill(PAPER)); c.drawCircle(X_, Y_ + i * 17, 8.5 - i * .7, line(ITEMS['spear'], 3.5))
 
 for f, d in ((forge, 5), (crypt, 4), (mill, 3), (monastery, 1), (lighthouse, 2)): f(*px(DUNGEONS[d - 1][2]))
-# The switch in the lake and the shut gate of the mill's causeway.
-X_, Y_ = px((797, 600)); c.drawLine(*px((752, 586)), *px((872, 602)), line(INK, 15)); c.drawLine(*px((752, 586)), *px((872, 602)), line('#b7a98d', 10))
-shape(box(-12, -40, 12, 8), '#4d4336', (X_, Y_)); [c.drawLine(X_ + k, Y_ - 36, X_ + k, Y_ + 4, line('#c9bda3', 2.4)) for k in (-6, 0, 6)]
+# The dam with its gate, the road and the chapel under the lake, the ferry, and the switch.
+for p, q in zip(curve(CAUSEWAY, step=9)[::2], curve(CAUSEWAY, step=9)[1::2]): c.drawLine(*px(p), *px(q), line('#c9bda3', 8))
+for t in range(0, 24, 2):
+    p, q = [tuple(a + (b - a) * k / 24 for a, b in zip(*FERRY)) for k in (t, t + 1)]
+    c.drawLine(*px(p), *px(q), line('#eef6ee', 4))
+X_, Y_ = px((794, 609)); shape(box(-10, -34, 10, 4), '#b7a98d', (X_, Y_)); shape([(-14, -33), (0, -56), (14, -33)], '#59616b', (X_, Y_))
+X_, Y_ = px(DAM); c.save(); c.translate(X_, Y_); c.rotate(21); c.drawLine(-52, 0, 52, 0, line(INK, 21)); c.drawLine(-50, 0, 50, 0, line('#b7a98d', 15)); c.restore()
+shape(box(-12, -34, 12, 8), '#4d4336', (X_, Y_)); [c.drawLine(X_ + k, Y_ - 30, X_ + k, Y_ + 4, line('#c9bda3', 2.4)) for k in (-6, 0, 6)]
 X_, Y_ = px(SWITCH); shape(box(-7, -40, 7, 6), '#b7a98d', (X_, Y_)); c.drawCircle(X_, Y_ - 46, 13, fill('#e6b84c')); c.drawCircle(X_, Y_ - 46, 13, line(INK, 3)); c.drawCircle(X_, Y_ - 46, 5, fill('#8e2f24'))
 # Start.
 X_, Y_ = px(START); c.drawCircle(X_, Y_, 24, fill(PAPER)); c.drawCircle(X_, Y_, 24, line('#8e2f24', 6))
@@ -483,7 +488,7 @@ gap = np.flatnonzero(coast[SPIRE[1]] <= 0); gap = gap[(gap > SPIRE[0]) & (gap < 
 verdict('to the lighthouse', len(gap), high[SPIRE[1], gap[-1] + 8], SPIRE_TOP)
 back = [(x, y) for x, y in curve(ROUTE[2][2], step=1) if coast[int(y), int(x)] > 4 and x > 120][0]
 verdict('back from the lamp room', math.dist(back, SPIRE), SPIRE_TOP + TOWER, high[int(back[1]), int(back[0])])
-print(f'longest glide {STAMINA / GLIDE_COST * GLIDE:.0f} m, longest climb {STAMINA / CLIMB_COST * CLIMB:.0f} m, switch {math.dist(SWITCH, (752, 580)):.0f} m from the shore')
+print(f'longest glide {STAMINA / GLIDE_COST * GLIDE:.0f} m, longest climb {STAMINA / CLIMB_COST * CLIMB:.0f} m, switch {math.dist(SWITCH, (729, 581)):.0f} m from the shore')
 for item, p, what in SECRETS:
     if item != 'glider' or not any(math.dist(p, i[0]) < 5 for i in isles): continue
     d = np.hypot(X - p[0], Y - p[1]); own = d < 24

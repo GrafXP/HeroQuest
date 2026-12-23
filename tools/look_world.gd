@@ -12,7 +12,7 @@ const PLACES := {
     "chimes": [672, 786, 2.37, 11, 19], "pier": [745, 616, 2, -12, -5],
     "saltworks": [930, 818, 4, 14, -9], "miner": [607, 273, 2.5, -34, 1], "heath": [235, 392, 2, -90, 1],
     "oak": [668, 806, 3.5, 0, 14], "wreck": [584, 846, 3.4, -124, -2], "beach": [640, 822, 3, 160, -6], "den": [452, 674, 2.6, 25, -4], "sink": [515, 524, 3, -50, -8], "warden": [599, 522, 38, -125, 6, 1], "seals": [572, 411.6, 37.2, 180, 4, 1], "ledge": [517, 480, 27, -20, -14, 1], "veil": [525.7, 446.1, 12.6, 55, 0, 1], "seal": [556, 462, -43, -140, 4, 1], "house": [632, 455, 4, 20, -6], "peaks": [560, 330, 5, 0, 6],
-    "cliffs": [420, 720, 3, 80, 5], "lake": [750, 640, 4, -60, -8], "gorge": [850, 775, 4, -50, -8], "wood": [903, 337, 2, -34, 0], "moor": [330, 420, 3, 40, -2], "air": [540, 960, 170, 0, -22], "top": [690, 128, 4, 180, -14],
+    "cliffs": [420, 720, 3, 80, 5], "lake": [750, 640, 4, -60, -8], "millshore": [733, 584, 2.6, -90, -2], "mill": [846, 584, 3.2, -118, 4], "millside": [866, 632, 13.6, 10, 2, 1], "millair": [768, 640, 46, -62, -24, 1], "dam": [870.5, 706, 11.5, -20, 0, 1], "dambow": [872, 660, 15.5, 200, -4, 1], "hall": [864.6, 596, 9.7, -90, -4, 1], "miller": [871.8, 599.2, 15.2, 50, -12, 1], "yard": [893, 606, 2.4, 60, -6], "chapel": [805, 594.5, 13.4, 142, 2, 1], "altar": [794, 612.5, 9.6, 180, -8, 1], "lane": [752, 587, 10.2, -98, -2, 1], "vault": [748, 340, 2.4, -98, 2], "bellview": [777, 334, 2, -50, 8], "stack": [848, 797, 23.2, -114, -7, 1], "ferryride": [775, 588.2, 14.4, -84, -10, 1], "gorge": [850, 775, 4, -50, -8], "wood": [903, 337, 2, -34, 0], "moor": [330, 420, 3, 40, -2], "air": [540, 960, 170, 0, -22], "top": [690, 128, 4, 180, -14],
 }
 
 func _initialize(): run.call_deferred()
@@ -32,6 +32,8 @@ func run():
     clock_.set("Running", false)
     if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--hour=")): clock_.set("Hour", 15.76)
     print("world ready after %d ms, land built in %.0f ms" % [Time.get_ticks_msec() - clock, world.get("BuildTime")])
+    # --low: after the dam has been opened.
+    if "--low" in OS.get_cmdline_user_args(): world.call("Ebb", true)
     var hero: Node3D = get_first_node_in_group("player")
     # Settle onto the pavement and enter the idle pose before freezing the simulation.
     for i in 24: await physics_frame

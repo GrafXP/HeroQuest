@@ -12,6 +12,8 @@ public partial class Chime : StaticBody3D, IHittable, INamed
     public float Pitch = 1f, Rope = 1.5f, Size = 1f;
     public string Voice = "bell_small";
     public bool Rung { get; private set; }
+    /// <summary>It passes every stroke on, not only the first.</summary>
+    public bool Repeats;
     public string Label => "Chime";
     private Node3D _pivot;
     private ShaderMaterial _glow;
@@ -36,7 +38,7 @@ public partial class Chime : StaticBody3D, IHittable, INamed
     {
         (_swing, _time) = (1f, 0f);
         Sfx.Play(Voice, GlobalPosition, 2f, Pitch);
-        if (Rung) return true;
+        if (Rung && !Repeats) return true;
         Rung = true;
         Target?.Set(true);
         return true;

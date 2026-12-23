@@ -1048,7 +1048,7 @@ msgstr ""
 msgid "Relieved, after all this time."
 msgstr ""
 
-#: scripts/Foes/Threats.cs:354
+#: scripts/Foes/Threats.cs:360
 msgid "It is quiet here again."
 msgstr ""
 
@@ -1104,7 +1104,7 @@ msgstr ""
 msgid "The wood lets go of what it held."
 msgstr ""
 
-#: scripts/Foes/Titans/Weft.cs:226
+#: scripts/Foes/Titans/Weft.cs:228
 msgid "Spider's Egg"
 msgstr ""
 
@@ -1794,7 +1794,7 @@ msgstr ""
 msgid "Grey Dolphin"
 msgstr ""
 
-#: scripts/Wild/Wildlife.cs:330
+#: scripts/Wild/Wildlife.cs:360
 msgid "{0}. ({1} of {2} animals)"
 msgstr ""
 
@@ -1838,8 +1838,16 @@ msgstr ""
 msgid "Not while something is hunting you."
 msgstr ""
 
-#: scripts/World/Island/Chime.cs:15
+#: scripts/World/Island/Chime.cs:17
 msgid "Chime"
+msgstr ""
+
+#: scripts/World/Island/Ferry.cs:28
+msgid "Turn the windlass"
+msgstr ""
+
+#: scripts/World/Island/Ferry.cs:147
+msgid "Call the ferry"
 msgstr ""
 
 #: scripts/World/Island/GreatSeal.cs:89
@@ -1918,11 +1926,43 @@ msgstr ""
 msgid "Nothing grows towards it."
 msgstr ""
 
+#: scripts/World/Island/LakeSwitch.cs:16
+msgid "Gate Switch"
+msgstr ""
+
+#: scripts/World/Island/MillDoor.cs:17
+msgid "Push it open"
+msgstr ""
+
+#: scripts/World/Island/MillWater.cs:23
+msgid "Names are cut into the altar, one below the other. Behind each of them stands the same word: moved."
+msgstr ""
+
+#: scripts/World/Island/MillWater.cs:24
+msgid "The third warden shuts the gates. The people stand on the ferry with their beds and their goats. Nobody weeps. Somebody waves."
+msgstr ""
+
+#: scripts/World/Island/MillWater.cs:25
+msgid "Below the grate the stairs go on, and so does the water. This part of it did not sink with the lake."
+msgstr ""
+
+#: scripts/World/Island/MillWater.cs:26
+msgid "On the plate of the dam: \"Closed on the last day of the harvest. Open it only if you must know.\""
+msgstr ""
+
+#: scripts/World/Island/MillWater.cs:27
+msgid "The Drowned Lane"
+msgstr ""
+
+#: scripts/World/Island/MillWater.cs:27
+msgid "They all left on the same day."
+msgstr ""
+
 #: scripts/World/Island/Mural.cs:17
 msgid "Set the piece in"
 msgstr ""
 
-#: scripts/World/Island/Mural.cs:17
+#: scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13
 msgid "Look at it"
 msgstr ""
 
@@ -1950,6 +1990,10 @@ msgstr ""
 msgid "Seal"
 msgstr ""
 
+#: scripts/World/Island/Sluice.cs:75
+msgid "In the south, iron lets go of iron. The lake begins to fall."
+msgstr ""
+
 #: scripts/World/Island/TheSink.cs:25
 msgid "With the wing you reach the light."
 msgstr ""
@@ -1974,11 +2018,11 @@ msgstr ""
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr ""
 
-#: scripts/World/Island/TheSink.Depths.cs:359
+#: scripts/World/Island/TheSink.Depths.cs:334
 msgid "Five in a circle. None of them looks out."
 msgstr ""
 
-#: scripts/World/Island/TheSink.Depths.cs:610
+#: scripts/World/Island/TheSink.Depths.cs:585
 msgid "The door is cold. Behind it something breathes in whenever you do."
 msgstr ""
 

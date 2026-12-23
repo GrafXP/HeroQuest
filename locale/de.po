@@ -1051,7 +1051,7 @@ msgstr "Die leere Wache"
 msgid "Relieved, after all this time."
 msgstr "Abgelöst, nach all der Zeit."
 
-#: scripts/Foes/Threats.cs:354
+#: scripts/Foes/Threats.cs:360
 msgid "It is quiet here again."
 msgstr "Hier ist es wieder ruhig."
 
@@ -1107,7 +1107,7 @@ msgstr "die den Wald zustrickt"
 msgid "The wood lets go of what it held."
 msgstr "Der Wald gibt frei, was er festhielt."
 
-#: scripts/Foes/Titans/Weft.cs:226
+#: scripts/Foes/Titans/Weft.cs:228
 msgid "Spider's Egg"
 msgstr "Spinnenei"
 
@@ -1797,7 +1797,7 @@ msgstr "Alter Hecht"
 msgid "Grey Dolphin"
 msgstr "Grauer Delfin"
 
-#: scripts/Wild/Wildlife.cs:330
+#: scripts/Wild/Wildlife.cs:360
 msgid "{0}. ({1} of {2} animals)"
 msgstr "{0}. ({1} von {2} Tieren)"
 
@@ -1841,9 +1841,17 @@ msgstr "Rasten"
 msgid "Not while something is hunting you."
 msgstr "Nicht, solange etwas dich jagt."
 
-#: scripts/World/Island/Chime.cs:15
+#: scripts/World/Island/Chime.cs:17
 msgid "Chime"
 msgstr "Klangspiel"
+
+#: scripts/World/Island/Ferry.cs:28
+msgid "Turn the windlass"
+msgstr "Winde drehen"
+
+#: scripts/World/Island/Ferry.cs:147
+msgid "Call the ferry"
+msgstr "Fähre rufen"
 
 #: scripts/World/Island/GreatSeal.cs:89
 msgid "Far below, stone moves on stone. Nothing holds it any more."
@@ -1921,11 +1929,43 @@ msgstr "Die Senke"
 msgid "Nothing grows towards it."
 msgstr "Nichts wächst zu ihr hin."
 
+#: scripts/World/Island/LakeSwitch.cs:16
+msgid "Gate Switch"
+msgstr "Schleusenschalter"
+
+#: scripts/World/Island/MillDoor.cs:17
+msgid "Push it open"
+msgstr "Aufstoßen"
+
+#: scripts/World/Island/MillWater.cs:23
+msgid "Names are cut into the altar, one below the other. Behind each of them stands the same word: moved."
+msgstr "In den Altar sind Namen geritzt, einer unter dem anderen. Hinter jedem steht dasselbe Wort: fortgezogen."
+
+#: scripts/World/Island/MillWater.cs:24
+msgid "The third warden shuts the gates. The people stand on the ferry with their beds and their goats. Nobody weeps. Somebody waves."
+msgstr "Der dritte Hüter schließt die Tore. Die Leute stehen mit ihren Betten und Ziegen auf der Fähre. Niemand weint. Jemand winkt."
+
+#: scripts/World/Island/MillWater.cs:25
+msgid "Below the grate the stairs go on, and so does the water. This part of it did not sink with the lake."
+msgstr "Unter dem Gitter führt die Treppe weiter, und das Wasser auch. Dieser Teil ist nicht mit dem See gesunken."
+
+#: scripts/World/Island/MillWater.cs:26
+msgid "On the plate of the dam: \"Closed on the last day of the harvest. Open it only if you must know.\""
+msgstr "Auf der Tafel am Damm: „Geschlossen am letzten Tag der Ernte. Öffne ihn nur, wenn du es wissen musst.“"
+
+#: scripts/World/Island/MillWater.cs:27
+msgid "The Drowned Lane"
+msgstr "Die versunkene Gasse"
+
+#: scripts/World/Island/MillWater.cs:27
+msgid "They all left on the same day."
+msgstr "Sie sind alle am selben Tag gegangen."
+
 #: scripts/World/Island/Mural.cs:17
 msgid "Set the piece in"
 msgstr "Das Stück einsetzen"
 
-#: scripts/World/Island/Mural.cs:17
+#: scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13
 msgid "Look at it"
 msgstr "Ansehen"
 
@@ -1953,6 +1993,10 @@ msgstr "Es singt und verstummt, bevor die anderen es gehört haben."
 msgid "Seal"
 msgstr "Siegel"
 
+#: scripts/World/Island/Sluice.cs:75
+msgid "In the south, iron lets go of iron. The lake begins to fall."
+msgstr "Im Süden lässt Eisen das Eisen los. Der See beginnt zu sinken."
+
 #: scripts/World/Island/TheSink.cs:25
 msgid "With the wing you reach the light."
 msgstr "Mit dem Flügel erreichst du das Licht."
@@ -1977,11 +2021,11 @@ msgstr "Mit dem Speer öffnest du den Grund. Wir bitten dich, es nicht zu tun."
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr "Fünf halten den Grund verschlossen. Alle in einem Atemzug oder keines."
 
-#: scripts/World/Island/TheSink.Depths.cs:359
+#: scripts/World/Island/TheSink.Depths.cs:334
 msgid "Five in a circle. None of them looks out."
 msgstr "Fünf im Kreis. Keiner von ihnen blickt hinaus."
 
-#: scripts/World/Island/TheSink.Depths.cs:610
+#: scripts/World/Island/TheSink.Depths.cs:585
 msgid "The door is cold. Behind it something breathes in whenever you do."
 msgstr "Die Tür ist kalt. Dahinter atmet etwas ein, immer wenn du es tust."
 

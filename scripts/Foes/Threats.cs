@@ -35,6 +35,8 @@ public partial class Threats : Node3D
         /// <summary>A giant: the middle of its lair.</summary>
         public Vector3? Lair;
         public Hours Hours = Hours.Always;
+        /// <summary>They only come while this is true. Null: always.</summary>
+        public Func<bool> When;
         /// <summary>The round it walks, back to its home at the end. Empty: it stays where it is.</summary>
         public Vector3[] Round = Array.Empty<Vector3>();
         internal int Leg;
@@ -124,7 +126,7 @@ public partial class Threats : Node3D
     /// <summary>Where nobody is to be attacked: x, z and radius.</summary>
     private readonly List<Vector3> _quiet = new();
     private static readonly string[] Fires = { "Home fire", "Pilgrims' rest", "Moor fire", "Edge camp", "Ferry house", "Woodcutters' camp", "Miners' hut", "Salt huts" };
-    private static readonly Vector3[] Doors = { new(249, 636, 45), new(224, 627, 34), new(188, 505, 16), new(72, 505, 40), new(828, 600, 34), new(988, 262, 38), new(536, 200, 32), new(572, 428, 34), new(474, 706, 26), new(623, 455, 16), new(112, 706, 20), new(446, 660, 34), new(690, 690, 34) };
+    private static readonly Vector3[] Doors = { new(249, 636, 45), new(224, 627, 34), new(188, 505, 16), new(72, 505, 40), new(872, 596, 46), new(988, 262, 38), new(536, 200, 32), new(572, 428, 34), new(474, 706, 26), new(623, 455, 16), new(112, 706, 20), new(446, 660, 34), new(690, 690, 34) };
 
     public void Build(Land land)
     {
@@ -168,6 +170,10 @@ public partial class Threats : Node3D
         }
         // More company for the two old dens.
         Holds.Add(new Hold { Key = "ferry_den", At = land.On(690, 690), Members = new Member[] { new("slinger", land.On(694.5f, 684f), 2.6f, true), new("gnarling", land.On(687f, 693.5f), 1f, false), new("gnarling", land.On(692.5f, 694f), 4f, false) } });
+        // What was left in the mud when the lake fell.
+        bool ebbed() => land.Lake <= land.Mill.Low + .01f;
+        Holds.Add(new Hold { Key = "drowned_lane", At = land.On(812, 594), When = ebbed, Members = new Member[] { new("bogling", land.On(810f, 595f), 1.2f, false), new("bogling", land.On(813.5f, 597f), 2.4f, false), new("bogling", land.On(809f, 599f), 0f, false) } });
+        Holds.Add(new Hold { Key = "drowned_crew", At = land.On(829, 632), When = ebbed, Members = new Member[] { new("deckhand", land.On(829f, 631f), .4f, false), new("deckhand", land.On(818f, 641f), 2f, false) } });
         for (int i = 0; i < Holds.Count; i++) (Holds[i].Band, Holds[i].Out) = (i + 1, new Foe[Holds[i].Members.Length]);
         foreach (var hold in Holds) if (hold.Lair != null && GameState.Done.Contains(Titan.Mark(hold.Members[0].Kind))) Spoils(hold.Members[0].Kind, hold.Members[0].At);
     }
@@ -279,7 +285,7 @@ public partial class Threats : Node3D
         foreach (var hold in Holds)
         {
             float far = hold.At.DistanceTo(at), wake = hold.Lair != null ? Far : Wake;
-            bool time = (hold.Hours & (night ? Hours.Night : Hours.Day)) != 0, out_ = false;
+            bool time = (hold.Hours & (night ? Hours.Night : Hours.Day)) != 0 && hold.When?.Invoke() != false, out_ = false;
             for (int i = 0; i < hold.Out.Length; i++)
             {
                 if (hold.Out[i] is not { } foe) continue;

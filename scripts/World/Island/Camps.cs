@@ -201,7 +201,12 @@ public partial class Camps : Section
                 Paint.Shaft(post + Up(.42f), post + Up(.53f), .16f, .16f, Lime);
             }
         }
-        // A moored skiff. The curved strakes meet at the stem and stern.
+        Paint.Firm = false;
+        Flush("Landing", 390f, group: "wood");
+        // A moored skiff. The curved strakes meet at the stem and stern. It floats, so it is a body of its own.
+        var mooring = new Transform3D(Basis.Identity, new Vector3(house.X + 9.18f, water, house.Z - 21.5f));
+        Paint.At = new Transform3D(Basis.Identity, new Vector3(-3.18f, 0, 14.5f));
+        Paint.Firm = true;
         Vector3 Hull(float t, int side, float height)
         {
             float half = Pow(Max(0, Sin(t * Pi)), .62f) * (1.02f + .38f * height);
@@ -227,9 +232,7 @@ public partial class Camps : Section
             if (i is 4 or 8 or 12) Paint.Beam(Hull(a, -1, .62f), Hull(a, 1, .62f), .46f, .09f, Pine);
         }
         Paint.Firm = false;
-        foreach (int end in new[] { 0, 1 })
-            Paint.Shaft(new Vector3(1.27f, .84f, -18 + end * 6), Hull(end, -1, 1), .036f, .036f, Lime, 5);
-        Flush("Landing", 390f, group: "wood");
+        Island.Waters.Float(Loose("Skiff", mooring, 390f, "wood"), 0f);
     }
 
     private void FishRack()

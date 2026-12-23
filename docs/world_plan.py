@@ -24,14 +24,24 @@ LAKE, LAKE_R = (868, 596), (122, 88)
 SINK, SINK_R = (572, 478), 62
 START = (540, 790)
 TERRACE = (186, 505)             # where the glide to the lighthouse begins
-SWITCH = (806, 566)              # the gate switch in the lake
+SWITCH = (785, 566)              # the gate switch in the lake
+# The lake is held up by a dam. When its gate opens the water sinks to the level of the old river, and what
+# was a village comes out. tools/world_mill.py shapes all of it.
+LAKE_FULL, LAKE_LOW = 12., 7.
+MILL = (870, 596)                # the middle of the building; its door looks west
+DAM = (880.5, 679.7)
+CHANNEL = [(853, 506), (854, 522), (845, 548), (840, 572), (842, 596), (853, 611), (870, 612), (888, 616), (899, 632), (896, 654), (886, 668), (880.5, 679.7)]
+CAUSEWAY = [(722, 580.5), (736, 581), (750, 583), (764, 586), (780, 588), (806, 590), (828, 594), (846, 596), (860, 596)]
+FERRY = [(744.5, 594.6), (880, 567.6)]
+HAMLET = [('house', (772, 573), 5.5), ('house', (815, 577), 5.5), ('house', (823, 609), 5.5), ('house', (774, 602), 5), ('chapel', (794, 609), 7), ('well', (804, 600), 3)]
+STACK, STACK_R, STACK_TOP = (871, 806), 4.4, 22.6                 # the rock in the gorge behind the raised rope bridge
 ITEMS = {'glider': '#1f9488', 'bow': '#5f8f2c', 'axe': '#c9761f', 'greatsword': '#b23a32', 'spear': '#6350b8'}
 ITEM_NAMES = {'glider': 'Glider', 'bow': 'Bow', 'axe': 'Axe, throw and recall', 'greatsword': 'Greatsword', 'spear': 'Spear'}
 # number, name, place, entrance, what blocks it, item needed, item gained, label offset
 DUNGEONS = [
     (1, 'Cliff Monastery', (236, 622), (249, 636), 'The door is broken open', None, 'glider', (12, 104)),
     (2, 'Lighthouse', SPIRE, SPIRE, 'A gorge too wide to jump', 'glider', 'bow', (44, 118)),
-    (3, 'Drowned Mill', (886, 592), (828, 600), 'A gate switch far out over the water', 'bow', 'axe', (30, 104)),
+    (3, 'Drowned Mill', (886, 592), (862, 596), 'A gate switch far out over the water', 'bow', 'axe', (30, 104)),
     (4, 'Overgrown Crypt', (988, 246), (988, 262), 'A door bound shut with roots', 'axe', 'greatsword', (0, 104)),
     (5, 'Forge in the Snow', (536, 178), (536, 200), 'A walled-up tunnel', 'greatsword', 'spear', (0, 106)),
     (6, 'Beneath the Land', SINK, (572, 428), 'Five seals in a row, one throw', 'spear', None, (0, 0)),

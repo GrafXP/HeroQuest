@@ -37,6 +37,13 @@ public sealed class Land
         }
     }
 
+    /// <summary>
+    /// The places of Mill Water, see tools/world_mill.py. Low: the lake once its dam is open. Dam: the middle of the dam at
+    /// sea level, looking downstream along +Z; Below: the river at its foot. Inflow: how the northern river then runs down
+    /// over the bed of the lake (x, surface, z, half the width). Road: through the drowned village to the mill.
+    /// </summary>
+    public sealed record Basin(float Low, Transform3D Dam, float Below, Vector4[] Inflow, Vector3[] Road, Vector3[] Ferry, Vector3 Mill, Vector2 Switch, Vector3 Stack, Vector3 Vault);
+
     /// <summary>The land of the scene that is open, or null.</summary>
     public static Land Current { get; internal set; }
 
@@ -54,6 +61,10 @@ public sealed class Land
     public readonly Vector2 SinkCenter;
     public readonly float SinkRadius;
     public readonly Hollow Sink;
+    public readonly Basin Mill;
+    /// <summary>Height of the lake while its dam is shut, and at this moment. Waters lets it fall.</summary>
+    public const float LakeFull = 12f;
+    public float Lake { get; internal set; } = LakeFull;
     /// <summary>Circles (x, z, radius) in which the rock is too smooth to climb.</summary>
     private readonly Vector3[] _smooth;
     private readonly JsonElement _places;
@@ -105,6 +116,12 @@ public sealed class Land
         _smooth = Array.ConvertAll(Items(_places.GetProperty("smooth")), End);
         var sink = _places.GetProperty("sink");
         (SinkCenter, SinkRadius) = (new Vector2(F(sink[0]), F(sink[1])), F(sink[2]));
+        var mill = _places.GetProperty("mill");
+        JsonElement[] Of(string name) => Items(mill.GetProperty(name));
+        var (dam, lever) = (Of("dam"), Of("switch"));
+        Mill = new Basin(F(mill.GetProperty("low")), new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(F(dam[2]))), new Vector3(F(dam[0]), 0, F(dam[1]))), F(dam[3]),
+            Array.ConvertAll(Of("inflow"), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))), Array.ConvertAll(Of("road"), End),
+            Array.ConvertAll(Of("ferry"), p => new Vector3(F(p[0]), LakeFull, F(p[1]))), End(mill.GetProperty("mill")), new Vector2(F(lever[0]), F(lever[1])), End(mill.GetProperty("stack")), End(mill.GetProperty("vault")));
         var hollow = _places.GetProperty("hollow");
         JsonElement[] List(string name) => Items(hollow.GetProperty(name));
         var (gap, cellar, fall, pool) = (List("planks"), List("cellar"), List("fall"), List("pool"));
@@ -156,9 +173,16 @@ public sealed class Land
     public float WaterAt(float x, float z)
     {
         if (x < 0 || z < 0 || x > Width - 1 || z > Depth - 1) return 0f;
-        float level = Water[Cell(x, z)];
+        int cell = Cell(x, z);
+        float level = Water[cell];
+        // Where the lake has gone there is no water at all, not even below the ground.
+        if (Lake < LakeFull && IsLake(level)) return Lake > Heights[cell] - .02f ? Lake : -999f;
         return float.IsNaN(level) ? -999f : level;
     }
+
+    private static bool IsLake(float level) => Mathf.Abs(level - LakeFull) < .01f;
+    /// <summary>Whether this belongs to the lake while it is full.</summary>
+    public bool InLake(float x, float z) => IsLake(Water[Cell(x, z)]);
 
     /// <summary>One channel (0 to 3) of a colour map, 0..1.</summary>
     public float Sample(byte[] map, int channel, float x, float z) => map[Cell(x, z) * 4 + channel] / 255f;

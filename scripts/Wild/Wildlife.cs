@@ -97,7 +97,37 @@ public partial class Wildlife : Node3D
     public void Watch(IEnumerable<Coffer> coffers)
     {
         foreach (var coffer in coffers)
-            if (!coffer.Open) Homes.Add(new Hold { Kind = Bestiary.Of("raven"), At = coffer.GlobalPosition, Count = 2, Key = "raven@" + coffer.Id, Watched = coffer });
+            if (!coffer.Open && _land.WaterAt(coffer.GlobalPosition.X, coffer.GlobalPosition.Z) < coffer.GlobalPosition.Y) Homes.Add(new Hold { Kind = Bestiary.Of("raven"), At = coffer.GlobalPosition, Count = 2, Key = "raven@" + coffer.Id, Watched = coffer });
+    }
+
+    /// <summary>The lake falls, or has fallen: whoever lives on it or in it moves to where water is going to remain.</summary>
+    public void Ebb()
+    {
+        foreach (var hold in Homes)
+        {
+            var kind = hold.Kind;
+            if (kind.Realm != Realm.Water && !kind.Is(Ways.Floats) || !_land.InLake(hold.At.X, hold.At.Z)) continue;
+            float deep = kind.Realm != Realm.Water ? .6f : kind.Id == "pike" ? 1.6f : 1f;
+            var at = hold.At;
+            for (float r = 0f; r < 150f; r += 3f)
+            {
+                bool found = false;
+                for (float a = 0f; a < Mathf.Tau && !found; a += 3f / Mathf.Max(3f, r))
+                {
+                    var p = hold.At + Painter.Radial(a) * r;
+                    if (!_land.InLake(p.X, p.Z) || _land.Mill.Low - _land.HeightAt(p.X, p.Z) < deep) continue;
+                    (at, found) = (p, true);
+                }
+                if (found) break;
+            }
+            hold.At = at with { Y = _land.Mill.Low - (kind.Realm == Realm.Water ? .7f : 0f) };
+            foreach (var one in hold.Out)
+            {
+                if (!IsInstanceValid(one)) continue;
+                one.Home = hold.At;
+                if (kind.Realm == Realm.Water) one.Leave();
+            }
+        }
     }
 
     private Vector3 Place(Species kind, float x, float z)
@@ -116,7 +146,7 @@ public partial class Wildlife : Node3D
         bool wood = region == Land.Region.Rootwood, moor = region == Land.Region.GreyMoor, peaks = region == Land.Region.ForgePeaks, cliffs = region == Land.Region.HighCliffs, home = region == Land.Region.HomeMeadows, mill = region == Land.Region.MillWater, salt = region == Land.Region.SaltCoast;
         bool Bank(float near) { for (int i = 0; i < 8; i++) { var p = Painter.Radial(i * Mathf.Tau / 8f) * near; float l = _land.WaterAt(x + p.X, z + p.Z); if (l > -900f && l - _land.HeightAt(x + p.X, z + p.Z) > .5f && Mathf.Abs(l - y) < 2f) return true; } return false; }
         bool Fresh() { for (int i = 0; i < 8; i++) { var p = Painter.Radial(i * Mathf.Tau / 8f) * 5f; float l = _land.WaterAt(x + p.X, z + p.Z); if (l > 1f) return true; } return false; }
-        if (dead > .45f && kind.Id is not ("raven" or "adder")) return false;
+        if (dead > .45f && !lake && kind.Id is not ("raven" or "adder")) return false;
         if (kind.Realm == Realm.Land && Inhabited.Any(p => new Vector2(x - p.X, z - p.Y).Length() < p.Z)) return false;
         if (kind.Realm == Realm.Land && !kind.Is(Ways.Cliffs) && (!dry || flat < .86f || path > .3f)) return false;
         return kind.Id switch

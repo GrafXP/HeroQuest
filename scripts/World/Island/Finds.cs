@@ -15,7 +15,8 @@ public partial class Finds : Section
         Tool("torch", On(503.2f, 822.6f), .12f);
         Tool("glider", new Vector3(245.5f, 55.05f, 634.5f), .5f);
         Tool("bow", new Vector3(72f, 64.65f, 505f) + Painter.Radial(1.5f) * 3.3f, .5f);
-        Tool("axe", On(725f, 588f), .5f);
+        // In the hall of the mill, which lies below the lake until its dam is opened.
+        Tool("axe", Land.Mill.Mill + new Vector3(3.9f, .06f, -1.2f), .5f);
         Tool("greatsword", On(988f, 263f), .3f);
         Tool("spear", On(536f, 201f), .15f);
 
@@ -32,8 +33,8 @@ public partial class Finds : Section
         Chest("SinkCoffer", 588.4f, 466.4f, -120f, "", 0, "pocket");
         Chest("SummitCoffer", 690.8f, 129.8f, -31f, "", 0, "honey:2", "sunwort");
 
-        // On the island in the lake, where the mill is going to stand: a deep breath for whoever swims that far.
-        Chest("MillCoffer", 884f, 588.6f, -8f, "", 0, "breath_vessel");
+        // In the miller's rooms: a deep breath for whoever gets to the island, by the ferry or on their own.
+        Put(new Coffer { Name = "MillCoffer", Id = "coffer_MillCoffer", Holds = new[] { "breath_vessel" } }, new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Land.Mill.Mill + new Vector3(4.9f, 5.44f, 4.5f)));
 
         // Honey where nobody has robbed it yet, and fish at the ferry.
         foreach (var (x, z) in new[] { (672.6f, 771.8f), (228.2f, 634.4f), (905.4f, 341.2f) }) Island.Larder.Add("honey", On(x, z), 3f);

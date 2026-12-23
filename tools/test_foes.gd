@@ -3,7 +3,7 @@
 #   godot --headless --path . --fixed-fps 60 --script tools/test_foes.gd -- --only=shields,flyers
 extends "res://tools/test_wildlife.gd"
 
-const FOES := ["openings", "table", "patterns_a", "patterns_b", "patterns_c", "shields", "slag", "swarms", "shells", "flyers", "ghosts", "packs", "leashes", "giants_a", "giants_b", "giants_c", "post", "strongholds", "spoils", "roamers", "rounds", "peace", "arena", "arena_menu", "arena_crowd", "arena_giants"]
+const FOES := ["openings", "table", "patterns_a", "patterns_b", "patterns_c", "shields", "slag", "swarms", "shells", "flyers", "ghosts", "packs", "leashes", "giants_a", "giants_b", "giants_c", "post", "strongholds", "spoils", "roamers", "rounds", "peace", "arena", "arena_menu", "arena_crowd", "arena_giants", "arena_hush"]
 const OUTSIDE := ["giants_a", "giants_b", "giants_c", "strongholds", "spoils", "roamers", "rounds", "peace"]
 var pit: Node3D
 var keeper: Node3D
@@ -917,7 +917,7 @@ func peace() -> bool:
     var places := {}
     for one in get_nodes_in_group("usable"):
         if one.get("Camp") == true and one.call("CanUse", player): places["fire at %d, %d" % [one.global_position.x, one.global_position.z]] = one.global_position
-    check(places.size() == 9, "nine fires of the hero: %s" % "; ".join(PackedStringArray(places.keys())))
+    check(places.size() == 10, "ten fires of the hero: %s" % "; ".join(PackedStringArray(places.keys())))
     places["start"] = player.global_position
     for hour in [12., 1.]:
         clock_.set("Hour", hour)
@@ -1128,4 +1128,37 @@ func arena_giants() -> bool:
     await tick(20)
     keeper = world.get_node("Threats")
     check(keeper.call("StandingAt", hold_of("titan_weft")) and keeper.call("StandingAt", hold_of("titan_skarn")), "on the island they still sleep in their lairs")
+    return true
+
+## Voices that play one of the recordings that never end by themselves.
+func endless() -> Array:
+    return root.get_node("Audio").get_children().filter(func(v): return v is AudioStreamPlayer3D and v.playing and v.stream is AudioStreamWAV and v.stream.loop_mode != 0)
+
+## A warning ends with its blow, and with whoever gave it. Nobody goes on humming after death.
+func arena_hush() -> bool:
+    world.call("Opt", 0, 1)
+    world.call("Opt", 4, 1)
+    world.call("Opt", 3, 1)
+    var heard := 0
+    for kind in [["slinger", 10], ["lantern", 6], ["golem", 3], ["deckhand", 4], ["knight", 4], ["skarn", 1], ["ninth", 1]]:
+        world.call("Forget")
+        world.call("Opt", 0, 1)
+        world.call("Opt", 4, 1)
+        world.call("Opt", 3, 1)
+        world.call("Want", kind[0], kind[1])
+        world.call("Send", true)
+        var most := 0
+        for i in 900:
+            await tick(1)
+            most = maxi(most, endless().size())
+        heard += most
+        check(most <= kind[1] + 2, "%d %s make at most as many lasting sounds: %d" % [kind[1], kind[0], most])
+        # Half of them fall, the others are sent away.
+        var all := guests()
+        for i in all.size():
+            if i % 2 == 0: all[i].call("Die", Vector3.ZERO)
+        world.call("Clear")
+        await tick(150)
+        check(endless().is_empty(), "and none when they are gone: %d" % endless().size())
+    check(heard > 6, "they were to be heard: %d" % heard)
     return true
