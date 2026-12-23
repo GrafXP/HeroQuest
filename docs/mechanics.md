@@ -1,6 +1,6 @@
 # Mechanics to build
 
-Draft 4, 22 December 2026. **Steps 1 to 3 are built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6), then the satchel, food and remedies, quest items and finding things (13 to 16), then swimming (1). All of it can be tried in the yard and the pond of the test meadow and works on the island. A start menu and a simple pause exist as well (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
+Draft 5, 23 December 2026. **Steps 1 to 4 are built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6), then the satchel, food and remedies, quest items and finding things (13 to 16), then swimming (1), then animals and hunting (2). All of it can be tried in the yard and the pond of the test meadow and works on the island. A start menu and a simple pause exist as well (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
 
 ## What the hero can do today
 
@@ -9,11 +9,12 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 **Since step 1:** a torch in the left hand, resting at a fire, and a key for using things.
 **Since step 2:** a satchel with four pages, eating from the hand, holding up what was found, coffers with and without a key.
 **Since step 3:** wading, swimming on the surface, currents, pulling up out of the water, and going under without strength.
+**Since step 4:** sneaking up on animals, hunting them with every weapon, catching small ones by hand, roasting the catch and sewing pockets at a fire.
 
-**Enemies:** Gnarl, Clinker, Whistler, the Umber at night, and five bosses in the test dungeons.
+**Enemies:** Gnarl, Clinker, Whistler, the Umber at night, and five bosses in the test dungeons. Of the animals, wolves, bears, boars and pike attack.
 **Machines:** gates, latches, vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, rising stones, cracked walls, pendulums.
 **Partly there:** hearts and arrows can be picked up and work at once.
-**Not there at all:** riding, carrying heavy things, light as a tool, saving.
+**Not there at all:** carrying heavy things, light as a tool, saving.
 
 ## The list
 
@@ -22,7 +23,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
 | 1 | **Swimming** (built) | Swim and swim fast on the surface, stamina, climbing out, soft landing after a fall, currents that push, running out of strength means waking up on the shore. No diving and no fighting in the water. | Coast, lake, dungeon 3 |
-| 2 | **Horse** | Calling it, getting on and off, walk, trot, gallop, small jumps, its own stamina. It stops at cliffs and deep water. Sword from the saddle. | The distances of the island |
+| 2 | **Animals and hunting** (built, in place of the horse) | 24 kinds on land, in the air and in the water. Some flee, some stand their ground, some attack. They see and hear the hero, and sneaking helps. Meat, fish, hides and feathers. | An island that is alive between the places of the story |
 
 ### B. Day and night
 
@@ -63,13 +64,12 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 
 ### Good to have, not needed for the story
 
-- Enemies that hear and see less when the hero sneaks. Crouching has no effect on them today, and at night it would.
+- Monsters that hear and see less when the hero sneaks. Animals do already (`PlayerController.Presence`), monsters take no notice of it yet.
 - Enemies that find their way around obstacles.
-- Bow from the saddle.
 - Rain, fog and storms.
 - A raft or small boat.
 - A map in the hand, drawn like ours.
-- Cooking at the camp: two or three finds make a better meal.
+- Cooking at the camp: two or three finds make a better meal. Roasting meat and fish is built.
 - Money and a trader.
 
 ## Order
@@ -81,7 +81,7 @@ Each step ends with something that can be played in the test area.
 | 1, done | Day and night, camps and fire, torch, monsters of the night (3 to 6) | The light changes how everything after it looks, so it should come first. |
 | 2, done | Inventory, healing items, quest items, finding items (13 to 16) | Everything built later gives, uses or needs something the hero carries. The nights show at once whether healing is balanced. |
 | 3, done | Swimming (1) | The island's coast and lake depend on it. |
-| 4 | Horse (2) | It needs a large open field, which is also the first trial of the island's ground and its frame rate. |
+| 4, done | Animals and hunting (2) | They fill the land between the places, and give bow, sneaking, food and fire something to do. |
 | 5 | Carrying and weights (7, 8) | Enough to start planning dungeon 1 in detail. |
 | 6 | Saving, pause, scenes (18, 19) | From here on the game can be played from the start. |
 | 7 | Beams, water, roots, heat (9 to 12), the changing land (17) | Each one right before the dungeon that needs it. |
@@ -90,4 +90,4 @@ Each step ends with something that can be played in the test area.
 
 - **The meadow** (140 by 140 m) is enough for day and night, camps, monsters, the torch, the inventory, and later the scales and mirrors.
 - **Water** has its pond in the south-west of the meadow, 26 m wide: a beach, steep banks, a pier, an island and a current.
-- **The horse** needs a new place. At a gallop of about 12 m/s it would cross the meadow in 12 seconds. A test field of about 400 by 400 m, made from the same tiles as the later island, solves this and shows the frame rate at the same time.
+- **Animals** live in the meadow in small numbers. The post with the horn north of the pond calls every kind of the island, one after the other.

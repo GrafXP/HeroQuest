@@ -26,6 +26,8 @@ public static class GameState
     }
     /// <summary>One-time events: treasures taken, bosses beaten.</summary>
     public static readonly HashSet<string> Done = new();
+    /// <summary>Kinds of animals the hero has seen from close by.</summary>
+    public static readonly HashSet<string> Met = new();
     /// <summary>Things that grow again: when they were taken, in days since the beginning.</summary>
     public static readonly Dictionary<string, float> Taken = new();
     /// <summary>Where the hero last rested on the island, to go on from there after a visit to the menu.</summary>
@@ -46,6 +48,7 @@ public static class GameState
         (Resume, Return, Journey) = (null, false, !full);
         Done.Clear();
         Taken.Clear();
+        Met.Clear();
         if (full) Satchel.Fill();
         else Satchel.Empty();
     }

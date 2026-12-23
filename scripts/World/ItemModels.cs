@@ -37,6 +37,12 @@ public static class ItemModels
                 kite.Scale = Vector3.One * (grand ? .62f : .8f);
                 root.AddChild(kite);
                 break;
+            case "rawfish":
+                var trout = GD.Load<PackedScene>("res://assets/characters/wildlife/trout.glb").Instantiate<Node3D>();
+                ToonMaterials.ApplyCreature(trout, .003f);
+                (trout.Position, trout.RotationDegrees) = (Up(.07f), new Vector3(0, 90, 70));
+                root.AddChild(trout);
+                break;
             case "heart_vessel": VaultKit.Make("HeartVessel", root, Up(.8f)); break;
             case "breath_vessel": VaultKit.Make("BreathVessel", root, Up(.72f)); break;
             default:
@@ -69,6 +75,15 @@ public static class ItemModels
                 p.Ring(Up(.05f), .03f, .012f, C("c4ac7c"), 10);
                 break;
             case "fish": Fish(p); break;
+            case "game" or "roast": Joint(p, id == "roast"); break;
+            case "hide":
+                // Rolled up, the fur outside, a cord around it.
+                p.Shaft(new Vector3(-.15f, .07f, 0), new Vector3(.15f, .07f, 0), .07f, .07f, C("a5764a"), 10);
+                foreach (float x in new[] { -.151f, .151f })
+                    for (int i = 0; i < 3; i++) p.Shaft(new Vector3(x, .07f, 0), new Vector3(x * 1.012f, .07f, 0), .058f - .018f * i, .058f - .018f * i, C(i % 2 == 0 ? "e8d2ac" : "8a5f3a"), 10);
+                foreach (float x in new[] { -.07f, .07f }) p.Shaft(new Vector3(x - .01f, .07f, 0), new Vector3(x + .01f, .07f, 0), .075f, .075f, C("4a3226"), 10);
+                p.Quad(new Vector3(-.13f, .012f, .05f), new Vector3(.13f, .012f, .05f), new Vector3(.15f, .006f, .15f), new Vector3(-.14f, .006f, .14f), C("b98654"));
+                break;
             case "honey":
                 foreach (var (x, z) in new[] { (0f, 0f), (.075f, .043f), (-.075f, .043f), (0f, .087f), (.075f, -.043f), (-.075f, -.043f) })
                 {
@@ -104,6 +119,17 @@ public static class ItemModels
             material.SetShaderParameter("bulb", true);
         }
         return Meshes[id] = p.Bake(material);
+    }
+
+    /// <summary>A leg with the bone in it, raw or brown from the fire.</summary>
+    private static void Joint(Painter p, bool done)
+    {
+        Color C(string hex) => Paint(hex);
+        p.Shaft(new Vector3(-.16f, .07f, 0), new Vector3(.05f, .08f, 0), .017f, .02f, C("efe4cb"), 7);
+        foreach (float z in new[] { -.016f, .016f }) p.Boulder(new Vector3(-.168f, .07f, z), .024f, C("efe4cb"), 1f, 0f, 2, 7, true);
+        p.Boulder(new Vector3(.06f, .0f, 0), .098f, C(done ? "9a5426" : "c4574a"), .86f, 0f, 4, 11, true);
+        p.Boulder(new Vector3(-.02f, .025f, 0), .066f, C(done ? "b36a33" : "d46f5e"), .86f, 0f, 3, 10, true);
+        for (int i = 0; i < 4; i++) p.Beam(new Vector3(.0f + i * .036f, .125f + .025f * Mathf.Sin(i * 1.1f), -.05f), new Vector3(.012f + i * .036f, .125f + .025f * Mathf.Sin(i * 1.1f), .05f), .012f, .012f, C(done ? "5e2f16" : "efc9b4"));
     }
 
     // The bands join successive rings of a profile. For a key bow, the inside point travels along the hoop.

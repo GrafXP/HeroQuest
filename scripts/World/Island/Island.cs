@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using Godot;
 using HeroQuest.Audio;
 using HeroQuest.Dungeon;
@@ -33,6 +34,7 @@ public partial class Island : Node3D
     public Grass Grass { get; private set; }
     public Waters Waters { get; private set; }
     public Larder Larder { get; private set; }
+    public Wild.Wildlife Wildlife { get; private set; }
     /// <summary>Milliseconds the land took to build.</summary>
     public double BuildTime { get; private set; }
     public Land.Region Region { get; private set; }
@@ -90,6 +92,10 @@ public partial class Island : Node3D
             AddChild(section);
             section.Build(this);
         }
+        AddChild(Wildlife = new Wild.Wildlife { Name = "Wildlife" });
+        Wildlife.Build(Land);
+        Wildlife.Watch(FindChildren("*Coffer", "", true, false).OfType<Coffer>());
+        AddChild(new Wild.Flutter { Name = "Flutter" });
         BuildTime = clock.Elapsed.TotalMilliseconds;
 
         var layer = new CanvasLayer { Layer = 2 };

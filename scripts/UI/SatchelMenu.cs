@@ -419,6 +419,7 @@ public partial class SatchelMenu : CanvasLayer
             else Hills(Menu.Page == Shelf.Keepsakes ? -103f : Satchel.Room > 10 && Menu.Page == Shelf.Provisions ? 86f : -4f);
             DrawLine(new Vector2(0, y - 26f), new Vector2(w, y - 26f), new Color(Gold, .22f), 1.5f, true);
             void Row(string name, float at) => DrawString(font, new Vector2(0, at + 6f), name, HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
+            if (Menu.Page == Shelf.Treasures) DrawString(font, new Vector2(0, Size.Y + 14f), $"Animals met   {GameState.Met.Count} of {Wild.Bestiary.All.Length}", HorizontalAlignment.Right, w, 16, new Color(Gold, .8f));
             Row("Hearts", y);
             float step = Mathf.Min(33f, (w - 104f) / Mathf.Max(1, hero.MaxHearts));
             for (int i = 0; i < hero.MaxHearts; i++) Glyphs.Draw(this, "heart", new Vector2(110f + i * step, y), .44f, 1f, shadow: i >= hero.Hearts);

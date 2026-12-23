@@ -14,7 +14,7 @@ Draft 2, 22 December 2026. The island is being built now, section by section; se
 - The story moves forward from dungeon to dungeon, so they have a fixed order.
 - Every dungeon entrance is blocked by something that needs an item from an earlier dungeon.
 - The island is one piece, without loading screens. It keeps the size of the map, 1200 by 1000 m.
-- The hero can swim and ride a horse.
+- The hero can swim. There is no horse; instead the island is full of animals that can be hunted.
 - Day and night pass, and monsters come in the night.
 - The hero has an inventory, with healing items and quest items.
 
@@ -148,7 +148,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | 7. Grey Moor | Moor fire and stone circle |
 | 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, the huts have closed doors, and the boat stays moored. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. Food grows all over the island, seven coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, the huts have closed doors, and the boat stays moored. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, seven coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -181,6 +181,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 12. **How hard are the nights?** For now one or two Umbers come about every 30 to 60 seconds to whoever walks in the dark. Too many, too few?
 13. **The island in the lake** holds a Breath Vessel for swimmers until the mill stands there. Should it stay when the dungeon comes?
 14. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
+15. **Animals.** Are there too many or too few, and are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
 
 ## 9. Next planning steps
 

@@ -50,6 +50,10 @@ public static class Items
         new("jerky", "Gnarl Jerky", Shelf.Provisions, "They hang it over their fires. Better not to ask what it was.", Hearts: 2),
         new("fish", "Smoked Fish", Shelf.Provisions, "From the lake, back when the ferry still ran on time.", Hearts: 3),
         new("honey", "Honeycomb", Shelf.Provisions, "Somebody paid for it with a swollen hand.", Hearts: 2, Breath: 100),
+        // From the hunt. Raw it is only a makeshift: at a camp fire it becomes a meal.
+        new("game", "Raw Game", Shelf.Provisions, "It keeps you alive. A fire would make it a meal.", Hearts: 1),
+        new("rawfish", "Raw Fish", Shelf.Provisions, "It looks at you. Over a fire it would not.", Hearts: 1),
+        new("roast", "Roast", Shelf.Provisions, "Crisp outside, and everybody within a mile knows where you are.", Hearts: 4, Breath: 50),
         // Remedies.
         new("sunwort", "Sunwort", Shelf.Provisions, "Grows where the first light falls. Chewed slowly, it closes wounds.", Mending: 4),
         new("ringcap", "Ring Cap", Shelf.Provisions, "The ring round its hat is a warning, or a promise.", Breath: 100, Tireless: 30),
@@ -61,6 +65,8 @@ public static class Items
         new("shard_1", "Piece of Plaster", Shelf.Keepsakes, "Painted on one side: three lights, and something dark between them. It was struck off a wall behind falling water."),
         new("shard_2", "Piece of Plaster", Shelf.Keepsakes, "Painted on one side: two lights. The dark between them is larger. It was struck off a wall behind falling water."),
         new("shard_3", "Piece of Plaster", Shelf.Keepsakes, "Painted on one side: one light, and hardly any wall left around the dark. It was struck off a wall behind falling water."),
+
+        new("hide", "Good Hide", Shelf.Keepsakes, "Four of them make a pocket for the satchel, given a camp fire and some patience."),
 
         // For good.
         new("heart_vessel", "Heart Vessel", Shelf.Treasures, "You can bear one more wound."),

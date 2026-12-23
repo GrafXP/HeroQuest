@@ -116,11 +116,12 @@ public partial class PlayerController
     private void TickUse()
     {
         Offered = null;
-        if (Current != State.Move || !IsOnFloor() || AimingThrow) return;
+        bool swims = Current == State.Swim;
+        if (!swims && (Current != State.Move || !IsOnFloor() || AimingThrow)) return;
         float best = float.MaxValue;
         foreach (var node in GetTree().GetNodesInGroup(IUsable.Group))
         {
-            if (node is not IUsable thing) continue;
+            if (node is not IUsable thing || swims && !thing.Afloat) continue;
             float d = thing.Spot.DistanceTo(GlobalPosition);
             if (d < thing.Range && d < best && thing.CanUse(this)) (best, Offered) = (d, thing);
         }

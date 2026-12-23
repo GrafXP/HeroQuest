@@ -19,11 +19,7 @@ public partial class WaterFx : Node3D
     {
         TopLevel = true;
         PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
-        if (_ring == null)
-        {
-            _ring = Loop();
-            _drop = new SphereMesh { Radius = .05f, Height = .1f, RadialSegments = 5, Rings = 3, Material = Paint };
-        }
+        Prepare();
         AddChild(_wake = Rings(8, 1.5f, .3f, 1.5f, .38f));
         AddChild(_calm = Rings(3, 2.7f, .4f, 1.6f, .42f));
         AddChild(_drip = new CpuParticles3D
@@ -31,6 +27,12 @@ public partial class WaterFx : Node3D
             Emitting = false, Amount = 26, Lifetime = .5f, Mesh = _drop, EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(.24f, .5f, .2f), Position = Vector3.Up * .9f,
             Direction = Vector3.Down, Spread = 12f, InitialVelocityMin = .1f, InitialVelocityMax = .6f, Gravity = Vector3.Down * 9f, ScaleAmountMin = .22f, ScaleAmountMax = .5f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
+    }
+
+    private static void Prepare()
+    {
+        _ring ??= Loop();
+        _drop ??= new SphereMesh { Radius = .05f, Height = .1f, RadialSegments = 5, Rings = 3, Material = Paint };
     }
 
     /// <summary>A flat ring of one metre that is soft on both edges.</summary>
@@ -94,8 +96,12 @@ public partial class WaterFx : Node3D
     /// <summary>Clothes and hair drip for so many seconds.</summary>
     public void Drip(float seconds) => _dripTime = Mathf.Max(_dripTime, seconds);
 
-    public void Splash(Vector3 at, float scale)
+    public void Splash(Vector3 at, float scale) => Burst(Hero.GetParent(), at, scale);
+
+    /// <summary>Spray at the surface, for whoever jumps in or out.</summary>
+    public static void Burst(Node parent, Vector3 at, float scale)
     {
+        Prepare();
         var shrink = new Curve();
         shrink.AddPoint(new Vector2(0, 1f));
         shrink.AddPoint(new Vector2(1, 0f));
@@ -106,7 +112,6 @@ public partial class WaterFx : Node3D
             Direction = Vector3.Up, Spread = 46f, InitialVelocityMin = 1.4f * scale, InitialVelocityMax = 3.6f * scale, Gravity = Vector3.Down * 9f,
             ScaleAmountMin = .6f, ScaleAmountMax = 1.5f, ScaleAmountCurve = shrink, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
-        var parent = Hero.GetParent();
         parent.AddChild(spray);
         spray.GlobalPosition = at + Vector3.Up * .05f;
         spray.Emitting = true;

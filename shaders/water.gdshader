@@ -10,6 +10,7 @@ uniform float grain = 1.;
 global uniform vec4 swimmer; // x, z, how much of the hero is in the water (0 to 1), size of the foam around the body
 uniform vec2 impact; // centre of a plunge pool, zero on other sheets
 uniform vec3 sink; // x, z, radius: no sea under the dead ground
+uniform sampler2D behind : hint_depth_texture, filter_nearest, repeat_disable;
 global uniform vec4 day_sky;
 global uniform vec3 day_moon;
 global uniform vec3 day_sun;
@@ -35,7 +36,11 @@ void fragment() {
 	float k = .5 * smoothstep(.2, 2.6, bands) + .3 * smoothstep(3.6, 4.4, bands) + .2 * smoothstep(8., 9.5, bands);
 	vec3 col = mix(shallow, deep, k);
 	col *= .92 + .16 * swell;
-	float clear = smoothstep(.02, 2.2, depth);
+	// How far below the surface that lies which one sees here: the ground, a fish, the legs of a swimmer.
+	vec4 back = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2. - 1., texture(behind, SCREEN_UV).r, 1.);
+	float seen = world.y - (INV_VIEW_MATRIX * vec4(back.xyz / back.w, 1.)).y;
+	seen = seen < .0 ? depth : min(depth, seen);
+	float clear = smoothstep(.02, 2.2, mix(depth, seen, 1. - smoothstep(35., 60., far)));
 	float foam = 0., torn = 1.;
 	if (kind == 0) {
 		// Waves that roll in: thin white lines, one behind the other.
@@ -98,7 +103,7 @@ void fragment() {
 			* (.12 + strip + .43 * glint) * day_fill * still * broad;
 	}
 	ALBEDO = col;
-	ALPHA = clamp(max(max((.50 + .5 * clear) * (1. - .55 * window), graze * (1. - .75 * window)), foam), 0., 1.) * smoothstep(-.02, .05, depth) * torn;
+	ALPHA = clamp(max(max((.50 + .5 * clear) * (1. - .25 * window) * (1. - .5 * smoothstep(.12, .45, depth - seen)), graze * (1. - .75 * window)), foam), 0., 1.) * smoothstep(-.02, .05, depth) * torn;
 	// The distant sea disappears into the same band of haze as the sky.
 	if (kind == 0) ALPHA *= 1. - max(night, warmth) * smoothstep(650., 1800., far);
 	ROUGHNESS = 1.;

@@ -263,9 +263,12 @@ public partial class PlayerController
     private void WashAshore()
     {
         Drowned++;
+        // Something smooth and strong pushes from below.
+        bool carried = Wild.Wildlife.Rescues(this);
         var (spot, yaw) = _dry.Count > 0 ? _dry.Peek() : (_spawnPosition, _spawnYaw + Mathf.Pi);
         Teleport(spot + Vector3.Up * .05f, yaw + Mathf.Pi);
-        Hearts = Mathf.Max(1, Hearts - 1);
+        if (carried) Remark("Something smooth has carried me here.");
+        else Hearts = Mathf.Max(1, Hearts - 1);
         Stamina = MaxStamina * .35f;
         Exhausted = false;
         _invulnerable = WashTime + 1f;

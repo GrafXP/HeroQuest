@@ -136,6 +136,30 @@ public static class Glyphs
                 Line(Ink("d99a7a"), 2.5f, -2, -14, 1, -2, -1, 8, 3, 20);
                 Line(Ink("d99a7a"), 2, 5, -15, 6, -5);
                 break;
+            case "game" or "roast":
+                bool done = id == "roast";
+                Line(Ink("efe4cb"), 7f, -27, 21, -6, 5);
+                Dot(-29, 18, 5.2f, Ink("efe4cb"));
+                Dot(-25, 25, 5.2f, Ink("efe4cb"));
+                Oval(7, -6, 24, 17, Ink(done ? "8a4a22" : "b04a40"), -.62f);
+                Oval(9, -8, 19, 12.5f, Ink(done ? "b86f36" : "d8705f"), -.62f);
+                foreach (float x in new[] { -2f, 7f, 16f }) Line(Ink(done ? "5e2f16" : "f0c9b4"), 2.4f, x - 3, -4 - x * .5f, x + 5, -13 - x * .5f);
+                if (done) foreach (float x in new[] { -6f, 6f, 18f }) Line(Ink("f3e6cf"), 1.8f, x, -28, x + 3, -32, x - 1, -37);
+                break;
+            case "rawfish":
+                Shape(Ink("56603c"), 16, 0, 31, -13, 27, 0, 31, 13);
+                Oval(-4, 0, 25, 11, Ink("7d8a52"));
+                Oval(-4, 4, 22, 6.5f, Ink("e9dcb8"));
+                foreach (var (x, y) in new[] { (-10f, -4f), (-1f, -6f), (7f, -3f), (13f, -4f) }) Dot(x, y, 1.7f, Ink("3d4629"));
+                Dot(-20, -2, 3f, Ink("f0e6a0"));
+                Dot(-20, -2, 1.6f, Ink("1b1420"));
+                Shape(Ink("56603c"), -5, -10, 7, -17, 9, -8);
+                break;
+            case "hide":
+                Shape(Ink("8a5f3a"), -22, -25, -9, -20, 0, -27, 10, -20, 23, -25, 20, -8, 28, 4, 18, 12, 21, 27, 7, 20, 0, 28, -8, 20, -21, 26, -18, 11, -28, 3, -20, -9);
+                Shape(Ink("c69a66"), -16, -18, -7, -14, 0, -20, 8, -14, 17, -18, 14, -6, 20, 3, 12, 9, 14, 19, 5, 14, 0, 20, -6, 14, -14, 18, -12, 8, -20, 2, -14, -7);
+                foreach (var (x, y) in new[] { (-6f, -5f), (5f, -6f), (0f, 3f), (-6f, 8f), (7f, 7f) }) Line(Ink("8a5f3a"), 1.8f, x, y, x + 1.5f, y + 5);
+                break;
             case "fish":
                 Shape(Ink("9a5a26"), 16, 0, 31, -14, 27, 0, 31, 14);
                 Oval(-4, 0, 25, 12, Ink("b8712f"));

@@ -1355,6 +1355,239 @@ def _(rng, i):
     return mix((0, 1, beat), (0, .8, under), (.1, .6, bubbles(rng, 1., 30, 500, 1600)), (1., 1., bubbles(rng, 1.9, 24, 130, 620)))
 
 
+# ---- the animals of the island -----------------------------------------------------------------
+def call(rng, n, pitch, open_=(700, 1500, 2900), rough=.4, breath=.15, wob=(.02, 9)):
+    """A throat of any size: pitch as (time, Hz) points, open_ the three resonances of the mouth."""
+    f = curve(n, *pitch, log=True) * (1 + wob[0] * wander(rng, n, wob[1]))
+    x = throat(rng, f, rough, .6)
+    a, b, c = open_
+    y = formants(x, (a, a * .22, 1), (b, b * .16, .9), (c, c * .14, .45))
+    return drive(y * 2.2 + breath * bandpass(noise(rng, n, -1), a, c * 1.4), 1.3)
+
+
+def whistle(rng, n, pitch, second=.18, air=.05):
+    f = curve(n, *pitch, log=True)
+    p = phase(f)
+    return (np.sin(p) + second * np.sin(2 * p) + .05 * np.sin(3 * p) + air * 6 * sweep(noise(rng, n, 0)[:len(f)], f, .2)) * .5
+
+
+@sound('deer_call', 2)
+def _(rng, i):
+    # A short, dry bark of alarm.
+    n = .34
+    return room(rng, call(rng, n, ((0, 330 + 40 * i), (.06, 470 + 40 * i), (n, 250)), (620, 1350, 2800), .75, .3) * decay(n, .4, .012), .5, .1)
+
+
+@sound('stag_roar')
+def _(rng, i):
+    n = 2.1
+    v = call(rng, n, ((0, 92), (.3, 138), (1.3, 128), (n, 74)), (430, 980, 2300), .85, .2, (.05, 7))
+    return room(rng, v * curve(n, (0, 0), (.15, .8), (.9, 1), (n, 0)), 1.2, .22)
+
+
+@sound('goat_bleat', 3)
+def _(rng, i):
+    n = (.7, .5, .95)[i]
+    p = (1., 1.22, .86)[i]
+    v = call(rng, n, ((0, 300 * p), (.08, 390 * p), (n * .7, 360 * p), (n, 250 * p)), (850, 1750, 3000), .55, .12)
+    shake = 1 + .55 * np.sin(TAU * 11.5 * clock(n)) * np.minimum(1, clock(n) / .12)
+    return v * shake * curve(n, (0, 0), (.04, 1), (n * .75, .85), (n, 0))
+
+
+@sound('wolf_howl', 3)
+def _(rng, i):
+    n = (3.6, 3., 4.2)[i]
+    p = (1., 1.19, .89)[i]
+    f = ((0, 210 * p), (.35, 390 * p), (.8, 415 * p), (n * .72, 400 * p), (n, 240 * p))
+    v = .8 * whistle(rng, n, f, .5, .02) + .35 * call(rng, n, f, (460, 900, 2100), .3, .05, (.012, 6))
+    return room(rng, v * curve(n, (0, 0), (.3, .7), (1.1, 1), (n * .7, .8), (n, 0)), 2.6, .5)
+
+
+@sound('wolf_growl', 3)
+def _(rng, i):
+    n = (1.1, .9, 1.3)[i]
+    v = bark_voice(rng, curve(n, (0, 58), (n * .5, 76 + 7 * i), (n, 52), log=True), curve(n, (0, .1), (n * .5, .35), (n, .1)), .98)
+    return v * hump(n, .45, .9) * (1 + .6 * np.sin(TAU * 27 * clock(n)))
+
+
+@sound('wolf_bite', 3)
+def _(rng, i):
+    n = .4
+    v = call(rng, n, ((0, 190), (.05, 330 + 30 * i), (n, 140)), (640, 1300, 2700), .95, .35) * decay(n, .3, .01)
+    return mix((0, 1, v), (.09, .8, click(rng, .05, 1400, 6000, .02)), (.09, .6, wood(rng, 520, .04, .12)))
+
+
+@sound('wolf_hurt', 2)
+def _(rng, i):
+    n = .5
+    return call(rng, n, ((0, 620), (.05, 1050 + 90 * i), (.2, 800), (n, 420)), (900, 2000, 3400), .3, .1) * decay(n, .5, .01)
+
+
+@sound('bear_roar', 2)
+def _(rng, i):
+    n = (2.2, 1.7)[i]
+    v = huge_voice(rng, curve(n, (0, 60), (.3, 104 - 8 * i), (n * .6, 92), (n, 44), log=True), curve(n, (0, .1), (.35, 1), (n * .65, .9), (n, .1)), .98)
+    return room(rng, v * curve(n, (0, 0), (.18, .9), (n * .6, 1), (n, 0)), 1.1, .22)
+
+
+@sound('bear_growl', 3)
+def _(rng, i):
+    n = (1., 1.3, .8)[i]
+    return huge_voice(rng, curve(n, (0, 48), (n * .4, 66 + 5 * i), (n, 42), log=True), curve(n, (0, 0), (n * .5, .3), (n, 0)), .95) * hump(n, .4, 1.1)
+
+
+@sound('boar_grunt', 4)
+def _(rng, i):
+    n = .22 + .05 * (i % 2)
+    one = lambda k: call(rng, n, ((0, 84 * k), (.05, 118 * k), (n, 70 * k)), (330, 860, 1900), .95, .5, (.1, 20)) * decay(n, .26, .012)
+    return mix((0, 1, one(1.)), (.24, .7, one(.9))) if i % 2 else one(1.1)
+
+
+@sound('boar_squeal', 2)
+def _(rng, i):
+    n = .85
+    return shriek(rng, curve(n, (0, 420), (.12, 880 + 80 * i), (.5, 760), (n, 380), log=True), .7) * curve(n, (0, 0), (.04, 1), (.6, .8), (n, 0)) * .7
+
+
+@sound('fox_bark', 2)
+def _(rng, i):
+    n = .3
+    y = lambda k: call(rng, n, ((0, 520 * k), (.05, 900 * k), (n, 430 * k)), (980, 2100, 3600), .6, .3) * decay(n, .26, .008)
+    return room(rng, mix((0, 1, y(1.)), (.34, .8, y(1.06)), (.7, .7, y(.97))) if i else y(1.1), .9, .18)
+
+
+@sound('small_squeak', 3)
+def _(rng, i):
+    n = .16
+    return whistle(rng, n, ((0, 2300 + 260 * i), (.05, 3300 + 260 * i), (n, 2100)), .3, .2) * hump(n, .3, 1.2)
+
+
+@sound('snuffle', 3)
+def _(rng, i):
+    parts = []
+    for k in range(5): parts.append((.13 * k + .02 * rng.random(), rng.uniform(.5, 1), bandpass(noise(rng, .1, -1), 700, 3200) * hump(.1, .4, 1.5)))
+    return mix(*parts)
+
+
+@sound('hoof', 5)
+def _(rng, i):
+    return mix((0, 1, impact('Soft_heavy', i, 1.5, .13)), (0, .6, thump(.12, 150 + 14 * i, 74, .07)), (.004, .35, wood(rng, 320 + 30 * i, .03, .08)))
+
+
+@sound('paw', 4)
+def _(rng, i):
+    return mix((0, 1, impact('Soft_heavy', i, 1.35, .14)), (0, .35, grains(rng, .1, 160, 700, 3600, (.001, .006), lambda x: 1 - x)))
+
+
+@sound('adder_hiss', 2)
+def _(rng, i):
+    n = (1.2, .8)[i]
+    return bandpass(noise(rng, n, .3), 2600, 9500) * curve(n, (0, 0), (.08, 1), (n * .6, .75), (n, 0)) * (1 + .2 * wander(rng, n, 20)) * .8
+
+
+@sound('crab_click', 4)
+def _(rng, i):
+    parts = [(k * .055 + .012 * rng.random(), rng.uniform(.6, 1), modes(.05, [(1900 + 220 * i, .016, 1), (3650, .011, .6), (5400, .007, .4)], rng, .08) * .6) for k in range(2 + i % 3)]
+    return mix(*parts)
+
+
+@sound('frog_croak', 4)
+def _(rng, i):
+    n, k = (.42, .3, .55, .36)[i], (1., 1.3, .8, 1.12)[i]
+    pulse = np.clip(np.sin(TAU * (31 + 5 * i) * clock(n)), 0, 1) ** 2
+    v = (np.sin(phase(np.full(frames(n), 610. * k))) + .6 * np.sin(phase(np.full(frames(n), 1240. * k)))) * pulse
+    return v * hump(n, .4, .8) * .6
+
+
+@sound('seal_bark', 3)
+def _(rng, i):
+    n = .5
+    one = lambda k: call(rng, n, ((0, 170 * k), (.08, 250 * k), (n, 150 * k)), (520, 1150, 2300), .85, .3, (.06, 14)) * decay(n, .55, .02)
+    return room(rng, mix((0, 1, one(1.)), (.52, .85, one(1.05))) if i % 2 else one(.9), .8, .14)
+
+
+@sound('duck_quack', 4)
+def _(rng, i):
+    n = .19
+    one = lambda k: call(rng, n, ((0, 230 * k), (.04, 285 * k), (n, 205 * k)), (1050, 2050, 3100), .7, .2) * decay(n, .24, .006)
+    calls = 1 + i % 3
+    return mix(*[(.23 * k, .95 ** k, one(1.06 - .05 * k)) for k in range(calls)])
+
+
+@sound('gull_cry', 4)
+def _(rng, i):
+    n = (.75, .5, 1., .6)[i]
+    v = call(rng, n, ((0, 760), (.09, 1450 + 90 * i), (n * .5, 1180), (n, 700)), (1500, 2700, 4300), .35, .12, (.03, 14)) * curve(n, (0, 0), (.04, 1), (n * .7, .7), (n, 0))
+    return room(rng, mix((0, 1, v), (n * .85, .7, v[: frames(n * .7)])) if i % 2 == 0 else v, 1.2, .2)
+
+
+@sound('raven_caw', 4)
+def _(rng, i):
+    n = (.42, .36, .55, .3)[i]
+    one = call(rng, n, ((0, 300), (.07, 390 - 20 * i), (n, 270)), (980, 1650, 3300), 1., .55, (.08, 40)) * curve(n, (0, 0), (.02, 1), (n * .7, .8), (n, 0))
+    return room(rng, mix((0, 1, one), (n + .12, .9, one)) if i in (0, 3) else one, 1., .18)
+
+
+@sound('eagle_cry', 2)
+def _(rng, i):
+    n = 1.5
+    v = whistle(rng, n, ((0, 2300), (.1, 3050 + 160 * i), (.8, 2500), (n, 1750)), .35, .16) * curve(n, (0, 0), (.05, 1), (.8, .7), (n, 0)) * (1 + .3 * np.sin(TAU * 21 * clock(n)))
+    return room(rng, v, 2.6, .5)
+
+
+@sound('heron_croak', 2)
+def _(rng, i):
+    n = .48
+    return room(rng, call(rng, n, ((0, 260), (.06, 330 - 30 * i), (n, 190)), (760, 1500, 2900), 1., .5, (.12, 34)) * decay(n, .6, .015), .9, .16)
+
+
+@sound('wing_flap', 4)
+def _(rng, i):
+    return bandpass(noise(rng, .16, -1.4), 220, 2200) * hump(.16, .35, 1.6) * 1.6
+
+
+@sound('flock_up', 2)
+def _(rng, i):
+    # Many small wings at once, going away.
+    n = 1.5
+    parts = [(rng.uniform(0, .25) + k * .043, rng.uniform(.4, 1) * (1 - k / 34) ** 1.3, bandpass(noise(rng, .07, -1), 500, 4200) * hump(.07, .4, 1.4)) for k in range(32)]
+    return mix(*parts, seconds=n)
+
+
+@sound('fish_leap', 3)
+def _(rng, i):
+    n = .5
+    plop = tone(curve(.09, (0, 320 + 60 * i), (.09, 900 + 120 * i), log=True)) * hump(.09, .5) * .8
+    return mix((0, .8, plop), (.02, .8, bandpass(noise(rng, n, -.8), 700, 5200) * decay(n, .18, .01)), (.05, .6, bubbles(rng, .4, 26, 500, 1800)), (.06, .5, grains(rng, .35, 90, 2500, 8000, (.001, .004), lambda x: 1 - x)))
+
+
+@sound('dolphin_talk', 3)
+def _(rng, i):
+    clicks = chirr(rng, .5, ((0, 1), (3600, 5200)), ((0, .6, 1), (18, 90, 40)))
+    n = .55
+    w = whistle(rng, n, ((0, 5200), (.2, 8200 - 700 * i), (n, 6000)), .1, .02) * hump(n, .5, 1.2)
+    return mix((0, .7, clicks), (.3 + .1 * i, .5, w))
+
+
+@sound('dolphin_blow', 2)
+def _(rng, i):
+    n = .6
+    return bandpass(noise(rng, n, -.6), 500, 6500) * curve(n, (0, 0), (.03, 1), (.18, .5), (n, 0)) * (1 + .3 * wander(rng, n, 25))
+
+
+@sound('roast', 1)
+def _(rng, i):
+    # Fat drips into the embers.
+    n = 2.4
+    hiss = bandpass(noise(rng, n, .1), 2600, 9500) * (.35 + .4 * np.abs(wander(rng, n, 5))) * curve(n, (0, 0), (.15, 1), (1.9, .7), (n, 0))
+    return mix((0, 1, hiss), (.1, .8, grains(rng, 2.1, 42, 900, 5200, (.001, .006))), (.1, .5, grains(rng, 2.1, 7, 500, 1700, (.004, .012))))
+
+
+@sound('skin', 1)
+def _(rng, i):
+    return mix((0, 1, cloth(rng, .4, 240, 1900)), (.16, .9, bandpass(noise(rng, .36, -1), 900, 5200) * hump(.36, .5, 1.6) * .6), (.45, .7, fabric(1, .8)))
+
+
 # ---- the monsters of the night: earth that moves, with a hollow voice in it ---------------------
 def soil(rng, seconds, amount=130, low=110, high=1500, fall=1.2):
     """Loose earth: many soft, dull grains over a low scrape."""

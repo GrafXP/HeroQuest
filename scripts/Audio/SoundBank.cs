@@ -90,6 +90,12 @@ public static class SoundBank
         ["coffer_open"] = new(1, -6, 9), ["coffer_locked"] = new(1, -9, 7), ["torch_light"] = new(1, -8, 8), ["torch_out"] = new(1, -12, 6), ["camp_rest"] = new(1, -10, Vary: 0),
         ["crickets"] = new(1, -24, Vary: 0), ["owl"] = new(3, -13, 16, .03f), ["surf"] = new(1, -9, 15, 0), ["brook"] = new(1, -13, 6, 0), ["splash"] = new(1, -5, 10), ["waterfall"] = new(1, -6, 14, 0), ["sink_inhale"] = new(1, -5, 34, 0), ["sink_exhale"] = new(1, -2, 38, 0), ["step_water"] = new(4, -9, Vary: .08f),
         ["plunge_water"] = new(2, -2, 16), ["swim_stroke"] = new(3, -13, 6, .07f), ["swim_kick"] = new(3, -10, 7, .07f), ["water_out"] = new(2, -9, 7, .05f), ["drown"] = new(1, -5, 9, 0),
+        // The animals.
+        ["deer_call"] = new(2, -8, 16), ["stag_roar"] = new(1, -7, 26), ["goat_bleat"] = new(3, -9, 16, .06f), ["wolf_howl"] = new(3, -8, 46, .03f), ["wolf_growl"] = new(3, -9, 11), ["wolf_bite"] = new(3, -7, 10), ["wolf_hurt"] = new(2, -8, 13),
+        ["bear_roar"] = new(2, -2, 26, .03f), ["bear_growl"] = new(3, -7, 13), ["boar_grunt"] = new(4, -9, 10, .07f), ["boar_squeal"] = new(2, -8, 16), ["fox_bark"] = new(2, -11, 18), ["small_squeak"] = new(3, -16, 7, .08f), ["snuffle"] = new(3, -17, 5, .08f),
+        ["hoof"] = new(5, -14, 8, .08f), ["paw"] = new(4, -20, 5, .08f), ["adder_hiss"] = new(2, -11, 7), ["crab_click"] = new(4, -16, 5, .08f), ["frog_croak"] = new(4, -15, 9, .06f), ["seal_bark"] = new(3, -9, 18, .05f),
+        ["duck_quack"] = new(4, -11, 12, .06f), ["gull_cry"] = new(4, -12, 22, .05f), ["raven_caw"] = new(4, -11, 20, .05f), ["eagle_cry"] = new(2, -9, 42, .03f), ["heron_croak"] = new(2, -10, 16), ["wing_flap"] = new(4, -18, 7, .1f), ["flock_up"] = new(2, -9, 12),
+        ["fish_leap"] = new(3, -12, 9, .07f), ["dolphin_talk"] = new(3, -13, 16), ["dolphin_blow"] = new(2, -11, 14), ["roast"] = new(1, -9, Vary: 0), ["skin"] = new(1, -11),
     };
 
     public static string File(string name, int take) =>

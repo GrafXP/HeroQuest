@@ -11,6 +11,9 @@ public partial class RestMenu : CanvasLayer
     /// <summary>Hours to choose from.</summary>
     public const float Morning = 6.5f, Noon = 12f, Evening = 19.5f;
 
+    /// <summary>Hides for one pocket. Two can be sewn altogether.</summary>
+    public const int Hides = 4;
+
     public PlayerController Hero;
     public Node3D Fire;
 
@@ -41,6 +44,11 @@ public partial class RestMenu : CanvasLayer
         var first = Card("Morning", "Until morning", () => Rest(Morning));
         var noon = Card("Noon", "Until noon", () => Rest(Noon));
         var evening = Card("Evening", "Until evening", () => Rest(Evening));
+        // What else a fire is good for.
+        int raw = Satchel.Count("game") + Satchel.Count("rawfish"), sewn = GameState.Done.Contains("sewn_2") ? 2 : GameState.Done.Contains("sewn_1") ? 1 : 0, more = 0;
+        if (raw > 0) { Card("Roast", $"Roast the catch   ({raw})", Roast); more++; }
+        if (Satchel.Count("hide") >= Hides && sewn < 2) { Card("Sew", $"Sew a pocket   ({Hides} hides)", () => Sew(sewn + 1)); more++; }
+        column.OffsetTop -= 34f * more;
         Card("GetUp", "Get up", Close);
         GetTree().Paused = true;
         // The next change of light is what one usually waits for.
@@ -59,6 +67,29 @@ public partial class RestMenu : CanvasLayer
     {
         Close();
         Hero.RestUntil(hour, Fire);
+    }
+
+    /// <summary>Everything raw becomes a meal. What does not fit any more is eaten on the spot.</summary>
+    private void Roast()
+    {
+        foreach (var (raw, done) in new[] { ("game", "roast"), ("rawfish", "fish") })
+        {
+            int n = Satchel.Count(raw);
+            for (int i = 0; i < n; i++) Satchel.Remove(raw);
+            if (n > 0 && Satchel.Add(done, n) < n) Hero.Heal(2);
+        }
+        Close();
+        Audio.Sfx.Play("roast", Fire.GlobalPosition);
+        Hero.Remark("That smells good.");
+    }
+
+    private void Sew(int which)
+    {
+        for (int i = 0; i < Hides; i++) Satchel.Remove("hide");
+        GameState.Done.Add($"sewn_{which}");
+        Close();
+        Audio.Sfx.Play("skin", Fire.GlobalPosition);
+        Hero.Find("pocket");
     }
 
     private void Close()

@@ -13,4 +13,6 @@ public interface IUsable
     float Range { get; }
     bool CanUse(PlayerController hero);
     void Use(PlayerController hero);
+    /// <summary>Can be reached by a swimmer too.</summary>
+    bool Afloat => false;
 }
