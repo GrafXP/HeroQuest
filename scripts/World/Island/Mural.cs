@@ -14,10 +14,13 @@ public partial class Mural : Node3D, IUsable
 {
     public readonly MeshInstance3D[] Pieces = new MeshInstance3D[3];
 
-    public string Prompt => "Set the piece in";
+    public string Prompt => Carried() >= 0 ? "Set the piece in" : "Look at it";
     public Vector3 Spot => GlobalPosition;
     public float Range => 2.3f;
     public int Placed { get; private set; }
+    /// <summary>The gift of the whole painting has been handed over.</summary>
+    private const string Given = "mural_whole";
+    private bool _telling;
 
     private static string Mark(int i) => $"mural_{i + 1}";
 
@@ -38,14 +41,16 @@ public partial class Mural : Node3D, IUsable
         return -1;
     }
 
-    public bool CanUse(PlayerController hero) => Carried() >= 0;
+    /// <summary>Whoever left before the painting gave its gift only has to look at it again.</summary>
+    public bool CanUse(PlayerController hero) => Carried() >= 0 || Placed == 3 && !_telling && !GameState.Done.Contains(Given);
 
     public void Use(PlayerController hero)
     {
         int i = Carried();
+        if (i < 0 && Placed == 3) Whole(hero);
         if (i < 0 || !Satchel.Remove($"shard_{i + 1}")) return;
-        GameState.Done.Add(Mark(i));
-        Placed++;
+        GameState.Finish(Mark(i));
+        _telling = ++Placed == 3;
         var piece = Pieces[i];
         piece.Visible = true;
         // It slides the last hand's breadth into its place.
@@ -64,10 +69,17 @@ public partial class Mural : Node3D, IUsable
 
     private void Whole(PlayerController hero)
     {
+        _telling = true;
         Music.Sting("solved");
         hero.Remark("Five lights, four, three, two, one. And every time the dark had grown.");
         var wait = CreateTween();
         wait.TweenInterval(3.4f);
-        wait.TweenCallback(Callable.From(() => { if (hero.Hearts > 0) hero.Find("breath_vessel"); }));
+        wait.TweenCallback(Callable.From(() =>
+        {
+            _telling = false;
+            if (hero.Hearts <= 0) return;
+            GameState.Finish(Given);
+            hero.Find("breath_vessel");
+        }));
     }
 }

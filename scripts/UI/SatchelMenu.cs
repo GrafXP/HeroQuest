@@ -68,6 +68,9 @@ public partial class SatchelMenu : CanvasLayer
     public int Places => _grid?.GetChildCount() ?? 0;
     public string PageName => Page.ToString();
     public void Begin(bool full) => GameState.Begin(full);
+    public bool Keep() => Journal.Write();
+    public void KeepSoon() => Journal.Soon();
+    public string Saves => Journal.Folder;
 
     // ---- opening and turning ----------------------------------------------------------------------
     // Change the players' pause mode while the tree is running, on both edges.
@@ -297,8 +300,7 @@ public partial class SatchelMenu : CanvasLayer
             DrawLine(new Vector2(28f, 80f), new Vector2(Size.X - 28f, 80f), new Color(Gold, .35f), 1.5f, true);
             DrawRect(new Rect2(27f, 91f, 332f, 522f), new Color(Gold, .35f), false, 1.5f, true);
             DrawLine(new Vector2(28f, 628f), new Vector2(Size.X - 28f, 628f), new Color(Gold, .35f), 1.5f, true);
-            int hour = Mathf.FloorToInt(GameState.Hour), minute = Mathf.FloorToInt(GameState.Hour % 1f * 6f) * 10;
-            DrawString(font, new Vector2(28f, 664f), $"Day {GameState.Day + 1},  {hour}:{minute:00}", HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
+            DrawString(font, new Vector2(28f, 664f), GameState.Date(GameState.Day, GameState.Hour), HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
             DrawString(font, new Vector2(392f, 664f), $"{Keys.Of("page")}   turn the page          {Keys.Of("ui_cancel")}   close", HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
         }
 

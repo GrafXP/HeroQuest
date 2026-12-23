@@ -29,6 +29,8 @@ public partial class Island : Node3D
         [Land.Region.Sink] = ("The Sink", "Nothing grows towards it."),
     };
 
+    public static string NameOf(Land.Region region) => Names.TryGetValue(region, out var name) ? name.Name : "";
+
     public Land Land { get; private set; }
     public Ground Ground { get; private set; }
     public Grass Grass { get; private set; }
@@ -41,7 +43,9 @@ public partial class Island : Node3D
 
     private readonly HashSet<Land.Region> _visited = new();
     private Land.Region _entering;
-    private float _stay, _listen;
+    private float _stay, _listen, _keep = KeepEvery;
+    /// <summary>Seconds of play between two entries in the journal, besides those for fires and finds.</summary>
+    private const float KeepEvery = 60f;
     private SoundLoop _surf, _brook;
     private VaultHud _overlay;
 
@@ -129,6 +133,11 @@ public partial class Island : Node3D
         {
             Region = here;
             if (here != Land.Region.None && _visited.Add(here)) _overlay.Announce(Names[here].Name, Names[here].Line);
+        }
+        if ((_keep -= dt) <= 0f)
+        {
+            _keep = KeepEvery;
+            Core.Journal.Soon();
         }
         if ((_listen -= dt) <= 0f)
         {

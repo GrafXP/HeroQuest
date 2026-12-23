@@ -86,7 +86,7 @@ public partial class RestMenu : CanvasLayer
     private void Sew(int which)
     {
         for (int i = 0; i < Hides; i++) Satchel.Remove("hide");
-        GameState.Done.Add($"sewn_{which}");
+        GameState.Finish($"sewn_{which}");
         Close();
         Audio.Sfx.Play("skin", Fire.GlobalPosition);
         Hero.Find("pocket");

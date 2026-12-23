@@ -64,7 +64,7 @@ public partial class SealRow : Node3D
     private void Break()
     {
         Broken = true;
-        GameState.Done.Add(Id);
+        GameState.Finish(Id);
         for (int i = 0; i < 5; i++)
         {
             var seal = _seals[i];

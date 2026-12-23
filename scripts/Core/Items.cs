@@ -77,4 +77,5 @@ public static class Items
     private static readonly Dictionary<string, Item> ById = new();
     static Items() { foreach (var item in All) ById[item.Id] = item; }
     public static Item Of(string id) => ById[id];
+    public static bool Exists(string id) => ById.ContainsKey(id);
 }

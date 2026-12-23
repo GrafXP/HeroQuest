@@ -7,8 +7,9 @@ namespace HeroQuest.UI;
 public partial class MenuCard : Button
 {
     public string Title = "", Line = "";
-    private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2");
-    private float _lit;
+    protected static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2");
+    /// <summary>0 to 1 while the card is chosen.</summary>
+    protected float Lit { get; private set; }
     /// <summary>One for all cards: hundreds of small ones could still be waiting for .NET when the game ends, and that crashed it.</summary>
     internal static readonly StyleBoxEmpty Bare = new();
 
@@ -29,26 +30,33 @@ public partial class MenuCard : Button
 
     public override void _Process(double delta)
     {
-        float before = _lit;
-        _lit = Mathf.MoveToward(_lit, HasFocus() ? 1f : 0f, (float)delta * 7f);
-        if (!Mathf.IsEqualApprox(before, _lit)) QueueRedraw();
+        float before = Lit;
+        Lit = Mathf.MoveToward(Lit, HasFocus() ? 1f : 0f, (float)delta * 7f);
+        if (!Mathf.IsEqualApprox(before, Lit)) QueueRedraw();
+    }
+
+    /// <summary>Another line below the title. The card has to have one from the start.</summary>
+    public void Say(string line)
+    {
+        Line = line;
+        QueueRedraw();
     }
 
     public override void _Draw()
     {
         var font = ThemeDB.FallbackFont;
-        float shift = 10f * _lit;
+        float shift = 10f * Lit;
         var r = new Rect2(shift, 0, Size.X - 10f, Size.Y);
-        DrawRect(r, new Color(Ink, Mathf.Lerp(.62f, .9f, _lit)));
-        DrawRect(new Rect2(r.Position, new Vector2(Mathf.Lerp(2f, 5f, _lit), r.Size.Y)), new Color(Gold, Mathf.Lerp(.5f, 1f, _lit)));
-        DrawLine(r.Position, r.Position + Vector2.Right * r.Size.X * Mathf.Lerp(.35f, 1f, _lit), new Color(Gold, Mathf.Lerp(.4f, 1f, _lit)), 1.5f, true);
+        DrawRect(r, new Color(Ink, Mathf.Lerp(.62f, .9f, Lit)));
+        DrawRect(new Rect2(r.Position, new Vector2(Mathf.Lerp(2f, 5f, Lit), r.Size.Y)), new Color(Gold, Mathf.Lerp(.5f, 1f, Lit)));
+        DrawLine(r.Position, r.Position + Vector2.Right * r.Size.X * Mathf.Lerp(.35f, 1f, Lit), new Color(Gold, Mathf.Lerp(.4f, 1f, Lit)), 1.5f, true);
         var c = r.Position + new Vector2(36, r.Size.Y / 2f);
-        Diamond(c, 13, new Color(Gold, .5f + .5f * _lit));
+        Diamond(c, 13, new Color(Gold, .5f + .5f * Lit));
         Diamond(c, 10.5f, Ink);
-        if (_lit > .01f) Diamond(c, 7.5f * _lit, Jade);
+        if (Lit > .01f) Diamond(c, 7.5f * Lit, Jade);
         float y = Line == "" ? r.Size.Y / 2f + 8f : 38f;
-        DrawString(font, r.Position + new Vector2(66, y), Title, HorizontalAlignment.Left, -1, 25, new Color(Gold, .82f + .18f * _lit));
-        if (Line != "") DrawString(font, r.Position + new Vector2(66, 64), Line, HorizontalAlignment.Left, -1, 15, new Color(.86f, .95f, .95f, .72f + .28f * _lit));
+        DrawString(font, r.Position + new Vector2(66, y), Title, HorizontalAlignment.Left, -1, 25, new Color(Gold, .82f + .18f * Lit));
+        if (Line != "") DrawString(font, r.Position + new Vector2(66, 64), Line, HorizontalAlignment.Left, -1, 15, new Color(.86f, .95f, .95f, .72f + .28f * Lit));
     }
 
     private void Diamond(Vector2 c, float r, Color color) =>

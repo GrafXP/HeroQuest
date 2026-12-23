@@ -56,6 +56,7 @@ public partial class Sfx : Node
 
     public override void _Ready()
     {
+        Loudness.Load();
         AddToGroup(PlaybackGroup);
         _worldBus = AudioServer.GetBusIndex("World");
         foreach (var (name, sound) in SoundBank.All)
@@ -86,8 +87,8 @@ public partial class Sfx : Node
         if (_it == this) _it = null;
     }
 
-    /// <summary>Keep the audio tree and loops attached to the scenery running while the satchel pauses gameplay.</summary>
-    public static void InventoryMix(bool open)
+    /// <summary>Keep the audio tree and loops attached to the scenery running while the satchel pauses gameplay. db: how much quieter they are.</summary>
+    public static void InventoryMix(bool open, float db = InventoryDb)
     {
         if (!IsInstanceValid(_it) || !_it.IsInsideTree()) return;
         var mode = open ? ProcessModeEnum.Always : ProcessModeEnum.Inherit;
@@ -96,8 +97,8 @@ public partial class Sfx : Node
         int bus = _it._worldBus;
         _it._mixFade?.Kill();
         _it._mixFade = _it.CreateTween().SetPauseMode(Tween.TweenPauseMode.Process).SetIgnoreTimeScale();
-        _it._mixFade.TweenMethod(Callable.From<float>(db => AudioServer.SetBusVolumeDb(bus, db)),
-            AudioServer.GetBusVolumeDb(bus), open ? InventoryDb : 0f, open ? .16 : .25);
+        _it._mixFade.TweenMethod(Callable.From<float>(now => AudioServer.SetBusVolumeDb(bus, now)),
+            AudioServer.GetBusVolumeDb(bus), open ? db : 0f, open ? .16 : .25);
     }
 
     /// <summary>A sound in the world. db and pitch adjust this one play, skip starts further into the recording.</summary>

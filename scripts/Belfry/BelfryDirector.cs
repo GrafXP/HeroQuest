@@ -84,7 +84,7 @@ public partial class BelfryDirector : DungeonDirector
         if (Mathf.Max(Mathf.Abs(at.X), Mathf.Abs(at.Z)) > ShaftRadius || at.Y < -2f) return;
         Rung = LongPeal[Rung] == hour ? Rung + 1 : LongPeal[0] == hour ? 1 : 0;
         if (Rung < LongPeal.Length) return;
-        GameState.Done.Add("belfry_peal");
+        GameState.Finish("belfry_peal");
         Music.Sting("breath_taken");
         Overlay.Announce("The Long Peal", "The tower draws breath. Something on the roof has heard it.");
         Rumble(this, .3f, 80f);
@@ -123,7 +123,7 @@ public partial class BelfryDirector : DungeonDirector
 
     public void TongueTaken(Hour hour)
     {
-        GameState.Done.Add(Key(hour));
+        GameState.Finish(Key(hour));
         Music.Sting("breath_taken");
         int more = LongPeal.Count(h => !Knows(h));
         WakeTarget = .35f + .15f * (3 - more);
@@ -133,7 +133,7 @@ public partial class BelfryDirector : DungeonDirector
 
     public void SealTaken(string id)
     {
-        GameState.Done.Add(id);
+        GameState.Finish(id);
         Music.Sting("treasure");
         Overlay.Announce("A Sun Seal", Seals < 2 ? "Half a sun. The door in the north of the shaft has room for two halves." : "Both halves of the sun. The northern door will know them.");
     }

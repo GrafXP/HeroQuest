@@ -51,8 +51,9 @@ public partial class GameInput : Node
 
     public override void _EnterTree()
     {
-        // A new level follows an old one: see Settle.
+        // A new level follows an old one: see Settle. The old one has left the tree here, but is not taken apart yet.
         GetTree().Root.ChildEnteredTree += child => { if (child is Node3D) Settle(); };
+        GetTree().Root.ChildExitingTree += child => { if (child is Node3D) Settle(); };
         Keys(MoveForward, Key.W, Key.Up); Axis(MoveForward, JoyAxis.LeftY, -1);
         Keys(MoveBack, Key.S, Key.Down); Axis(MoveBack, JoyAxis.LeftY, 1);
         Keys(MoveLeft, Key.A, Key.Left); Axis(MoveLeft, JoyAxis.LeftX, -1);
@@ -111,8 +112,8 @@ public partial class GameInput : Node
 
     /// <summary>
     /// Lets .NET finish clearing away what a level has left behind. It does that on its own thread, and levels share
-    /// models: the engine logs errors when it takes one up again at the same moment. Tests that change levels
-    /// themselves call this in between.
+    /// models: the engine logs errors when it takes one up again at the same moment, and may crash when it takes a level
+    /// apart at the same moment. So this happens before and after. Tests that change levels themselves call it in between.
     /// </summary>
     public void Settle()
     {

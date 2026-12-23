@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace HeroQuest.Core;
 
 /// <summary>
 /// What the hero carries. Only provisions need room: a few kinds, five of each. Nothing else can be lost.
-/// Lives as long as the game runs, like GameState.
+/// Journal keeps it on the disk during a journey, like GameState.
 /// </summary>
 public static class Satchel
 {
@@ -39,6 +40,19 @@ public static class Satchel
     {
         Clear();
         Gear.Add("sword");
+    }
+
+    internal static void Pack(Journal.Page page) => (page.Gear, page.Known, page.Food, page.Kept, page.Quick) = (Gear.ToArray(), Known.ToArray(), Food, Kept, Quick);
+
+    /// <summary>Things that no longer exist in the game are left out.</summary>
+    internal static void Unpack(Journal.Page page)
+    {
+        Clear();
+        Gear.UnionWith(page.Gear.Where(Items.Exists));
+        Known.UnionWith(page.Known);
+        Food.AddRange(page.Food.Where(s => Items.Exists(s.Id)));
+        Kept.AddRange(page.Kept.Where(s => Items.Exists(s.Id)));
+        Quick = Count(page.Quick) > 0 ? page.Quick : Food.Count > 0 ? Food[0].Id : "";
     }
 
     private static void Clear()

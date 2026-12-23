@@ -172,7 +172,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 3. **Old dungeons:** is it right to leave both out of the game?
 4. **What the secrets hold:** for now the barrow, the two lamps and the skerry give a heart vessel, the old oak and the hanging basket a breath vessel. Is that right?
 5. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
-6. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further?
+6. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
 7. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?
 8. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
 9. **The Sink breathes.** This is new and only a proposal: every 22 seconds a cold wind rises from the depth and carries a glider out. It suits a thing that sleeps below, and it is the quick way up. Should it stay?

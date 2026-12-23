@@ -76,7 +76,7 @@ public partial class BossRoom : Node3D
         if (_after < Boss.DeathTime) return;
         _running = false;
         Beaten = true;
-        GameState.Done.Add(Id);
+        GameState.Finish(Id);
         foreach (var stray in GetChildren().OfType<Creature>().Where(c => c != Boss)) stray.QueueFree();
         GetNodeOrNull<Gate>(Entrance)?.Open();
         Unlock();

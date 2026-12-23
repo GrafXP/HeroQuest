@@ -10,9 +10,10 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 1. Open the folder in Godot 4.8 .NET (`i:\tools\Godot_v4.8-stable_mono_win64\godot.cmd`) and press **F5**. Godot builds the C# project on first run.
 2. The game opens with a menu. Esc or Start pauses, and leads back to it.
    - **A new journey** starts on the island with sword and shield. Everything else has to be found.
-   - **Go on** appears once a journey has begun and continues it at its last fire. It lasts until the game is closed: there are no save files yet.
+   - **Go on** appears once a journey has begun and continues it at its last fire, also after the game was closed. See [Saving](#saving).
    - **The island, fully equipped** is for looking around with every weapon and tool.
    - **Test area** is the practice meadow with the gates to both dungeons, also fully equipped.
+   - **Sound** sets how loud everything, the music and the sounds are. The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test` and `-- --world` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
 4. To start in a dungeon, run `godot --path . res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`.
 
@@ -257,6 +258,30 @@ What was picked grows again after some days. Jars hold food now and then. In the
 | `scripts/World/Island/Larder.cs`, `Finds.cs`, `Mural.cs` | Where food grows, where the finds lie, the painting |
 
 The scenarios `forage,eating,satchel,finding,larder,mural,journey` of `tools/test_mechanics.gd` play all of it, the last one from the menu.
+
+## Saving
+
+There is one journey, and it saves itself: at every camp fire, with every find, once a minute on the way, and when the hero leaves through the pause or the window is closed. **Go on** starts at the last fire with everything that was in the satchel, at the hour of the last entry. Hearts are full again. Visits to the test area and to the fully equipped island are not saved and leave the journey alone. **A new journey** replaces the saved one, so it has to be chosen twice.
+
+The files lie in `%APPDATA%/Godot/app_userdata/HeroQuest`:
+
+| File | What it is |
+|---|---|
+| `journey.json` | The journey. Plain text, so it can be read and changed. |
+| `journey.old.json` | The entry before it. It steps in when the latest cannot be read. |
+| `settings.cfg` | The volume |
+
+A new entry is written beside the old one and put in its place only when it is completely on the disk, so a crash cannot leave half a file. The disk work happens on another thread and costs no frame.
+
+**For new things on the island:** a one-time event calls `GameState.Finish("name")` and hands over what it gives in the same call. If an animation comes first, call it after the animation. Otherwise somebody who stops playing in between loses the gift for good. Fields can be added to `Journal.Page` at any time; older files get the default value. Raise `Journal.Current` only when old files must no longer be used.
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anew,damaged,coffer,painting,sound,loud` chooses scenarios. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
+
+| File | Role |
+|---|---|
+| `scripts/Core/Journal.cs` | Writes and reads the journey |
+| `scripts/Audio/Loudness.cs` | The volume, on top of the mix in `default_bus_layout.tres` |
+| `scripts/UI/SoundPage.cs`, `MenuDial.cs` | The page with the three dials |
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -614,5 +639,4 @@ Physics layers: 1 World, 2 Player, 3 Hittable, 4 Hazard, 5 Enemy, 6 Grille (stop
 - Continuous 360° locomotion blending. Directional cycles use eight sectors with crossfades.
 - Diving, ledge shimmying and climbing around overhangs.
 - Enemy navigation. Gnarls walk around single obstacles, the others steer straight at the hero.
-- Save files.
-- A voice for the hero, and a volume menu.
+- A voice for the hero.

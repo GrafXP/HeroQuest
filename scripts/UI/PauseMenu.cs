@@ -3,7 +3,7 @@ using HeroQuest.Core;
 
 namespace HeroQuest.UI;
 
-/// <summary>Esc or Start stops the game. From here the way leads back to the main menu.</summary>
+/// <summary>Esc or Start stops the game. From here the way leads back to the main menu. Whoever leaves takes the journey along.</summary>
 public partial class PauseMenu : CanvasLayer
 {
     public bool Open { get; private set; }
@@ -19,23 +19,26 @@ public partial class PauseMenu : CanvasLayer
         var shade = new ColorRect { Color = new Color("172435", .62f) };
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _screen.AddChild(shade);
-        var column = new VBoxContainer { AnchorLeft = .5f, AnchorRight = .5f, AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = -235, OffsetRight = 235, OffsetTop = -150, OffsetBottom = 150 };
+        var column = new VBoxContainer { AnchorLeft = .5f, AnchorRight = .5f, AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = -235, OffsetRight = 235, OffsetTop = -200, OffsetBottom = 200 };
         column.AddThemeConstantOverride("separation", 12);
         _screen.AddChild(column);
         var title = new Label { Text = "Pause", HorizontalAlignment = HorizontalAlignment.Center };
         title.AddThemeFontSizeOverride("font_size", 44);
         title.AddThemeColorOverride("font_color", new Color("ffe2a1"));
         column.AddChild(title);
-        MenuCard Card(string name, string text, System.Action act)
+        MenuCard Card(string name, string text, System.Action act, string line = "")
         {
-            var card = new MenuCard { Name = name, Title = text };
+            var card = new MenuCard { Name = name, Title = text, Line = line };
             card.Pressed += act;
             column.AddChild(card);
             return card;
         }
         _first = Card("Continue", "Continue", () => Set(false));
-        Card("Menu", "Back to the main menu", Leave);
-        Card("Quit", "Quit", () => GetTree().Quit());
+        MenuCard sound = null;
+        sound = Card("Sound", "Sound", () => SoundPage.Open(column, sound));
+        string kept = GameState.Journey ? "Your journey is saved" : "";
+        Card("Menu", "Back to the main menu", Leave, kept);
+        Card("Quit", "Quit", () => { Journal.Write(); GetTree().Quit(); }, kept);
     }
 
     public override void _Input(InputEvent e)
@@ -54,8 +57,15 @@ public partial class PauseMenu : CanvasLayer
         if (DisplayServer.GetName() != "headless") Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
+    public override void _Notification(int what)
+    {
+        // The cross of the window, or Alt and F4.
+        if (what == NotificationWMCloseRequest) Journal.Write();
+    }
+
     private void Leave()
     {
+        Journal.Write();
         Set(false);
         Engine.TimeScale = 1;
         Input.MouseMode = Input.MouseModeEnum.Visible;

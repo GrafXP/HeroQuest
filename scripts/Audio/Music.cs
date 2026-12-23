@@ -155,6 +155,12 @@ public partial class Music : Node
         deck.Start();
     }
 
+    /// <summary>A few bars for whoever sets the volume, unless there is music already.</summary>
+    public static void Sample()
+    {
+        if (IsInstanceValid(_it) && _it.Playing() == "") Sting("treasure");
+    }
+
     /// <summary>What is playing, for the tests.</summary>
     public string Playing()
     {

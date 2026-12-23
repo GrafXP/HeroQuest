@@ -135,7 +135,7 @@ public partial class Coffer : StaticBody3D, IUsable
 
     public void Use(PlayerController hero)
     {
-        if (Key != "" && !Satchel.Remove(Key))
+        if (Key != "" && !Satchel.Has(Key))
         {
             Sfx.Play("coffer_locked", GlobalPosition + Vector3.Up * .5f);
             var shake = CreateTween();
@@ -144,15 +144,23 @@ public partial class Coffer : StaticBody3D, IUsable
             return;
         }
         Open = true;
-        if (Id != "") GameState.Done.Add(Id);
         Sfx.Play("coffer_open", GlobalPosition + Vector3.Up * .5f);
         var tween = CreateTween();
         tween.TweenProperty(_lid, "rotation:x", -1.85f, .55f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
         tween.TweenCallback(Callable.From(() => Give(hero)));
     }
 
+    /// <summary>Only now does the coffer count as opened, so that nobody can lose what was in it.</summary>
     private void Give(PlayerController hero)
     {
+        if (hero.Hearts <= 0)
+        {
+            Open = false;
+            _lid.Rotation = Vector3.Zero;
+            return;
+        }
+        if (Key != "") Satchel.Remove(Key);
+        if (Id != "") GameState.Finish(Id);
         if (Arrows > 0 && hero.TakeArrows(Arrows)) Sfx.Ui("arrows");
         foreach (string entry in Holds)
         {

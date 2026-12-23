@@ -1,6 +1,6 @@
 # Mechanics to build
 
-Draft 5, 23 December 2026. **Steps 1 to 4 are built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6), then the satchel, food and remedies, quest items and finding things (13 to 16), then swimming (1), then animals and hunting (2). All of it can be tried in the yard and the pond of the test meadow and works on the island. A start menu and a simple pause exist as well (part of 19). This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
+Draft 6, 23 December 2026. **Steps 1 to 4 are built:** day and night, resting at fires, the torch and the monsters of the night (3 to 6), then the satchel, food and remedies, quest items and finding things (13 to 16), then swimming (1), then animals and hunting (2). Saving, the pause and the volume (19) are built as well, ahead of their step. All of it can be tried in the yard and the pond of the test meadow and works on the island. This list comes from the story and the six dungeons in [game-plan.md](game-plan.md), compared with what the code can do today. Everything here gets built and tried in a test area before it goes into the island.
 
 ## What the hero can do today
 
@@ -14,7 +14,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 **Enemies:** Gnarl, Clinker, Whistler, the Umber at night, and five bosses in the test dungeons. Of the animals, wolves, bears, boars and pike attack.
 **Machines:** gates, latches, vents, moving platforms, ropes and drawbridges, sliding stones, wind sails, gongs and bells, rising stones, cracked walls, pendulums.
 **Partly there:** hearts and arrows can be picked up and work at once.
-**Not there at all:** carrying heavy things, light as a tool, saving.
+**Not there at all:** carrying heavy things, light as a tool.
 
 ## The list
 
@@ -60,7 +60,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 |---|---|---|---|
 | 17 | **A land that changes** | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
 | 18 | **Scenes without words** | The camera shows something: a door opening, a warden falling, the ground giving way | The story |
-| 19 | **Saving and pause** | Saved at every camp, inventory included; start menu, pause, volume | Any game longer than an evening |
+| 19 | **Saving and pause** (built) | One journey that saves itself at every camp fire, with every find, once a minute and when the hero leaves, satchel included; start menu, pause, volume | Any game longer than an evening |
 
 ### Good to have, not needed for the story
 
@@ -83,7 +83,7 @@ Each step ends with something that can be played in the test area.
 | 3, done | Swimming (1) | The island's coast and lake depend on it. |
 | 4, done | Animals and hunting (2) | They fill the land between the places, and give bow, sneaking, food and fire something to do. |
 | 5 | Carrying and weights (7, 8) | Enough to start planning dungeon 1 in detail. |
-| 6 | Saving, pause, scenes (18, 19) | From here on the game can be played from the start. |
+| 6, half done | Scenes (18). Saving, pause and volume (19) are done. | Saving came first because everything built later has to fit into it. |
 | 7 | Beams, water, roots, heat (9 to 12), the changing land (17) | Each one right before the dungeon that needs it. |
 
 ## Where to test

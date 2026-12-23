@@ -51,7 +51,7 @@ public partial class Keepsake : Node3D, IUsable
 
     public void Use(PlayerController hero)
     {
-        GameState.Done.Add(Mark);
+        GameState.Finish(Mark);
         hero.Find(Id);
         QueueFree();
     }

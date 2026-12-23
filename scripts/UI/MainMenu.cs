@@ -22,6 +22,8 @@ public partial class MainMenu : Node3D
     private Vector3 _view;
     private string _next;
     private float _fade = 1f, _time;
+    /// <summary>When the player was asked whether the saved journey may go, or below zero.</summary>
+    private float _asked = -1f;
     private int _black;
 
     public override void _Ready()
@@ -54,7 +56,7 @@ public partial class MainMenu : Node3D
         };
         _screen.AddChild(shade);
 
-        var column = new VBoxContainer { AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = 96, OffsetTop = -330, OffsetBottom = 330, OffsetRight = 580 };
+        var column = new VBoxContainer { AnchorTop = .5f, AnchorBottom = .5f, OffsetLeft = 96, OffsetTop = -360, OffsetBottom = 360, OffsetRight = 580 };
         column.AddThemeConstantOverride("separation", 14);
         _screen.AddChild(column);
         var title = new Label { Text = "HeroQuest" };
@@ -72,13 +74,30 @@ public partial class MainMenu : Node3D
             column.AddChild(card);
             return card;
         }
-        // There are no save files yet: a journey lasts as long as the game runs.
         MenuCard first = null;
-        if (GameState.Resume != null) first = Card("GoOn", "Go on", "Back to the place where you last rested", () => { GameState.Return = true; Open(WorldScene); });
-        var anew = Card("Journey", "A new journey", "Sword and shield. Everything else has to be found", () => { GameState.Begin(false); Open(WorldScene); });
+        var saved = Journal.Read();
+        if (saved != null) first = Card("GoOn", "Go on", saved.Line, () => { Journal.Open(saved); Open(WorldScene); });
+        const string fresh = "Sword and shield. Everything else has to be found";
+        MenuCard anew = null;
+        anew = Card("Journey", "A new journey", fresh, () =>
+        {
+            // It takes the place of the saved one, so it wants to be chosen twice, and not by a double click.
+            if (saved != null && _asked < 0f)
+            {
+                _asked = _time;
+                anew.Say($"Day {saved.Day + 1} will be lost. Choose again to begin anew");
+                return;
+            }
+            if (saved != null && _time < _asked + .6f) return;
+            GameState.Begin(false);
+            Open(WorldScene);
+        });
+        anew.FocusExited += () => { _asked = -1f; anew.Say(fresh); };
         first ??= anew;
         Card("World", "The island, fully equipped", "To look around with every weapon and tool", () => { GameState.Begin(true); Open(WorldScene); });
         Card("TestArea", "Test area", "The practice meadow and both test dungeons", () => { GameState.Begin(true); Open(TestScene); });
+        MenuCard sound = null;
+        sound = Card("Sound", "Sound", "", () => SoundPage.Open(column, sound));
         Card("Quit", "Quit", "", () => GetTree().Quit());
         Callable.From(first.GrabFocus).CallDeferred();
 

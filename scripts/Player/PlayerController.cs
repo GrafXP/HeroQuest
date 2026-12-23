@@ -1787,7 +1787,10 @@ public partial class PlayerController : CharacterBody3D
     {
         _spawnPosition = position;
         _spawnYaw = yaw;
-        if (World.Island.Land.Current != null) GameState.Resume = (position, yaw);
+        if (World.Island.Land.Current is not { } land) return;
+        GameState.Resume = (position, yaw);
+        GameState.Place = World.Island.Island.NameOf(land.RegionAt(position.X, position.Z));
+        Journal.Soon();
     }
 
     /// <summary>Climb out of a pit at the last checkpoint, at the price of some hearts.</summary>

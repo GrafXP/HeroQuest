@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace HeroQuest.Core;
 
-/// <summary>What the hero carries from one scene to the next. Lives as long as the game runs; there are no save files yet.</summary>
+/// <summary>What the hero carries from one scene to the next. Journal keeps it on the disk during a journey.</summary>
 public static class GameState
 {
     public static int BonusHearts;
@@ -24,7 +24,7 @@ public static class GameState
             return n;
         }
     }
-    /// <summary>One-time events: treasures taken, bosses beaten.</summary>
+    /// <summary>One-time events: treasures taken, bosses beaten. Finish adds to them.</summary>
     public static readonly HashSet<string> Done = new();
     /// <summary>Kinds of animals the hero has seen from close by.</summary>
     public static readonly HashSet<string> Met = new();
@@ -32,20 +32,35 @@ public static class GameState
     public static readonly Dictionary<string, float> Taken = new();
     /// <summary>Where the hero last rested on the island, to go on from there after a visit to the menu.</summary>
     public static (Godot.Vector3 At, float Yaw)? Resume;
+    /// <summary>The region in which that is.</summary>
+    public static string Place = "";
     /// <summary>The next visit to the island begins there.</summary>
     public static bool Return;
-    /// <summary>A journey from the beginning is on its way.</summary>
+    /// <summary>A journey from the beginning is on its way. Only journeys are saved.</summary>
     public static bool Journey;
     /// <summary>Whole days since the beginning.</summary>
     public static int Day;
     /// <summary>Days and hours as one number.</summary>
     public static float Now => Day + Hour / 24f;
 
+    /// <summary>A day and an hour in words, down to ten minutes.</summary>
+    public static string Date(int day, float hour) => $"Day {day + 1},  {(int)hour}:{(int)(hour % 1f * 6f) * 10:00}";
+
+    /// <summary>
+    /// A one-time event has happened. What it gives has to be handed over in the same call: the journey is saved at the
+    /// end of the frame, and whoever stops playing between the two would never get it.
+    /// </summary>
+    public static void Finish(string id)
+    {
+        Done.Add(id);
+        Journal.Soon();
+    }
+
     /// <summary>A new beginning. full: with every weapon and tool in the satchel.</summary>
     public static void Begin(bool full)
     {
         (BonusHearts, BonusStamina, Weapon, Arrows, Arrival, Hour, Day) = (0, 0f, 0, full ? 30 : 0, null, 9f, 0);
-        (Resume, Return, Journey) = (null, false, !full);
+        (Resume, Place, Return, Journey) = (null, "", false, !full);
         Done.Clear();
         Taken.Clear();
         Met.Clear();

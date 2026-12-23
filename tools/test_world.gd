@@ -883,7 +883,7 @@ func pause() -> bool:
     keys([])
     check(player.global_position.distance_to(at_) > .5, "and walks")
     await press("pause")
-    await press("ui_down")
+    for i in 2: await press("ui_down")
     await press("ui_accept")
     check(await arrive("res://scenes/MainMenu.tscn"), "back to the main menu")
     check(not paused, "which is not paused")

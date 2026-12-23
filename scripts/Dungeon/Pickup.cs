@@ -52,7 +52,7 @@ public partial class Pickup : Node3D
     {
         if (_taken || body is not PlayerController player || player.Hearts <= 0) return;
         _taken = true;
-        if (Id != "") GameState.Done.Add(Id);
+        if (Id != "") GameState.Finish(Id);
         var hud = DungeonDirector.Hud(this);
         if (!Small) Music.Sting("treasure");
         switch (Kind)
