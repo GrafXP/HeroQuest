@@ -1866,6 +1866,113 @@ def _(rng, i):
 
 
 # ---- build -------------------------------------------------------------------------------------
+# ---- the lighthouse: glass, brass and light -----------------------------------------------------------------
+@sound('mirror_turn', 2)
+def _(rng, i):
+    # A bearing that has not been oiled for years, a detent, and the disc that hums after it.
+    n = .8
+    squeak = sweep(noise(rng, n, -.5), curve(n, (0, 900 + 130 * i), (.3, 1700 + 200 * i), (.5, 1200), (n, 1000), log=True), .12) * hump(n, .36, 2.4) * 2.2
+    return room(rng, mix((0, .5, squeak), (.46, .6, modes(.3, [(620, .05, 1), (1480, .04, .6), (2700, .02, .4)], rng, .05)), (.47, .34, glass((D5, E5)[i], 1.2, .8))), .7, .16)
+
+
+@sound('shell_light')
+def _(rng, i):
+    # Light has no sound. If it had one, it would bloom like this.
+    n = 1.6
+    air = sweep(noise(rng, n, -1), curve(n, (0, 500), (.35, 3200), (n, 1800), log=True), .5) * hump(n, .2, 1.6)
+    return room(rng, mix((0, .5, air), *[(.05 + .06 * k, .3 / (1 + .3 * k), glass(f, 1.6, 1.5)) for k, f in enumerate((D5, A5, E6))]), 1.3, .24)
+
+
+@sound('shell_lock')
+def _(rng, i):
+    # Teeth of brass that close, and the pearl that answers.
+    teeth = [(.02 * k, .5 + .06 * k, modes(.12, [(1500 + 170 * k, .022, 1), (3900, .012, .5)], rng, .06)) for k in range(6)]
+    return room(rng, mix(*teeth, (.13, .9, modes(.5, [(310, .1, 1), (740, .09, .7), (1630, .06, .4)], rng, .03)), (.13, .5, thump(.4, 130, 58, .2)), (.16, .5, glass(A5, 1.8, 1.6)), (.24, .36, glass(D6, 1.8, 1.6))), 1.1, .2)
+
+
+@sound('glass_unfold')
+def _(rng, i):
+    # One leaf after the other.
+    leaves = [(.055 * k + .012 * rng.random(), .55, glass(f, .7, .5)) for k, f in enumerate((D5, E5, G5, A5, C6, D6, E6, FS6, A6, D7))]
+    return room(rng, mix(*leaves, (0, .3, sweep(noise(rng, .9, -1), curve(.9, (0, 1200), (.9, 5200), log=True), .5) * hump(.9, .6, 1.6))), .9, .2)
+
+
+@sound('glass_fold')
+def _(rng, i):
+    leaves = [(.042 * k + .012 * rng.random(), .5, glass(f, .5, .35)) for k, f in enumerate((A6, E6, D6, C6, A5, G5, E5, D5))]
+    return room(rng, mix(*leaves, (.3, .5, modes(.3, [(420, .06, 1), (980, .05, .6)], rng, .05))), .7, .16)
+
+
+@sound('glass_ring', 2)
+def _(rng, i):
+    # A blow on thick glass: a crack that never comes, and a long, blind note.
+    k = (1., 1.13)[i]
+    return room(rng, mix((0, .7, click(rng, .05, 1800, 9000, .02)), (0, .8, modes(1.4, [(742 * k, .7, 1), (1986 * k, .5, .7), (3720 * k, .3, .5), (5900 * k, .14, .3)], rng, .01))), .9, .16)
+
+
+@sound('feather_ring', 2)
+def _(rng, i):
+    # A thin vane of brass tips over.
+    k = (1., 1.12)[i]
+    return room(rng, mix((0, .7, click(rng, .05, 1200, 6000, .02)), (0, .7, modes(.9, [(1175 * k, .4, 1), (2650 * k, .28, .7), (4300 * k, .2, .5), (6900 * k, .1, .3)], rng, .012)), (.09, .5, modes(.2, [(560, .04, 1), (1310, .03, .5)], rng, .05))), .7, .13)
+
+
+@sound('foghorn')
+def _(rng, i):
+    # Two notes, a fifth apart, and the whole room with them.
+    n = 4.2
+    env = curve(n, (0, 0), (.16, .8), (.5, 1), (2.7, .95), (3.2, 0), (n, 0))
+    def reed(f): return lowpass(saw(np.full(frames(n), f) * (1 + .003 * wander(rng, n, 5)) * curve(n, (0, .93), (.2, 1), (2.8, 1), (3.2, .95), (n, .95))), curve(n, (0, 260), (.4, 900), (2.6, 760), (n, 200)).max())
+    body = drive(reed(73.42) + .7 * reed(110.) + .35 * reed(146.83), 1.6) * env
+    return room(rng, mix((0, .9, body), (0, .34, bandpass(noise(rng, n, -1), 200, 1500) * env), (3.0, .3, bandpass(noise(rng, 1., -1), 300, 2400) * hump(1., .2, 1.4))), 2.6, .34, 2600)
+
+
+# ---- the Lamplighter ---------------------------------------------------------------------------------------------
+@sound('lamp_glint', 2)
+def _(rng, i):
+    # The warning: a spark on glass. It is heard twice before the darts.
+    return room(rng, mix((0, .7, glass((A6, E6)[i], 1., .8)), (.03, .5, glass(D7, .9, .7)), (0, .3, click(rng, .04, 4000, 11000, .015))), .8, .2)
+
+
+@sound('lamp_dart', 2)
+def _(rng, i):
+    n = .5
+    hiss = sweep(noise(rng, n, 0), curve(n, (0, 6500 + 600 * i), (.12, 3200), (n, 1100), log=True), .4) * curve(n, (0, 0), (.01, 1), (.2, .5), (n, 0))
+    return mix((0, .9, hiss), (0, .5, glass(E6, .5, .3)), (0, .4, thump(.18, 300, 120, .08)))
+
+
+@sound('lamp_band')
+def _(rng, i):
+    # The second warning, much lower: something is gathering along the floor.
+    n = 1.2
+    hum = lowpass(saw(curve(n, (0, 98), (n, 147), log=True)), 900) * curve(n, (0, 0), (.9, 1), (1.12, 1), (n, 0))
+    return room(rng, mix((0, .7, hum), (0, .5, sweep(noise(rng, n, -1), curve(n, (0, 400), (n, 2600), log=True), .4) * curve(n, (0, 0), (1.1, 1), (n, 0)))), .7, .14)
+
+
+@sound('lamp_sweep')
+def _(rng, i):
+    n = 1.9
+    move = curve(n, (0, 0), (.08, .7), (.85, 1), (1.7, .5), (n, 0))
+    hum = lowpass(saw(curve(n, (0, 131), (.85, 165), (n, 117), log=True) * (1 + .004 * wander(rng, n, 9))), 1500) * move
+    return room(rng, mix((0, .6, hum), (0, .7, sweep(noise(rng, n, -.5), curve(n, (0, 900), (.85, 3600), (n, 700), log=True), .5) * move)), .9, .16)
+
+
+@sound('lamp_clear')
+def _(rng, i):
+    # The light goes through him: a chord that opens, and a breath.
+    n = 2.2
+    breath = formants(noise(rng, n, -1) * hump(n, .3, 1.4), (620, 90, 1.), (1180, 140, .7), (2500, 260, .3))
+    return room(rng, mix(*[(.04 * k, .36, glass(f, 2., 1.8)) for k, f in enumerate((D5, FS5, A5, E6))], (.1, .5, breath)), 1.6, .24)
+
+
+@sound('lamp_hurt', 2)
+def _(rng, i):
+    n = .8
+    voice = throat(rng, curve(n, (0, (196, 175)[i]), (.12, (233, 208)[i]), (n, 131), log=True), .34, .5) * curve(n, (0, 0), (.03, 1), (.4, .6), (n, 0))
+    inside = formants(voice, (540, 90, 1.), (980, 120, .8), (2300, 240, .35))
+    return room(rng, mix((0, .9, inside), (0, .5, modes(1., [(742, .5, 1), (1986, .3, .6)], rng, .01))), .9, .18)
+
+
 def level(x):
     """Same loudness for every file, unless its peaks are in the way."""
     gain = db(LOUDNESS - punch(x))

@@ -16,7 +16,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
    - **Arena** is a large empty floor on which you call any enemies in any number. See [The arena](#the-arena-scenesarenatscn).
    - **Settings** holds the volume of everything, the music and the sounds, and the [language](#languages). The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test`, `-- --world` and `-- --arena` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
-4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
+4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
 
 ## Controls
 
@@ -95,7 +95,7 @@ One piece of land, 1200 by 1000 m, without loading screens. The [game plan](docs
 | Cliff Monastery | 249, 636 | Forecourt, broken door, scales in the hall, houses on the wall. Beside the fallen stairs a gap leads into [the first dungeon](#the-cliff-monastery-scenescliffmonasterytscn). A cage from its last room comes up beside the lift |
 | Lift | 256, 623 | Step on and it moves. Leads to the chapel and the bell tower on the crown, 113 m up |
 | Terrace | 188, 505 | Leap from the stone tongue and open the glider: the lighthouse is 90 m away |
-| Lighthouse | 72, 505 | Stairs to the lamp room; the gap in the rail points to the shore for the way back |
+| Lighthouse | 72, 505 | Stairs to the lamp room; the gap in the rail points to the shore for the way back. Under the lid in the floor lies [the second dungeon](#the-lighthouse-sceneslighthousetscn) |
 | Two lamps | 275, 572 | Light both with arrows. Heart Vessel |
 | Hanging basket | 208, 713 | Cut the rope on the plateau (213, 695) with the axe. Breath Vessel |
 | Skerry | 112, 706 | Glide there from the southern cliffs: basalt keeps swimmers out. Heart Vessel, and a blowhole for the way back |
@@ -137,6 +137,7 @@ The cottages have closed doors. Five of the six dungeons and the remaining secre
 - `Waters` draws the sea, the lake and the rivers, and says how fast they flow at each place. `Ebb` lets the lake sink; whatever has been handed to `Float` goes down with it, and the animals of the lake move to where water remains.
 - `HomeMeadows`, `HighCliffs`, `TheSink`, `MillWater`, `Rootwood`, `Camps`, `Landmarks`, `Bridges` and the `Strongholds` of the enemies each use `Section` to bake scenery and collision from `Painter` meshes. The shelves, ledges and paths of the cliffs are cut in `tools/gen_world.py`.
 - When the first dungeon is finished, five winds rise along the High Cliffs (`Winds` in `HighCliffs.Monastery.cs`): from the meadow, from the ledge below the forecourt, up to the crown, off the ridge above the sea, and in the gorge before the lighthouse.
+- When the second one is finished, the lamp of the lighthouse turns again, and the ground stays shut at night wherever it guards the coast.
 - `Hoist` is a lift that the hero's weight sets going, `WallLamp` a lamp for arrows, `HangingBasket` falls when its rope is cut, `Den` keeps enemies only while the hero is near. Rock inside the `smooth` circles of the generator cannot be climbed.
 - In the Sink, `SealRow` counts how many seals one throw goes through, `GreatSeal` drops the chains and sinks with whoever stands on its eye, `Breath` is the wind that comes and goes, and `Gloom` darkens light and air on the way down.
 - At the Mill Water, `LakeSwitch` sets off the `Sluice`, `Ferry` runs between two landings and lies on the ground when the water has gone, `MillDoor` only gives way when no lake leans on it, `EchoGate` stays open as long as a bell echoes, and `FallingBridge` comes down when its rope is cut.
@@ -304,13 +305,13 @@ Next to each item are its story, effects and controls. Provisions start with spa
 
 What was picked grows again after some days. Jars hold food now and then. In the satchel things are eaten at once; outside, eating takes a moment and can be interrupted. What has just been eaten and lasts for a while is shown under the hearts.
 
-**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery. On a journey, the other tools lie where their dungeons are going to be until those exist:
+**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse. On a journey, the other tools lie where their dungeons are going to be until those exist:
 
 | Tool | x, z | Place |
 |---|---|---|
 | Torch | 503, 823 | Home fire |
 | Glider | | In the sail loft of the Cliff Monastery, halfway through the dungeon |
-| Bow | 75, 505 | Lamp room of the lighthouse |
+| Bow | | In the dry magazine of the Lighthouse. Its empty rest is still in the lamp room |
 | Axe | 874, 595 | In the hall of the Drowned Mill, below the lake |
 | Greatsword | 985, 251 | At the bottom of the stair in the Overgrown Crypt |
 | Spear | 536, 201 | In front of the forge |
@@ -444,11 +445,57 @@ Falls cost nothing here. The red stones put loads back. Everything that has been
 | File | |
 |---|---|
 | `scripts/Monastery/Monastery.cs`, `Monastery.*.cs` | The root of the scene, and the rooms in the order of the room book |
-| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The next dungeons can use it. The look is in `shaders/monastery.gdshader` |
+| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`) |
 | `scripts/Monastery/HangingHall.cs`, `Brake.cs`, `WeightBridge.cs`, `FallingBowl.cs`, `StrikePad.cs`, `RopeNet.cs`, `AirGrate.cs` | Its machines. The others come from the [weights](#carrying-and-weights) |
 | `scripts/Monastery/Bearer.cs`, `BearerClasp.cs` | The warden. Model and clips: `art/blender/build_monastery_creatures.py` |
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_monastery.gd` plays every room with real inputs on a new journey, then the whole house (`journey`, seven minutes of play in 40 s). `-- --only=stair,feet,ovens,table,proofing,wash,linen,hall,loft,straw,attic,bells,bellows,freight,tread,cell,practice,bearer,end,wrong,pits,catch_,climbs,tricks,defeat,again,owner,travel` chooses scenarios. `godot --path . --resolution 1600x900 --disable-vsync --script tools/look_monastery.gd -- --to=<folder> refectory court` saves pictures and prints frame times.
+
+## The Lighthouse (`scenes/Lighthouse.tscn`)
+
+The second dungeon of the story, below the lid in the floor of the tower at 72, 505. It is about light: a tower that goes on below the sea, upside down, and whose lamp shines into the dark. 20 rooms on four decks between 7 m and -44 m, the bow, the second warden. The plan is in [its room book](docs/dungeons/02-lighthouse.md), with a list of what turned out differently.
+
+**The lid.** Its outer and inner ring each carry half of a ray. Three turns bring them together and it parts for good. On a journey a cord holds it until the Bearer has been relieved; the fully equipped island lets everybody in.
+
+**Light** goes straight on until it meets a wall or a piece of optics (`Beams.cs`). Bodies and furniture do not stop it. It is followed anew in every physics step, so a machine only has to turn its mirrors.
+
+| Part | |
+|---|---|
+| Mirror | Throws light back from both sides. It has fixed stops and turns between them, by a handle, a rod or a feather |
+| Prism | Lets the ray pass, or splits it |
+| Shell | A plain one has to stay lit. One with teeth takes a second and then stays on for good |
+| Screen, hood | Lets the ray through while its window is there, or once it has been pulled aside |
+| Feather | Only what flies can set it. Some stay, others go back and forth with every shot |
+| Bridge of glass | Bears as long as its shell is lit |
+
+| Area | What happens there |
+|---|---|
+| Split lid, salt stair | A quarter turn of a mirror, and the stair comes down |
+| Glass well (hub) | A ring around a floor of glass, and a ship in the middle that is a lift. A slow screen cuts its bridge to pieces until the prism next door gives it a ray of its own |
+| Foghorn | A glide past a glowing sail; the mirror on the far side sends the light back under the way one came. The horn blows a way up again. *Side room:* three shells that have to sing at once |
+| Keeper's walk | Two mirrors on one rod. The ray has to leave the bridge home to let go of the ship, and then come back |
+| Dry magazine, cork butts, blind corner | The **bow**, three feathers, and a fourth that shows only through a gap beside a hinge |
+| Pilot's gallery | A glide to a helm in the middle. The first shot folds out a landing and pulls a hood aside, the second lights the stair behind it. *Side room:* three knotholes in line, for whoever crouches |
+| Net loft | A Shrike under a roof, and a shed to duck into |
+| Chart hall | Four mirrors as tall as the hall. A handle turns the upper pair, a feather the lower one, and a third one stands in a sleeve full of water until the light has reached the ground of the sea |
+| Wick room | A feather in a turning hood, a mask that is only clear in the light. *Side room:* a stair that is only there in its reflection |
+| Lens chamber | **The Lamplighter** |
+| Upward boat | The great lamp is turned to the sky, and the ship goes up into the tower |
+
+The solutions, for debugging. *Chart:* handle, lower feather (the sleeve drains), then behind the glass the hidden feather and the lower one again. The red stone puts all four back. *Bunk:* stand at 40.1, 42.6 and crouch.
+
+**The Lamplighter** walks from post to post around the hero. A stripe on the floor shows where it goes next. Two glints come before two darts (a shield or two steps), then rays on the floor before a band of light that sweeps low (jump). Whoever has shot the feather of the next post opens the light there: the warden walks into it, its hood goes clear for five seconds, and an arrow takes one of three shutters. After the first it turns back and skips posts, after the second every feather opens the post beside it, clockwise.
+
+Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 330 m of the tower no Umber comes out of the ground at night.
+
+| File | |
+|---|---|
+| `scripts/Lighthouse/Lighthouse.cs`, `Lighthouse.*.cs` | The root of the scene, and the rooms from top to bottom |
+| `scripts/Lighthouse/Beams.cs`, `Mirror.cs`, `Scallop.cs` | Light and everything it can meet. Shaders: `lightbeam`, `lightflare` |
+| `scripts/Lighthouse/Works.cs` | Handles, feathers, bridges of leaves |
+| `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_lighthouse.gd` plays every room with real inputs, then the whole house (`whole`). `states` compares all sixteen settings of the chart with the drawing, `apart` looks for rooms that reach into each other: their walls are only drawn from inside, so nobody would see it. `-- --only=chart,warden` chooses scenarios. `tools/look_lighthouse.gd` saves pictures, `-- --step=lens` after a step of the story.
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -665,7 +712,9 @@ Opening the satchel pauses gameplay while music, ambience and effects keep playi
 | `curfew_toll`, `curfew_deaf`, `curfew_rage` | The last dance: one layer for each act |
 | `monastery_house`, `monastery_work`, `monastery_wing` | The Cliff Monastery. Whenever one hand of the piano goes up, the other goes down. The second layer grows with the brakes, the third comes when the chaff rises |
 | `bearer_yoke`, `bearer_strain`, `bearer_roof` | The Bearer, five beats to the bar. One more layer for every clasp |
-| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
+| `lighthouse_deep`, `lighthouse_glass`, `lighthouse_beam` | The Lighthouse. After its middle every line runs backwards, like a ray that comes back. The second layer grows with the bow and the drained sleeve, the third comes with the lens |
+| `lamplighter_walk`, `lamplighter_hood`, `lamplighter_light` | The Lamplighter, seven quavers to the bar. One more layer for every shutter |
+| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
 
 **Mixer.** Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
 
@@ -695,6 +744,7 @@ art/blender/build_belfry_creatures.py -->  assets/characters/{tocsin,vesper,verg
                             -->  art/previews/{tocsin,vesper,verger,curfew,curfewhand}/*.png  (with --previews)
 art/blender/build_belfry_props.py     -->  assets/props/belfry.glb
 art/blender/build_monastery_creatures.py -->  assets/characters/bearer/bearer.glb
+art/blender/build_lighthouse_creatures.py ->  assets/characters/lamplighter/lamplighter.glb
                             -->  art/previews/bearer/*.png  (with --previews)
 art/blender/build_props.py  -->  assets/props/glider.glb            (hinged sails, grip bar at the origin)
                             -->  assets/props/hill.glb              (Hill-col, Boulders-col: Godot adds trimesh collision)

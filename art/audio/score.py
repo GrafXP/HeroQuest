@@ -811,6 +811,160 @@ def bearer():
 
 
 # ================================================================================================
+# The Lighthouse: a ray that comes back. After its middle every line runs backwards, note for note.
+# ================================================================================================
+def lighthouse():
+    p = Piece('lighthouse', 66, 32, tail=9, loud=-22)
+    drone = p.part('Drone', 'drone', -36, hall=-14, stem='deep')
+    lead = p.part('Piano', 'piano', -25, pan=-.1, hall=-6, stem='deep')
+    echo = p.part('Glass', 'crystal', -34, pan=.4, hall=-3, stem='deep')
+    low = p.part('Low strings', 'strings', -31, pan=.1, hall=-8, stem='deep')
+    bell = p.part('Buoy', 'churchbell', -35, pan=-.3, hall=-2, stem='deep')
+
+    chords = {'D': 'D3 A3 D4 E4', 'Am': 'A2 E3 C4 E4', 'Em': 'E3 G3 B3 E4', 'Bb': 'Bb2 F3 Bb3 D4', 'G': 'G2 D3 B3 D4', 'F': 'F2 C3 A3 G4', 'C': 'C3 G3 C4 E4', 'Dm': 'D3 A3 D4 F4', 'Gm': 'G2 D3 Bb3 D4', 'A': 'A2 E3 A3 D4'}
+    there = [('A4', 2), ('D5', 2), ('E5', 3), ('D5', 1), ('B4', 2), ('A4', 2), ('F4', 4), ('G4', 2), ('B4', 2), ('A4', 3), ('G4', 1), ('E4', 2), ('F4', 2), ('D4', 4)]
+    deeper = [('D4', 1), ('F4', 1), ('A4', 2), ('C5', 3), ('Bb4', 1), ('G4', 2), ('Bb4', 2), ('A4', 4), ('F5', 2), ('E5', 2), ('D5', 3), ('Bb4', 1), ('G4', 2), ('E4', 2), ('A4', 4)]
+    plan = ['D', 'Am', 'Em', 'Bb', 'G', 'F', 'C', 'D'] + ['Dm', 'F', 'Gm', 'Dm', 'Bb', 'Gm', 'Em', 'A']
+    plan += plan[::-1]
+
+    def run(part, beat, notes, velocity, shift=0, tie=1.25):
+        for name, length in notes:
+            part.note(beat, length * tie, midi(name) + shift, velocity)
+            beat += length
+    drone.note(0, 134, 'D2', 78)
+    drone.note(48, 30, 'A2', 54)
+    p.mark(1, 'Down')
+    run(lead, 0, there, 72)
+    p.mark(9, 'Below the sea')
+    run(lead, 32, deeper, 76)
+    p.mark(17, 'The mirror')
+    run(lead, 64, deeper[::-1], 76)
+    p.mark(25, 'And back')
+    run(lead, 96, there[::-1], 72)
+    # The glass answers two bars later and very high, as a reflection does: it turns the other way.
+    for start, notes in ((8, there), (40, deeper), (72, deeper[::-1]), (104, there[::-1])):
+        beat = start
+        for name, length in notes:
+            if length >= 2 and beat < 126: echo.note(beat, length * 1.5, 2 * midi('A5') - 12 - midi(name) - (1 if (2 * midi('A5') - 12 - midi(name)) % 12 in (1, 3, 6, 8) else 0), 54)
+            beat += length
+    for bar, chord in enumerate(plan):
+        v = chords[chord].split()
+        low.note(bar * 4, 4.1, v[0], 66)
+        low.note(bar * 4 + 2, 2.1, v[1], 52)
+    for bar in (0, 8, 16, 24): bell.note(bar * 4 + .02, 9, 'D3', 72)
+    for bar in (4, 12, 19, 27): bell.note(bar * 4 + 2, 8, 'A3', 52)
+
+    # Second layer: glass everywhere. It grows with the bow, and with the water that leaves the sleeve.
+    harp = p.part('Harp', 'harp', -29, pan=-.3, hall=-8, stem='glass', loose=.6)
+    kal = p.part('Kalimba', 'kalimba', -31, pan=.34, hall=-8, stem='glass', loose=.6)
+    choir = p.part('Choir', 'choir', -34, hall=-4, stem='glass')
+    pulse = p.part('Low spiccato', 'spiccato', -32, pan=.16, hall=-13, stem='glass', loose=.5)
+    for bar, chord in enumerate(plan):
+        v = chords[chord].split()
+        high = [n[:-1] + str(int(n[-1]) + 1) for n in v[1:]]
+        wave = (v[1], v[2], v[3], high[0], high[1], high[0], v[3], v[2])
+        if bar >= 16: wave = wave[::-1]
+        for k, n in enumerate(wave): harp.note(bar * 4 + k * .5, 1.6, n, 66 + (12 if k == 0 else 0) - 4 * (k % 2))
+        for k, at in enumerate((0, 1.5, 3) if bar < 16 else (1, 2.5, 4 - .001)):
+            if bar % 2 == 0 or k: kal.note(bar * 4 + min(at, 3.5), 1, high[(k + bar) % 3], 62)
+        for n in v[2:]: choir.note(bar * 4, 4.1, n, 54)
+        pulse.note(bar * 4, .4, v[0], 74)
+        pulse.note(bar * 4 + 2.5, .4, v[1], 58)
+
+    # Third layer: the lens stands upright, and the ray goes up.
+    flute = p.part('Flute', 'whistle', -26, pan=.22, hall=-5, stem='beam')
+    strings = p.part('Strings', 'strings', -27, pan=-.08, hall=-7, stem='beam')
+    horn = p.part('Horn', 'horn', -31, pan=-.2, hall=-7, stem='beam')
+    run(flute, 0, [('A5', 3), ('B5', 1), ('C6', 4), ('B5', 2), ('G5', 2), ('F5', 2), ('A5', 2), ('B5', 3), ('D6', 1), ('C6', 4), ('G5', 2), ('A5', 2), ('A5', 4)], 72, tie=.97)
+    run(flute, 96, [('A5', 3), ('B5', 1), ('C6', 4), ('B5', 2), ('G5', 2), ('F5', 2), ('A5', 2), ('B5', 3), ('D6', 1), ('C6', 4), ('G5', 2), ('A5', 2), ('A5', 4)][::-1], 72, tie=.97)
+    for start, notes in ((32, deeper), (64, deeper[::-1])): run(strings, start, notes, 82, 12, .99)
+    for bar, chord in enumerate(plan):
+        v = chords[chord].split()
+        if bar < 8 or bar >= 24:
+            for n in v[2:]: strings.note(bar * 4, 4.05, n, 62)
+        horn.note(bar * 4, 3.9, v[1], 64)
+    return p
+
+
+# ================================================================================================
+# The Lamplighter: seven quavers, two steps and a longer one, always on around the ring.
+# ================================================================================================
+def lamplighter():
+    p = Piece('lamplighter', 150, 48, (7, 8), tail=6, loud=-17.5)
+    low = p.part('Low spiccato', 'spiccato', -23.5, pan=.2, hall=-16, stem='walk', loose=.4)
+    dulcimer = p.part('Dulcimer', 'dulcimer', -26, pan=-.3, hall=-12, stem='walk', loose=.4)
+    strings = p.part('Strings', 'strings', -23.5, pan=.04, hall=-11, stem='walk')
+    horn = p.part('Horns', 'horn', -25, pan=-.14, hall=-11, stem='walk')
+    taiko = p.part('Taiko', 'taiko', -23.5, hall=-14, stem='walk', loose=.3)
+    shaker = p.part('Shaker', 'shaker', -35, pan=.34, hall=-13, stem='walk', loose=.5)
+    crash = p.part('Crash', 'crash', -32, hall=-15, stem='walk')
+    glass = p.part('Glass', 'crystal', -30, pan=.4, hall=-6, stem='walk')
+
+    roots = {'Dm': 38, 'C': 48, 'Bb': 46, 'A': 45, 'Gm': 43, 'F': 41, 'Eb': 39, 'Em': 40}
+    thirds = {'Dm': (62, 65, 69), 'C': (60, 64, 67), 'Bb': (62, 65, 70), 'A': (61, 64, 69), 'Gm': (62, 67, 70), 'F': (60, 65, 69), 'Eb': (63, 67, 70), 'Em': (64, 67, 71)}
+    round_ = ['Dm', 'C', 'Bb', 'A']            # the ground goes down four steps, and begins again
+    far = ['Gm', 'Dm', 'Eb', 'A']
+    plan = round_ * 4 + far * 2 + round_ * 4 + far
+    plan = (plan + round_)[:48]
+    for bar, chord in enumerate(plan):
+        beat, r = bar * 3.5, roots[chord]
+        a, b, c = thirds[chord]
+        for k, n in enumerate((r, r + 12, r + 7, r + 12, r, r + 7, r + 12)): low.note(beat + k * .5, .4, n, 90 + (16 if k in (0, 2, 4) else -8))
+        for k, n in enumerate((a, c, b, c, a + 12, c, b)): dulcimer.note(beat + k * .5, .5, n + 12, 78 + (12 if k in (0, 2, 4) else 0))
+        horn.note(beat, 1.9, a - 12, 74)
+        horn.note(beat + 2, 1.4, c - 12, 70)
+    walk = "D5:1 A4 E5:1.5 | G5:1 E5 C5:1.5 | F5:1 D5 Bb4:1.5 | A4:2 C#5:1.5 | D5:1 E5 F5:1.5 | E5:1 G5 E5:1.5 | D5:1 F5 Bb5:1.5 | A5:3.5"
+    turn = "Bb5:1 G5 D5:1.5 | F5:1 D5 A4:1.5 | G5:1 Eb5 Bb4:1.5 | C#5:2 E5:1.5"
+    p.mark(1, 'From post to post')
+    strings.line(1, walk, 92, tie=.96)
+    p.mark(9, 'The second round')
+    strings.line(9, walk, 96, tie=.96)
+    strings.line(9, "A4:3.5 | C5 | D5 | E5 | A4 | C5 | F5 | E5", 72)
+    p.mark(17, 'A glint')
+    strings.line(17, turn, 94, tie=.96)
+    strings.line(21, turn, 98, tie=.96)
+    p.mark(25, 'Around once more')
+    strings.line(25, walk, 100, tie=.96)
+    strings.line(33, walk, 102, tie=.96)
+    strings.line(33, walk, 82, shift=-12, tie=.96)
+    strings.line(41, turn, 96, tie=.96)
+    strings.line(45, "D5:1 A4 E5:1.5 | E5:3.5 | D5:1 Bb4 F5:1.5 | E5:3.5", 90, tie=.96)
+    for bar in range(0, 48, 2): glass.note(bar * 3.5 + 3, 1.5, 'A5' if bar % 4 else 'E6', 66)
+    taiko.hits(range(1, 49), 'X.x.X..', .5, 94)
+    taiko.hits((8, 16, 24, 32, 40, 48), 'X.xxXxX', .5, 100)
+    shaker.hits(range(1, 49), 'x-x-x--', .5, 80)
+    for bar in (1, 17, 25, 41): crash.note((bar - 1) * 3.5, 4, 60, 96)
+
+    # The first shutter has gone: it turns back whenever it likes. Voices between the steps.
+    choir = p.part('Choir', 'choir', -26, hall=-8, stem='hood', loose=.5)
+    pizz = p.part('High spiccato', 'spiccato', -26, pan=-.24, hall=-13, stem='hood', loose=.3)
+    frame = p.part('Frame drum', 'frame', -26, pan=.26, hall=-14, stem='hood', loose=.3)
+    for bar, chord in enumerate(plan):
+        a, b, c = thirds[chord]
+        beat = bar * 3.5
+        for n in (a, c): choir.note(beat + 1, .9, n, 96), choir.note(beat + 2.5, .9, n, 88)
+        figure = (a + 12, b + 12, c + 12, b + 12, a + 24, c + 12, b + 12)
+        for k, n in enumerate(figure if bar % 2 == 0 else figure[::-1]): pizz.note(beat + k * .5, .24, n, 86 + (14 if k in (0, 2, 4) else 0))
+    frame.hits(range(1, 49), 'x-xx-x-', .5, 86)
+
+    # The second: every pipe is open. Bells on the long step, and brass that carries the light on.
+    bells = p.part('Bells', 'churchbell', -27, pan=-.05, hall=-6, stem='light', loose=.5)
+    brass = p.part('High brass', 'brass', -24.5, pan=.18, hall=-12, stem='light')
+    toms = p.part('Low toms', 'tomlow', -25, pan=-.3, hall=-15, stem='light', loose=.3)
+    swell = p.part('Cymbal swell', 'swell', -32, hall=-14, stem='light')
+    for bar, chord in enumerate(plan):
+        if bar % 2 == 0: bells.note(bar * 3.5, 4, thirds[chord][0], 90)
+        elif bar % 4 == 3: bells.note(bar * 3.5 + 2, 4, thirds[chord][2] - 12, 78)
+    call = "D4:1 D4 A4:1.5 | G4:3.5 | F4:1 F4 D4:1.5 | E4:3.5"
+    for bar in (1, 5, 9, 13, 25, 29, 33, 37): brass.line(bar, call, 94 if bar < 25 else 100, tie=.9)
+    for bar in (17, 21, 41): brass.line(bar, "D4:1 G4 Bb4:1.5 | A4:3.5 | G4:1 Eb4 Bb3:1.5 | C#4:3.5", 96, tie=.9)
+    brass.line(45, "D4:3.5 | E4 | F4 | E4", 92, tie=.95)
+    toms.hits(range(1, 49), 'x.xx.xx', .5, 86)
+    for bar in (9, 25, 33): swell.note((bar - 1) * 3.5 - 5, 5, 60, 88)
+    return p
+
+
+# ================================================================================================
 # Curfew: a last dance. A waltz whose first beat is always the bell. One layer for each act.
 # ================================================================================================
 def curfew():
@@ -1021,4 +1175,17 @@ def monastery_entered():
     return p
 
 
-PIECES = {build.__name__: build for build in (highland, night, battle, vault, borrun, belfry, keeper, curfew, fight_won, boss_won, breath_taken, solved, treasure, defeat, vault_entered, belfry_entered, monastery, bearer, monastery_entered)}
+def lighthouse_entered():
+    # The call, and its reflection.
+    p = Piece('lighthouse_entered', 63, 3, loop=False, tail=8, loud=-20)
+    e = ensemble(p, piano=(-24, -.1, -6), crystal=(-31, .35, -4), choir=(-28, 0, -5), strings=(-29, 0, -8), churchbell=(-30, -.2, -3), boom=(-26, 0, -8))
+    e['boom'].note(0, 4, 60, 100)
+    e['churchbell'].line(1, "D3:4 | r | D3", 76, tie=1.6)
+    e['piano'].line(1, "A4:1 D5 E5:2 | E5:2 D5:1 A4 | D4:4", 84, tie=1.7)
+    e['crystal'].line(1, "r:4 | r:1 E6:1 D6 A5 | D6:4", 64, tie=2)
+    e['choir'].line(1, "D3+A3:4 | Bb2+F3+D4 | D3+A3+E4", 72)
+    e['strings'].line(1, "D3+A3:4 | Bb2+F3 | D3+A3", 66)
+    return p
+
+
+PIECES = {build.__name__: build for build in (highland, night, battle, vault, borrun, belfry, keeper, curfew, fight_won, boss_won, breath_taken, solved, treasure, defeat, vault_entered, belfry_entered, monastery, bearer, monastery_entered, lighthouse, lamplighter, lighthouse_entered)}

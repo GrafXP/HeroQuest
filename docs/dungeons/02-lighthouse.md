@@ -97,3 +97,20 @@ The night beam sweeps the coast and keeps night creatures out of its path. From 
 Checkpoints at 03, 07, 11, 15. Keep lift catch, bow, net shortcut, drained sleeve and turned lens. Build two-sided mirrors, fixed splitters, paired toggles and live versus latched receptors in the meadow. In the dungeon test the chart flat before separating decks. Place arrow racks at every mandatory shot, including the far side of the helm.
 
 **Try to break it.** Start at midnight. Empty the quiver on each side of the grille. Shoot CD before AB. Turn every pair after draining, leave, then come back. Try walking under the bridge during a change. The final eye must have a steady solution, visible even with all sound off.
+
+## What turned out differently
+
+- **The chart is a wall, not a floor.** The four mirrors hang in an upright plane, A and B above, C and D below. "Down to the seabed" and "back up the far side" are now real directions, and 12, 13 and 14 look at the same thing from three places. Letters and solution are as in the plan.
+- **One setting has a surprise.** With `\ \ \ /` the ray runs once around all four mirrors, meets A from behind and leaves by the top: the bell of 03 rings although the chart is all wrong. Right by the rules, so it stays.
+- **01** is the lid in the tower itself. Three turns bring both halves of the ray together. Inside there is only the landing under it.
+- **02:** The stair hangs in the air and comes down, and the same shell opens the door at its foot. Whoever glides down before that finds a strip to climb back.
+- **03:** The ship is the lift, and the glass of the well is a floor. A fall ends there, and a net leads back to the ring.
+- **05:** The mirror sends the light under the ledge into the south, where it wakes the lamp of 06. Without it 06 is dark. The horn blows a column of air for the way back.
+- **07 to 17 lie 6 m deeper than planned.** The pit of the foghorn reached into the butts.
+- **10:** Both shells have teeth. The second shot lights the stair and opens the door.
+- **11:** The nets are only there to be looked at. The way on opens when the Shrike has fallen.
+- **The way home** begins at 12 instead of 11: a gate that opens from inside, and one ride with a counterweight to the west door of the well.
+- **16:** The posts stand on the wall, the archer in the middle. The room does not turn; the warden goes around. Arrows lie in two barrels in the middle.
+- **17:** Turning the great lamp counts as finishing the dungeon, not the fight.
+- **On the island** a cord with the sign of the wing holds the lid until the first warden is relieved. Afterwards the beam turns over the sea, and no Umbers come within 330 m of the tower.
+- **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sounds and the music are unheard and unjudged.

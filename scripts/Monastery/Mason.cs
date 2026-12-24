@@ -12,7 +12,7 @@ namespace HeroQuest.Monastery;
 
 /// <summary>
 /// Builds the rooms of a dungeon out of boxes: walls with openings, floors with holes, ledges and stairs, together
-/// with their collision. The look comes from monastery.gdshader. Ornament is painted with Paint and has no
+/// with their collision. The look comes from a shader of the house, such as monastery.gdshader. Ornament is painted with Paint and has no
 /// collision unless Paint.Firm is set. All heights are heights in the dungeon, not in the room.
 /// </summary>
 public sealed class Mason
@@ -33,7 +33,9 @@ public sealed class Mason
     /// <summary>The upper part of a ledge, which hands can hold.</summary>
     private const float Rim = .8f;
 
-    private static ShaderMaterial _skin, _paint;
+    private static readonly Dictionary<string, ShaderMaterial> Skins = new();
+    private static ShaderMaterial _paint;
+    private readonly ShaderMaterial _skin;
     private readonly Node3D _house;
     private readonly List<Vector3> _v = new(), _n = new();
     private readonly List<Color> _c = new();
@@ -45,10 +47,11 @@ public sealed class Mason
     public Painter Paint { get; private set; }
     public Node3D Room => _room;
 
-    public Mason(Node3D house)
+    /// <summary>look: the shader that draws walls and floors. Every house has its own, with the same eight skins.</summary>
+    public Mason(Node3D house, string look = "monastery")
     {
         _house = house;
-        _skin ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/monastery.gdshader") };
+        if (!Skins.TryGetValue(look, out _skin)) Skins[look] = _skin = new ShaderMaterial { Shader = GD.Load<Shader>($"res://shaders/{look}.gdshader") };
         if (_paint != null) return;
         _paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };
         _paint.SetShaderParameter("weathered", true);

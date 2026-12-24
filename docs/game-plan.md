@@ -161,9 +161,9 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 
 **Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
 
-**Dungeons:** the first one, the Cliff Monastery, is built ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer). The other five are planned.
+**Dungeons:** the first two are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer) and the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter). The other four are planned.
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery. The other tools lie at the entrances of their dungeons until those exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twelve coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse. The other tools lie at the entrances of their dungeons until those exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twelve coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 

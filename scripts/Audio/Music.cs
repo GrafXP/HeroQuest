@@ -98,10 +98,10 @@ public partial class Music : Node
     }
 
     private Deck _highland, _night, _battle;
-    private Score _vault, _belfry, _monastery;
+    private Score _vault, _belfry, _monastery, _lighthouse;
     /// <summary>By Boss.Theme. The first layer plays from the start, one more with every stage of the fight.</summary>
     private readonly Dictionary<string, Score> _themes = new();
-    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered", "monastery_entered" };
+    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered", "monastery_entered", "lighthouse_entered" };
     private readonly Dictionary<string, AudioStream> _shelf = new();
     private readonly Deck[] _stings = new Deck[2];
     private readonly string[] _stingNames = { "", "" };
@@ -131,11 +131,13 @@ public partial class Music : Node
         _vault = new Score(this, "vault_deep", "vault_breath", "vault_awake");
         _belfry = new Score(this, "belfry_dusk", "belfry_tongues", "belfry_peal");
         _monastery = new Score(this, "monastery_house", "monastery_work", "monastery_wing");
-        foreach (var place in new[] { _vault, _belfry, _monastery }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
+        _lighthouse = new Score(this, "lighthouse_deep", "lighthouse_glass", "lighthouse_beam");
+        foreach (var place in new[] { _vault, _belfry, _monastery, _lighthouse }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
         _themes["borrun"] = new Score(this, "borrun_giant", "borrun_rage");
         _themes["keeper"] = new Score(this, "keeper_hunt", "keeper_fury");
         _themes["curfew"] = new Score(this, "curfew_toll", "curfew_deaf", "curfew_rage");
         _themes["bearer"] = new Score(this, "bearer_yoke", "bearer_strain", "bearer_roof");
+        _themes["lamplighter"] = new Score(this, "lamplighter_walk", "lamplighter_hood", "lamplighter_light");
         foreach (var theme in _themes.Values) (theme.Deck.In, theme.Deck.Out) = (.1f, 1.2f);
         foreach (string name in Stings) Load(name, false);
         for (int i = 0; i < 2; i++) _stings[i] = new Deck(this, null) { In = .01f, Out = .5f };
@@ -170,7 +172,7 @@ public partial class Music : Node
         if (_highland.Player.Playing && _highland.Level > .01f) names.Add("highland");
         if (_night.Player.Playing && _night.Level > .01f) names.Add("night");
         if (_battle.Player.Playing && _battle.Level > .01f) names.Add("battle");
-        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry), ("monastery", _monastery) })
+        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry), ("monastery", _monastery), ("lighthouse", _lighthouse) })
             for (int i = 0; i < place.Levels.Length && place.Sounds; i++)
                 if (place.Levels[i] > .01f) names.Add($"{name}{i}");
         foreach (var (name, theme) in _themes)
@@ -238,6 +240,7 @@ public partial class Music : Node
         _vault.Deck.Tick(dt, _duck);
         _belfry.Deck.Tick(dt, _duck);
         _monastery.Deck.Tick(dt, _duck);
+        _lighthouse.Deck.Tick(dt, _duck);
         foreach (var theme in _themes.Values) theme.Deck.Tick(dt, _duck);
     }
 
@@ -329,6 +332,9 @@ public partial class Music : Node
         // The house works louder with every brake that is off. The wing joins in when somebody flies here again.
         if (dungeon is HeroQuest.Monastery.Monastery) Fill(_monastery, free, HeroQuest.Monastery.Monastery.Brakes, 2, HeroQuest.Monastery.Monastery.Did("chaff"), dt);
         else Hush(_monastery);
+        // Glass joins in with the bow, and once more when the sleeve is dry. The last layer comes with the lens.
+        if (dungeon is HeroQuest.Lighthouse.Lighthouse) Fill(_lighthouse, free, (HeroQuest.Lighthouse.Lighthouse.Did("bow") ? 1 : 0) + (HeroQuest.Lighthouse.Lighthouse.Did("drain") ? 1 : 0), 2, HeroQuest.Lighthouse.Lighthouse.Did("lens"), dt);
+        else Hush(_lighthouse);
     }
 
     /// <summary>The music of a place: the second layer grows with what has been won, the third comes when it is awake.</summary>

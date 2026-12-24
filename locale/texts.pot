@@ -1108,6 +1108,166 @@ msgstr ""
 msgid "Spider's Egg"
 msgstr ""
 
+#: scripts/Lighthouse/Lamplighter.cs:43
+msgid "The Lamplighter"
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:44
+msgid "Second of the Wardens"
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:46
+msgid "The Hood Is Off"
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:46
+msgid "Somebody has to keep the light. The way to the great lamp is free."
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:323
+msgid "The stripe on the floor shows where it goes next. Shoot the feather there before it arrives."
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:323
+msgid "The pipes carry the light on by one post. The feather before the stripe is the right one now."
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:345
+msgid "Behind the posts the pipes light up. Each of them leads on to the next one, clockwise."
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:349
+msgid "The blade slides off the brass. Only an arrow fits between the shutters."
+msgstr ""
+
+#: scripts/Lighthouse/Lamplighter.cs:349
+msgid "The glass of the hood is blind and rings like a bell. It has to stand in the light."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:19
+msgid "The chart shows this hall: four mirrors, and grooves between them. An arrow points at the eye in the east."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:20
+msgid "In the painted water a stair is mirrored. Above the water there is none."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:101 scripts/Lighthouse/Lighthouse.Chart.cs:276
+msgid "Turn the upper pair"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:145
+msgid "The water leaves the glass. A door opens on this floor, and a little boat climbs the right groove, up to the light."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:158
+msgid "A pin drops into the great lens, and it stays upright. The way to the keeper of the light is open."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:189
+msgid "Open the way up"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Chart.cs:303 scripts/Lighthouse/Lighthouse.Upper.cs:112 scripts/Lighthouse/Lighthouse.Upper.cs:394
+msgid "Turn the mirror"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.cs:33
+msgid "The Lighthouse"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.cs:33
+msgid "Somebody has turned the light around."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:21
+msgid "Low in the glass there is a dark spot, as large as a hand. It is on the outside."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:59
+msgid "In the light every hood is clear. What burns inside can be reached by nothing but an arrow."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:209
+msgid "Turn the great lamp"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:218
+msgid "The Light Goes Up"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:218
+msgid "Over the sea the beam turns again, and what crawls at night keeps away from it."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:328
+msgid "Hood"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Lens.cs:360
+msgid "The glass is blind and too hard. Something has to shine on it."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Stores.cs:21
+msgid "A rack for five bows. Whoever kept them here took good care of the string."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Stores.cs:22
+msgid "Three dots, scratched into the boards one behind the other. Somebody lay here for a long time and looked out."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Stores.cs:23
+msgid "A sea chart in crayon. It ends where the paper ends, and there a small ship waves."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Stores.cs:242
+msgid "The landing folds out and holds. High on the far wall the same rod has pulled a hood aside."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:21
+msgid "A ship in a bottle, painted on the wall. Its bow points straight down, and the crew is waving."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:22
+msgid "The horn of the keeper. Its throat is as wide as a door."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:72
+msgid "Light goes straight on until it finds glass. A shell with teeth remembers it."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:184
+msgid "The ship does not move. Its cable runs up, along the ceiling, and out over the south door."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:325 scripts/Lighthouse/Lighthouse.Upper.cs:486
+msgid "Turn the prism"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:332
+msgid "One half goes back to the well, the other into the pipe. Somewhere beyond the wall a sail begins to glow."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:402
+msgid "The light runs back under the ledge and on through the rock. In the south a lamp has woken."
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:436
+msgid "Sound the horn"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:542
+msgid "Turn the rod"
+msgstr ""
+
+#: scripts/Lighthouse/Lighthouse.Upper.cs:556
+msgid "The teeth have closed around the pearl. In the well a cable goes slack, and the ship is free."
+msgstr ""
+
+#: scripts/Lighthouse/Works.cs:72
+msgid "Feather"
+msgstr ""
+
 #: scripts/Monastery/Bearer.cs:43
 msgid "The Bearer"
 msgstr ""
@@ -1124,15 +1284,15 @@ msgstr ""
 msgid "Somebody has to hold up the roof. The way to the table is free."
 msgstr ""
 
-#: scripts/Monastery/Bearer.cs:322
+#: scripts/Monastery/Bearer.cs:323
 msgid "The bowl falls where you stood when it drew its breath. Three studs light up under your boots, and the plates want five."
 msgstr ""
 
-#: scripts/Monastery/Bearer.cs:350
+#: scripts/Monastery/Bearer.cs:351
 msgid "The floor has cracked. Under it a pipe runs on, from each plate to the next one."
 msgstr ""
 
-#: scripts/Monastery/Bearer.cs:353
+#: scripts/Monastery/Bearer.cs:354
 msgid "The chain rattles and holds. The clasps sit on top of the yoke, and nothing from below gets there."
 msgstr ""
 
@@ -1156,27 +1316,27 @@ msgstr ""
 msgid "The blow that counts comes out of the air. Fold the wing over the mark, and strike."
 msgstr ""
 
-#: scripts/Monastery/Monastery.Court.cs:259
+#: scripts/Monastery/Monastery.Court.cs:270
 msgid "Untie the last knot"
 msgstr ""
 
-#: scripts/Monastery/Monastery.Court.cs:266
+#: scripts/Monastery/Monastery.Court.cs:277
 msgid "The Table Is Cleared"
 msgstr ""
 
-#: scripts/Monastery/Monastery.Court.cs:266
+#: scripts/Monastery/Monastery.Court.cs:277
 msgid "The hall comes to rest, and the wind takes over what it carried."
 msgstr ""
 
-#: scripts/Monastery/Monastery.cs:30
+#: scripts/Monastery/Monastery.cs:32
 msgid "The Cliff Monastery"
 msgstr ""
 
-#: scripts/Monastery/Monastery.cs:30
+#: scripts/Monastery/Monastery.cs:32
 msgid "In this house everything hangs on something else."
 msgstr ""
 
-#: scripts/Monastery/Monastery.cs:107
+#: scripts/Monastery/Monastery.cs:115
 msgid "Nothing holds the hall any more. What goes down here pulls something up there."
 msgstr ""
 
@@ -1200,7 +1360,7 @@ msgstr ""
 msgid "Five pegs. Four of them have been empty for a long time."
 msgstr ""
 
-#: scripts/Monastery/Monastery.Flight.cs:253
+#: scripts/Monastery/Monastery.Flight.cs:255
 msgid "One treads, one flies. The brothers were never fewer than two."
 msgstr ""
 
@@ -1248,7 +1408,7 @@ msgstr ""
 msgid "The pad only rattles. The blow has to come from above."
 msgstr ""
 
-#: scripts/Night/NightWatch.cs:78
+#: scripts/Night/NightWatch.cs:79
 msgid "The ground is moving. They will not like fire."
 msgstr ""
 
@@ -1822,7 +1982,7 @@ msgstr ""
 msgid "Catch   {0}"
 msgstr ""
 
-#: scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17 scripts/World/Keepsake.cs:20
+#: scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17 scripts/World/Keepsake.cs:22
 msgid "Take   {0}"
 msgstr ""
 
@@ -2002,15 +2162,15 @@ msgstr ""
 msgid "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside."
 msgstr ""
 
+#: scripts/World/Island/Finds.cs:14
+msgid "An empty rest, with the sign of an arrow. A chain runs from it down the well of the tower, and under the lid."
+msgstr ""
+
 #: scripts/World/Island/GreatSeal.cs:89
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr ""
 
-#: scripts/World/Island/HighCliffs.Lighthouse.cs:73
-msgid "An iron lid, bolted from below. A beam of light is engraved on it, broken in the middle."
-msgstr ""
-
-#: scripts/World/Island/HighCliffs.Monastery.cs:138
+#: scripts/World/Island/HighCliffs.Monastery.cs:139
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
 msgstr ""
 
@@ -2130,7 +2290,7 @@ msgstr ""
 msgid "Set the piece in"
 msgstr ""
 
-#: scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13
+#: scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13 scripts/World/Island/TowerLid.cs:25
 msgid "Look at it"
 msgstr ""
 
@@ -2208,6 +2368,14 @@ msgstr ""
 
 #: scripts/World/Island/TheSink.Depths.cs:585
 msgid "The door is cold. Behind it something breathes in whenever you do."
+msgstr ""
+
+#: scripts/World/Island/TowerLid.cs:25
+msgid "Turn the ray"
+msgstr ""
+
+#: scripts/World/Island/TowerLid.cs:118
+msgid "A taut cord holds the lid, with the sign of a wing on its seal. Whoever tied it lives in the monastery on the cliffs."
 msgstr ""
 
 #: scripts/World/Island/WallLamp.cs:13

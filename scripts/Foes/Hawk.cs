@@ -15,7 +15,11 @@ public partial class Hawk : Foe
     public enum Phase { Circle, Cry, Dive, Down, Rise }
     public Phase Flight { get; private set; } = Phase.Circle;
 
-    private const float High = 8.5f, Wide = 9f, Rounds = 3.2f, Warn = .85f, Speed = 19f;
+    /// <summary>How high above the hero it circles, and how far away. Less under a roof.</summary>
+    public float High = 8.5f, Wide = 9f;
+    /// <summary>In a room: how far the middle of its circle may leave its home, in x and z. It must never fly through a wall.</summary>
+    public Vector2? Cage;
+    private const float Rounds = 3.2f, Warn = .85f, Speed = 19f;
     private float _time, _angle;
     private Vector3 _aim, _way;
     private bool _hit;
@@ -45,6 +49,11 @@ public partial class Hawk : Foe
     private void Round(Vector3 middle, float wide, float high, float speed, float dt)
     {
         _angle += speed / wide * dt;
+        if (Cage is { } room)
+        {
+            var off = middle - Home;
+            middle = new Vector3(Home.X + Mathf.Clamp(off.X, -room.X, room.X), middle.Y, Home.Z + Mathf.Clamp(off.Z, -room.Y, room.Y));
+        }
         var at = middle + new Vector3(Mathf.Cos(_angle), 0, Mathf.Sin(_angle)) * wide;
         at.Y = (World.Island.Land.Current != null ? Mathf.Max(Floor(at), middle.Y) : middle.Y) + high;
         var to = at - GlobalPosition;

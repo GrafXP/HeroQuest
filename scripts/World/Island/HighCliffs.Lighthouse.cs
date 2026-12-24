@@ -6,7 +6,7 @@ using static HeroQuest.World.Painter;
 namespace HeroQuest.World.Island;
 
 // The lighthouse on its rock in the Lantern Sound. The rock is 22 m high and too smooth to climb, so the
-// only way to it is through the air. The dungeon will lie below the iron lid in its floor.
+// only way to it is through the air. The dungeon lies below the iron lid in its floor (TowerLid), a scene of its own.
 public partial class HighCliffs
 {
     /// <summary>Height of the rock, of the ground floor, and of the lamp room.</summary>
@@ -69,8 +69,10 @@ public partial class HighCliffs
             VaultKit.Make("Lantern", this, p).Scale = Vector3.One * .8f;
             VaultKit.Light(this, p - Radial(a) * .4f - Up(.5f), VaultKit.Flame, 7.5f, 1.6f);
         }
-        VaultKit.Trigger(this, new CylinderShape3D { Radius = 2.2f, Height = 3f }, foot + Up(Hall + 1.5f)).BodyEntered += _ =>
-            DungeonDirector.Hud(this)?.Whisper("An iron lid, bolted from below. A beam of light is engraved on it, broken in the middle.");
+        Put(new TowerLid { Name = "TowerLid" }, new Transform3D(Basis.Identity, foot + Up(Hall + .01f)));
+        Put(new ArrivalPoint { Name = "LighthouseLid" }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), HeroQuest.Lighthouse.Lighthouse.Threshold));
+        Put(new ArrivalPoint { Name = "LighthouseStair" }, new Transform3D(new Basis(Vector3.Up, Pi), foot + new Vector3(1.3f, Hall + .1f, 3.2f)));
+        if (HeroQuest.Lighthouse.Lighthouse.Over) Put(new SeaBeam { Name = "SeaBeam" }, new Transform3D(Basis.Identity, foot + Up(LampFloor + 2f)));
     }
 
     /// <summary>One piece of a ring wall between two angles, two radii and two heights.</summary>
@@ -127,19 +129,6 @@ public partial class HighCliffs
         Paint.Beam(new Vector3(6.1f, Hall + 4.5f, -1.95f), new Vector3(7.7f, Hall + 3.75f, -1.95f), .16f, .2f, Tar, Vector3.Back);
         Paint.Beam(new Vector3(6.1f, Hall + 4.5f, 1.95f), new Vector3(7.7f, Hall + 3.75f, 1.95f), .16f, .2f, Tar, Vector3.Back);
         for (int i = 0; i < 7; i++) Paint.Beam(new Vector3(6.1f, Hall + 4.6f, -1.8f + i * .6f), new Vector3(7.85f, Hall + 3.78f, -1.8f + i * .6f), .58f, .1f, Tile * Paint.Range(.85f, 1.1f), Vector3.Back);
-        // The lid of the way down.
-        Paint.Firm = true;
-        Paint.Shaft(Up(Hall - .02f), Up(Hall + .1f), 2.3f, 2.25f, Iron, 20);
-        Paint.Firm = false;
-        Paint.Ring(Up(Hall + .115f), 2.1f, .16f, Bronze, 28, .15f);
-        Paint.Ring(Up(Hall + .115f), .55f, .14f, Gold, 18);
-        for (int i = 0; i < 8; i++)
-        {
-            var ray = Radial(i * Tau / 8f + .2f);
-            var wide = ray.Cross(Vector3.Up) * .1f;
-            float to = i == 0 ? 1.1f : 1.75f;                                                 // one beam is broken off
-            Paint.Tri(ray * .7f - wide + Up(Hall + .12f), ray * to + Up(Hall + .12f), ray * .7f + wide + Up(Hall + .12f), i % 2 == 0 ? Gold : Bronze);
-        }
     }
 
     private void Stairs()

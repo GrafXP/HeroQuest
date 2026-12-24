@@ -8,11 +8,11 @@ namespace HeroQuest.Dungeon;
 /// <summary>
 /// Closes a 3 x 4 m doorway. Origin: middle of the threshold. The slab rises into the wall above,
 /// the grille sinks and lets arrows and blades through, the lid is a 6.6 m trapdoor that slides aside,
-/// and the timber door goes up like the slab.
+/// and the timber door and the shutter of brass go up like the slab.
 /// </summary>
 public partial class Gate : Node3D, IMechanism
 {
-    public enum Make { Slab, Grille, Lid, Timber }
+    public enum Make { Slab, Grille, Lid, Timber, Shutter }
 
     [Export] public Make Style;
     [Export] public bool StartOpen;
@@ -38,6 +38,7 @@ public partial class Gate : Node3D, IMechanism
         else
         {
             if (Style == Make.Timber) _slab.AddChild(new MeshInstance3D { Name = "Timber", Mesh = _timber ??= Timber() });
+            else if (Style == Make.Shutter) _slab.AddChild(new MeshInstance3D { Name = "Shutter", Mesh = _shutter ??= Shutter() });
             else
             {
                 var mesh = VaultKit.Make(Style == Make.Grille ? "Grille" : "GateSlab", _slab);
@@ -48,6 +49,43 @@ public partial class Gate : Node3D, IMechanism
         IsOpen = StartOpen;
         _slab.Position = StartOpen ? Aside : Vector3.Zero;
         SetPhysicsProcess(OpenAt >= 0);
+    }
+
+    private static Mesh _shutter;
+    /// <summary>Slats of brass in an iron frame, and half a sun that rises over a wave.</summary>
+    private static Mesh Shutter()
+    {
+        var paint = new World.Painter(89);
+        Color iron = World.Painter.Paint("2f3f4a"), brass = World.Painter.Bronze, gold = World.Painter.Gold, sea = World.Painter.Paint("2c7f8c"), foam = World.Painter.Paint("cfe3df");
+        paint.Block(Vector3.Zero, new Vector3(2.96f, 4f, .14f), iron * .8f, rough: .004f);
+        foreach (int s in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.4f, 0, 0), new Vector3(.2f, 4f, .38f), iron, rough: .004f);
+        foreach (float y in new[] { 0f, 1.32f, 2.72f, 3.82f }) paint.Block(new Vector3(0, y, 0), new Vector3(2.9f, .18f, .36f), iron, rough: .004f);
+        foreach (int face in new[] { -1, 1 })
+        {
+            for (int i = 0; i < 15; i++)
+            {
+                float y = .26f + i * .25f;
+                if (y is > 1.26f and < 2.8f) continue;
+                paint.Beam(new Vector3(-1.28f, y, face * .11f), new Vector3(1.28f, y, face * .11f), .2f, .05f, brass * paint.Range(.7f, .95f), new Vector3(0, .5f, face));
+            }
+            float z = face * .1f;
+            Vector3 P(float x, float y) => new(x, 1.9f + y, z);
+            var inside = new Vector3(0, 2f, 0);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = Mathf.Pi * i / 12f, b = Mathf.Pi * (i + 1) / 12f;
+                paint.Face(P(0, 0), P(Mathf.Cos(a) * .42f, Mathf.Sin(a) * .42f), P(Mathf.Cos(b) * .42f, Mathf.Sin(b) * .42f), inside, gold);
+                if (i % 2 == 0) paint.Face(P(Mathf.Cos(a) * .5f, Mathf.Sin(a) * .5f), P(Mathf.Cos(b) * .5f, Mathf.Sin(b) * .5f), P(Mathf.Cos((a + b) / 2f) * .74f, Mathf.Sin((a + b) / 2f) * .74f), inside, brass);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -1.26f + i * .42f;
+                paint.Face(P(x, -.02f), P(x + .42f, -.02f), P(x + .3f, .14f), inside, foam);
+                paint.Face(P(x, -.02f), P(x + .42f, -.02f), P(x + .42f, -.4f), inside, sea);
+                paint.Face(P(x, -.02f), P(x + .42f, -.4f), P(x, -.4f), inside, sea * .8f);
+            }
+        }
+        return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
     }
 
     private static Mesh _timber;

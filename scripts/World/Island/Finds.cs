@@ -5,12 +5,13 @@ namespace HeroQuest.World.Island;
 /// <summary>
 /// Things to find, all over the island. On a journey from the beginning the tools lie where their dungeons are going
 /// to be, until those exist: the bow in the lighthouse, the axe in the mill, and so on. So the chain of the story can
-/// already be walked. The first dungeon exists: the glider is inside the monastery.
+/// already be walked. Two dungeons exist: the glider is inside the monastery, the bow below the lighthouse.
 /// </summary>
 public partial class Finds : Section
 {
     // [texts]
     private const string EmptyRest = "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside.";
+    private const string EmptyBowRest = "An empty rest, with the sign of an arrow. A chain runs from it down the well of the tower, and under the lid.";
     // [/texts]
 
     protected override void Raise()
@@ -19,7 +20,9 @@ public partial class Finds : Section
         Tool("torch", On(503.2f, 822.6f), .12f);
         Tool("glider", new Vector3(247.2f, 55.05f, 639.6f), .5f, false);
         Put(new Sight { Name = "EmptyRest", Words = EmptyRest, Near = 1.8f }, new Transform3D(Basis.Identity, new Vector3(247.2f, 55.4f, 639.4f)));
-        Tool("bow", new Vector3(72f, 64.65f, 505f) + Painter.Radial(1.5f) * 3.3f, .5f);
+        var bow = new Vector3(72f, 64.65f, 505f) + Painter.Radial(1.5f) * 3.3f;
+        Tool("bow", bow, .5f, false);
+        Put(new Sight { Name = "EmptyBowRest", Words = EmptyBowRest, Near = 1.8f }, new Transform3D(Basis.Identity, bow + Vector3.Up * .35f));
         // In the hall of the mill, which lies below the lake until its dam is opened.
         Tool("axe", Land.Mill.Mill + new Vector3(3.9f, .06f, -1.2f), .5f);
         // At the bottom of the round room, behind the roots that only the axe parts.

@@ -11,7 +11,8 @@ namespace HeroQuest.Night;
 
 /// <summary>
 /// Decides when the ground opens. After dusk, whoever walks outside of the light of a fire gets company. There are
-/// few of them in the beginning. Every finished dungeon adds one, and near the Sink they come sooner.
+/// few of them in the beginning. Every finished dungeon adds one, and near the Sink they come sooner. Where the light of
+/// the tower turns again, the ground stays shut.
 /// </summary>
 public partial class NightWatch : Node3D
 {
@@ -48,7 +49,7 @@ public partial class NightWatch : Node3D
         if (Awake > 0) { _wait = Mathf.Max(_wait, Next(Pause) * .5f); return; }
         // On a wall, in the air, in a house or at a fire nobody is found.
         if (hero.Current is PlayerController.State.Climb or PlayerController.State.Glide or PlayerController.State.Mantle or PlayerController.State.Rest
-            || hero.Unseen > 0f || !hero.IsOnFloor() || Fires.Over(hero.GlobalPosition, 2f) != null || Roofed(hero)) return;
+            || SeaBeam.Over(hero.GlobalPosition) || hero.Unseen > 0f || !hero.IsOnFloor() || Fires.Over(hero.GlobalPosition, 2f) != null || Roofed(hero)) return;
         _wait -= .25f * (AtTheSink ? 1.8f : 1f);
         if (_wait > 0f) return;
         if (Music.Fighting) { _wait = 8f; return; }

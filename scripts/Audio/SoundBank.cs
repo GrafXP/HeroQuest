@@ -76,6 +76,11 @@ public static class SoundBank
         ["curfew_wake"] = new(1, -2, 24, 0), ["curfew_toll"] = new(1, -3, 22, 0), ["curfew_call"] = new(1, -4, 20, .03f), ["curfew_chain"] = new(2, -10, 11), ["curfew_fist"] = new(2, -3, 16),
         ["curfew_crack"] = new(1, -3, 14), ["curfew_crash"] = new(1, -1, 26, 0), ["curfew_spin"] = new(1, -6, 13, 0), ["curfew_hurt"] = new(3, -5, 18, .04f), ["curfew_death"] = new(1, -2, 26, 0),
 
+        // The Lighthouse, and the Lamplighter
+        ["mirror_turn"] = new(2, -9, 14, .02f), ["shell_light"] = new(1, -9, 14, .01f), ["shell_lock"] = new(1, -4, 20, 0), ["glass_unfold"] = new(1, -8, 16, 0), ["glass_fold"] = new(1, -10, 14, 0), ["glass_ring"] = new(2, -6, 14, .02f),
+        ["feather_ring"] = new(2, -5, 22, .02f), ["foghorn"] = new(1, -1, 40, 0),
+        ["lamp_glint"] = new(2, -5, 24, 0), ["lamp_dart"] = new(2, -6, 14), ["lamp_band"] = new(1, -5, 20, 0), ["lamp_sweep"] = new(1, -4, 18, 0), ["lamp_clear"] = new(1, -4, 22, 0), ["lamp_hurt"] = new(2, -6, 16, .04f),
+
         // Stonework and wind
         ["stone_slide"] = new(1, -9, 8, 0), ["stone_stop"] = new(2, -3, 9), ["stone_knock"] = new(2, -7), ["stone_lock"] = new(1, -5, 10), ["stone_return"] = new(1, -8, 8),
         ["vane_turn"] = new(2, -7, 8), ["wheel_spin"] = new(1, -17, 5, 0), ["gate_open"] = new(1, -3, 10), ["gate_close"] = new(1, -1, 11),
