@@ -10,6 +10,10 @@ public partial class Landmarks : Section
     private static readonly Color Ashlar = Paint("a89d87"), Flint = Paint("636572"), Oak = Paint("865439"),
         Rust = Paint("a13b2f"), Cream = Paint("e0d7ae");
 
+    // [texts]
+    private const string Clock = "The rod throws its shadow on one stone after the other. Thirteen stones, and three of them are short. For the hours of the night there is none.";
+    // [/texts]
+
     protected override void Raise()
     {
         Stones("Moor circle", true);
@@ -56,6 +60,11 @@ public partial class Landmarks : Section
             Paint.Shaft(Up(-.18f), Up(.26f), 2.44f, 2.36f, Flint, 16);
             Paint.Firm = false;
             Paint.Seal(Up(.278f), 2.21f, false);
+            // A rod in the middle: its shadow walks from stone to stone.
+            Paint.Shaft(Up(.26f), Up(3.5f), .07f, .035f, Bronze, 7);
+            Paint.Shaft(Up(.26f), Up(.5f), .2f, .1f, Bronze * .8f, 9);
+            Paint.Boulder(Up(3.52f), .1f, Gold, 1f, 0f, 2, 6, true);
+            Put(new Sight { Name = "ClockSight", Words = Clock, Near = 2.2f }, at * new Transform3D(Basis.Identity, new Vector3(0, .5f, 1.6f)));
         }
         Flush(circle ? "MoorCircle" : "HuntingStones", 555f);
     }

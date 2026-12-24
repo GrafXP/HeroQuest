@@ -1280,7 +1280,7 @@ msgstr ""
 msgid "Relieved, after all this time."
 msgstr ""
 
-#: scripts/Foes/Threats.cs:362
+#: scripts/Foes/Threats.cs:364
 msgid "It is quiet here again."
 msgstr ""
 
@@ -2180,11 +2180,11 @@ msgstr ""
 msgid "Not now. I am well."
 msgstr ""
 
-#: scripts/Player/PlayerController.Swim.cs:60
+#: scripts/Player/PlayerController.Swim.cs:62
 msgid "My feet!"
 msgstr ""
 
-#: scripts/Player/PlayerController.Swim.cs:280
+#: scripts/Player/PlayerController.Swim.cs:292
 msgid "Something smooth has carried me here."
 msgstr ""
 
@@ -2882,11 +2882,15 @@ msgstr ""
 msgid "My satchel has no room for another kind."
 msgstr ""
 
-#: scripts/World/Island/BoundDoor.cs:40
+#: scripts/World/Island/Bog.cs:115
+msgid "The moss gives way. Where the white tufts stand, it holds."
+msgstr ""
+
+#: scripts/World/Island/BoundDoor.cs:57
 msgid "The root closes behind the blade. It would take a broad edge, and weight behind it."
 msgstr ""
 
-#: scripts/World/Island/BoundDoor.cs:65
+#: scripts/World/Island/BoundDoor.cs:87
 msgid "Root"
 msgstr ""
 
@@ -3038,6 +3042,50 @@ msgstr ""
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr ""
 
+#: scripts/World/Island/GreyMoor.cs:23
+msgid "A stair of logs goes down into the moss and does not come up again. The last log is worn by feet that all went the same way."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:24
+msgid "The book of the road. Every evening the same word: Lit. On the last page three names, a big one, a middle one and a small one, and below them: Let down behind us, so that nobody follows."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:25
+msgid "Three hooks beside the door, a high one, a middle one and a low one. On the low one hangs a child's mitten with three seams."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:26
+msgid "The blanket is folded. Whoever slept here last did not expect to come back, and did not want to leave a mess."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:27
+msgid "The steps in the peat are as high as a spade is long. The lowest one is a year, the next one a year, and so on, up to the grass."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:28
+msgid "Strokes on a plank, five to a bundle. In the last bundle the fifth is missing."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:29
+msgid "Two worn places on the bench, and a third one that does not reach the ground. From here one sees the tower across the water. When it was lit, they lit theirs."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.cs:30
+msgid "The road stands again, from bank to bank. Four lamps burn along it, and the mist keeps away from them."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.Secrets.cs:16
+msgid "Notches in the door post, one above the other, each with a line beside it. The highest one is as high as a table, and fresh."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.Secrets.cs:17
+msgid "Jars, wiped and in a row, every one with the same knot in its string. Three are missing."
+msgstr ""
+
+#: scripts/World/Island/GreyMoor.Secrets.cs:18
+msgid "A low stone, burnt pale in one round spot as large as a plate. The spot looks to the west, at three stones with holes."
+msgstr ""
+
 #: scripts/World/Island/HighCliffs.Monastery.cs:139
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
 msgstr ""
@@ -3124,6 +3172,14 @@ msgstr ""
 
 #: scripts/World/Island/LakeSwitch.cs:16
 msgid "Gate Switch"
+msgstr ""
+
+#: scripts/World/Island/Landmarks.cs:14
+msgid "The rod throws its shadow on one stone after the other. Thirteen stones, and three of them are short. For the hours of the night there is none."
+msgstr ""
+
+#: scripts/World/Island/LogRoad.cs:35
+msgid "Raise the road"
 msgstr ""
 
 #: scripts/World/Island/MillDoor.cs:17 scripts/World/Island/SootHatch.cs:23
@@ -3224,6 +3280,14 @@ msgstr ""
 
 #: scripts/World/Island/Sluice.cs:75
 msgid "In the south, iron lets go of iron. The lake begins to fall."
+msgstr ""
+
+#: scripts/World/Island/StoneRow.cs:104
+msgid "The stone hums, and the others do not. In the evening the sun finds all three holes at once."
+msgstr ""
+
+#: scripts/World/Island/StoneRow.cs:128
+msgid "Stone with a Hole"
 msgstr ""
 
 #: scripts/World/Island/TheSink.cs:25

@@ -2328,6 +2328,75 @@ def _(rng, i):
     return room(rng, mix((0, .9, formants(voice, (380, 80, 1.), (760, 100, .8), (1700, 220, .35))), (0, .5, thump(.3, 140, 60, .15))), 1., .18, 2800)
 
 
+# The Grey Moor: moss that gives way, a road that comes up again, and stones that hum.
+@sound('step_moss', 5)
+def _(rng, i):
+    # A wet sole, and the moss that lets it go again.
+    press = bandpass(take('wade', i, .82, .3), 120, 1500)
+    suck = sweep(noise(rng, .16, -1), np.linspace(260, 900, int(.16 * SR)), .9)[:int(.16 * SR)] * curve(.16, (0, 0), (.09, 1), (.16, 0)) * .6
+    return soften_peaks(mix((0, .8, press), (0, .5, lowpass(noise(rng, .2, -2), 420) * decay(.2, .11, .01)), (.13, .55, suck), (.17, .3, bubbles(rng, .14, 30, 260, 900))))
+
+
+@sound('bog_bubble', 4)
+def _(rng, i):
+    # One fat bubble from far below, sometimes with a small one behind it.
+    low = 95 + 45 * rng.random()
+    n = .34
+    f = np.linspace(low, low * 2.3, int(n * SR))
+    pop = np.sin(2 * np.pi * np.cumsum(f) / SR) * curve(n, (0, 0), (.05, .6), (.24, 1), (.29, 0), (n, 0))
+    return room(rng, mix((0, .9, pop), (.25, .5, bandpass(noise(rng, .05, 0), 500, 2600) * decay(.05, .03, .001)), (.36 + .1 * rng.random(), .35, bubbles(rng, .25, 14, 280, 800))), .5, .1, 1800)
+
+
+@sound('bog_swallow')
+def _(rng, i):
+    # It closes over somebody: a long pull down, a gulp, and then nothing but bubbles.
+    n = 2.6
+    pull = lowpass(noise(rng, n, -2), 520) * curve(n, (0, 0), (.35, .8), (.9, 1), (1.3, .2), (n, 0)) * 1.7 * (1 + .4 * wander(rng, n, 9))
+    f = np.concatenate([np.linspace(210, 62, int(.42 * SR))])
+    gulp = np.sin(2 * np.pi * np.cumsum(f) / SR) * curve(.42, (0, 0), (.06, 1), (.3, .7), (.42, 0))
+    return room(rng, mix((0, .8, pull), (.95, 1., gulp), (1.0, .7, thump(.5, 90, 38, .22)), (1.35, .6, bubbles(rng, 1.2, 12, 120, 520))), 1., .15, 1500)
+
+
+@sound('bog_hum', loop=True)
+def _(rng, i):
+    # Wind over still water, midges, and now and then something that lets out its breath.
+    n = 9.
+    k = n + 1.5
+    air = bandpass(noise(rng, k, -1.6), 140, 900) * (.55 + .45 * wander(rng, k, .7)) * .8
+    t = np.arange(int(k * SR)) / SR
+    midges = np.sin(2 * np.pi * (612 + 26 * wander(rng, k, 5)) * t) * np.clip(wander(rng, k, .9), 0, 1) ** 2 * .05
+    midges += np.sin(2 * np.pi * (747 + 31 * wander(rng, k, 6)) * t) * np.clip(wander(rng, k, 1.1), 0, 1) ** 2 * .035
+    breath = [(k * (.1 + .8 * rng.random()), .28, bubbles(rng, .5, 9, 110, 420)) for _ in range(7)]
+    return seamless(mix((0, .8, air), (0, 1, midges), *breath, seconds=k), 1.5)
+
+
+@sound('road_rise')
+def _(rng, i):
+    # Ropes that tighten, logs that groan, and a lot of water that runs off them.
+    n = 5.2
+    run = bandpass(noise(rng, n, -.9), 260, 4200) * curve(n, (0, 0), (.9, .15), (1.8, .9), (3.2, .7), (n, 0)) * .9 * (1 + .4 * wander(rng, n, 11))
+    groan = lowpass(noise(rng, n, -2.4), 240) * curve(n, (0, 0), (.6, .9), (3., 1), (4.1, .3), (n, 0)) * 2.4 * (1 + .6 * wander(rng, n, 5))
+    knocks = [(.7 + 3.1 * rng.random(), .3 + .3 * rng.random(), wood(rng, 90 + 120 * rng.random(), .12, .35)) for _ in range(15)]
+    return room(rng, mix((0, .8, groan), (0, .7, run), *knocks, (1.2, .5, bubbles(rng, 2.6, 26, 120, 700)), (3.9, .9, thump(.6, 74, 32, .3)), (3.95, .5, wood(rng, 120, .2, .5))), 1.4, .16, 2600)
+
+
+@sound('stone_hum')
+def _(rng, i):
+    # A blow through a hole in an old stone: it goes on humming.
+    n = 3.2
+    ring = modes(n, [(146.8, 2.6, 1), (220.2, 2.1, .55), (293.9, 1.7, .34), (441.5, 1.1, .16), (587, .8, .09)], rng, .002)
+    puff = bandpass(noise(rng, .3, -1), 180, 1400) * decay(.3, .16, .01)
+    return room(rng, mix((0, .9, ring * curve(n, (0, .2), (.12, 1), (n, 0))), (0, .5, puff), (0, .5, stone(rng, .7, .3))), 1.8, .28)
+
+
+@sound('stone_answer')
+def _(rng, i):
+    # All three at once, and something in the ground that joins in.
+    n = 5.4
+    chord = sum(modes(n, [(f, 4.2, 1), (f * 1.5, 3., .4), (f * 2.01, 2.2, .22)], rng, .002) * curve(n, (0, 0), (.5 + .35 * k, 1), (n, 0)) for k, f in enumerate((73.4, 110., 146.8)))
+    return room(rng, mix((0, .7, chord), (.4, .5, lowpass(noise(rng, 3.4, -2.6), 150) * curve(3.4, (0, 0), (1.2, 1), (3.4, 0)) * 2), (2.5, .5, rubble(rng, 1.2, 40, 200, 2000))), 2.4, .3)
+
+
 def level(x):
     """Same loudness for every file, unless its peaks are in the way."""
     gain = db(LOUDNESS - punch(x))

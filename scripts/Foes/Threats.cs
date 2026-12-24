@@ -128,7 +128,9 @@ public partial class Threats : Node3D
     private static readonly string[] Fires = { "Home fire", "Pilgrims' rest", "Moor fire", "Edge camp", "Ferry house", "Woodcutters' camp", "Miners' hut", "Salt huts" };
     private static readonly Vector3[] Doors = { new(249, 636, 45), new(224, 627, 34), new(188, 505, 16), new(72, 505, 40), new(872, 596, 46), new(988, 262, 38), new(536, 200, 32), new(572, 428, 34), new(474, 706, 26), new(623, 455, 16), new(112, 706, 20), new(446, 660, 34), new(690, 690, 34),
         // The Forge Peaks: the road, the fires on the way up, the summit, and wherever one has to climb, glide or aim in peace.
-        new(566, 236, 24), new(622, 212, 18), new(602, 196, 20), new(610, 152, 26), new(640, 116, 18), new(690, 132, 16), new(725, 112, 24), new(392, 210, 24), new(385, 238, 18), new(597, 268, 14) };
+        new(566, 236, 24), new(622, 212, 18), new(602, 196, 20), new(610, 152, 26), new(640, 116, 18), new(690, 132, 16), new(725, 112, 24), new(392, 210, 24), new(385, 238, 18), new(597, 268, 14),
+        // The Grey Moor: the bog and its banks, the cellar, the row of stones, the seat above the sea.
+        new(278, 346, 42), new(294, 292, 20), new(248, 272, 22), new(200, 352, 16) };
 
     public void Build(Land land)
     {

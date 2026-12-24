@@ -260,6 +260,12 @@ for points, w0, w1 in RIVERS:
     q = q[[coast[min(H - 1, int(b)), min(W - 1, int(a))] > -4 and lake[min(H - 1, int(b)), min(W - 1, int(a))] < 1 for a, b in q]]
     for extra, colour in ((3.4, '#3a4a4c'), (0, '#7fbac2')):
         for k in range(len(q) - 1): c.drawLine(*px(q[k]), *px(q[k + 1]), line(colour, (w0 + (w1 - w0) * k / len(q)) * S * .8 + extra))
+# The bog of the moor: moss, black pools, dry isles, and the road of logs.
+bog = [px(p) for p in curve(BOG_SHORE, True)]
+poly(bog, fill('#77803f', .92)); poly(bog, line('#4a4a2a', 3.2, .9))
+for x, y, k in BOG_POOLS: c.drawOval(skia.Rect.MakeXYWH(px((x, y))[0] - k * S * .95, px((x, y))[1] - k * S * .72, k * S * 1.9, k * S * 1.44), fill('#2d3438'))
+for x, y, k, _ in BOG_ISLES: c.drawCircle(*px((x, y)), k * S * .9, fill('#b3ab7c')); c.drawCircle(*px((x, y)), k * S * .9, line('#4a4a2a', 2.2))
+c.drawPath(path_of(BOG_ROAD, k=S, off=(PAD, PAD)), line('#5a3a1e', 7, .95, [3.4, 4.2]))
 # Ways, with a bridge or a ford wherever one meets a river.
 for p in PATHS: c.drawPath(path_of(curve(p), k=S, off=(PAD, PAD)), line('#6d5231', 5.5, .85, [2, 13]))
 for *_, p in ROUTE:
@@ -282,7 +288,7 @@ for w in [p for *_, p in ROUTE] + PATHS:
         poly(box(-half, -10, half, 10), fill('#a9794a')); [c.drawLine(k, -10, k, 10, line('#5a3a1e', 2)) for k in np.arange(-half + 6, half, 9)]; poly(box(-half, -10, half, 10), line(INK, 3)); c.restore()
 
 # Trees, from north to south so that they overlap like in a drawing.
-busy = [(d[2], 44) for d in DUNGEONS] + [(d[3], 16) for d in DUNGEONS] + [(p, 17) for _, p, _ in CAMPS] + [(p, 13) for _, p, _ in SECRETS] + [(p, 13) for _, p in FOES] + [(p, 12) for p in VIEWS] + [(START, 22), (SWITCH, 10)] + [(p, 20) for _, p, _ in LANDMARKS]
+busy = [(d[2], 44) for d in DUNGEONS] + [(d[3], 16) for d in DUNGEONS] + [(p, 17) for _, p, _ in CAMPS] + [(p, 13) for _, p, _ in SECRETS] + [(p, 13) for _, p in FOES] + [(p, 12) for p in VIEWS] + [(START, 22), (SWITCH, 10), ((278, 338), 30), ((277, 362), 30)] + [(p, 20) for _, p, _ in LANDMARKS]
 ways = np.vstack([curve(p, step=8) for *_, p in ROUTE] + [curve(p, step=8) for p in PATHS] + [curve(p, step=8) for p, _, _ in RIVERS])
 woods = np.clip(1.25 * smooth(.2, .7, wood) + .035 + .75 * smooth(.42, .8, fbm(110, 3, 21)) + .5 * peaks * (high < 92), 0, 1)
 trees = []

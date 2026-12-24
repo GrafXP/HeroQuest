@@ -173,7 +173,7 @@ public partial class Waters : Node3D, IWaterBody
         float level = _land.WaterAt(at.X, at.Z);
         if (Ebbing && Rill(at, level, out wet)) return true;
         if (level < -900f) return false;
-        wet = new Wet(level, level - _land.HeightAt(at.X, at.Z), Mathf.Abs(level) < .01f ? Tide(at) : _land.InLake(at.X, at.Z) ? Vector3.Zero : Stream(at));
+        wet = new Wet(level, level - _land.HeightAt(at.X, at.Z), Mathf.Abs(level) < .01f ? Tide(at) : _land.InLake(at.X, at.Z) || _land.InBog(at.X, at.Z) ? Vector3.Zero : Stream(at)) { Mire = _land.InBog(at.X, at.Z) };
         return true;
     }
 

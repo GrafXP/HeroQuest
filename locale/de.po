@@ -1283,7 +1283,7 @@ msgstr "Die leere Wache"
 msgid "Relieved, after all this time."
 msgstr "Abgelöst, nach all der Zeit."
 
-#: scripts/Foes/Threats.cs:362
+#: scripts/Foes/Threats.cs:364
 msgid "It is quiet here again."
 msgstr "Hier ist es wieder ruhig."
 
@@ -2183,11 +2183,11 @@ msgstr "Dafür ist hier kein Platz."
 msgid "Not now. I am well."
 msgstr "Jetzt nicht. Mir geht es gut."
 
-#: scripts/Player/PlayerController.Swim.cs:60
+#: scripts/Player/PlayerController.Swim.cs:62
 msgid "My feet!"
 msgstr "Meine Füße!"
 
-#: scripts/Player/PlayerController.Swim.cs:280
+#: scripts/Player/PlayerController.Swim.cs:292
 msgid "Something smooth has carried me here."
 msgstr "Etwas Glattes hat mich hergetragen."
 
@@ -2885,11 +2885,15 @@ msgstr "Davon habe ich genug."
 msgid "My satchel has no room for another kind."
 msgstr "Für noch eine Sorte ist kein Platz im Beutel."
 
-#: scripts/World/Island/BoundDoor.cs:40
+#: scripts/World/Island/Bog.cs:115
+msgid "The moss gives way. Where the white tufts stand, it holds."
+msgstr "Das Moos gibt nach. Wo die weißen Büschel stehen, trägt es."
+
+#: scripts/World/Island/BoundDoor.cs:57
 msgid "The root closes behind the blade. It would take a broad edge, and weight behind it."
 msgstr "Die Wurzel schließt sich hinter der Klinge. Es bräuchte eine breite Schneide, und Wucht dahinter."
 
-#: scripts/World/Island/BoundDoor.cs:65
+#: scripts/World/Island/BoundDoor.cs:87
 msgid "Root"
 msgstr "Wurzel"
 
@@ -2939,7 +2943,7 @@ msgstr "Eine leere Auflage mit dem Zeichen eines Schwerts. Bleiche Wurzeln haben
 
 #: scripts/World/Island/Finds.cs:18
 msgid "An empty rest, with the sign of a spear. No dust lies on it. Whoever took it down did so this morning."
-msgstr "Eine leere Halterung mit dem Zeichen eines Speers. Kein Staub liegt darauf. Wer ihn heruntergenommen hat, tat es heute Morgen."
+msgstr "Eine leere Auflage mit dem Zeichen eines Speers. Kein Staub liegt darauf. Wer ihn heruntergenommen hat, tat es heute Morgen."
 
 #: scripts/World/Island/ForgePeaks.cs:27
 msgid "A broom, and a heap of snow on either side. The bristles are still wet."
@@ -2979,7 +2983,7 @@ msgstr "Der Handlauf ist hohl. Einst trug er Wärme hinunter zur Hütte. Jetzt t
 
 #: scripts/World/Island/ForgePeaks.cs:36
 msgid "The handrail is warm. Somebody has hung a pair of wet mittens over it, a big one and a middle one."
-msgstr "Das Geländer ist warm. Jemand hat nasse Handschuhe darübergehängt, einen großen und einen mittleren."
+msgstr "Das Geländer ist warm. Jemand hat nasse Fäustlinge darübergehängt, einen großen und einen mittleren."
 
 #: scripts/World/Island/ForgePeaks.cs:37
 msgid "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back."
@@ -3040,6 +3044,50 @@ msgstr "Die letzte Kette. Jetzt halten nur noch die fünf Siegel auf dem Steg de
 #: scripts/World/Island/GreatSeal.cs:175
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr "Tief unten bewegt sich Stein auf Stein. Nichts hält ihn mehr."
+
+#: scripts/World/Island/GreyMoor.cs:23
+msgid "A stair of logs goes down into the moss and does not come up again. The last log is worn by feet that all went the same way."
+msgstr "Eine Treppe aus Balken führt hinunter ins Moos und kommt nicht wieder herauf. Der letzte Balken ist ausgetreten, von Füßen, die alle in dieselbe Richtung gingen."
+
+#: scripts/World/Island/GreyMoor.cs:24
+msgid "The book of the road. Every evening the same word: Lit. On the last page three names, a big one, a middle one and a small one, and below them: Let down behind us, so that nobody follows."
+msgstr "Das Buch des Weges. Jeden Abend dasselbe Wort: Angezündet. Auf der letzten Seite drei Namen, ein großer, ein mittlerer und ein kleiner, und darunter: Hinter uns versenkt, damit niemand nachkommt."
+
+#: scripts/World/Island/GreyMoor.cs:25
+msgid "Three hooks beside the door, a high one, a middle one and a low one. On the low one hangs a child's mitten with three seams."
+msgstr "Drei Haken neben der Tür, ein hoher, ein mittlerer und ein niedriger. Am niedrigen hängt ein Kinderfäustling mit drei Nähten."
+
+#: scripts/World/Island/GreyMoor.cs:26
+msgid "The blanket is folded. Whoever slept here last did not expect to come back, and did not want to leave a mess."
+msgstr "Die Decke ist gefaltet. Wer hier zuletzt schlief, rechnete nicht damit, wiederzukommen, und wollte keine Unordnung hinterlassen."
+
+#: scripts/World/Island/GreyMoor.cs:27
+msgid "The steps in the peat are as high as a spade is long. The lowest one is a year, the next one a year, and so on, up to the grass."
+msgstr "Die Stufen im Torf sind so hoch, wie ein Spaten lang ist. Die unterste ist ein Jahr, die nächste ein Jahr und so weiter, bis hinauf zum Gras."
+
+#: scripts/World/Island/GreyMoor.cs:28
+msgid "Strokes on a plank, five to a bundle. In the last bundle the fifth is missing."
+msgstr "Striche auf einem Brett, immer fünf in einem Bündel. Im letzten Bündel fehlt der fünfte."
+
+#: scripts/World/Island/GreyMoor.cs:29
+msgid "Two worn places on the bench, and a third one that does not reach the ground. From here one sees the tower across the water. When it was lit, they lit theirs."
+msgstr "Zwei abgewetzte Stellen auf der Bank und eine dritte für jemanden, dessen Füße nicht bis zum Boden reichten. Von hier sieht man den Turm über dem Wasser. Wenn er leuchtete, zündeten sie ihre Lampen an."
+
+#: scripts/World/Island/GreyMoor.cs:30
+msgid "The road stands again, from bank to bank. Four lamps burn along it, and the mist keeps away from them."
+msgstr "Der Weg steht wieder, von Ufer zu Ufer. Vier Lampen brennen an ihm, und der Nebel hält sich von ihnen fern."
+
+#: scripts/World/Island/GreyMoor.Secrets.cs:16
+msgid "Notches in the door post, one above the other, each with a line beside it. The highest one is as high as a table, and fresh."
+msgstr "Kerben im Pfosten, eine über der anderen, neben jeder ein Strich. Die oberste ist so hoch wie ein Tisch, und sie ist frisch."
+
+#: scripts/World/Island/GreyMoor.Secrets.cs:17
+msgid "Jars, wiped and in a row, every one with the same knot in its string. Three are missing."
+msgstr "Krüge, abgewischt und in einer Reihe, jeder mit demselben Knoten in der Schnur. Drei fehlen."
+
+#: scripts/World/Island/GreyMoor.Secrets.cs:18
+msgid "A low stone, burnt pale in one round spot as large as a plate. The spot looks to the west, at three stones with holes."
+msgstr "Ein niedriger Stein, an einer runden Stelle hell gebrannt, so groß wie ein Teller. Die Stelle schaut nach Westen, auf drei Steine mit Löchern."
 
 #: scripts/World/Island/HighCliffs.Monastery.cs:139
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
@@ -3128,6 +3176,14 @@ msgstr "Knoten"
 #: scripts/World/Island/LakeSwitch.cs:16
 msgid "Gate Switch"
 msgstr "Schleusenschalter"
+
+#: scripts/World/Island/Landmarks.cs:14
+msgid "The rod throws its shadow on one stone after the other. Thirteen stones, and three of them are short. For the hours of the night there is none."
+msgstr "Der Stab wirft seinen Schatten auf einen Stein nach dem anderen. Dreizehn Steine, und drei davon sind kurz. Für die Stunden der Nacht gibt es keinen."
+
+#: scripts/World/Island/LogRoad.cs:35
+msgid "Raise the road"
+msgstr "Weg heben"
 
 #: scripts/World/Island/MillDoor.cs:17 scripts/World/Island/SootHatch.cs:23
 msgid "Push it open"
@@ -3228,6 +3284,14 @@ msgstr "Siegel"
 #: scripts/World/Island/Sluice.cs:75
 msgid "In the south, iron lets go of iron. The lake begins to fall."
 msgstr "Im Süden lässt Eisen das Eisen los. Der See beginnt zu sinken."
+
+#: scripts/World/Island/StoneRow.cs:104
+msgid "The stone hums, and the others do not. In the evening the sun finds all three holes at once."
+msgstr "Der Stein summt, die anderen nicht. Am Abend findet die Sonne alle drei Löcher zugleich."
+
+#: scripts/World/Island/StoneRow.cs:128
+msgid "Stone with a Hole"
+msgstr "Lochstein"
 
 #: scripts/World/Island/TheSink.cs:25
 msgid "With the wing you reach the light."

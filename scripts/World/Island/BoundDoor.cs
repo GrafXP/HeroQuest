@@ -16,15 +16,30 @@ public partial class BoundDoor : Node3D
     /// <summary>Its two halves, painted around the points where they are rooted.</summary>
     public (Mesh Near, Mesh Far)[] Halves;
 
+    /// <summary>A leaf of its own instead of the stone slab, painted around its hinge at the left, and its width and height.</summary>
+    public Mesh Leaf;
+    public Vector2 LeafSize;
+    /// <summary>The sound of what it does when the last root is gone.</summary>
+    public string Creak = "gate_open";
+
     public int Left { get; private set; }
     public bool Open => Left == 0;
     private Gate _gate;
+    private AnimatableBody3D _leaf;
     private bool _told;
 
     public override void _Ready()
     {
         bool open = GameState.Done.Contains(Id);
-        AddChild(_gate = new Gate { Name = "Slab", StartOpen = open, Travel = -4.05f });
+        if (Leaf == null) AddChild(_gate = new Gate { Name = "Slab", StartOpen = open, Travel = -4.05f });
+        else
+        {
+            AddChild(_leaf = new AnimatableBody3D { Name = "Leaf", CollisionLayer = Layers.World, CollisionMask = 0, SyncToPhysics = false, Position = new Vector3(-LeafSize.X / 2f, 0, 0), Rotation = new Vector3(0, open ? Wide : 0f, 0) });
+            _leaf.AddToGroup("noclimb");
+            _leaf.AddToGroup("wood");
+            _leaf.AddChild(new MeshInstance3D { Mesh = Leaf });
+            VaultKit.Box(_leaf, new Vector3(LeafSize.X, LeafSize.Y, .16f), new Vector3(LeafSize.X / 2f, LeafSize.Y / 2f, 0));
+        }
         for (int i = 0; i < Roots.Length; i++)
         {
             var binding = new RootBinding { Name = $"Root{i + 1}", Door = this, Line = Roots[i], Near = Halves[i].Near, Far = Halves[i].Far, Cut = open };
@@ -32,6 +47,8 @@ public partial class BoundDoor : Node3D
             if (!open) Left++;
         }
     }
+
+    private const float Wide = 1.75f;
 
     internal void Bounced()
     {
@@ -50,7 +67,12 @@ public partial class BoundDoor : Node3D
         {
             Music.Sting("solved");
             DungeonDirector.Rumble(this, .12f, 40f);
-            _gate.Open();
+            _gate?.Open();
+            if (_leaf == null) return;
+            Sfx.Play(Creak, _leaf.GlobalPosition + Vector3.Up, 0f, 1.2f);
+            var swing = CreateTween();
+            swing.SetProcessMode(Tween.TweenProcessMode.Physics);
+            swing.TweenProperty(_leaf, "rotation:y", Wide, 1.5f).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         }));
     }
 }

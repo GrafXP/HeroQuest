@@ -172,7 +172,7 @@ public partial class Wildlife : Node3D
             "heron" => deep is > .1f and < .4f && level > 1f && flat > .9f,
             "eagle" => dry && (peaks || cliffs) && y > 55f,
             "raven" => dry && (moor || dead > .3f || peaks && snow < .4f) && flat > .85f,
-            "trout" => deep > .9f && level > 1f && y > -40f,
+            "trout" => deep > .9f && level > 1f && y > -40f && !_land.InBog(x, z),
             "bream" => sea && deep is > 1.6f and < 7f && coast < 30f,
             "pike" => lake && deep > 4.5f,
             "dolphin" => sea && deep > 5f && coast is > 22f and < 46f,

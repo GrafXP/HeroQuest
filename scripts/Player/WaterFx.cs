@@ -86,7 +86,8 @@ public partial class WaterFx : Node3D
         var bow = Hero.InWater ? Hero.Facing * .42f : Vector3.Zero;
         foreach (var rings in new[] { _wake, _calm })
         {
-            rings.Emitting = rings == _wake ? moving : wet && !moving;
+            // Moss makes no rings.
+            rings.Emitting = !Hero.InMire && (rings == _wake ? moving : wet && !moving);
             if (wet) rings.GlobalPosition = new Vector3(at.X, level + .035f, at.Z) + bow;
         }
         _dripTime -= dt;

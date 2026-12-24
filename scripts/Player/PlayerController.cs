@@ -535,7 +535,8 @@ public partial class PlayerController : CharacterBody3D
         _jumpBuffer = 0f;
         _coyote = 0f;
         var v = Velocity;
-        v.Y = JumpVelocity;
+        // Whoever is in the moss to the thighs has nothing to jump off from.
+        v.Y = JumpVelocity * (_water.Mire ? Mathf.Lerp(1f, .45f, Mathf.Clamp((Under - .3f) / .5f, 0f, 1f)) : 1f);
         Velocity = v;
         Contact(-3f, 1.06f);
         Say("jump");

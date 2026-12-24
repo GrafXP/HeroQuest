@@ -156,14 +156,14 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 | 4. Mill Water | Done: the lake that falls, the dam, the switch, the rope ferry, the drowned village with its chapel, the mill with hall, rooms, wheel and garden, the bell vault, the raised rope bridge, two fishing stages |
 | 5. Rootwood | Done: the Elder Root on its mound, the bound door with the stair below, the canopy way with a hut, a nave of roots over the swallowed road, the woodcutters' yard, the hollow giant with roots that fear the light, the three knots, the hunters' beach |
 | 6. Forge Peaks | Done: the road up to the walled-up forge with its firelight, the miners' way in seven climbs with shelter and terrace, the ropeway, the frozen lake, the high pass full of ice, the ridge to the summit, the great chimney, the three icicles, the old gallery |
-| 7. Grey Moor | Moor fire and stone circle |
+| 7. Grey Moor | Done: the bog that gives way, with its three isles, the hut and the sunken road of logs, the peat cut, the root cellar, the row of stones that lines up with the evening sun, the stair up the rock, the bench above the western cliffs, the mist, a rod in the middle of the stone circle |
 | 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
 **Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
 
 **Dungeons:** the first five are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer), the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter), the Drowned Mill ([its room book](dungeons/03-drowned-mill.md), 21 rooms and the Ferryman), the Overgrown Crypt ([its room book](dungeons/04-overgrown-crypt.md), 21 rooms and the Gardener) and the Forge in the Snow ([its room book](dungeons/05-forge-in-the-snow.md), 21 rooms and the Smith). The last one is planned.
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt, the spear in the forge, the torch at the Home fire. So the chain can be walked from the first gift to the last. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, thirteen coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt, the spear in the forge, the torch at the Home fire. So the chain can be walked from the first gift to the last. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, seventeen coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -175,7 +175,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 
 **Missing:**
 
-- four of the fifteen secrets, and people or stories in the last two regions
+- two of the fifteen secrets, and people or stories in the last region
 - enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
 - the last dungeon, and the thing beneath the land
@@ -183,7 +183,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 ## 8. Open questions
 
 1. **Old dungeons:** is it right to leave both out of the game?
-2. **What the secrets hold:** for now the barrow, the two lamps, the skerry, the bell vault, the three knots and the old gallery give a heart vessel, the old oak, the hanging basket, the rock in the gorge, the great chimney and the three icicles a breath vessel. Is that right?
+2. **What the secrets hold:** for now the barrow, the two lamps, the skerry, the bell vault, the three knots, the old gallery and the row of moor stones give a heart vessel, the old oak, the hanging basket, the rock in the gorge, the great chimney, the three icicles, the root cellar and the hut in the bog a breath vessel. Is that right?
 3. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
 4. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
 5. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?
@@ -196,7 +196,8 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 12. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
 13. **Animals.** Are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
 14. **The loan.** Whoever leaves the forge early has given the spear back, and it lies on the anvil again. Is that understandable, or is it annoying? Falls into the slag cost nothing, glowing castings cost one heart. The Smith never takes the last heart. Is that right?
-15. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
+15. **The bog.** Going under costs one heart, as drowning does. Is it fair that running makes one sink faster? And is the white cotton grass clear enough as a sign, without anybody saying so?
+16. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
 
 ## 9. Next planning steps
 

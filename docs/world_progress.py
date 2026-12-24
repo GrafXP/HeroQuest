@@ -154,7 +154,7 @@ for area, hexa in ((standing, DONE), (planned, INK)): paint(area & ~binary_erosi
 c.drawImage(skia.Image.fromarray(veil.copy(), skia.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType), PAD, PAD)
 c.save(); c.clipRect(skia.Rect.MakeXYWH(PAD, PAD, W * S, H * S))
 
-LABEL = {'Home Meadows': (400, 842), 'High Cliffs': (262, 748), 'The Sink': (574, 366), 'Mill Water': (870, 480), 'Rootwood': (972, 160), 'Forge Peaks': (430, 118), 'Grey Moor': (262, 336), 'Salt Coast': (985, 772)}
+LABEL = {'Home Meadows': (400, 842), 'High Cliffs': (262, 748), 'The Sink': (574, 366), 'Mill Water': (870, 480), 'Rootwood': (972, 160), 'Forge Peaks': (430, 118), 'Grey Moor': (320, 221), 'Salt Coast': (985, 772)}
 order = [name for name, b, _ in regions if not b]
 plates = []                                                  # x, y, width and height of every label
 for name, built, _ in regions:

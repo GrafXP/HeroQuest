@@ -76,6 +76,7 @@ ROUTE = [   # the story route, leg by leg
 # other and leaves room along these, so they stay: with other numbers every tuft from here to the coast would stand elsewhere.
 DRAFT_LEG = [(950, 218), (880, 204), (800, 216), (720, 238), (640, 244), (576, 226), (536, 200)]
 DRAFT_GALLERY = (384, 168)
+DRAFT_ROW = (252, 258)
 PATHS = [[(540, 790), (584, 740), (600, 670), (586, 600), (560, 566)], [(600, 700), (700, 730), (780, 750), (852, 760)], [(852, 760), (930, 742), (990, 700), (1040, 640), (1060, 560), (1030, 470), (1000, 380), (988, 300)],
          [(226, 436), (238, 404), (247, 366), (256, 300), (300, 246), (372, 254), (446, 258), (515, 276)], [(752, 580), (760, 660), (800, 716), (852, 760)], [(372, 706), (400, 620), (440, 540), (450, 480)]]
 RIVERS = [([(700, 190), (742, 240), (770, 300), (812, 350), (800, 420), (842, 480), (858, 530)], 3.2, 9), ([(882, 676), (868, 720), (884, 772), (862, 826), (838, 894), (826, 936)], 9, 13),
@@ -99,7 +100,7 @@ SECRETS = [('glider', (112, 706), 'Skerry below the high cliffs'), ('glider', (1
            ('bow', (283, 572), 'Two lamps in the cliff wall'), ('bow', (704, 752), 'Chimes in the old oak'), ('bow', (770, 338), 'Bell across the river'),
            ('axe', (860, 806), 'Raised rope bridge'), ('axe', (296, 292), 'Root cellar on the moor'), ('axe', (208, 704), 'Hanging basket at the cliff'),
            ('greatsword', (506, 716), 'Barrow in the home meadow'), ('greatsword', (1060, 700), 'Cracked sea wall'), ('greatsword', (392, 206), 'Old gallery'),
-           ('spear', (1062, 312), 'Three knots in the wood'), ('spear', (252, 258), 'Row of moor stones'), ('spear', (728, 112), 'Three icicles in a row')]
+           ('spear', (1062, 312), 'Three knots in the wood'), ('spear', (244, 272), 'Row of moor stones'), ('spear', (728, 112), 'Three icicles in a row')]
 REGIONS = [('HOME MEADOWS', (372, 846), 34, 5, '#3d4a1c'), ('HIGH CLIFFS', (302, 752), 30, 4, '#4a4326'), ('GREY MOOR', (300, 348), 32, 5, '#4b4730'), ('FORGE PEAKS', (372, 122), 36, 7, '#35404a'),
            ('ROOTWOOD', (972, 158), 36, 7, '#1f3a1c'), ('MILL WATER', (968, 492), 32, 5, '#20424a'), ('SALT COAST', (1012, 776), 26, 4, '#5d4a24'), ('THE SINK', (712, 470), 30, 6, '#4a2f28')]
 SEAS = [('Lantern Sound', (84, 366), -66), ('Southern Sea', (560, 972), 0), ('Eastern Sea', (1166, 730), 78), ('Quiet Bay', (626, 908), 0)]
@@ -107,6 +108,27 @@ SEAS = [('Lantern Sound', (84, 366), -66), ('Southern Sea', (560, 972), 0), ('Ea
 LANDMARKS = [('stones', (330, 382), 'Moor circle'), ('oak', (668, 768), 'Old oak'), ('barrow', (474, 706), 'Barrow'), ('wreck', (608, 862), 'Wreck'), ('ruin', (420, 604), 'Toll house'), ('ruin', (936, 392), 'Watchtower'),
              ('arch', (1092, 446), 'Sea arch'), ('stones', (1070, 176), 'Hunting stones'), ('ruin', (722, 372), 'Old farm'), ('mast', (786, 194), 'Beacon'), ('ruin', (926, 802), 'Salt works')]
 CHANGES = ['The wind is back: updrafts rise along the cliffs.', 'The light turns again and shows ways over the sea.', 'The river runs: the mill and its bridges work.', 'The wood draws back and opens its old roads.', 'The forge burns: ice melts, the high pass is free.']
+
+
+# ---- the Grey Moor, tools/world_moor.py -------------------------------------------------------------------
+BOG = 11.2                       # surface of the bog; the Moor fire is a little higher
+BOG_SHORE = [(257, 374), (254, 362), (255.5, 350), (258, 338), (262, 326), (268, 317), (277, 311.5), (286, 313), (293, 319), (298, 329), (300, 341), (299, 354), (294, 366), (285, 374), (275, 379), (265, 379)]
+# Dry places in it: x, y, radius, height above the surface. The second one is the island with the hut.
+BOG_ISLES = [(266, 361.4, 2.7, .55), (280, 345, 6.6, .95), (285, 326.6, 2.7, .55)]
+# Where white cotton grass grows the moss holds: x, y, radius. The ones after them only hold for a moment.
+BOG_TUFTS = [(268.6, 374.2, 1.5), (261.8, 369.6, 1.35), (259.4, 354.8, 1.35), (266.4, 349.2, 1.35), (291.6, 327.6, 1.3), (274.4, 317.4, 1.35)]
+BOG_WEAK = [(279, 322.6, 1.35), (271.8, 324.6, 1.3)]
+# Black water: x, y, radius.
+BOG_POOLS = [(271, 354.6, 3.9), (274.6, 369.4, 3.4), (284.2, 363.4, 4.4), (289.6, 352.6, 3.2), (276.6, 331.2, 3.6), (281.4, 317.4, 2.5), (290.4, 335, 2.3), (264, 334, 4.4), (293.6, 343.8, 2.6)]
+# The road of logs that somebody has sunk: from bank to isle, to isle, to isle, to bank.
+BOG_ROAD = [(262.6, 379.4), (266, 361.4), (280, 345), (285, 326.6), (283, 312)]
+BOG_WAYS = [[(249, 390, 11.8), (256, 385, 11.8), (262.6, 380.2, 11.5)], [(283, 311, 11.6), (285.6, 304, 14.8), (289, 297.4, 18), (291.4, 292.4, 19.6)]]
+CELLAR = (293, 292, 19.6)        # its threshold; the door looks west
+# Up the step of rock, and the place at its end from where three holes stand in one line towards the evening.
+MOOR_STAIR = [(268, 246.6, 17.6), (264.6, 252, 19.8), (262.6, 258.6, 22.2), (260.8, 264.6, 24.4), (257.4, 270.4, 26.2)]
+MOOR_ROW = (252.4, 272.4, 26.3)  # where to stand
+MOOR_HOUR = 19.75                # when the sun looks through them
+MOOR_PINE = (200, 352, 32.8)
 
 
 # ---- terrain -----------------------------------------------------------------------------------

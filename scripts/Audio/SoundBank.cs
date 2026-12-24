@@ -89,6 +89,8 @@ public static class SoundBank
         ["root_shrink"] = new(2, -6, 14, .04f), ["root_grow"] = new(2, -9, 12, .04f), ["root_seam"] = new(1, -4, 20, .02f), ["root_lash"] = new(1, -3, 22, .03f), ["thorn_gather"] = new(1, -5, 24, .02f), ["thorn_fan"] = new(2, -5, 24, .03f),
         ["grave_knock"] = new(1, -3, 16, 0), ["casket_fall"] = new(1, 0, 24, 0), ["drum_turn"] = new(1, -6, 14, .02f), ["lamp_hood"] = new(1, -7, 14, .02f), ["glove_break"] = new(1, 0, 26, 0), ["chain_run"] = new(1, 0, 30, 0),
         ["gard_groan"] = new(2, -4, 24, .03f), ["gard_hurt"] = new(2, -3, 24, .03f), ["gard_tired"] = new(1, -5, 22, .02f), ["sink_fall"] = new(1, -2, 90, 0),
+        // The Grey Moor
+        ["step_moss"] = new(5, -11, Vary: .04f), ["bog_bubble"] = new(4, -10, 14, .06f), ["bog_swallow"] = new(1, -3, 20, 0), ["bog_hum"] = new(1, -17, 40, 0), ["road_rise"] = new(1, -1, 34, 0), ["stone_hum"] = new(1, -5, 36, 0), ["stone_answer"] = new(1, 0, 60, 0),
         // The Forge in the Snow, and the Smith
         ["blast_air"] = new(1, -13, 9, 0), ["ice_melt"] = new(2, -7, 14, .04f), ["ice_grow"] = new(2, -8, 14, .04f), ["snow_fall"] = new(1, -4, 18, .02f), ["metal_pour"] = new(1, -3, 24, .02f), ["metal_seethe"] = new(1, -16, 9, 0),
         ["metal_ping"] = new(3, -7, 24, 0), ["metal_quench"] = new(1, -3, 22, .02f), ["metal_set"] = new(1, -3, 28, 0), ["ring_pierce"] = new(1, -4, 30, 0), ["ring_row"] = new(1, -3, 40, 0), ["anvil_ring"] = new(1, -4, 30, .02f),

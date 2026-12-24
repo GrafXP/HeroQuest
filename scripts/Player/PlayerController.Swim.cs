@@ -34,6 +34,8 @@ public partial class PlayerController
     /// <summary>Water above the feet, or a large negative number.</summary>
     public float Under { get; private set; } = Water.None;
     public bool InWater => Current is State.Swim or State.Drown;
+    /// <summary>The feet are in the moss of a bog.</summary>
+    public bool InMire => _water.Mire && Under > 0f;
     /// <summary>How often the hero has lost the ground under the feet, and how often the strength was not enough.</summary>
     public int Swims { get; private set; }
     public int Drowned { get; private set; }
@@ -96,8 +98,8 @@ public partial class PlayerController
         _splashWait = dive ? .4f : .12f;
         var at = GlobalPosition with { Y = water.Level };
         if (dive) Sfx.Play(fallSpeed > 13f && water.Depth > SwimDepth ? "plunge_water" : "splash", at);
-        else Sfx.Play("step_water", at, db, pitch);
-        _spray.Splash(at, dive ? Mathf.Clamp(fallSpeed / 7f, 1.2f, 2.6f) : .5f);
+        else Sfx.Play(water.Mire ? "step_moss" : "step_water", at, db, pitch);
+        if (!water.Mire || dive) _spray.Splash(at, dive ? Mathf.Clamp(fallSpeed / 7f, 1.2f, 2.6f) : .5f);
     }
 
     /// <summary>The last firm, dry ground. Whoever drowns wakes there.</summary>
@@ -248,6 +250,16 @@ public partial class PlayerController
     }
 
     // ---- going under ----------------------------------------------------------------------------------
+    /// <summary>The bog lets go: no swimming, straight down, and back to the last dry place.</summary>
+    public void Engulf()
+    {
+        if (Current is State.Dead or State.Viewer or State.Drown or State.Wash or State.Find) return;
+        SetLock(null);
+        Sprinting = false;
+        StartDrowning();
+        Sfx.Play("bog_swallow", GlobalPosition with { Y = _water.Level });
+    }
+
     private void StartDrowning()
     {
         SetState(State.Drown);

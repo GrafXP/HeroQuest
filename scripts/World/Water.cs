@@ -4,7 +4,11 @@ using Godot;
 namespace HeroQuest.World;
 
 /// <summary>Water at one place: height of its surface, how deep it is there, and where it carries things, in m/s.</summary>
-public readonly record struct Wet(float Level, float Depth, Vector3 Flow);
+public readonly record struct Wet(float Level, float Depth, Vector3 Flow)
+{
+    /// <summary>Not water but moss with water under it: nobody swims in it, it holds or it lets go. See Bog.</summary>
+    public bool Mire { get; init; }
+}
 
 /// <summary>A sea, a lake, a river or a pond.</summary>
 public interface IWaterBody

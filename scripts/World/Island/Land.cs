@@ -59,6 +59,14 @@ public sealed class Land
     public sealed record Massif(Vector3 Forge, Vector3 Gallery, float Brink, Vector3 Tarn, Vector3 Chimney, Vector3[] Rope, Vector3[] Road, Vector3[][] Way, Vector3[] Pass, Vector3[][] High, Vector3[][] Summit, Vector3[][] Ice,
         Vector2[] Icicles, Vector3[] GalleryRoad);
 
+    /// <summary>
+    /// The Grey Moor, see tools/world_moor.py. Level: the surface of the bog. Isles: x, z, radius, height above it. Tufts: where
+    /// white grass grows the moss holds; Weak: only for a moment; Pools: black water. Road: from bank to isle to isle to isle to
+    /// bank, sunk by somebody. Cellar: the middle of its threshold. Row: where to stand; Sun: from there to the evening sun, and
+    /// how much it climbs per metre; Hour: when that is. Pine: a seat on the western cliff.
+    /// </summary>
+    public sealed record Fen(float Level, Vector2[] Shore, Vector4[] Isles, Vector3[] Tufts, Vector3[] Weak, Vector3[] Pools, Vector2[] Road, Vector3 Cellar, Vector3[] Stair, Vector3 Row, Vector3 Sun, float Hour, Vector3 Pine);
+
     /// <summary>The land of the scene that is open, or null.</summary>
     public static Land Current { get; internal set; }
 
@@ -79,6 +87,7 @@ public sealed class Land
     public readonly Basin Mill;
     public readonly Grove Wood;
     public readonly Massif Peaks;
+    public readonly Fen Moor;
     /// <summary>Height of the lake while its dam is shut, and at this moment. Waters lets it fall.</summary>
     public const float LakeFull = 12f;
     public float Lake { get; internal set; } = LakeFull;
@@ -154,6 +163,12 @@ public sealed class Land
         Vector3[][] Lines(string name) => Array.ConvertAll(Items(peaks.GetProperty(name)), line => Array.ConvertAll(Items(line), Step));
         Peaks = new Massif(End(peaks.GetProperty("forge")), End(peaks.GetProperty("gallery")), F(peaks.GetProperty("brink")), End(peaks.GetProperty("tarn")), End(peaks.GetProperty("chimney")), Line("rope"),
             Line("road"), Lines("way"), Line("pass"), Lines("high"), Lines("summit"), Lines("ice"), Array.ConvertAll(Items(peaks.GetProperty("icicles")), Flat), Line("gallery_road"));
+        var moor = _places.GetProperty("moor");
+        JsonElement[] Moss(string name) => Items(moor.GetProperty(name));
+        Vector3 Round(JsonElement p) => new(F(p[0]), F(p[1]), F(p[2]));
+        Moor = new Fen(F(moor.GetProperty("level")), Array.ConvertAll(Moss("shore"), Flat), Array.ConvertAll(Moss("isles"), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))), Array.ConvertAll(Moss("tufts"), Round),
+            Array.ConvertAll(Moss("weak"), Round), Array.ConvertAll(Moss("pools"), Round), Array.ConvertAll(Moss("road"), Flat), End(moor.GetProperty("cellar")), Array.ConvertAll(Moss("stair"), Step), End(moor.GetProperty("row")),
+            new Vector3(F(moor.GetProperty("sun")[0]), F(moor.GetProperty("sun")[2]), F(moor.GetProperty("sun")[1])), F(moor.GetProperty("hour")), End(moor.GetProperty("pine")));
         var hollow = _places.GetProperty("hollow");
         JsonElement[] List(string name) => Items(hollow.GetProperty(name));
         var (gap, cellar, fall, pool) = (List("planks"), List("cellar"), List("fall"), List("pool"));
@@ -215,6 +230,9 @@ public sealed class Land
     private static bool IsLake(float level) => Mathf.Abs(level - LakeFull) < .01f;
     /// <summary>Whether this belongs to the lake while it is full.</summary>
     public bool InLake(float x, float z) => IsLake(Water[Cell(x, z)]);
+
+    /// <summary>Whether this point lies in the bog of the Grey Moor.</summary>
+    public bool InBog(float x, float z) => x is > 240f and < 312f && z is > 300f and < 392f && Mathf.Abs(Water[Cell(x, z)] - Moor.Level) < .02f;
 
     /// <summary>One channel (0 to 3) of a colour map, 0..1.</summary>
     public float Sample(byte[] map, int channel, float x, float z) => map[Cell(x, z) * 4 + channel] / 255f;
