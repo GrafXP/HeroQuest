@@ -2080,6 +2080,32 @@ def _(rng, i):
     return room(rng, mix((0, .8, stone(rng, 1.4, .4)), (.16, .6, stone(rng, 1.1, .3)), (0, .9, slide), (2.4, .6, rubble(rng, 2.6, 160, 180, 2600)), *blocks), 2.6, .34, 2600)
 
 
+# ---- the Forge Peaks ----------------------------------------------------------------------------------------------------
+@sound('ice_ring', 3)
+def _(rng, i):
+    # Thick ice, struck: a dry knock, and then it sings.
+    tones = [(0, .30 / (k + 1) ** .6, glass(f * (1 + .012 * i), 1.6, .9 / (1 + .5 * k))) for k, f in enumerate((932, 1487, 2215, 3140))]
+    return room(rng, mix((0, .5, stone(rng, .5, .12)), *tones, (.02, .12, rubble(rng, .4, 30, 2200, 7800))), 1.2, .2, 5200)
+
+
+@sound('ice_break')
+def _(rng, i):
+    # It gives way at the top first, and arrives in a thousand pieces.
+    n = 2.4
+    split = [(.02 * k + .012 * rng.random(), .5 - .06 * k, stone(rng, .5 + .1 * k, .1)) for k in range(5)]
+    shards = [(.12 + .9 * rng.random() ** 1.6, .10 + .10 * rng.random(), glass(1300 + 3600 * rng.random(), .5, .12 + .2 * rng.random())) for _ in range(46)]
+    return room(rng, mix(*split, (.08, .55, rubble(rng, 1.3, 170, 900, 8200)), *shards, (.16, .6, thump(.4, 150, 50, .16)), (.7, .25, rubble(rng, 1., 60, 1800, 8600))), 1.7, .24, 5200)
+
+
+@sound('rope_brake')
+def _(rng, i):
+    # A block of wood lets go of a steel cable, and the cable passes it on, all the way down.
+    n = 3.2
+    groan = lowpass(saw(curve(n, (0, 74), (.7, 96), (n, 60), log=True) * (1 + .06 * wander(rng, n, 18))), 700) * curve(n, (0, 0), (.1, 1), (.7, .7), (1., 0), (n, 0))
+    hum = [(1. + .22 * k, .26 - .04 * k, steel(rng, 128 * (k + 1) ** 1.02, 1.5, 2.)) for k in range(5)]
+    return room(rng, mix((0, .5, groan), (.94, .9, wood(rng, 170, .12, .4)), (.96, .5, stone(rng, 1.1, .3)), *hum, (2.3, .4, thump(.7, 90, 36, .3))), 1.8, .26, 3600)
+
+
 @sound('gard_groan', 2)
 def _(rng, i):
     # He has knelt there for a very long time.

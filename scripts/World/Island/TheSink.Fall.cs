@@ -7,8 +7,8 @@ namespace HeroQuest.World.Island;
 public partial class TheSink
 {
     /// <summary>
-    /// The fourth warden has let go, and a piece of the rim has gone with it: cracks run through the ground around his
-    /// statue, and fresh stones lie below. The five chains on the great seal still hold.
+    /// The fourth warden has let go of his chain, and a piece of the rim has gone with it: cracks run through the ground around his
+    /// statue, and fresh stones lie below.
     /// </summary>
     private void FreshFall()
     {

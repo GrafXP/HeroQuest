@@ -10,10 +10,12 @@ The old rescue line carried heat downhill inside a hollow handrail. On the colde
 
 Start at the foot of the peaks or work back down from a lookout. F2 restores the supply. F4 and F5 offer two ways to bring cold water to the same valve. F6 turns a buried pump.
 
+The region itself is built, without these puzzles: the hollow handrail runs from the hut to the frozen lake, the mitten is frozen to it on the fifth ledge, and the gallery, the lookout and the row of icicles stand. The shelf of F4 now carries the great chimney, so the spring needs a place on the rock beside it.
+
 | Pin | Puzzle | Site | x, z | Needs | Min |
 |---|---|---|---|---|---:|
 | [F1](atlas.html#F1) | The mine breathed first | Miners’ hut, on a cold spur of handrail | 614, 262 | Open | 3 |
-| [F2](atlas.html#F2) | The gallery that should stay shut | Outer lip of the old gallery in the western peaks | 384, 168 | F1 + greatsword | 4 |
+| [F2](atlas.html#F2) | The gallery that should stay shut | Outer lip of the old gallery in the western peaks | 392, 214 | F1 + greatsword | 4 |
 | [F3](atlas.html#F3) | The horizon in a cup | Summit lookout, beside the cairn | 690, 132 | Open | 3 |
 | [F4](atlas.html#F4) | Water that falls upwards | Proposed ledge below the summit, on its own rock shelf | 640, 116 | F3 + glider | 4 |
 | [F5](atlas.html#F5) | Three silent icicles | Rock apron beside the proposed icicle row | 728, 112 | F3 + spear | 4 |

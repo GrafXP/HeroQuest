@@ -63,7 +63,7 @@ The map was checked against how the hero moves today: running at 5 m/s, gliding 
 3. **Drowned Mill.** The mill stands on a rock in the lake, and its door lies five metres below the water. There is no diving. The rooms above can be reached by ferry or by swimming, and from there one looks down into the flooded hall. The switch is on a pillar in the lake, 57 m from the shore and too smooth to climb. An arrow opens the dam, the lake falls, and the old village, its road and the door come free.
 4. **Overgrown Crypt.** It lies under a mound, and the oldest tree of the wood stands on it. Four roots as thick as an arm bind its door. Every other weapon bounces off, so the player can find it early and remember it. Behind the door a stair winds around the taproot, down to pale roots that shrink from the light. They are met before, at a hollow tree nearby.
 5. **Forge in the Snow.** The tunnel is bricked up and firelight shines through the gaps. Only the greatsword breaks the wall.
-6. **Beneath the Land.** Five seals hang one behind the other in the arches of a pier at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a great seal of stone, held shut by the chains of the five wardens. When the chains fall it sinks with the hero to the door below. The door at the bottom leads into the last dungeon.
+6. **Beneath the Land.** Five seals hang one behind the other in the arches of a pier at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a great seal of stone, held shut by the chains of the wardens who have not let go yet. When the seals are broken nothing holds it any more, and it sinks with the hero to the door below. The door at the bottom leads into the last dungeon.
 
 ## 5. The world
 
@@ -152,10 +152,10 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 |---|---|
 | 1. Home Meadows | Done: the five stones at the start, Home fire, barrow, old oak, wreck and jetty, two Gnarl dens, field walls, lookout |
 | 2. High Cliffs | Done: the climb in four stages, Pilgrims' rest, the monastery with its broken door, the lift to the crown, ridge path, terrace, lighthouse with stairs to the lamp room, three secrets, a pair of Whistlers |
-| 3. The Sink | Done: cliffs, cracks and a ledge down to the floor, five wardens with their chains, the pier with the five seals, the great seal and the door under it, a cellar behind the waterfall, the broken road with half a house, a wind that rises from the depth, three dens |
+| 3. The Sink | Done: cliffs, cracks and a ledge down to the floor, five wardens whose chains fall one after the other, the pier with the five seals, the great seal and the door under it, a cellar behind the waterfall, the broken road with half a house, a wind that rises from the depth, three dens |
 | 4. Mill Water | Done: the lake that falls, the dam, the switch, the rope ferry, the drowned village with its chapel, the mill with hall, rooms, wheel and garden, the bell vault, the raised rope bridge, two fishing stages |
 | 5. Rootwood | Done: the Elder Root on its mound, the bound door with the stair below, the canopy way with a hut, a nave of roots over the swallowed road, the woodcutters' yard, the hollow giant with roots that fear the light, the three knots, the hunters' beach |
-| 6. Forge Peaks | Miners' hut, beacon and summit lookout |
+| 6. Forge Peaks | Done: the road up to the walled-up forge with its firelight, the miners' way in seven climbs with shelter and terrace, the ropeway, the frozen lake, the high pass full of ice, the ridge to the summit, the great chimney, the three icicles, the old gallery |
 | 7. Grey Moor | Moor fire and stone circle |
 | 8. Salt Coast | Salt huts, salt works, headland lookout and offshore arch |
 
@@ -163,7 +163,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 
 **Dungeons:** the first four are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer), the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter), the Drowned Mill ([its room book](dungeons/03-drowned-mill.md), 21 rooms and the Ferryman) and the Overgrown Crypt ([its room book](dungeons/04-overgrown-crypt.md), 21 rooms and the Gardener). The other two are planned.
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt. The other tools lie at the entrances of their dungeons until those exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twelve coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt. The other tools lie at the entrances of their dungeons until those exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, thirteen coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -175,21 +175,21 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 
 **Missing:**
 
-- seven of the fifteen secrets, and people or stories in the last three regions
+- four of the fifteen secrets, and people or stories in the last two regions
 - enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
-- five dungeons, four wardens and the thing beneath the land
+- two dungeons, one warden and the thing beneath the land
 
 ## 8. Open questions
 
 1. **Old dungeons:** is it right to leave both out of the game?
-2. **What the secrets hold:** for now the barrow, the two lamps, the skerry, the bell vault and the three knots give a heart vessel, the old oak, the hanging basket and the rock in the gorge a breath vessel. Is that right?
+2. **What the secrets hold:** for now the barrow, the two lamps, the skerry, the bell vault, the three knots and the old gallery give a heart vessel, the old oak, the hanging basket, the rock in the gorge, the great chimney and the three icicles a breath vessel. Is that right?
 3. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
 4. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
 5. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The sea stack will get the same. Or should there be more than one way?
 6. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
 7. **The Sink breathes.** This is new and only a proposal: every 22 seconds a cold wind rises from the depth and carries a glider out. It suits a thing that sleeps below, and it is the quick way up. Should it stay?
-8. **The five chains.** Today all five fall together when the five seals break. Proposal: one chain falls with each finished dungeon, and the eye of that warden goes out. Then the rim shows how far the story is, and the player sees what they are doing long before anyone says it.
+8. **The five chains.** Decided and built: one chain falls with each finished dungeon, and the eye of that warden goes out. So the rim shows how far the story is, and the player sees what they are doing long before anyone says it. The five seals on the pier are the last hold. Still open: is the moment right? The chain falls a few seconds after the hero has come out of the dungeon, and is heard from afar.
 9. **Falling.** A fall never hurts. So the shortest way into the Sink is a jump of 75 m. Should high falls cost hearts?
 10. **How hard are the nights?** For now one or two Umbers come about every 30 to 60 seconds to whoever walks in the dark. Too many, too few?
 11. **The river.** The plan says that dungeon 3 gives the river back. Proposal: the lake stays low for good, and when the hero comes out of the mill the wheel turns in the old river and the machinery runs again.

@@ -6,7 +6,7 @@ namespace HeroQuest.World.Island;
 /// Things to find, all over the island. On a journey from the beginning the tools lie where their dungeons are going
 /// to be, until those exist: the bow in the lighthouse, the axe in the mill, and so on. So the chain of the story can
 /// already be walked. Four dungeons exist: the glider is inside the monastery, the bow below the lighthouse, the axe
-/// below the mill, and the greatsword in the crypt.
+/// below the mill, and the greatsword in the crypt. The spear still lies in the tunnel of the forge, behind its wall.
 /// </summary>
 public partial class Finds : Section
 {
@@ -34,7 +34,7 @@ public partial class Finds : Section
         var sword = new Vector3(Land.Wood.Crypt.X - 2.9f, Land.Wood.Deep + .05f, Land.Wood.Crypt.Z + 1.3f);
         Tool("greatsword", sword, .3f, false);
         Put(new Sight { Name = "EmptySwordRest", Words = EmptySwordRest, Near = 1.8f }, new Transform3D(Basis.Identity, sword + Vector3.Up * .35f));
-        Tool("spear", On(536f, 201f), .15f);
+        Tool("spear", new Vector3(529.4f, Land.Peaks.Forge.Y + .05f, 184.7f), .3f);
 
         // Pieces of the painting behind the falling river. The first one lies in the half house, see TheSink.
         Put(new Keepsake { Name = "Shard2", Id = "shard_2", Lift = .45f }, Stand(231.4f, 624.6f));
@@ -48,6 +48,7 @@ public partial class Finds : Section
         Chest("RidgeCoffer", 202.2f, 599.4f, -45f, "", 10, "sunwort:2");
         Chest("SinkCoffer", 588.4f, 466.4f, -120f, "", 0, "pocket");
         Chest("SummitCoffer", 690.8f, 129.8f, -31f, "", 0, "honey:2", "sunwort");
+        Chest("TerraceCoffer", 598.3f, 204.8f, 140f, "", 10, "sunwort:2");
 
         // In the miller's rooms: a deep breath for whoever gets to the island, by the ferry or on their own.
         Put(new Coffer { Name = "MillCoffer", Id = "coffer_MillCoffer", Holds = new[] { "breath_vessel" } }, new Transform3D(new Basis(Vector3.Up, Mathf.Pi), Land.Mill.Mill + new Vector3(4.9f, 5.44f, 4.5f)));

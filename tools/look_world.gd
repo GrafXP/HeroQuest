@@ -13,11 +13,17 @@ const PLACES := {
     "saltworks": [930, 818, 4, 14, -9], "miner": [607, 273, 2.5, -34, 1], "heath": [235, 392, 2, -90, 1],
     "oak": [668, 806, 3.5, 0, 14], "wreck": [584, 846, 3.4, -124, -2], "beach": [640, 822, 3, 160, -6], "den": [452, 674, 2.6, 25, -4], "sink": [515, 524, 3, -50, -8], "warden": [599, 522, 38, -125, 6, 1], "seals": [572, 411.6, 37.2, 180, 4, 1], "ledge": [517, 480, 27, -20, -14, 1], "veil": [525.7, 446.1, 12.6, 55, 0, 1], "seal": [556, 462, -43, -140, 4, 1], "house": [632, 455, 4, 20, -6], "peaks": [560, 330, 5, 0, 6],
     "gatehouse": [251.6, 636.2, 57.4, 97, -12, 1], "gap": [246.6, 634.4, 57, 82, -14, 1], "shafthead": [257, 629, 58, 48, -8, 1], "winds": [276, 652, 66, 60, -10, 1], "cliffs": [420, 720, 3, 80, 5], "lake": [750, 640, 4, -60, -8], "millshore": [733, 584, 2.6, -90, -2], "mill": [846, 584, 3.2, -118, 4], "millside": [866, 632, 13.6, 10, 2, 1], "millair": [768, 640, 46, -62, -24, 1], "dam": [870.5, 706, 11.5, -20, 0, 1], "dambow": [872, 660, 15.5, 200, -4, 1], "hall": [864.6, 596, 9.7, -90, -4, 1], "miller": [871.8, 599.2, 15.2, 50, -12, 1], "yard": [893, 606, 2.4, 60, -6], "chapel": [805, 594.5, 13.4, 142, 2, 1], "altar": [794, 612.5, 9.6, 180, -8, 1], "elder": [968, 296, 5, -30, 16], "eldertop": [988, 246.6, 58.7, 70, -10, 1], "crypt": [988, 277, 2.2, 0, 8], "cryptdoor": [990.5, 268, 2, 14, 4], "roundroom": [988.4, 254.2, 37.2, 74, -46, 1], "deep": [990.4, 252.6, 32.3, 140, 0, 1], "nave": [956, 294, 2, -62, 4], "canopy": [962, 258, 54.3, 125, -6, 1], "nestview": [930.6, 278.6, 49.2, -160, -6, 1], "yard5": [881, 341, 2.6, 25, -2], "slide": [846, 339, 4, -40, 10], "giant": [1001, 281.5, 3.4, -148, 6], "giantin": [1004.4, 296.2, 33.4, -71, 24, 1], "knots": [1039.8, 296.8, 1.9, -125, -3], "fist": [1070, 309, 3, 130, -4], "hunters": [1070, 191, 3, 28, -3], "overwood": [905, 390, 40, -35, -6], "lane": [752, 587, 10.2, -98, -2, 1], "vault": [748, 340, 2.4, -98, 2], "bellview": [777, 334, 2, -50, 8], "stack": [848, 797, 23.2, -114, -7, 1], "ferryride": [775, 588.2, 14.4, -84, -10, 1], "gorge": [850, 775, 4, -50, -8], "wood": [903, 337, 2, -34, 0], "moor": [330, 420, 3, 40, -2], "air": [540, 960, 170, 0, -22], "top": [690, 128, 4, 180, -14],
+    "forgepass": [585, 262, 3, 38, 20], "forge": [546, 205, 2, 50, 9], "forgefar": [541, 330, 42, 1, 13, 1], "forgewall": [536.4, 201.6, 1.7, 3, 2], "forgein": [536.3, 195.6, 77.7, 2, -1, 1], "forgedoor": [533.4, 187.2, 77.7, 78, -3, 1], "forgeroad": [571, 243, 3, 30, 14], "highpass": [550, 203, 79, -44, 24, 1],
+    "face": [612, 250, 3, -12, 34], "shelter": [615.6, 214.6, 66, -66, -3, 1], "ledge2": [607, 226, 42, -75, 8, 1], "terrace": [605.6, 207, 108.2, 58, 8, 1], "seat": [601.4, 203.4, 108.2, 180, -9, 1], "brink": [606, 181, 153.4, 128, 6, 1], "ropeway": [606, 276, 3, 32, 30],
+    "frozenlake": [619.6, 150.4, 153, 32, -8, 1], "northgap": [611.6, 128, 157, -68, 6, 1], "chimney": [641.4, 137.4, 209.2, 4, -30, 1], "chimneyin": [637.6, 116.6, 144.8, -84, 6, 1], "ridge": [654, 136, 213.6, -78, -4, 1],
+    "icicles": [728.4, 124.6, 159.4, 12, 0, 1], "eastfall": [694, 246, 5, -6, 18], "westfall": [434, 224, 4, 14, 18], "gallery": [394, 222.6, 66.2, 10, 3, 1], "galleryin": [392.4, 205.6, 65.8, 4, -2, 1], "galleryroad": [378, 264, 3, -16, 14],
 }
 
 func _initialize(): run.call_deferred()
 
 func run():
+    root.unfocusable = true         # it must not take the keys away from anybody
+    root.position = DisplayServer.screen_get_position(DisplayServer.get_primary_screen()) + (DisplayServer.screen_get_size(DisplayServer.get_primary_screen()) - root.size) / 2
     var folder := ""
     var places := []
     for arg in OS.get_cmdline_user_args():
@@ -26,6 +32,9 @@ func run():
     if places.is_empty(): places = PLACES.keys()
     var clock := Time.get_ticks_msec()
     var world = load("res://scenes/World.tscn").instantiate()
+    # --done=dungeon_1_monastery,chain_1: what has happened already.
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--done="): world.call("Prepare", PackedStringArray(arg.substr(7).split(",")), true)
     root.add_child(world)
     current_scene = world
     var clock_: Node = world.get_node("DayNight")

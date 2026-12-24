@@ -2550,6 +2550,14 @@ msgstr ""
 msgid "Root"
 msgstr ""
 
+#: scripts/World/Island/BrickWall.cs:25
+msgid "Brick Wall"
+msgstr ""
+
+#: scripts/World/Island/BrickWall.cs:81
+msgid "Mortar trickles from the joints. This wall wants a heavier blow."
+msgstr ""
+
 #: scripts/World/Island/Campfire.cs:25
 msgid "Rest"
 msgstr ""
@@ -2586,12 +2594,112 @@ msgstr ""
 msgid "An empty rest, with the sign of a sword. Pale roots have carried off what lay on it, a finger's breadth every year, through the arch."
 msgstr ""
 
-#: scripts/World/Island/GreatSeal.cs:89
+#: scripts/World/Island/ForgePeaks.cs:27
+msgid "A broom, and a heap of snow on either side. The bristles are still wet."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:28
+msgid "The joints are warm. This door was walled up from the inside, and whoever did it has a fire in there."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:29
+msgid "Two cups on a plank. One of them is full, and it still steams."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:30
+msgid "The iron is warm, and it does not move. Behind it somebody puts something down, carefully, and then waits."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:31
+msgid "A cord with the sign of a sword is wound around the grille. It leads up through the rock, towards the wood. Somebody there has not let go yet."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:32
+msgid "The fifth warden pours light into the earth, and it takes the shape of a spear. The spear points down. Under its tip, something holds still."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:33
+msgid "The cable goes up into the snow, further than one can see. The car hangs at the other end, and something holds it there."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:34
+msgid "A child's mitten, frozen to the wrong side of the pipe. It has three seams. The other one is not here."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:35
+msgid "The handrail is hollow. It once carried heat down to the hut. Now it ticks, very seldom, as if it were counting."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:36
+msgid "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:37
+msgid "The high pass, buried in ice from the brink down to the forge. Nothing holds on it. In the depth of it one can make out steps."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:38
+msgid "Steps, and between them wet rock. Of the ice nothing is left but the sound of dripping."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:39
+msgid "An iron hatch, thick with soot. On this side it has no handle. High above, the wind hums over the mouth of the chimney."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:40
+msgid "Three drops in one line, scratched into the rock, and below them the soles of two boots. They point north."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:41
+msgid "Three names are cut into the beam, a big one, a middle one and a small one. Under the small one lies a helmet full of candle ends."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:42
+msgid "From here one sees all of it: the wood, the lake, the cliffs, and in the middle the hole, and the five who stand around it."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.Heights.cs:243
+msgid "Loosen the brake"
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.Heights.cs:250
+msgid "The block lets go of the cable. Far below, something heavy answers."
+msgstr ""
+
+#: scripts/World/Island/GreatSeal.cs:24
+msgid "Far away, in the middle of the land, a chain falls. It takes a long time to arrive."
+msgstr ""
+
+#: scripts/World/Island/GreatSeal.cs:25
+msgid "The second chain. On the rim of the Sink another eye has gone out."
+msgstr ""
+
+#: scripts/World/Island/GreatSeal.cs:26
+msgid "The third chain. From here it sounds as if somebody had let out a breath."
+msgstr ""
+
+#: scripts/World/Island/GreatSeal.cs:27
+msgid "The fourth chain. The ground answers, and that is not an echo."
+msgstr ""
+
+#: scripts/World/Island/GreatSeal.cs:28
+msgid "The last chain. Now only the five seals on the pier still hold the stone."
+msgstr ""
+
+#: scripts/World/Island/GreatSeal.cs:175
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr ""
 
 #: scripts/World/Island/HighCliffs.Monastery.cs:139
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
+msgstr ""
+
+#: scripts/World/Island/IcicleRow.cs:59
+msgid "They ring one after the other, and the last one stays silent. All three must hear the same throw."
+msgstr ""
+
+#: scripts/World/Island/IcicleRow.cs:105
+msgid "Icicle"
 msgstr ""
 
 #: scripts/World/Island/Island.cs:23
@@ -2658,11 +2766,11 @@ msgstr ""
 msgid "Nothing grows towards it."
 msgstr ""
 
-#: scripts/World/Island/KnotRow.cs:75
+#: scripts/World/Island/KnotRow.cs:65
 msgid "The others have not noticed. From somewhere up here they must stand in one line."
 msgstr ""
 
-#: scripts/World/Island/KnotRow.cs:114
+#: scripts/World/Island/KnotRow.cs:104
 msgid "Knot"
 msgstr ""
 
@@ -2670,7 +2778,7 @@ msgstr ""
 msgid "Gate Switch"
 msgstr ""
 
-#: scripts/World/Island/MillDoor.cs:17
+#: scripts/World/Island/MillDoor.cs:17 scripts/World/Island/SootHatch.cs:23
 msgid "Push it open"
 msgstr ""
 
@@ -2754,15 +2862,15 @@ msgstr ""
 msgid "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time."
 msgstr ""
 
-#: scripts/World/Island/SealRow.cs:61
+#: scripts/World/Island/SealRow.cs:52
 msgid "They answered each other, almost to the last. Straighter."
 msgstr ""
 
-#: scripts/World/Island/SealRow.cs:61
+#: scripts/World/Island/SealRow.cs:52
 msgid "It sings, and falls silent before the others have heard it."
 msgstr ""
 
-#: scripts/World/Island/SealRow.cs:103
+#: scripts/World/Island/SealRow.cs:94
 msgid "Seal"
 msgstr ""
 
@@ -2790,7 +2898,7 @@ msgstr ""
 msgid "With the spear you open the ground. We ask you not to."
 msgstr ""
 
-#: scripts/World/Island/TheSink.cs:474
+#: scripts/World/Island/TheSink.cs:489
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr ""
 

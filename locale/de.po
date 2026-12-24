@@ -265,7 +265,7 @@ msgstr "Letzter der Hüter"
 
 #: scripts/Belfry/Verger.cs:35
 msgid "The Warden Is Relieved"
-msgstr "Der Hüter ist abgelöst"
+msgstr "Der Wächter ist abgelöst"
 
 #: scripts/Belfry/Verger.cs:35
 msgid "What he guarded lies in the shrine beyond."
@@ -399,7 +399,7 @@ msgstr "Gleiter"
 
 #: scripts/Core/Items.cs:49
 msgid "Sailcloth of the first warden. It remembers the wind."
-msgstr "Segeltuch des ersten Hüters. Es erinnert sich an den Wind."
+msgstr "Segeltuch des ersten Wächters. Es erinnert sich an den Wind."
 
 #: scripts/Core/Items.cs:49
 msgid "{jump} in the air opens it. Pull back to slow down."
@@ -2553,6 +2553,14 @@ msgstr "Die Wurzel schließt sich hinter der Klinge. Es bräuchte eine breite Sc
 msgid "Root"
 msgstr "Wurzel"
 
+#: scripts/World/Island/BrickWall.cs:25
+msgid "Brick Wall"
+msgstr "Ziegelmauer"
+
+#: scripts/World/Island/BrickWall.cs:81
+msgid "Mortar trickles from the joints. This wall wants a heavier blow."
+msgstr "Mörtel rieselt aus den Fugen. Diese Mauer verlangt einen schwereren Hieb."
+
 #: scripts/World/Island/Campfire.cs:25
 msgid "Rest"
 msgstr "Rasten"
@@ -2589,13 +2597,113 @@ msgstr "Eine leere Auflage mit dem Zeichen einer Axt. Ein nasses Seil ist daran 
 msgid "An empty rest, with the sign of a sword. Pale roots have carried off what lay on it, a finger's breadth every year, through the arch."
 msgstr "Eine leere Auflage mit dem Zeichen eines Schwerts. Bleiche Wurzeln haben fortgetragen, was darauf lag, jedes Jahr einen Fingerbreit, durch den Bogen."
 
-#: scripts/World/Island/GreatSeal.cs:89
+#: scripts/World/Island/ForgePeaks.cs:27
+msgid "A broom, and a heap of snow on either side. The bristles are still wet."
+msgstr "Ein Besen, und auf beiden Seiten ein Haufen Schnee. Die Borsten sind noch nass."
+
+#: scripts/World/Island/ForgePeaks.cs:28
+msgid "The joints are warm. This door was walled up from the inside, and whoever did it has a fire in there."
+msgstr "Die Fugen sind warm. Diese Tür wurde von innen zugemauert, und wer das getan hat, hat dort drinnen ein Feuer."
+
+#: scripts/World/Island/ForgePeaks.cs:29
+msgid "Two cups on a plank. One of them is full, and it still steams."
+msgstr "Zwei Becher auf einem Brett. Einer davon ist voll und dampft noch."
+
+#: scripts/World/Island/ForgePeaks.cs:30
+msgid "The iron is warm, and it does not move. Behind it somebody puts something down, carefully, and then waits."
+msgstr "Das Eisen ist warm und bewegt sich nicht. Dahinter stellt jemand behutsam etwas ab und wartet dann."
+
+#: scripts/World/Island/ForgePeaks.cs:31
+msgid "A cord with the sign of a sword is wound around the grille. It leads up through the rock, towards the wood. Somebody there has not let go yet."
+msgstr "Um das Gitter ist eine Schnur mit dem Zeichen eines Schwerts gewunden. Sie führt durch den Fels hinauf, in Richtung Wald. Dort hat jemand noch nicht losgelassen."
+
+#: scripts/World/Island/ForgePeaks.cs:32
+msgid "The fifth warden pours light into the earth, and it takes the shape of a spear. The spear points down. Under its tip, something holds still."
+msgstr "Der fünfte Wächter gießt Licht in die Erde, und es nimmt die Gestalt eines Speers an. Der Speer zeigt nach unten. Unter seiner Spitze hält etwas still."
+
+#: scripts/World/Island/ForgePeaks.cs:33
+msgid "The cable goes up into the snow, further than one can see. The car hangs at the other end, and something holds it there."
+msgstr "Das Seil führt hinauf in den Schnee, weiter, als man sehen kann. Der Korb hängt am anderen Ende, und etwas hält ihn dort fest."
+
+#: scripts/World/Island/ForgePeaks.cs:34
+msgid "A child's mitten, frozen to the wrong side of the pipe. It has three seams. The other one is not here."
+msgstr "Ein Kinderfäustling, an der falschen Seite des Rohrs festgefroren. Er hat drei Nähte. Der andere ist nicht hier."
+
+#: scripts/World/Island/ForgePeaks.cs:35
+msgid "The handrail is hollow. It once carried heat down to the hut. Now it ticks, very seldom, as if it were counting."
+msgstr "Der Handlauf ist hohl. Einst trug er Wärme hinunter zur Hütte. Jetzt tickt er, sehr selten, als würde er zählen."
+
+#: scripts/World/Island/ForgePeaks.cs:36
+msgid "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back."
+msgstr "Ein Loch im Eis, frisch geschlagen, und daneben ein Hocker. Wer hier saß, hat den ersten Fisch zurückgesetzt."
+
+#: scripts/World/Island/ForgePeaks.cs:37
+msgid "The high pass, buried in ice from the brink down to the forge. Nothing holds on it. In the depth of it one can make out steps."
+msgstr "Der hohe Pass, von der Kante bis hinunter zur Schmiede unter Eis begraben. Nichts findet daran Halt. Tief im Inneren erkennt man Stufen."
+
+#: scripts/World/Island/ForgePeaks.cs:38
+msgid "Steps, and between them wet rock. Of the ice nothing is left but the sound of dripping."
+msgstr "Stufen, und dazwischen nasser Fels. Vom Eis ist nur das Tropfen geblieben."
+
+#: scripts/World/Island/ForgePeaks.cs:39
+msgid "An iron hatch, thick with soot. On this side it has no handle. High above, the wind hums over the mouth of the chimney."
+msgstr "Eine eiserne Klappe, dick mit Ruß bedeckt. Auf dieser Seite hat sie keinen Griff. Hoch oben summt der Wind über die Mündung des Schlots."
+
+#: scripts/World/Island/ForgePeaks.cs:40
+msgid "Three drops in one line, scratched into the rock, and below them the soles of two boots. They point north."
+msgstr "Drei Tropfen in einer Linie, in den Fels geritzt, und darunter die Sohlen zweier Stiefel. Sie zeigen nach Norden."
+
+#: scripts/World/Island/ForgePeaks.cs:41
+msgid "Three names are cut into the beam, a big one, a middle one and a small one. Under the small one lies a helmet full of candle ends."
+msgstr "Drei Namen sind in den Balken geschnitten, ein großer, ein mittlerer und ein kleiner. Unter dem kleinen liegt ein Helm voller Kerzenstummel."
+
+#: scripts/World/Island/ForgePeaks.cs:42
+msgid "From here one sees all of it: the wood, the lake, the cliffs, and in the middle the hole, and the five who stand around it."
+msgstr "Von hier sieht man alles: den Wald, den See, die Klippen, und in der Mitte das Loch und die fünf, die darum herumstehen."
+
+#: scripts/World/Island/ForgePeaks.Heights.cs:243
+msgid "Loosen the brake"
+msgstr "Bremse lösen"
+
+#: scripts/World/Island/ForgePeaks.Heights.cs:250
+msgid "The block lets go of the cable. Far below, something heavy answers."
+msgstr "Der Klotz gibt das Seil frei. Weit unten antwortet etwas Schweres."
+
+#: scripts/World/Island/GreatSeal.cs:24
+msgid "Far away, in the middle of the land, a chain falls. It takes a long time to arrive."
+msgstr "Weit weg, in der Mitte des Landes, fällt eine Kette. Es dauert lange, bis sie ankommt."
+
+#: scripts/World/Island/GreatSeal.cs:25
+msgid "The second chain. On the rim of the Sink another eye has gone out."
+msgstr "Die zweite Kette. Am Rand der Senke ist ein weiteres Auge erloschen."
+
+#: scripts/World/Island/GreatSeal.cs:26
+msgid "The third chain. From here it sounds as if somebody had let out a breath."
+msgstr "Die dritte Kette. Von hier klingt es, als hätte jemand ausgeatmet."
+
+#: scripts/World/Island/GreatSeal.cs:27
+msgid "The fourth chain. The ground answers, and that is not an echo."
+msgstr "Die vierte Kette. Der Boden antwortet, und das ist kein Echo."
+
+#: scripts/World/Island/GreatSeal.cs:28
+msgid "The last chain. Now only the five seals on the pier still hold the stone."
+msgstr "Die letzte Kette. Jetzt halten nur noch die fünf Siegel auf dem Steg den Stein."
+
+#: scripts/World/Island/GreatSeal.cs:175
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr "Tief unten bewegt sich Stein auf Stein. Nichts hält ihn mehr."
 
 #: scripts/World/Island/HighCliffs.Monastery.cs:139
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
 msgstr "Die halbe Treppe ist eingestürzt. Neben dem Schutt ist eine Lücke offen, und warme Luft kommt heraus."
+
+#: scripts/World/Island/IcicleRow.cs:59
+msgid "They ring one after the other, and the last one stays silent. All three must hear the same throw."
+msgstr "Sie klingen einer nach dem anderen, und der letzte bleibt stumm. Alle drei müssen denselben Wurf hören."
+
+#: scripts/World/Island/IcicleRow.cs:105
+msgid "Icicle"
+msgstr "Eiszapfen"
 
 #: scripts/World/Island/Island.cs:23
 msgid "Home Meadows"
@@ -2661,11 +2769,11 @@ msgstr "Die Senke"
 msgid "Nothing grows towards it."
 msgstr "Nichts wächst zu ihr hin."
 
-#: scripts/World/Island/KnotRow.cs:75
+#: scripts/World/Island/KnotRow.cs:65
 msgid "The others have not noticed. From somewhere up here they must stand in one line."
 msgstr "Die anderen haben nichts gemerkt. Von irgendwo hier oben müssen sie in einer Linie stehen."
 
-#: scripts/World/Island/KnotRow.cs:114
+#: scripts/World/Island/KnotRow.cs:104
 msgid "Knot"
 msgstr "Knoten"
 
@@ -2673,7 +2781,7 @@ msgstr "Knoten"
 msgid "Gate Switch"
 msgstr "Schleusenschalter"
 
-#: scripts/World/Island/MillDoor.cs:17
+#: scripts/World/Island/MillDoor.cs:17 scripts/World/Island/SootHatch.cs:23
 msgid "Push it open"
 msgstr "Aufstoßen"
 
@@ -2695,7 +2803,7 @@ msgstr "In den Altar sind Namen geritzt, einer unter dem anderen. Hinter jedem s
 
 #: scripts/World/Island/MillWater.cs:24
 msgid "The third warden shuts the gates. The people stand on the ferry with their beds and their goats. Nobody weeps. Somebody waves."
-msgstr "Der dritte Hüter schließt die Tore. Die Leute stehen mit ihren Betten und Ziegen auf der Fähre. Niemand weint. Jemand winkt."
+msgstr "Der dritte Wächter schließt die Tore. Die Leute stehen mit ihren Betten und Ziegen auf der Fähre. Niemand weint. Jemand winkt."
 
 #: scripts/World/Island/MillWater.cs:25
 msgid "Below the grate the stairs go on, and so does the water. This part of it did not sink with the lake."
@@ -2731,7 +2839,7 @@ msgstr "Fünf Lichter, vier, drei, zwei, eins. Und jedes Mal war das Dunkel gewa
 
 #: scripts/World/Island/Rootwood.cs:21
 msgid "The fourth warden stands among trees that grow out of his sleeves. Their roots hold a door shut. The hands on it push from the other side."
-msgstr "Der vierte Hüter steht zwischen Bäumen, die ihm aus den Ärmeln wachsen. Ihre Wurzeln halten eine Tür zu. Die Hände daran drücken von der anderen Seite."
+msgstr "Der vierte Wächter steht zwischen Bäumen, die ihm aus den Ärmeln wachsen. Ihre Wurzeln halten eine Tür zu. Die Hände daran drücken von der anderen Seite."
 
 #: scripts/World/Island/Rootwood.cs:22
 msgid "Pale roots, as thick as wrists. They shrink from the flame, but behind each of them waits the next."
@@ -2757,15 +2865,15 @@ msgstr "Kerben im Pfosten, eine für jeden Baum. Die letzte ist nur halb geschni
 msgid "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time."
 msgstr "Zwei Hufe sind in den Stein gehauen, dicht beieinander. Wer hier stand, stand lange still."
 
-#: scripts/World/Island/SealRow.cs:61
+#: scripts/World/Island/SealRow.cs:52
 msgid "They answered each other, almost to the last. Straighter."
 msgstr "Sie haben einander geantwortet, fast bis zum letzten. Gerader."
 
-#: scripts/World/Island/SealRow.cs:61
+#: scripts/World/Island/SealRow.cs:52
 msgid "It sings, and falls silent before the others have heard it."
 msgstr "Es singt und verstummt, bevor die anderen es gehört haben."
 
-#: scripts/World/Island/SealRow.cs:103
+#: scripts/World/Island/SealRow.cs:94
 msgid "Seal"
 msgstr "Siegel"
 
@@ -2793,7 +2901,7 @@ msgstr "Mit dem Großschwert entfachst du die Schmiede."
 msgid "With the spear you open the ground. We ask you not to."
 msgstr "Mit dem Speer öffnest du den Grund. Wir bitten dich, es nicht zu tun."
 
-#: scripts/World/Island/TheSink.cs:474
+#: scripts/World/Island/TheSink.cs:489
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr "Fünf halten den Grund verschlossen. Alle in einem Atemzug oder keines."
 

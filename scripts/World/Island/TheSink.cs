@@ -8,7 +8,7 @@ namespace HeroQuest.World.Island;
 
 /// <summary>
 /// Section 3, squares E4 to G6: the hole in the middle of the island. On its rim stand the five wardens. They
-/// look inwards, and each holds one end of a chain. The pier with the five seals reaches out from the north. The
+/// look inwards, and each holds one end of a chain, until his dungeon lies behind the hero (see GreatSeal). The pier with the five seals reaches out from the north. The
 /// ledge down, the cellar behind the river, the floor and the great seal are in TheSink.Depths.cs. The hole
 /// itself comes from tools/world_sink.py.
 /// </summary>
@@ -353,10 +353,25 @@ public partial class TheSink : Section
             line.Add(lip);
             Chain(line, 1.12f, Iron);
             Paint.Firm = false;
+            Flush($"ChainFoot{i + 1}", 260f);
             Paint.At = frame;
             Paint.Block(new Vector3(0, .3f, 2.45f), new Vector3(1.5f, 1.05f, .8f), Bronze * .8f, taper: .1f, rough: .02f);
-            Paint.At = Transform3D.Identity;
-            Flush($"ChainFoot{i + 1}", 260f);
+            Flush($"ChainRing{i + 1}", 260f);
+            // What it leaves behind: a groove that it has worn into the ground, wider towards the edge.
+            for (int k = 1; k + 1 < line.Count; k++)
+            {
+                var (a, b) = (line[k], line[k + 1]);
+                var side = (b - a).Cross(Vector3.Up).Normalized();
+                for (int s = 0; s < 4; s++)
+                {
+                    Vector3 p = a.Lerp(b, s / 4f), q = a.Lerp(b, (s + 1) / 4f);
+                    float w = .34f + .05f * k + Paint.Range(-.06f, .06f), v = .34f + .05f * k + Paint.Range(-.06f, .06f);
+                    Vector3 G(Vector3 r, float o) => On(r.X + side.X * o, r.Z + side.Z * o) + Up(.045f);
+                    Paint.Quad(G(p, -w), G(p, w), G(q, v), G(q, -v), Night * Paint.Range(.7f, 1.1f));
+                    if (s % 2 == 0) Paint.Boulder(G(p, (k % 2 == 0 ? 1f : -1f) * (w + .2f)), Paint.Range(.08f, .2f), Pale * .8f, .7f, 0f, 2, 5);
+                }
+            }
+            Flush($"ChainTrace{i + 1}", 220f).Visible = false;
         }
     }
 

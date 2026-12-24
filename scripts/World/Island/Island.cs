@@ -96,7 +96,7 @@ public partial class Island : Node3D
         Larder.Build(Land);
         // The camps tell it who lives there.
         Threats = new Foes.Threats { Name = "Threats" };
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Rootwood(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Rootwood(), new ForgePeaks(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);
@@ -162,6 +162,13 @@ public partial class Island : Node3D
     {
         Waters.Ebb(atOnce);
         Wildlife.Ebb();
+    }
+
+    /// <summary>For the tests and for pictures, before the scene is opened: what has happened already, and whether the hero has everything.</summary>
+    public void Prepare(string[] done, bool full)
+    {
+        Core.GameState.Begin(full);
+        foreach (string id in done) Core.GameState.Done.Add(id);
     }
 
     // For the tests, which cannot see Land.

@@ -10,7 +10,7 @@ When you lift your foot from the first plate, a wet footprint stays behind. It w
 
 ## Through the eye
 
-The spear pierces the five seals on the northern pier in one outward flight. Keep the five chains falling together. Ride the eye down from **572, 478**. The threshold is the recessed door on the north wall at the bottom of the shaft. It leads into the scene of the dungeon. The seal rises again when left alone. Put a call plate inside a protected landing at the lower door so it can always be brought back.
+The spear pierces the five seals on the northern pier in one outward flight. By then the chains of the five wardens have already fallen, one after each dungeon, and the seals are the last hold. Ride the eye down from **572, 478**. The threshold is the recessed door on the north wall at the bottom of the shaft. It leads into the scene of the dungeon. The seal rises again when left alone. Put a call plate inside a protected landing at the lower door so it can always be brought back.
 
 Wrap two sloping galleries around a central hollow in **132 × 118 m**, then descend another tier beneath both. Light comes from the five narrow cuts seen on the way down. Following a cut to its end always leads back to something the hero did.
 

@@ -99,6 +99,15 @@ The Smith draws a chalk line, demonstrates each action once and steps back. The 
 
 The Smith catches the point and lowers it to the ground at the centre of the chalk ring. A crack races out from it. At 18 the now bare haft fits the exact outline on the pier at the Sink. The pass thaws, the forge burns again, and the last light in the carving goes out.
 
+## What stands outside already
+
+The way there is built, in `ForgePeaks.Forge.cs`: the road from the hut, the swept steps with the broom, the walled-up arch with firelight in its joints (`forge_wall`), and a tunnel of 14 m that turns west and ends at an iron door at **524.7, 186**. That door is where the scene of the dungeon begins; for now it only answers that it is warm.
+
+- Two cups stand on a plank, one of them full. The painting shows the fifth warden pouring light into the earth in the shape of a spear.
+- On a journey a grille with the sign of the sword stays shut until the fourth warden is relieved (`ForgePeaks.Shut`).
+- The spear still lies on its rest beside the door. When the dungeon exists it moves inside, and the rest stays empty.
+- `ForgePeaks.Story` is `dungeon_5_forge`. As soon as it is finished, the ice on the high pass is gone (`ForgePeaks.Thawed`), and the last of the five chains falls at the Sink. Not built yet: smoke from all chimneys, warmth in the handrail, and an updraft in the great chimney.
+
 ## First blockout
 
 Checkpoints at 03, 08, 12, 16. Keep both chimney releases, the loan, practice rows, the pattern shop, the last settled mould layout, seated bridge and passed exchanges. Use a temporary equipment override inside the Forge. Leaving with the loan returns the practice spear to 08. A re-entry rack beside the service cage reissues it before any spear gate. A reload inside the trial restores access. Completion grants the permanent spear and clears the loan together. Never remove a spear already permanently owned.

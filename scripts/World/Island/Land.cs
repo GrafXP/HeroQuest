@@ -51,6 +51,14 @@ public sealed class Land
     /// </summary>
     public sealed record Grove(Vector3 Crypt, float Deep, float Door, Vector3[] Canopy, float[] Feet, Vector2[] Knots, Vector2[] Log);
 
+    /// <summary>
+    /// The Forge Peaks, see tools/world_peaks.py. Forge and Gallery: the middle of each doorway, floor and all. Rope: the lower
+    /// and the upper stop of the ropeway. Way, High, Summit, Ice: the ledges one after the other; between two of them one climbs.
+    /// Icicles: where to stand, the three, and the hollow behind them.
+    /// </summary>
+    public sealed record Massif(Vector3 Forge, Vector3 Gallery, float Brink, Vector3 Tarn, Vector3 Chimney, Vector3[] Rope, Vector3[] Road, Vector3[][] Way, Vector3[] Pass, Vector3[][] High, Vector3[][] Summit, Vector3[][] Ice,
+        Vector2[] Icicles, Vector3[] GalleryRoad);
+
     /// <summary>The land of the scene that is open, or null.</summary>
     public static Land Current { get; internal set; }
 
@@ -70,6 +78,7 @@ public sealed class Land
     public readonly Hollow Sink;
     public readonly Basin Mill;
     public readonly Grove Wood;
+    public readonly Massif Peaks;
     /// <summary>Height of the lake while its dam is shut, and at this moment. Waters lets it fall.</summary>
     public const float LakeFull = 12f;
     public float Lake { get; internal set; } = LakeFull;
@@ -138,6 +147,13 @@ public sealed class Land
         Vector2 Flat(JsonElement p) => new(F(p[0]), F(p[1]));
         Wood = new Grove(End(wood.GetProperty("crypt")), F(wood.GetProperty("deep")), F(wood.GetProperty("door")), Array.ConvertAll(Items(wood.GetProperty("canopy")), p => new Vector3(F(p[0]), F(p[2]), F(p[1]))),
             Array.ConvertAll(Items(wood.GetProperty("feet")), F), Array.ConvertAll(Items(wood.GetProperty("knots")), Flat), Array.ConvertAll(Items(wood.GetProperty("log")), Flat));
+        var peaks = _places.GetProperty("peaks");
+        // x, z and height, as the plan has them.
+        Vector3 Step(JsonElement p) => new(F(p[0]), F(p[2]), F(p[1]));
+        Vector3[] Line(string name) => Array.ConvertAll(Items(peaks.GetProperty(name)), Step);
+        Vector3[][] Lines(string name) => Array.ConvertAll(Items(peaks.GetProperty(name)), line => Array.ConvertAll(Items(line), Step));
+        Peaks = new Massif(End(peaks.GetProperty("forge")), End(peaks.GetProperty("gallery")), F(peaks.GetProperty("brink")), End(peaks.GetProperty("tarn")), End(peaks.GetProperty("chimney")), Line("rope"),
+            Line("road"), Lines("way"), Line("pass"), Lines("high"), Lines("summit"), Lines("ice"), Array.ConvertAll(Items(peaks.GetProperty("icicles")), Flat), Line("gallery_road"));
         var hollow = _places.GetProperty("hollow");
         JsonElement[] List(string name) => Items(hollow.GetProperty(name));
         var (gap, cellar, fall, pool) = (List("planks"), List("cellar"), List("fall"), List("pool"));

@@ -998,7 +998,7 @@ func peace() -> bool:
     var places := {}
     for one in get_nodes_in_group("usable"):
         if one.get("Camp") == true and one.call("CanUse", player): places["fire at %d, %d" % [one.global_position.x, one.global_position.z]] = one.global_position
-    check(places.size() == 10, "ten fires of the hero: %s" % "; ".join(PackedStringArray(places.keys())))
+    check(places.size() == 12, "twelve fires of the hero: %s" % "; ".join(PackedStringArray(places.keys())))
     places["start"] = player.global_position
     for hour in [12., 1.]:
         clock_.set("Hour", hour)

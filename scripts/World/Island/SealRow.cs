@@ -22,12 +22,10 @@ public partial class SealRow : Node3D
     public IMechanism Target;
     public bool Broken { get; private set; }
     /// <summary>How many the last throw has gone through.</summary>
-    public int Struck { get; private set; }
+    public int Struck => _flight.Struck;
 
+    private readonly Flight _flight = new() { Patience = 1.3f };
     private readonly HangingSeal[] _seals = new HangingSeal[5];
-    private ulong _throw;
-    private int _mask;
-    private float _wait;
     private bool _told;
 
     public override void _Ready()
@@ -40,22 +38,15 @@ public partial class SealRow : Node3D
     /// <summary>Returns whether the seal glows from this blow.</summary>
     internal bool Hit(int index, in HitInfo hit)
     {
-        if (Broken || hit.Weapon != WeaponId.Spear || !hit.Ranged || hit.Returning) return false;
-        ulong flight = 0;
-        foreach (var node in GetTree().GetNodesInGroup("thrown")) flight = node.GetInstanceId();
-        if (flight != _throw || _wait <= 0f) (_throw, _mask) = (flight, 0);
-        _mask |= 1 << index;
-        Struck = System.Numerics.BitOperations.PopCount((uint)_mask);
-        _wait = 1.3f;
+        if (Broken || !_flight.Hit(this, index, hit)) return false;
         if (Struck == 5) Break();
         return true;
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Broken || _wait <= 0f || (_wait -= (float)delta) > 0f) return;
+        if (Broken || !_flight.Fades((float)delta)) return;
         foreach (var seal in _seals) seal.Quiet();
-        _mask = 0;
         if (_told) return;
         _told = true;
         DungeonDirector.Hud(this)?.Whisper(Struck > 2 ? "They answered each other, almost to the last. Straighter." : "It sings, and falls silent before the others have heard it.");

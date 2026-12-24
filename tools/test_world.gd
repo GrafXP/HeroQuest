@@ -3,7 +3,7 @@
 # Scenarios are independent, so run several processes side by side. Without --only all run in turn.
 extends SceneTree
 
-const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "seals", "breath", "detail", "menu", "pause"]
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "chains", "seals", "breath", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
 const SWIM := 19
@@ -51,11 +51,15 @@ func leave():
     root.get_node("GameInput").call("Settle")
 
 var threats := false
+## What has happened before the island is opened the next time, and whether the hero has everything: [["id", ...], true]
+var story := []
 
 func load_world():
     keys([])
     leave()
     world = load("res://scenes/World.tscn").instantiate()
+    if story: world.call("Prepare", PackedStringArray(story[0]), story[1])
+    story = []
     root.add_child(world)
     current_scene = world
     # Every scenario starts by day.
@@ -752,6 +756,51 @@ func hurl(weapon: int, target: Vector3):
             await tick(1, [])
             if not player.get("WeaponAway"): break
     await tick(30)
+
+## Every warden who has been relieved lets go of his chain, as soon as the hero is back on the island.
+func chains() -> bool:
+    var lid: Node3D = world.get_node("TheSink/GreatSeal")
+    await tick(500)
+    check(lid.get("Holding") == 5, "whoever only walks around finds all five: %d" % lid.get("Holding"))
+    var done := []
+    var stories := ["dungeon_1_monastery", "dungeon_2_lighthouse", "dungeon_3_mill", "dungeon_4_crypt", "dungeon_5_forge"]
+    for i in 5:
+        done.append(stories[i])
+        story = [done.duplicate(), false]
+        await load_world()
+        lid = world.get_node("TheSink/GreatSeal")
+        var eye: Node3D = world.get_node("TheSink/Eye%d" % (i + 1))
+        var fallen: Node3D = world.get_node("TheSink/Fallen%d" % (i + 1))
+        check(lid.get("Holding") == 5 - i and eye.visible and not fallen.visible and lid.has_node("Chain%d" % (i + 1)), "%d: it still hangs when the hero comes out, %d" % [i + 1, lid.get("Holding")])
+        await tick(430)
+        check(lid.get("Holding") == 4 - i and not eye.visible and fallen.visible and not lid.has_node("Chain%d" % (i + 1)), "%d: it has fallen, %d still hold" % [i + 1, lid.get("Holding")])
+        if i > 0:
+            var foot: StaticBody3D = world.get_node("TheSink/ChainFoot%dBody" % (i + 1))
+            check(foot.collision_layer == 0 and not world.get_node("TheSink/ChainFoot%d" % (i + 1)).visible, "%d: and its end is gone" % (i + 1))
+        done.append("chain_%d" % (i + 1))
+    check(not lid.get("Loose"), "the stone itself still holds: the seals do that")
+    await load_world()
+    lid = world.get_node("TheSink/GreatSeal")
+    check(lid.get("Holding") == 0 and not world.get_node("TheSink/Eye2").visible and world.get_node("TheSink/Fallen4").visible, "they do not fall twice")
+    player.call("Teleport", Vector3(572, -45.6, 478), 0.)
+    await tick(150)
+    check(lid.get("Place") < .01, "nobody is carried down yet")
+    # Somebody goes on with a journey from before the chains: they fall one after the other.
+    story = [stories.slice(0, 3), false]
+    await load_world()
+    await tick(760)
+    check(world.get_node("TheSink/GreatSeal").get("Holding") == 2, "three at once, one after the other: %d still hold" % world.get_node("TheSink/GreatSeal").get("Holding"))
+    # The last throw brings down whatever is left.
+    story = [["dungeon_1_monastery", "chain_1"], true]
+    await load_world()
+    lid = world.get_node("TheSink/GreatSeal")
+    var first: Vector3 = world.get_node("TheSink/SealRow/Seal1").global_position
+    await put(572, 411.6, first)
+    await tick(30)
+    await hurl(SPEAR, first + Vector3.DOWN * .5)
+    await tick(500)
+    check(lid.get("Loose") and lid.get("Holding") == 0 and world.get_node("TheSink/Fallen5").visible, "with the seals everything falls")
+    return true
 
 ## Five seals, one throw. Then the great seal carries the hero down to the door and up again.
 func seals() -> bool:

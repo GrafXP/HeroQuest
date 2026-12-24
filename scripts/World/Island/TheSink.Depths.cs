@@ -588,7 +588,7 @@ public partial class TheSink
     // ---- the great seal -------------------------------------------------------------------------
     private const float GreatSealTravel = 16.6f;
 
-    /// <summary>A stone lid on the shaft, held by the wardens' five chains.</summary>
+    /// <summary>A stone lid on the shaft, held by the chains of the wardens who have not let go yet.</summary
     private void Lid()
     {
         var seal = new GreatSeal { Name = "GreatSeal", Travel = GreatSealTravel };
@@ -636,6 +636,28 @@ public partial class TheSink
             Chain(line, 1.12f, Iron * 1.05f);
             seal.Chains[i] = Paint.Bake(Material);
             seal.Eyes[i] = GetNode<MeshInstance3D>($"Eye{i + 1}");
+            seal.Feet[i] = GetNodeOrNull<Node3D>($"ChainFoot{i + 1}");
+            // Once it has fallen it lies in a heap beside the stone.
+            var heap = new List<Vector3>();
+            for (int k = 0; k < 26; k++)
+            {
+                float a = k * .62f + i, wide = 1.5f - .035f * k;
+                var p = Middle + d * 12.4f + Radial(a) * wide;
+                heap.Add(On(p.X, p.Z) + Up(.28f + .021f * k + .1f * Sin(k * 1.9f)));
+            }
+            var tail = Middle + d * 10.1f;
+            heap.Insert(0, On(tail.X, tail.Z) + Up(.24f));
+            Chain(heap, 1.12f, Iron * .95f);
+            var trace = new Node3D { Name = $"Fallen{i + 1}" };
+            trace.AddChild(new MeshInstance3D { Mesh = Paint.Bake(Material), VisibilityRangeEnd = 260f });
+            AddChild(trace);
+            if (GetNodeOrNull<Node3D>($"ChainTrace{i + 1}") is { } groove)
+            {
+                groove.GetParent().RemoveChild(groove);
+                groove.Visible = true;
+                trace.AddChild(groove);
+            }
+            seal.Traces[i] = trace;
         }
         Put(seal, new Transform3D(Basis.Identity, Middle));
         GetNode<SealRow>("SealRow").Target = seal;

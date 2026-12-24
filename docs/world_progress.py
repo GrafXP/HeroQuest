@@ -34,15 +34,15 @@ REGION_MARKS = [('Home Meadows', 'HomeMeadows', 1), ('High Cliffs', 'HighCliffs'
 DOOR_MARKS = {1: 'Gatehouse()', 2: 'LampRoom()', 3: '"mill_door"', 4: '"crypt_door"', 5: '"forge_wall"', 6: '"five_seals"'}
 SECRET_MARKS = {
     'Skerry below the high cliffs': 'skerry', 'Two lamps in the cliff wall': 'two_lamps', 'Chimes in the old oak': 'old_oak', 'Bell across the river': 'echo_vault', 'Raised rope bridge': 'raised_bridge',
-    'Hanging basket at the cliff': 'hanging_basket', 'Barrow in the home meadow': 'home_barrow', 'Three knots in the wood': 'three_knots', 'Sea stack in the east': 'sea_stack', 'Ledge below the summit': 'summit_ledge',
-    'Root cellar on the moor': 'root_cellar', 'Cracked sea wall': 'sea_wall', 'Old gallery': 'old_gallery', 'Row of moor stones': 'moor_row', 'Three icicles in a row': 'three_icicles',
+    'Hanging basket at the cliff': 'hanging_basket', 'Barrow in the home meadow': 'home_barrow', 'Three knots in the wood': 'three_knots', 'Sea stack in the east': 'sea_stack', 'The great chimney': 'chimney_gift',
+    'Root cellar on the moor': 'root_cellar', 'Cracked sea wall': 'sea_wall', 'Old gallery': 'gallery_gift', 'Row of moor stones': 'moor_row', 'Three icicles in a row': 'icicles',
 }
 TRAILS = {'A': 'Bread for the road', 'B': 'Letters on the wind', 'C': 'The missing hour', 'D': 'Last boat across', 'E': 'Where the deer went', 'F': 'Fire under the snow', 'G': 'A coast on two charts',
           'H': 'Both halves of a house', 'J': 'The long way home'}
 
 # ---- what there is --------------------------------------------------------------------------------------------
 regions = [(name, f'new {mark}()' in CODE, zone) for name, mark, zone in REGION_MARKS]
-dungeons = [(n, name, at, off, DOOR_MARKS[n] in CODE, f'"dungeon_{n}' in CODE) for n, name, at, *_, off in DUNGEONS]
+dungeons = [(n, name, at, off, DOOR_MARKS[n] in CODE, bool(re.search(rf'"dungeon_{n}_\w+", Scene', CODE))) for n, name, at, *_, off in DUNGEONS]
 secrets = [(what, at, f'"{SECRET_MARKS[what]}"' in CODE) for _, at, what in SECRETS]
 needs = {what: ITEM_NAMES[item].split(',')[0] for item, _, what in SECRETS}
 puzzles = []
@@ -190,7 +190,7 @@ for (code, _, _, built), (x, y) in zip(puzzles, spots):
     text(code, x, y + 8, 22, BOLD, PAPER if built else INK, 'c')
 for (what, at, built) in secrets: mark(*px(at), 17, built, 'diamond')
 # Only those that are missing get their names.
-SIDE = {'Sea stack in the east': (0, 62, 'r'), 'Cracked sea wall': (-34, -26, 'r'), 'Three icicles in a row': (34, -30, 'l'), 'Ledge below the summit': (0, -42, 'c'), 'Old gallery': (0, 58, 'c'), 'Root cellar on the moor': (34, 44, 'l'),
+SIDE = {'Sea stack in the east': (0, 62, 'r'), 'Cracked sea wall': (-34, -26, 'r'), 'Three icicles in a row': (34, -30, 'l'), 'The great chimney': (0, -42, 'c'), 'Old gallery': (0, 58, 'c'), 'Root cellar on the moor': (34, 44, 'l'),
         'Row of moor stones': (-34, 10, 'r')}
 for what, at, built in secrets:
     if built: continue

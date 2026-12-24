@@ -87,7 +87,7 @@ From a 24 m stone island a figure in red holds both arms deep in the earth. A th
 3. **Separate the two rays.** The second lamp has a side leak. Close its lower shutter by cutting the dry axe tie before shooting. The third is fed by the opposite post across the arena. Trace its ivy pipe round the rim as in the theatre. Safe stone landings, arrow racks and the low return path remain throughout.
 4. **Look down.** The third glove falls open. All three hands had been holding the same chain. The Gardener grabs at it again and is pulled down out of view.
 
-At 18 the stair puts the hero **inside** the circle of shields. Five guardians face the viewer. The empty space where the hero stands is in the shape of the thing they were keeping in. Four lamps are dark. Through the opening overhead the old forest road clears while a section of the Sink gives way. Leave the five physical chains on the great seal until the spear throw.
+At 18 the stair puts the hero **inside** the circle of shields. Five guardians face the viewer. The empty space where the hero stands is in the shape of the thing they were keeping in. Four lamps are dark. Through the opening overhead the old forest road clears while a section of the Sink gives way. The chain of the Gardener falls when the hero is back on the island.
 
 ## First blockout
 
@@ -112,5 +112,5 @@ Checkpoints at 03, 08, 12, 16. Keep the casket stops, hollow stair landings, gre
 - **17:** The island lies 2 m above the walk. A lamp stays up for thirteen seconds, and its feather only moves while the hand is tired. The third feather is on the far side. Whoever stays on the island is shaken off.
 - **18:** The carving is a pillar. Its upper half turns while the hero climbs, and once both halves meet, the dungeon counts as finished. The way out leads onto the old road, 64 m from the door.
 - **19 to 21** as planned. In 20 a shutter moves into the ray while the stone lies on the plate.
-- **On the island** a cord with the sign of the axe holds the lamp until the third warden is relieved. Afterwards the old road is paved again from end to end. At the Sink the ground around the fourth statue has cracked, fresh stones lie below it, and from time to time a piece of the rim falls. The great seal and its five chains hold.
+- **On the island** a cord with the sign of the axe holds the lamp until the third warden is relieved. Afterwards the old road is paved again from end to end. At the Sink the ground around the fourth statue has cracked, fresh stones lie below it, and from time to time a piece of the rim falls. His chain falls and his eye goes out, as with every warden who has been relieved.
 - **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sounds and the music are unheard and unjudged.
