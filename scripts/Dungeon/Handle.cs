@@ -17,7 +17,9 @@ public partial class Handle : StaticBody3D, IUsable
     public event Action Turned;
     public string Prompt => Does;
     public Vector3 Spot => GlobalPosition;
-    public float Range => 1.9f;
+    /// <summary>Less where several of them stand side by side.</summary>
+    public float Near = 1.9f;
+    public float Range => Near;
     public bool CanUse(PlayerController hero) => _wait <= 0f && When?.Invoke() != false;
     private float _wait, _turn;
     private Node3D _wheel;

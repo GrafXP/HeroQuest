@@ -426,6 +426,18 @@ roofs += moor_roofs
 import world_salt                                                                 # noqa: E402
 high, water, plants, path, grass, sand, shade, snow, coast, region, salt_places = world_salt.brine(high, water, plants, path, grass, sand, shade, snow, coast, region, KINDS)
 
+# ---- room for the small puzzles, last of all: everything else stays where it is ---------------------------------------
+stay = np.ones(len(plants), bool)
+tall, low_ = np.isin(plants[:, 0], (LEAF, FIR, SNAG, ROCK)), ~np.isin(plants[:, 0], (LEAF, FIR, SNAG, ROCK, GRAVEL))
+for (x, z), wide_, small in plan.TRAIL_ROOM:
+    far = np.hypot(plants[:, 1] - x, plants[:, 2] - z)
+    stay &= ~(tall & (far < wide_ + plants[:, 4] * np.where(plants[:, 0] == ROCK, 1.2, .3)) | (plants[:, 0] == BUSH) & (far < wide_ - .4) | low_ & (far < small + .3))
+    if small: grass = grass * smooth(small * .8, small * 1.25, np.hypot(X - x, Y - z))
+(x, z), (u, v) = plan.TRAIL_WIRE
+t_ = np.clip(((plants[:, 1] - x) * (u - x) + (plants[:, 2] - z) * (v - z)) / ((u - x) ** 2 + (v - z) ** 2), 0, 1)
+stay &= ~(np.isin(plants[:, 0], (LEAF, FIR, SNAG)) & (np.hypot(plants[:, 1] - x - t_ * (u - x), plants[:, 2] - z - t_ * (v - z)) < 3.6 * plants[:, 4]))
+plants = plants[stay]
+
 # ---- write --------------------------------------------------------------------------------------
 wide, deep_ = CELLS[0] + 1, CELLS[1] + 1
 

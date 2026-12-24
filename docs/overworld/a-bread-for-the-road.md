@@ -116,3 +116,14 @@ The weighbridge becomes a permanent shortcut through the ruin. The outgoing cart
 **Another try**
 
 A gate stops the cart where the weight fails. Walk beside it, change the load and pull again. No jump off a moving platform is required.
+
+## What turned out differently
+
+**Built on 24 December 2026** in `scripts/World/Island/Trails/BreadForTheRoad*.cs`. Nobody has timed it yet.
+
+- **A1.** The oven is a book: the bed of ash is its left page, the door its right one. Bricks are swapped in the open door, so nothing has to be tipped out. The loaf brings the hub of a wheel with it. That is the part A2 waits for.
+- **A2.** Three small capstans turn the pointers. The two tracks that leave from here run along the ground, and each of them has a stone with a picture. The post stands at 547, 775.
+- **A3.** One stamp instead of three moulds. The tray and the boots stand on the south-west side, away from the chimes and the vessel.
+- **A4.** The jars are carried from hollow to hollow with the use key. They are no loads that can break. The hero really sits down, and may do so before anything is right.
+- **A5.** The upper cart has a catch with four studs. Without it the stone alone on top of the bank would have been an answer too (two against one). The bank lies south of the camp, where no path crosses it.
+- **A6.** The weighbridge stands beside the ruin, not in it. A field with a ruin in it needs no shortcut. Instead of a cart on a spare track, an iron drum runs along a wire over the road, and whoever follows it arrives at J1. The wheel at J5 will come with the table.

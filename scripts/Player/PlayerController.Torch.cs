@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using HeroQuest.Combat;
 using HeroQuest.Core;
@@ -21,6 +22,8 @@ public partial class PlayerController
     /// <summary>What the use key does here and now, or null.</summary>
     public IUsable Offered { get; private set; }
     public string OfferedPrompt => Offered?.Prompt ?? "";
+    /// <summary>For the tests: the thing itself.</summary>
+    public Node OfferedNode => Offered as Node;
     /// <summary>A short remark of the hero's own, for the HUD, and how long it still shows.</summary>
     public string Remarked { get; private set; } = "";
     public float RemarkTime { get; private set; }
@@ -136,7 +139,7 @@ public partial class PlayerController
     {
         if (DayNight.Of(this) == null || Current is State.Dead or State.Viewer) return;
         SetLock(null);
-        (_restFire, _restHour) = (fire, hour);
+        (_restFire, _restHour, _seat) = (fire, hour, null);
         CutHandling();
         SetState(State.Rest);
         _camera.SetSprint(false);
@@ -144,8 +147,54 @@ public partial class PlayerController
         Say("camp_rest");
     }
 
+    private Vector3? _seat;
+    private float _seatYaw, _seatTime;
+    private Action _seatThen;
+
+    /// <summary>
+    /// Sit down here, facing along yaw (0 = towards +Z). After this many seconds something happens, and from then on the
+    /// hero gets up as soon as the player wants to go on.
+    /// </summary>
+    public void SitAt(Vector3 seat, float yaw, float time, Action then)
+    {
+        if (Current != State.Move || !IsOnFloor() || !StandUp()) return;
+        SetLock(null);
+        CutHandling();
+        SetState(State.Rest);
+        (_seat, _seatYaw, _seatTime, _seatThen, _restFire) = (seat, yaw, time, then, null);
+        _camera.SetSprint(false);
+        _animator.Play("SitDown", .15f, 1.15f, true);
+        Say("camp_rest");
+    }
+
+    public bool Seated => Current == State.Rest && _seat != null;
+
+    private void TickSeat(Vector3 seat, float dt)
+    {
+        _invulnerable = .3f;
+        Velocity = Vector3.Zero;
+        var ahead = new Vector3(Mathf.Sin(_seatYaw), 0, Mathf.Cos(_seatYaw));
+        TurnToward(ahead, dt, 9f);
+        GlobalPosition = GlobalPosition.Lerp(seat, 1f - Mathf.Exp(-7f * dt));
+        if (_stateTime < .95f) return;
+        _animator.PlayLoco("Sit", 1f, .2f);
+        if (_seatThen != null && _stateTime > _seatTime)
+        {
+            var then = _seatThen;
+            _seatThen = null;
+            then();
+        }
+        bool up = _moveAmount > .3f || _jumpBuffer > 0f || Input.IsActionJustPressed(GameInput.Use);
+        if (_seatThen != null || !up) return;
+        _seat = null;
+        _jumpBuffer = 0f;
+        GlobalPosition = seat + ahead * .7f + Vector3.Up * .05f;
+        SetState(State.Move);
+    }
+
     private void TickRest(float dt)
     {
+        if (_seat is { } seat) { TickSeat(seat, dt); return; }
         _invulnerable = .5f;
         if (_restFire != null && IsInstanceValid(_restFire)) TurnToward((_restFire.GlobalPosition - GlobalPosition) with { Y = 0f }, dt, 6f);
         Accelerate(Vector3.Zero, GroundDeceleration, dt);

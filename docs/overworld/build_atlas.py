@@ -20,7 +20,8 @@ def read_plans():
     books, pins = {}, {}
     for f in sorted(HERE.glob("[a-hj]-*.md")):
         s = f.read_text(encoding="utf8")
-        name, *entries = s.split("\n## ")
+        # What is written about the finished puzzles comes last and is not part of the plan.
+        name, *entries = s.split("\n## What turned out differently")[0].split("\n## ")
         k = f.stem[0].upper()
         books[k] = [name.splitlines()[0].split(" · ")[1], f.name]
         rows = [line.strip("| ").split(" | ") for line in name.splitlines() if line.startswith("| [")]

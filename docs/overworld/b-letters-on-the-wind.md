@@ -116,3 +116,14 @@ The cable whistle now answers at J1 and a small updraft returns the hero to the 
 **Another try**
 
 Put a stair and catch net under the short practice flight. Show the kite on either side via a rewind wheel. Never route the cable across the outdoor crown lift.
+
+## What turned out differently
+
+**Built on 24 December 2026** in `scripts/World/Island/Trails/LettersOnTheWind*.cs`. Nobody has timed it yet.
+
+- **B1.** The frame has three hoops on threads instead of holes in cloth, so the carved coast behind it stays visible. The old chest of the lookout has moved three metres to make room.
+- **B2.** Three carved birds on poles look into the gap. The strip of cloth hangs lower after every flight that misses it.
+- **B3.** The white wall is a building of its own on the grass in front of the shrine and faces the cliff. The ladder for both spools is left out: there was no shelf worth climbing to.
+- **B4.** As planned. After it has been solved, the toy flies again every few seconds.
+- **B5.** The throwing mark and the mark for the call are painted, as in the Drowned Mill. With both cams the crane carries the hero from the plateau down to the shore and up again, 60 m. It is a new way up to the ridge.
+- **B6.** The flight does not cross the yard. After the first dungeon the great wind stands there. It leads over the wall to a platform above the resting ledge of the second climb, 14.8 m away and 6.7 m down. Whoever misses it lands on that ledge.

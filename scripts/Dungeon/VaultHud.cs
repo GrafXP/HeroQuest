@@ -46,8 +46,8 @@ public partial class VaultHud : Control
         else if (_reading == source) _open = false;
     }
 
-    /// <summary>A short line in the text panel that leaves by itself.</summary>
-    public void Whisper(string text) => (_reading, _text, _open, _whisper) = (null, Lang.T(text), true, WhisperTime);
+    /// <summary>A short line in the text panel that leaves by itself. Longer ones stay a little longer.</summary>
+    public void Whisper(string text) => (_reading, _text, _open, _whisper) = (null, Lang.T(text), true, Mathf.Max(WhisperTime, .045f * text.Length));
 
     /// <summary>Cut to black and fade back in.</summary>
     public void Blink() => _blink = 1f;

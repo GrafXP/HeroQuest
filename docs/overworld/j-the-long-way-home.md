@@ -99,3 +99,9 @@ A shelter unfolds around the table. Each restored crossing adds its own travelli
 **Another try**
 
 Wrong neighbours leave a gap in the loaf or an incomplete picture on a napkin. Move one guest at a time or swap a pair. Read clues from the single-bowl side only. Replay the scene and add later routes without resetting the solution.
+
+## What turned out differently
+
+**J1 was built on 24 December 2026** in `scripts/World/Island/Trails/LongWayHome.cs`. J2 to J5 are still a plan.
+
+- **J1.** The loop hangs above the grille and the bag comes over its top. The mail lift is a wind that climbs the cliff where the kite stands, up to the plateau at 51 m, past the Pilgrims' rest. The letter hangs on a board beside the track. The two empty seats between the loaf and the mitten are circles.

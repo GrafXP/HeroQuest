@@ -12,7 +12,7 @@ public abstract partial class Section : Node3D
 {
     protected Land Land { get; private set; }
     protected Island Island { get; private set; }
-    protected Painter Paint { get; private set; }
+    protected Painter Paint { get; private protected set; }
     private static ShaderMaterial _paint;
     protected static ShaderMaterial Material
     {
