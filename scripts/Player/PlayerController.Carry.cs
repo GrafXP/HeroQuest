@@ -191,14 +191,18 @@ public partial class PlayerController : IWeighs
         else _animator.PlayLoco("Walk", hs / WalkAnimSpeed);
     }
 
+    private static readonly (float Far, float Aside)[] Places = { (.78f, 0f), (.62f, 0f), (.95f, 0f), (1.15f, 0f), (.5f, 0f), (.85f, .36f), (.85f, -.36f), (1.1f, .5f), (1.1f, -.5f), (.6f, .5f), (.6f, -.5f) };
+
     /// <summary>Looks for a place in front of the hero: the ground, a table, a scale, or another load.</summary>
     private void PutDown()
     {
         var space = GetWorld3D().DirectSpaceState;
         using var box = new BoxShape3D { Size = new Vector3(Burden.Wide * 1.7f, Burden.Tall * .8f, Burden.Wide * 1.7f) };
-        foreach (float far in new[] { .78f, .62f, .95f, 1.15f, .5f })
+        var beside = Facing.Cross(Vector3.Up);
+        // Straight ahead first. If something stands there already, a little to one side of it.
+        foreach (var (far, aside) in Places)
         {
-            var spot = GlobalPosition + Facing * far;
+            var spot = GlobalPosition + Facing * far + beside * aside;
             var ray = PhysicsRayQueryParameters3D.Create(spot + Vector3.Up * (ReachUp + .1f), spot + Vector3.Down * ReachDown, Layers.World, new() { GetRid() });
             var hit = space.IntersectRay(ray);
             if (hit.Count == 0 || ((Vector3)hit["normal"]).Y < .7f) continue;

@@ -98,10 +98,10 @@ public partial class Music : Node
     }
 
     private Deck _highland, _night, _battle;
-    private Score _vault, _belfry;
+    private Score _vault, _belfry, _monastery;
     /// <summary>By Boss.Theme. The first layer plays from the start, one more with every stage of the fight.</summary>
     private readonly Dictionary<string, Score> _themes = new();
-    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered" };
+    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered", "monastery_entered" };
     private readonly Dictionary<string, AudioStream> _shelf = new();
     private readonly Deck[] _stings = new Deck[2];
     private readonly string[] _stingNames = { "", "" };
@@ -130,10 +130,12 @@ public partial class Music : Node
         _battle = new Deck(this, Load("battle", true)) { In = .6f };
         _vault = new Score(this, "vault_deep", "vault_breath", "vault_awake");
         _belfry = new Score(this, "belfry_dusk", "belfry_tongues", "belfry_peal");
-        foreach (var place in new[] { _vault, _belfry }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
+        _monastery = new Score(this, "monastery_house", "monastery_work", "monastery_wing");
+        foreach (var place in new[] { _vault, _belfry, _monastery }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
         _themes["borrun"] = new Score(this, "borrun_giant", "borrun_rage");
         _themes["keeper"] = new Score(this, "keeper_hunt", "keeper_fury");
         _themes["curfew"] = new Score(this, "curfew_toll", "curfew_deaf", "curfew_rage");
+        _themes["bearer"] = new Score(this, "bearer_yoke", "bearer_strain", "bearer_roof");
         foreach (var theme in _themes.Values) (theme.Deck.In, theme.Deck.Out) = (.1f, 1.2f);
         foreach (string name in Stings) Load(name, false);
         for (int i = 0; i < 2; i++) _stings[i] = new Deck(this, null) { In = .01f, Out = .5f };
@@ -168,7 +170,7 @@ public partial class Music : Node
         if (_highland.Player.Playing && _highland.Level > .01f) names.Add("highland");
         if (_night.Player.Playing && _night.Level > .01f) names.Add("night");
         if (_battle.Player.Playing && _battle.Level > .01f) names.Add("battle");
-        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry) })
+        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry), ("monastery", _monastery) })
             for (int i = 0; i < place.Levels.Length && place.Sounds; i++)
                 if (place.Levels[i] > .01f) names.Add($"{name}{i}");
         foreach (var (name, theme) in _themes)
@@ -235,6 +237,7 @@ public partial class Music : Node
         _battle.Tick(dt, _duck);
         _vault.Deck.Tick(dt, _duck);
         _belfry.Deck.Tick(dt, _duck);
+        _monastery.Deck.Tick(dt, _duck);
         foreach (var theme in _themes.Values) theme.Deck.Tick(dt, _duck);
     }
 
@@ -323,6 +326,9 @@ public partial class Music : Node
         else Hush(_vault);
         if (dungeon is BelfryDirector { Ended: false } tower) Fill(_belfry, free, tower.Tongues, 3, tower.PealDone, dt);
         else Hush(_belfry);
+        // The house works louder with every brake that is off. The wing joins in when somebody flies here again.
+        if (dungeon is HeroQuest.Monastery.Monastery) Fill(_monastery, free, HeroQuest.Monastery.Monastery.Brakes, 2, HeroQuest.Monastery.Monastery.Did("chaff"), dt);
+        else Hush(_monastery);
     }
 
     /// <summary>The music of a place: the second layer grows with what has been won, the third comes when it is awake.</summary>

@@ -15,7 +15,7 @@ Open the [puzzle workbench](puzzles.html) in a browser to try the central mechan
 | [5 · Forge in the Snow](05-forge-in-the-snow.md) | 21 | 52 min | 60 min | How to arrange the empty space in a mould and cast a bridge across the furnace |
 | [6 · Beneath the Land](06-beneath-the-land.md) | 22 | 53 min | 60 min | How to make one extra footprint take the place of five absent guards |
 
-The order, themes, gifts, seamless island and story turn come from the game plan. Room layouts, names, encounters, the temporary spear loan, the state of the lake after the Mill and the nature of the final creature are proposals. The Breathless Vault and Hourless Belfry remain separate test areas. These documents cover the new interiors. No room here has been built or timed in Godot.
+The order, themes, gifts, one scene for each dungeon and the story turn come from the game plan. Room layouts, names, encounters, the temporary spear loan, the state of the lake after the Mill and the nature of the final creature are proposals. The Breathless Vault and Hourless Belfry remain separate test areas. These documents cover the new interiors. **The Cliff Monastery is built** and can be played from the broken door to the daylight; its room book says what turned out differently. The other five exist on paper only, and nobody has timed a human player yet.
 
 ## Reading a room book
 
@@ -51,7 +51,9 @@ Keep the approach and the gift separate. On a journey the current temporary pick
 
 This is a proposed solution to the gap between finding a tool and finishing a dungeon. Check **both** the previous clear and the physical entrance condition on journeys. An old save that owns an item can still visit its lesson and complete the warden. A pickup rest already empty must never block the room. Keep the fully equipped mode isolated from the journey.
 
-**Physical fit.** Treat widths and depths as initial envelopes. Fit the walls below the local terrain and outside other caverns, water volumes, exterior lifts and the Sink shaft. Survey against the current [world plan](../world_plan.py) when each blockout starts. At 5 m/s a 25 m dogleg gives about five seconds to prepare the first rooms. Start preparing at the approach, allow for sprinting and backtracking, and let a moving gate finish opening once collision is ready. Keep the route continuous in both directions. Pause the island clock and night spawns indoors, restore them on exit. Retain the outside hour.
+**The gift waits for everyone** (decided on 24 December). The gift of a dungeon, and whatever wakes when it is taken, is there until it has been taken in that room, even if the hero owns one already. So a fully equipped test run sees the room as a journey does. Give the `Keepsake` an `Event` with the prefix of the dungeon, like `monastery_glider`, and let everything around it ask for that event instead of the satchel.
+
+**A scene of its own.** Every interior is a separate scene, as the Breathless Vault and the Hourless Belfry are (decided on 23 December). A `Portal` in the door frame on the island fades out and loads it; an `ArrivalPoint` on each side says where the hero stands and looks. So nothing has to fit below the terrain. Treat widths and depths as what the rooms need, and let a dungeon be larger than its hill. Keep three things alike on both sides of a door: the stone and colours, the direction the hero walks in, and the shape of the frame. Inside there is no island, so its clock stands still, no night comes and the outside hour is kept. Outside, show what the dungeon has done as soon as the hero steps out. Every one-time event is saved by name, and the island reads those names when it is built.
 
 ## Building a fair puzzle
 
@@ -79,7 +81,7 @@ See the [controls and test meadow](../../README.md), [weight kit](../../scripts/
 
 1. **Fall or failed attempt.** Return to the nearby stone landing. Local reset restores the current puzzle's loose objects and reversible controls. Never undo a gift, opened shortcut, optional coffer or latched machine.
 2. **Death.** Use the last dry checkpoint in this visit. Reset the current encounter, preserving the exceptions for the Smith's passed tests and the Borrower's completed acts. Provide a direct walk from the final checkpoint to a new attempt.
-3. **Quit.** The existing journey resumes at the last fire. Keep that behaviour. On re-entry, offer the opened interior stairs or a return lift to the furthest safe checkpoint reached. Save only stable outcomes and the Forge's settled bar positions. Rebuild moving loads, water, beams and platforms from those outcomes. Give a physical way back to the door before every point of no return.
+3. **Quit.** The existing journey resumes at the last fire or resting place on the island. Keep that behaviour. On re-entry the hero stands at the door, and every opened stair, ladder and shutter is still open, so the way to the furthest point is short. Save only stable outcomes and the Forge's settled bar positions. Rebuild moving loads, water, beams and platforms from those outcomes. Give a physical way back to the door before every point of no return.
 4. **Save the correct event.** [GameState.Dungeons](../../scripts/Core/GameState.cs) counts every completed ID beginning with `dungeon_`. Reserve one such ID per story clear. Use a separate prefix such as `mill_lower_` for rooms, catches and pickups. Award a gift and record its event in the same frame after the presentation. Save a won fight separately if the exit still has an interaction. Recreate a pending handoff on reload.
 5. **After victory.** Keep an accessible exit and the route to all three detours. Apply each world change once. Intensify the nights after the first five clears. If the proposed ending stands, give its quiet-night result precedence over the normal night count. The optional mural in the Sink can foreshadow the truth but cannot be required for the reveal.
 
@@ -98,7 +100,7 @@ These are checks on the written rules and the [workbench](puzzles.html). A move 
 
 ## What to test first
 
-Start with the Monastery's freight lift, then its approach to the first aerial plunge. A greybox with working loads can answer whether the player notices their own weight. For each following dungeon, build its central mechanism in the meadow before giving it finished rooms. Check collision, camera, the feel of moving platforms and real completion times in the game.
+The Monastery is there to be tried. What only a person can answer: does the player notice their own weight, is the freight puzzle readable from the landing, and does the bowl explain itself in the fight? For each following dungeon, build its central mechanism in the meadow before giving it finished rooms. Check collision, camera, the feel of moving platforms and real completion times in the game.
 
 For each first-time run record entry, gift or new rule, first solved major mechanism, boss arrival and exit. Mark each optional trip and each return to a reset. Try both branch orders where the route forks. Repeat once with an empty inventory and once from an old fully equipped save or test setup. Check the quest order on a fresh journey separately.
 

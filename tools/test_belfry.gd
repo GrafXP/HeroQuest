@@ -71,6 +71,11 @@ func bind():
 
 func check(ok: bool, message: String) -> bool:
     checks += 1
+    if not is_instance_valid(player):
+        # Between two scenes nobody stands anywhere.
+        if not ok: failures += 1
+        if talk or not ok: print("  %s %s / %s" % ["ok    " if ok else "FAILED", scenario, message])
+        return ok
     if not ok:
         failures += 1
         print("  FAILED %s / %s at %.1v, state %d, hearts %d, hour %d" % [scenario, message, player.global_position, player.get("Current"), player.get("Hearts"), tower.get("Now") if is_instance_valid(tower) and tower.has_method("Forget") else -1])

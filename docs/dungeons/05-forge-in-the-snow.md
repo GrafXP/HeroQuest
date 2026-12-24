@@ -8,7 +8,7 @@ Someone has swept the snow off the last few steps. Behind the brickwork a figure
 
 ## The trial
 
-Break the wall at **536, 200** with the greatsword. Keep firelight visible through the joints from the pass. The tunnel doubles back below the ridge. Inside, divide **116 × 94 m** between a white intake at the top, a black foundry below and a violet-lit proving floor across the hot pit. Look through the same tall window at three heights. Each time the fifth warden is doing some part of the job ahead of the hero.
+Break the wall at **536, 200** with the greatsword. Keep firelight visible through the joints from the pass. A few steps behind the wall the tunnel turns, and there the scene of the dungeon begins. Inside, divide **116 × 94 m** between a white intake at the top, a black foundry below and a violet-lit proving floor across the hot pit. Look through the same tall window at three heights. Each time the fifth warden is doing some part of the job ahead of the hero.
 
 **The spear is on loan.** The warden offers it across the rail at 08, waits while the hero learns to throw it, then hands it over for good after the trial. It is the same weapon in the same slot throughout. This keeps the safe lesson and the warden's choice at the end.
 

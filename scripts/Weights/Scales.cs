@@ -17,6 +17,11 @@ public partial class Scales : Node3D
     [Export] public float Arm = 2.1f, High = 3.7f, Swing = .6f;
     /// <summary>The difference at which a pan reaches the ground.</summary>
     [Export] public int Full = 3;
+    /// <summary>A loaf of stone is fixed to the left pan, with so many studs.</summary>
+    [Export] public int Loaf;
+    /// <summary>It was brought into balance on an earlier visit.</summary>
+    public bool Settled;
+    public event System.Action Even;
 
     public Deck Left { get; private set; }
     public Deck Right { get; private set; }
@@ -67,6 +72,22 @@ public partial class Scales : Node3D
             if (side < 0) Left = deck;
             else Right = deck;
         }
+        if (Loaf > 0)
+        {
+            Left.Built = Loaf;
+            var crust = Paint("a8733f");
+            paint.Boulder(Up(.2f), .52f, crust, .72f, 0f, 4, 12, true);
+            for (int i = -1; i <= 1; i++) paint.Beam(new Vector3(i * .26f - .12f, .53f - Mathf.Abs(i) * .05f, -.2f), new Vector3(i * .26f + .12f, .53f - Mathf.Abs(i) * .05f, .2f), .07f, .05f, Paint("e6c58a"));
+            for (int k = 0; k < 4; k++)
+                for (int i = 0; i < Loaf; i++)
+                {
+                    var front = Radial(k * Mathf.Pi / 2f);
+                    var at = front * .56f + Radial((k + 1) * Mathf.Pi / 2f) * (i - (Loaf - 1) / 2f) * .1f + Up(.16f);
+                    paint.Shaft(at, at + front * .06f, .042f, .026f, Gold, 8);
+                }
+            Left.AddChild(new MeshInstance3D { Name = "Loaf", Mesh = paint.Bake(look) });
+        }
+        Balanced = Settled;
         _creak = SoundLoop.On(this, "clockwork", 0f, Up(High), .3f);
     }
 
@@ -96,6 +117,7 @@ public partial class Scales : Node3D
         Balanced = true;
         Sfx.Play("stone_lock", _beam.GlobalPosition);
         Music.Sting("solved");
-        (GetNodeOrNull(Target) as IMechanism)?.Set(true);
+        if (Target != null) (GetNodeOrNull(Target) as IMechanism)?.Set(true);
+        Even?.Invoke();
     }
 }

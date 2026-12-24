@@ -14,6 +14,7 @@ Draft 2, 22 December 2026, last changed on 23 December. The island is being buil
 - The story moves forward from dungeon to dungeon, so they have a fixed order.
 - Every dungeon entrance is blocked by something that needs an item from an earlier dungeon.
 - The island is one piece, without loading screens. It keeps the size of the map, 1200 by 1000 m.
+- **Every dungeon is a scene of its own**, like the two test dungeons. The hero walks through a door on the island, the picture goes dark for a moment, and the first room is there.
 - The hero can swim. There is no horse; instead the island is full of animals that can be hunted.
 - Day and night pass, and monsters come in the night.
 - The hero has an inventory, with healing items and quest items.
@@ -62,7 +63,7 @@ The map was checked against how the hero moves today: running at 5 m/s, gliding 
 3. **Drowned Mill.** The mill stands on a rock in the lake, and its door lies five metres below the water. There is no diving. The rooms above can be reached by ferry or by swimming, and from there one sees the axe down in the flooded hall. The switch is on a pillar in the lake, 57 m from the shore and too smooth to climb. An arrow opens the dam, the lake falls, and the old village, its road and the door come free.
 4. **Overgrown Crypt.** It lies under a mound, and the oldest tree of the wood stands on it. Four roots as thick as an arm bind its door. Every other weapon bounces off, so the player can find it early and remember it. Behind the door a stair winds around the taproot, down to pale roots that shrink from the light. They are met before, at a hollow tree nearby.
 5. **Forge in the Snow.** The tunnel is bricked up and firelight shines through the gaps. Only the greatsword breaks the wall.
-6. **Beneath the Land.** Five seals hang one behind the other in the arches of a pier at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a great seal of stone, held shut by the chains of the five wardens. When the chains fall it sinks with the hero to the door below. The ride takes 9 seconds, enough to prepare the dungeon.
+6. **Beneath the Land.** Five seals hang one behind the other in the arches of a pier at the northern rim of the Sink. They break only if all five are struck in one throw. Until then, whoever climbs down finds a great seal of stone, held shut by the chains of the five wardens. When the chains fall it sinks with the hero to the door below. The door at the bottom leads into the last dungeon.
 
 ## 5. The world
 
@@ -116,7 +117,7 @@ Three for each item, most of them in regions the player already knows. They are 
 | Greatsword | Barrow in the home meadow (F8), cracked sea wall (K8), old gallery (D2) |
 | Spear | Three knots in the wood (K4), row of moor stones (C3), three icicles in a row (H2) |
 
-## 6. One world without loading
+## 6. One island without loading, and a scene for each dungeon
 
 The island is one piece: whoever sees a place can walk there. This works if three things are done differently from today's test meadow, which builds everything at once. The meadow is 140 by 140 m and holds 103,000 tufts of grass. The island has 35 times as much land, so the same method would mean 3.6 million tufts and a long wait at the start.
 
@@ -126,12 +127,15 @@ The island is one piece: whoever sees a place can walk there. This works if thre
 | Grass, stones, small things | They exist only around the hero and move along. | Grass already fades out at 38 m. Within that circle there are about 24,000 tufts, a quarter of what the meadow holds now. |
 | Enemies, camps, secrets | They wake when the hero comes near and sleep when the hero has gone. | Only a few are close at any time. |
 
-**The dungeons lie at their real places, under the island.** The hero walks in through the door and down, without a fade. The next room is prepared in the background on the way there: a dungeon the size of the Belfry takes about a third of a second to load. The two old dungeons are up to 150 m wide, and the closest entrances are 201 m apart, so six of that size fit without touching.
+**The dungeons are scenes of their own** (decided on 23 December; before, they were to lie under the island). A door on the island leads in, with a short fade, and the same door leads out again. A dungeon the size of the Belfry takes about a third of a second to load, so the dark moment is short.
 
-What this asks of the map:
+What this gives, and what it asks for:
 
-- Every entrance needs a passage with a bend, a stair or a gate, about 5 seconds long. It hides the preparation, and the light changes there from outside to inside.
-- The lighthouse is only the top of its dungeon; the rest goes down into the rock below the sea. The mill continues under its lake, the monastery inside its cliff.
+- **A dungeon does not have to fit into the ground.** It may be larger than the hill it stands in, and nothing has to be dug for it. It has its own light, haze, music and sky.
+- **Only one of the two is loaded.** While the hero is inside there is no island: its clock stands still, no animals move and nobody comes in the night. The hour outside is the same when the hero comes out.
+- **The door on the island is a real place.** What blocks it, and what is seen behind it, stays on the island. A step inside the frame starts the change.
+- **Some things have to look the same on both sides,** or the two do not belong together: the stone and colours of the front, the direction in which the hero walks through the door, and the hour, if a room has a window.
+- **What happens inside is remembered by name** (`GameState.Done`). The island looks at these names when it is built, so a finished dungeon can change the land.
 - The view reaches 600 m today. The island measures 1560 m corner to corner, so far things need simple versions, and haze helps.
 
 **Measured on a GTX 1070 Ti at 1600 by 900.** After the scenery pass, 24 fixed views in `tools/look_world.gd` ran at 176 to 300 frames per second with VSync off. The land took 0.97 seconds to build. The earlier tour used different views and recorded 210 to 340 frames per second and a half-second build.
@@ -157,7 +161,9 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 
 **Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The six tools lie at the entrances of their dungeons until the dungeons exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twelve coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+**Dungeons:** the first one, the Cliff Monastery, is built ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer). The other five are planned.
+
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery. The other tools lie at the entrances of their dungeons until those exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twelve coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -172,7 +178,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 - seven of the fifteen secrets, and people or stories in the last three regions
 - enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
-- six dungeons, five wardens and the thing beneath the land
+- five dungeons, four wardens and the thing beneath the land
 
 ## 8. Open questions
 

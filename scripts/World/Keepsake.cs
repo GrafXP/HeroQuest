@@ -7,7 +7,7 @@ namespace HeroQuest.World;
 
 /// <summary>
 /// A tool, a key or another thing that exists only once. Taking it is a moment of its own. It is gone when the hero
-/// already owns it, or has taken it from here before.
+/// already owns it, or has taken it from here before. The gift of a dungeon has a mark of its own and waits for everyone.
 /// </summary>
 public partial class Keepsake : Node3D, IUsable
 {
@@ -16,17 +16,19 @@ public partial class Keepsake : Node3D, IUsable
     [Export] public float Lift = .9f;
     /// <summary>It turns slowly in the light. Otherwise it lies where it is.</summary>
     [Export] public bool Floats = true;
+    /// <summary>For the gift of a dungeon: the event of taking it here. It waits until then, even for a hero who owns one already.</summary>
+    [Export] public string Event = "";
 
     public string Prompt => Lang.T("Take   {0}", Items.Of(Id).Name);
     public Vector3 Spot => GlobalPosition;
     public float Range => 1.9f;
-    private string Mark => "took_" + Id;
+    private string Mark => Event != "" ? Event : "took_" + Id;
     private Node3D _model;
     private float _time;
 
     public override void _Ready()
     {
-        if (Items.Of(Id).Shelf == Shelf.Arms ? Satchel.Has(Id) : GameState.Done.Contains(Mark))
+        if (Event == "" && Items.Of(Id).Shelf == Shelf.Arms ? Satchel.Has(Id) : GameState.Done.Contains(Mark))
         {
             SetProcess(false);
             QueueFree();

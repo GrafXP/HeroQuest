@@ -8,7 +8,7 @@ The first root recoils from the torch. The second is the floor. By the time the 
 
 ## A tree below a tree
 
-At **988, 262** in Rootwood, chop the thick brown bindings with the axe. The entrance stair curls around the taproot for the transition underground. Set two stone cloisters around a hollow trunk in **110 × 104 m**. At the bottom the roots spread flat across a white ceiling like the branches of a tree seen against the sky.
+At **988, 262** in Rootwood, chop the thick brown bindings with the axe. The entrance stair curls around the taproot, down to the pale roots that hide the arch. Behind the arch begins the scene of the dungeon. Set two stone cloisters around a hollow trunk in **110 × 104 m**. At the bottom the roots spread flat across a white ceiling like the branches of a tree seen against the sky.
 
 ```text
 upper         01 — 02 — 03 — 04 — 05 — 06 — 07

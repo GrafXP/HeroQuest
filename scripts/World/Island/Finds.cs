@@ -4,16 +4,21 @@ namespace HeroQuest.World.Island;
 
 /// <summary>
 /// Things to find, all over the island. On a journey from the beginning the tools lie where their dungeons are going
-/// to be, until those exist: the glider in the monastery, the bow in the lighthouse, and so on. So the chain of the
-/// story can already be walked.
+/// to be, until those exist: the bow in the lighthouse, the axe in the mill, and so on. So the chain of the story can
+/// already be walked. The first dungeon exists: the glider is inside the monastery.
 /// </summary>
 public partial class Finds : Section
 {
+    // [texts]
+    private const string EmptyRest = "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside.";
+    // [/texts]
+
     protected override void Raise()
     {
         // The torch waits at the first fire.
         Tool("torch", On(503.2f, 822.6f), .12f);
-        Tool("glider", new Vector3(245.5f, 55.05f, 634.5f), .5f);
+        Tool("glider", new Vector3(247.2f, 55.05f, 639.6f), .5f, false);
+        Put(new Sight { Name = "EmptyRest", Words = EmptyRest, Near = 1.8f }, new Transform3D(Basis.Identity, new Vector3(247.2f, 55.4f, 639.4f)));
         Tool("bow", new Vector3(72f, 64.65f, 505f) + Painter.Radial(1.5f) * 3.3f, .5f);
         // In the hall of the mill, which lies below the lake until its dam is opened.
         Tool("axe", Land.Mill.Mill + new Vector3(3.9f, .06f, -1.2f), .5f);
@@ -42,10 +47,11 @@ public partial class Finds : Section
         foreach (var (x, z) in new[] { (741.2f, 616.8f), (742.2f, 617.9f) }) Island.Larder.Add("fish", On(x, z), 2f);
     }
 
-    private void Tool(string id, Vector3 at, float lift)
+    /// <summary>here: the tool lies on its rest. Otherwise its dungeon has it.</summary>
+    private void Tool(string id, Vector3 at, float lift, bool here = true)
     {
         var frame = new Transform3D(Basis.Identity, at);
-        Put(new Keepsake { Name = "Find_" + id, Id = id, Lift = lift }, frame);
+        if (here) Put(new Keepsake { Name = "Find_" + id, Id = id, Lift = lift }, frame);
         // A low rest remains after the tool has gone. Keep the way past it clear.
         Detail("Rest_" + id, 80f, () =>
         {

@@ -56,7 +56,8 @@ public partial class HighCliffs
 
     /// <summary>
     /// The gatehouse stands with its back against the rock. Local frame: +Z out of the door to the east,
-    /// 12 m wide, 8.4 m deep. Its great door has been broken; behind the hall the stairs have fallen in.
+    /// 12 m wide, 8.4 m deep. Its great door has been broken. Behind the hall one half of the stairs has fallen in, and
+    /// beside it a gap leads into the dungeon, which is a scene of its own (Monastery).
     /// </summary>
     private void Gatehouse()
     {
@@ -112,13 +113,18 @@ public partial class HighCliffs
         Paint.Firm = true;
         foreach (int side in new[] { -1, 1 }) Paint.Block(new Vector3(side * 2f, 0, -7.9f), new Vector3(.6f, 4.3f, .5f), Pale, rough: .01f);
         Paint.Beam(new Vector3(-2.4f, 4.45f, -7.9f), new Vector3(2.4f, 4.45f, -7.9f), .5f, .5f, Pale);
+        // The rubble lies in the south. Whoever wants to get in keeps to the right.
         for (int i = 0; i < 26; i++)
         {
             float y = Paint.Range(0f, 3.4f), reach = Lerp(1.5f, .2f, y / 3.4f);
-            Paint.Boulder(new Vector3(Paint.Range(-1.5f, 1.5f), y, -8.6f + Paint.Range(0f, reach)), Paint.Range(.55f, 1.05f), Slate * Paint.Range(.7f, 1f), .8f, 0f, 2, 7);
+            Paint.Boulder(new Vector3(Paint.Range(-1.6f, -.75f), y, -8.6f + Paint.Range(0f, reach)), Paint.Range(.45f, .8f), Slate * Paint.Range(.7f, 1f), .8f, 0f, 2, 7);
         }
-        for (int i = 0; i < 4; i++) Paint.Beam(new Vector3(Paint.Range(-1.4f, 1.2f), Paint.Range(.3f, 2.6f), -8.4f), new Vector3(Paint.Range(-1.4f, 1.4f), Paint.Range(.1f, 1.6f), -6.6f), .3f, .26f, Pale * .9f);
+        for (int i = 0; i < 4; i++) Paint.Beam(new Vector3(Paint.Range(-1.5f, -.7f), Paint.Range(.3f, 2.6f), -8.4f), new Vector3(Paint.Range(-1.6f, -.8f), Paint.Range(.1f, 1.6f), -6.6f), .3f, .26f, Pale * .9f);
+        // The rock of the cliff begins right behind the frame. The dark stands in front of it.
+        Paint.Block(new Vector3(0, 0, -8.48f), new Vector3(3.6f, 4.4f, .2f), Paint("08070b") * .4f, rough: 0f);
         Paint.Firm = false;
+        // Two steps down, and then the dark.
+        for (int i = 0; i < 2; i++) Paint.Block(new Vector3(.75f, .01f - i * .004f, -7.95f - i * .3f), new Vector3(2f, .05f, .29f), Pale * (.34f - .22f * i), rough: .01f);
         Flush("Gatehouse", 900f);
 
         foreach (int side in new[] { -1, 1 })
@@ -128,8 +134,48 @@ public partial class HighCliffs
             VaultKit.Light(this, hook - Up(.7f), VaultKit.Flame, 8f, 1.7f);
             Put(new VaultProp { Prop = "Candles" }, at * new Transform3D(Basis.Identity, new Vector3(side * 3f, 0, -7.4f)));
         }
-        VaultKit.Trigger(this, new BoxShape3D { Size = new Vector3(3f, 3f, 4.4f) }, at * new Vector3(0, 1.5f, -6.6f)).BodyEntered += _ =>
-            DungeonDirector.Hud(this)?.Whisper("The stairs behind the door have fallen in. Cold air comes up between the stones, but nobody gets through here now.");
+        VaultKit.Trigger(this, new BoxShape3D { Size = new Vector3(3f, 3f, 2.6f) }, at * new Vector3(0, 1.5f, -5.8f)).BodyEntered += _ =>
+        {
+            if (!_warned) DungeonDirector.Hud(this)?.Whisper("Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it.");
+            _warned = true;
+        };
+        Put(new Portal { Name = "MonasteryGate", Scene = HeroQuest.Monastery.Monastery.Scene, Arrival = "Entrance", Size = new Vector3(1.9f, 4f, .9f) }, at * new Transform3D(Basis.Identity, new Vector3(.85f, 0, -8.2f)));
+        Put(new ArrivalPoint { Name = "MonasteryDoor" }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), HeroQuest.Monastery.Monastery.Threshold));
+        VaultKit.Light(this, at * new Vector3(.8f, .7f, -7.9f), VaultKit.Flame, 3.2f, 1.3f);
+        ShaftHead();
+    }
+
+    private bool _warned;
+
+    /// <summary>Where the cage from the last room of the dungeon comes up, beside the lift to the crown.</summary>
+    private void ShaftHead()
+    {
+        var foot = new Vector3(249.2f, Court + .06f, 624.2f);
+        Paint.At = new Transform3D(Basis.Identity, foot);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Paint.Block(new Vector3(s * 1.5f, 0, 0), new Vector3(.4f, .5f, 3.4f), Pale * .9f, rough: .02f);
+            Paint.Block(new Vector3(0, 0, s * 1.5f), new Vector3(3.4f, .5f, .4f), Pale * .84f, rough: .02f);
+            foreach (int e in new[] { -1, 1 }) Paint.Shaft(new Vector3(s * 1.4f, .4f, e * 1.4f), new Vector3(s * 1.4f, 3f, e * 1.4f), .12f, .1f, Wood, 7);
+        }
+        for (int i = 0; i < 6; i++) Paint.Block(new Vector3(-1.1f + i * .44f, .36f, 0), new Vector3(.42f, .1f, 2.7f), Pine * Paint.Range(.7f, .95f), rough: .008f);
+        TileRoof(new Vector3(0, 2.95f, 0), 1.9f, 3.9f, 1.1f, Tile);
+        Flush("ShaftHead", 420f);
+        var body = Put(new StaticBody3D { Name = "ShaftHeadBody", CollisionLayer = Combat.Layers.World, CollisionMask = 0 }, new Transform3D(Basis.Identity, foot));
+        body.AddToGroup("noclimb");
+        VaultKit.Box(body, new Vector3(3.4f, .5f, 3.4f), new Vector3(0, .25f, 0));
+        Put(new ArrivalPoint { Name = "MonasteryCrown" }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), new Vector3(252.2f, Court + .1f, 624.6f)));
+    }
+
+    /// <summary>
+    /// What the first dungeon gives back: wind that rises along the cliffs, from the meadow to the forecourt, up to
+    /// the crown, off the ridge above the sea, and in the gorge before the lighthouse.
+    /// </summary>
+    private void Winds()
+    {
+        if (!HeroQuest.Monastery.Monastery.Over) return;
+        foreach (var (name, x, z, high, speed) in new[] { ("WindMeadow", 370.5f, 709f, 36f, 7.5f), ("WindLedge", 268.5f, 641f, 44f, 8f), ("WindCourt", 259f, 634f, 66f, 8.5f), ("WindRidge", 171f, 584f, 104f, 8.5f), ("WindGorge", 132f, 506f, 88f, 8f) })
+            Put(new Updraft { Name = name, Radius = 4.2f, Height = high, Speed = speed, Gather = 3.5f, RibbonWidth = .3f }, new Transform3D(Basis.Identity, new Vector3(x, Max(0f, Land.HeightAt(x, z)), z)));
     }
 
     /// <summary>One leaf hangs from its last hinge, the other lies in the hall in pieces.</summary>

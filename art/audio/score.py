@@ -645,6 +645,172 @@ def keeper():
 
 
 # ================================================================================================
+# The Cliff Monastery: a house of scales. Whenever one hand goes up, the other goes down.
+# ================================================================================================
+def monastery():
+    p = Piece('monastery', 74, 36, tail=8, loud=-22)
+    drone = p.part('Drone', 'drone', -36, hall=-14, stem='house')
+    upper = p.part('Right hand', 'piano', -25, pan=.14, hall=-8, stem='house')
+    lower = p.part('Left hand', 'piano', -27, pan=-.14, hall=-8, stem='house')
+    tick = p.part('Kalimba', 'kalimba', -33, pan=-.38, hall=-8, stem='house', loose=.5)
+    low = p.part('Low strings', 'strings', -32, pan=.12, hall=-9, stem='house')
+    bell = p.part('Far bell', 'churchbell', -34, pan=.08, hall=-3, stem='house')
+
+    chords = {'D': 'D3 A3 D4 E4', 'Dm': 'D3 A3 D4 F4', 'C': 'C3 G3 C4 E4', 'F': 'F2 F3 A3 C4', 'G': 'G2 G3 B3 D4', 'Em': 'E3 G3 B3 E4', 'Am': 'A2 A3 C4 E4'}
+    theme = ['D D', 'C D', 'F G', 'D D', 'G Em', 'Dm Am', 'Dm G', 'Am Dm']
+    walk = ['D D', 'C C', 'G G', 'D D', 'F F', 'C C', 'Em Am', 'D D']
+    lift = ['F F', 'C C', 'G G', 'Dm Dm', 'F F', 'Em Em', 'G G', 'Am Am']
+    plan = [half for bar in theme + walk + theme + lift + ['D D'] * 4 for half in bar.split()]
+    rise = "A4:2 D5 | E5:3 D5:1 | C5:2 B4 | A4:4 | D5:2 G5 | F5:2 E5 | D5:2 B4 | C5:1 B4 A4:2"
+    sink = "D3:2 A2 | C3:3 D3:1 | F3:2 G3 | D3+A3:4 | G3:2 E3 | D3:2 A3 | F3:2 G3 | A3:2 D3"
+    drone.note(0, 150, 'D2', 80)
+    p.mark(1, 'The balance')
+    upper.line(1, rise, 72, tie=1.3)
+    lower.line(1, sink, 66, tie=1.3)
+    p.mark(9, 'Empty galleries')
+    upper.line(9, "r:4 | r:2 G4:1 E4 | r:4 | r:1 A4:.5 D5 E5:2 | r:4 | r:2 E5:1 C5 | B4:2 A4 | r:4", 60, tie=1.15)
+    lower.line(9, "D3+A3:4 | C3+G3 | G2+D3 | D3+A3 | F2+C3 | C3+G3 | E3:2 A2 | D3+A3:4", 58, tie=1.2)
+    p.mark(17, 'The balance, with the shutters open')
+    upper.line(17, rise, 78, tie=1.3)
+    upper.line(17, "D4:2 A4 | G4:3 A4:1 | A4:2 G4 | D4:4 | B4:2 B4 | A4:2 C5 | A4:2 G4 | E4:2 F4", 56, tie=1.2)
+    lower.line(17, sink, 70, tie=1.3)
+    p.mark(25, 'Up the hoist')
+    upper.line(25, "A4:1 D5 E5:2 | G5:3 E5:1 | D5:2 B4 | D5:4 | C5:1 F5 A5:2 | G5:2 E5 | D5:1 E5 B4:2 | A4:4", 76, tie=1.3)
+    lower.line(25, "F3:2 C3 | C3:3 G3:1 | G2:2 D3 | D3:4 | F3:2 A2 | E3:2 B2 | G2:2 G3 | A2+E3:4", 66, tie=1.3)
+    upper.line(33, "r:4 | A4:1 D5 E5:2 | r:4 | r:4", 56, tie=2)
+    lower.line(33, "D3+A3:4 | r:4 | D3+A3:4 | r:4", 54, tie=1.4)
+    for bar in range(36):
+        # A pan on one side, a pan on the other.
+        a, b = chords[plan[bar * 2]].split(), chords[plan[bar * 2 + 1]].split()
+        tick.note(bar * 4, 1, a[2], 78)
+        tick.note(bar * 4 + 1.5, 1, a[3], 52)
+        tick.note(bar * 4 + 2, 1, b[2], 66)
+        if bar % 2: tick.note(bar * 4 + 3.5, 1, b[3], 48)
+        for k, voicing in enumerate((a, b)): low.note(bar * 4 + k * 2, 2.05, voicing[1], 62)
+    for bar in (1, 17, 33): bell.note((bar - 1) * 4, 8, 'D3', 76)
+    bell.note(24 * 4, 8, 'A3', 66)
+
+    # Second layer: the house at work. It grows with every brake that is off.
+    dulcimer = p.part('Dulcimer', 'dulcimer', -30, pan=-.32, hall=-11, stem='work', loose=.6)
+    pluck = p.part('Low spiccato', 'spiccato', -29, pan=.24, hall=-13, stem='work', loose=.5)
+    frame = p.part('Frame drum', 'frame', -31, pan=-.12, hall=-12, stem='work', loose=.6)
+    shaker = p.part('Shaker', 'shaker', -38, pan=.36, hall=-13, stem='work', loose=.6)
+    for half, chord in enumerate(plan):
+        v, at = chords[chord].split(), half * 2
+        up = half % 2 == 0
+        for k, n in enumerate((v[1], v[2], v[3], v[2]) if up else (v[3], v[2], v[1], v[2])): dulcimer.note(at + k * .5, .8, n, 82 - 9 * (k % 2) - 5 * (k > 1))
+        pluck.note(at, .4, v[0], 88)
+        if up: pluck.note(at + 1.5, .4, v[1], 66)
+    frame.hits(range(1, 37), 'x..-..x...-.x...', .25, 78)
+    shaker.hits(range(1, 37), '..-...-...-...--', .25, 80)
+
+    # Third layer: the wing. It opens when the hero can fly.
+    flute = p.part('Flute', 'whistle', -26, pan=.2, hall=-6, stem='wing')
+    harp = p.part('Harp', 'harp', -28, pan=-.26, hall=-8, stem='wing')
+    strings = p.part('Strings', 'strings', -28, pan=-.05, hall=-8, stem='wing')
+    air = p.part('Choir', 'choir', -34, hall=-5, stem='wing')
+    descant = "r:2 A5 | G5:3 F5:1 | A5:2 D6 | A5:4 | B5:2 G5 | A5:2 C6 | F5:2 D5 | E5:2 D5"
+    flute.line(1, "r:4 | r | r | A4:1 D5 E5:2 | r:4 | r | r | D5:4", 70, tie=.96)
+    flute.line(9, "A5:3 G5:1 | E5:4 | D5:1 G5 B5:2 | A5:4 | F5:1 A5 C6:2 | G5:3 E5:1 | G5:2 E5 | D5:4", 74, tie=.96)
+    flute.line(17, descant, 78, tie=.96)
+    flute.line(33, "A5:1 D6 E6:2 | D6:4 | r:4 | r", 66, tie=.96)
+    strings.line(25, "C5:4 | E5:2 G5 | B4:4 | F5:2 A5 | F5:4 | B4:2 E5 | G5:4 | E5:2 C5", 82)
+    strings.line(17, "D5:4 | E5:3 D5:1 | C5:2 B4 | D5:4 | B4 | A4:2 C5 | A4:2 B4 | E5:2 D5", 70)
+    for half, chord in enumerate(plan):
+        v = chords[chord].split()
+        high = [n[:-1] + str(int(n[-1]) + 1) for n in v[1:]]
+        for k, n in enumerate((v[1], v[2], high[0], high[1])):
+            if half % 4 != 3 or k < 3: harp.note(half * 2 + k * .5, 2, n, 70 + (10 if k == 0 else 0))
+    for half, chord in enumerate(plan):
+        for n in chords[chord].split()[-2:] if chord != 'D' else ('A3', 'D4'): air.note(half * 2, 2.1, n, 56)
+    return p
+
+
+# ================================================================================================
+# The Bearer: five beats to the bar, like the five studs on each bowl. One more layer for every clasp.
+# ================================================================================================
+def bearer():
+    p = Piece('bearer', 132, 40, (5, 4), tail=6, loud=-17.5)
+    low = p.part('Low spiccato', 'spiccato', -23.5, pan=.2, hall=-17, stem='yoke', loose=.4)
+    horn = p.part('Horns', 'horn', -22, pan=-.12, hall=-11, stem='yoke')
+    brass = p.part('Low brass', 'brass', -23.5, pan=.12, hall=-14, stem='yoke')
+    strings = p.part('Strings', 'strings', -25, pan=.06, hall=-12, stem='yoke')
+    taiko = p.part('Taiko', 'taiko', -22.5, hall=-14, stem='yoke', loose=.3)
+    bowl = p.part('Bowl', 'churchbell', -27, hall=-8, stem='yoke')
+    swell = p.part('Cymbal swell', 'swell', -31, hall=-15, stem='yoke')
+    crash = p.part('Crash', 'crash', -31, hall=-15, stem='yoke')
+
+    roots = {'Dm': 38, 'Gm': 43, 'Bb': 46, 'A': 45, 'C': 48, 'F': 41, 'Eb': 39, 'E': 40}
+    thirds = {'Dm': (62, 65, 69), 'Gm': (62, 67, 70), 'Bb': (62, 65, 70), 'A': (61, 64, 69), 'C': (60, 64, 67), 'F': (60, 65, 69), 'Eb': (63, 67, 70), 'E': (62, 64, 70)}
+    A = ['Dm', 'C', 'Bb', 'A', 'Dm', 'Gm', 'Eb', 'A']
+    B = ['F', 'C', 'Gm', 'Dm', 'Bb', 'F', 'Gm', 'A']
+    C = ['Dm', 'Eb', 'Dm', 'Eb', 'Gm', 'Dm', 'E', 'A']
+    plan = ['Dm', 'Dm', 'Eb', 'A'] + A + B + C + A + ['Dm', 'Eb', 'Dm', 'A']
+    for bar, chord in enumerate(plan):
+        beat, r = bar * 5, roots[chord]
+        # Three steps, and two to catch up with the load.
+        for k, n in enumerate((r, None, r + 12, r + 7, r + 12, None, r, r + 7, r + 12, None)):
+            if n is not None: low.note(beat + k * .5, .4, n, 88 + (18 if k in (0, 6) else -6))
+        brass.note(beat, 2.4, r, 98)
+        brass.note(beat + 3, 1.5, r + 7, 88)
+    yoke = "A3:1 D4 E4 D4:2 | C4:1.5 E4:.5 G4:1 E4:2 | D4:1 F4 Bb3 D4:2 | C#4:3 A3:2 | A3:1 D4 E4 F4:2 | G4:1.5 F4:.5 D4:1 Bb3:2 | Eb4:1 G4 Eb4 Bb3:2 | A3:3 E4:2"
+    p.mark(1, 'It gets up')
+    horn.line(1, "D3+A3:5 | r:3 A3:2 | Bb3:3 G3:2 | A3:5", 92, tie=.95)
+    p.mark(5, 'The yoke')
+    horn.line(5, yoke, 102, tie=.94)
+    strings.line(5, "F5:3 D5:2 | E5:3 C5:2 | D5:3 Bb4:2 | E5:3 C#5:2 | D5:3 A4:2 | D5:3 G4:2 | Bb4:3 G4:2 | A4:3 C#5:2", 80)
+    p.mark(13, 'Against the weight')
+    strings.line(13, "C5:1 A4 F4 C5:2 | E5:1.5 D5:.5 C5:1 G4:2 | D5:1 Bb4 G4 D5:2 | F5:1.5 E5:.5 D5:1 A4:2 | F5:1 D5 Bb4 F5:2 | A5:1.5 G5:.5 F5:1 C5:2 | Bb4:1 D5 G5 Bb5:2 | A5:3 C#5:2", 98)
+    horn.line(13, "F3:3 A3:2 | G3:3 C4:2 | Bb3:3 G3:2 | A3:3 D4:2 | Bb3:3 D4:2 | C4:3 A3:2 | D4:3 Bb3:2 | E4:3 C#4:2", 88, tie=.95)
+    p.mark(21, 'The breath')
+    horn.line(21, "D4:3 r:2 | Eb4:3 r:2 | D4:3 F4:2 | G4:3 Eb4:2 | Bb3:1 D4 G4 D4:2 | A3:1 D4 F4 D4:2 | E4:5 | C#4", 98, tie=.94)
+    strings.line(21, "r:3 A4:1 D5 | r:3 Bb4:1 Eb5 | r:3 A4:1 D5 | r:3 Bb4:1 G5 | D5:3 Bb4:2 | F5:3 D5:2 | E5:3 Bb4:2 | A4:5", 90)
+    p.mark(29, 'The yoke, higher')
+    horn.line(29, yoke, 106, tie=.94)
+    strings.line(29, yoke, 98, shift=12)
+    p.mark(37, 'And round again')
+    horn.line(37, "D3+A3:5 | Bb3:3 G3:2 | D4:3 A3:2 | C#4:5", 96, tie=.95)
+    strings.line(37, "D5:5 | Eb5 | F5:3 D5:2 | E5:5", 84)
+    taiko.hits(range(1, 5), 'X.....X...', .5, 92)
+    taiko.hits(range(5, 21), 'X..x..X.x.', .5, 98)
+    taiko.hits(range(21, 29), 'X.....X.X.', .5, 96)
+    taiko.hits(range(29, 40), 'X..x..X.xx', .5, 102)
+    taiko.hits((4, 12, 20, 28, 40), 'X.x.x.XxXx', .5, 98)
+    for bar, n in ((1, 'D3'), (5, 'D3'), (13, 'A3'), (21, 'D3'), (23, 'D3'), (29, 'D3'), (37, 'D3')): bowl.note((bar - 1) * 5, 6, n, 98)
+    for bar in (5, 13, 29): crash.note((bar - 1) * 5, 4, 60, 100)
+    for bar in (5, 29): swell.note((bar - 1) * 5 - 3 * 132 / 60, 6, 60, 92)
+
+    # The first clasp has gone: voices on the two short beats, and rattling chains.
+    choir = p.part('Choir', 'choir', -26, hall=-9, stem='strain', loose=.5)
+    dulcimer = p.part('Dulcimer', 'dulcimer', -27, pan=-.34, hall=-14, stem='strain', loose=.4)
+    toms = p.part('Low toms', 'tomlow', -25, pan=.3, hall=-15, stem='strain', loose=.3)
+    frame = p.part('Frame drum', 'frame', -27, pan=-.24, hall=-16, stem='strain', loose=.3)
+    for bar, chord in enumerate(plan):
+        a, b, c = thirds[chord]
+        for at in (3, 4): [choir.note(bar * 5 + at, .8, n, 100) for n in (a, c)]
+        for k, n in enumerate((a, b, c, a + 12, c, b, a + 12, c, b, a)): dulcimer.note(bar * 5 + k * .5, .4, n + 12 if n < 70 else n, 80 + (14 if k in (0, 6) else 0))
+    toms.hits(range(1, 41), 'x..x..x.x.x.', 5 / 12, 86)
+    frame.hits(range(1, 41), 'x-x-x-x-xx', .5, 84)
+
+    # The second: the roof begins to move. Bells, and strings that climb while the horns go down.
+    bells = p.part('Bells', 'churchbell', -27, pan=-.05, hall=-6, stem='roof', loose=.5)
+    high = p.part('High spiccato', 'spiccato', -25.5, pan=-.28, hall=-14, stem='roof', loose=.3)
+    trumpet = p.part('High brass', 'brass', -25, pan=.2, hall=-12, stem='roof')
+    anvil = p.part('Anvil', 'anvil', -33, pan=.4, hall=-12, stem='roof', loose=.2)
+    for bar, chord in enumerate(plan):
+        a, b, c = thirds[chord]
+        run = (a, b, c, a + 12, b + 12, c, a + 12, b + 12, c + 12, b + 12) if bar % 2 == 0 else (c + 12, b + 12, a + 12, c, b, a + 12, c, b, a, b)
+        for k, n in enumerate(run): high.note(bar * 5 + k * .5, .24, n + (0 if n > 70 else 12), 92 + (16 if k in (0, 6) else 0))
+        if bar % 2 == 0: bells.note(bar * 5, 5, thirds[chord][0], 90)
+        elif bar % 4 == 1: bells.note(bar * 5 + 3, 4, thirds[chord][2] - 12, 78)
+    trumpet.line(5, "D4:3 r:2 | r:5 | D4:3 r:2 | r:3 E4:2 | F4:3 r:2 | r:5 | Eb4:3 r:2 | C#4:5", 92, tie=.9)
+    trumpet.line(21, "D4:1 D4 D4 F4:2 | Eb4:1 Eb4 Eb4 G4:2 | D4:1 D4 D4 F4:2 | Eb4:1 G4 Eb4 Bb3:2 | D4:3 r:2 | F4:3 r:2 | E4:5 | A3", 96, tie=.9)
+    trumpet.line(29, "D4:3 r:2 | r:5 | D4:3 r:2 | r:3 E4:2 | F4:3 r:2 | r:5 | Eb4:3 r:2 | C#4:5", 98, tie=.9)
+    anvil.hits(range(1, 41), '......x...', .5, 92)
+    return p
+
+
+# ================================================================================================
 # Curfew: a last dance. A waltz whose first beat is always the bell. One layer for each act.
 # ================================================================================================
 def curfew():
@@ -841,4 +1007,18 @@ def belfry_entered():
     return p
 
 
-PIECES = {build.__name__: build for build in (highland, night, battle, vault, borrun, belfry, keeper, curfew, fight_won, boss_won, breath_taken, solved, treasure, defeat, vault_entered, belfry_entered)}
+def monastery_entered():
+    # The call goes up, and its shadow goes down.
+    p = Piece('monastery_entered', 66, 3, loop=False, tail=7, loud=-20)
+    e = ensemble(p, piano=(-24, .12, -6), churchbell=(-27, 0, -4), choir=(-29, 0, -5), strings=(-29, 0, -8), kalimba=(-32, -.35, -6), boom=(-27, 0, -8))
+    e['boom'].note(0, 4, 60, 96)
+    e['churchbell'].line(1, "D3:4 | r:4 | A3:4", 84, tie=1.6)
+    e['piano'].line(1, "A4:1 D5 E5:2 | G5:2 E5 | D5:4", 86, tie=1.6)
+    e['piano'].line(1, "A3:1 G3 E3:2 | C3:2 C3 | D3+A3:4", 74, tie=1.4)
+    e['choir'].line(1, "D3+A3:4 | C3+G3+E4 | D3+A3", 70)
+    e['strings'].line(1, "D3+A3:4 | C3+G3 | D3+A3", 66)
+    e['kalimba'].line(2, "E5:1 C5 G4:2 | A4:1 D5 r:2", 70, tie=2)
+    return p
+
+
+PIECES = {build.__name__: build for build in (highland, night, battle, vault, borrun, belfry, keeper, curfew, fight_won, boss_won, breath_taken, solved, treasure, defeat, vault_entered, belfry_entered, monastery, bearer, monastery_entered)}

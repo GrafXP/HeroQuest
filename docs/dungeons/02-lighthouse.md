@@ -8,7 +8,7 @@ From the coast this looks like a tower. Below the sea it is a second, upside-dow
 
 ## Below Lantern Sound
 
-Glide to **72, 505** from the High Cliffs. In the ground floor of the tower turn the two halves of the broken ray engraved on the iron lid together. The lid opens onto a winding service stair. The outdoor spiral and lamp room stay accessible. Keep the descent within the basalt for the first 25 m, then widen under the seabed. Block out **86 × 86 m** across four decks, with a glass shaft through the middle. No dependence on daylight or the hour of arrival.
+Glide to **72, 505** from the High Cliffs. In the ground floor of the tower turn the two halves of the broken ray engraved on the iron lid together. The lid opens onto a winding service stair, and its first bend leads into the scene of the dungeon. The outdoor spiral and lamp room stay accessible. Block out **86 × 86 m** across four decks, with a glass shaft through the middle. No dependence on daylight or the hour of arrival.
 
 ```text
 descent       01 — 02 — 03

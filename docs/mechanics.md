@@ -59,7 +59,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
-| 17 | **A land that changes** | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
+| 17 | **A land that changes** (begun: the wind along the cliffs after dungeon 1) | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
 | 18 | **Scenes without words** | The camera shows something: a door opening, a warden falling, the ground giving way | The story |
 | 19 | **Saving and pause** (built) | One journey that saves itself at every camp fire, with every find, once a minute and when the hero leaves, satchel included; start menu, pause, volume, language | Any game longer than an evening |
 

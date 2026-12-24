@@ -8,7 +8,7 @@ There are six hooks in the ferry shed. Five coats have been taken. The sixth, to
 
 ## Below the grate
 
-Shoot the switch on the lake, follow the exposed causeway to the **west door near 862, 596** and push it open. The dungeon begins at the grate in the southeast corner of the lower hall. The upper rooms and the garden can be visited early. Keep the existing painting of the rescue, including the person waving back. To preserve the glimpse of the axe from upstairs, put it on a cargo hook above the grate. Turning the plug lowers the hook down a shaft. Follow the orange cord to the same axe in 07.
+Shoot the switch on the lake, follow the exposed causeway to the **west door near 862, 596** and push it open. The grate in the southeast corner of the lower hall leads into the scene of the dungeon. The upper rooms and the garden can be visited early. Keep the existing painting of the rescue, including the person waving back. To preserve the glimpse of the axe from upstairs, put it on a cargo hook above the grate. Turning the plug lowers the hook down a shaft. Follow the orange cord to the same axe in 07.
 
 Put three staggered levels in **120 × 92 m** beneath the lake. The middle race is a long horizontal landmark. A red paddle on the wheel passes windows on every level. At first the only movement comes from the water trapped under the grate.
 

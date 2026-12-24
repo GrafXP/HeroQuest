@@ -21,6 +21,12 @@ public partial class Hoist : Node3D
     public Vector3 Weight = new(-3.6f, 0, 0), LowerStone = new(2.6f, 0, 2.6f), UpperStone;
     public Mesh Deck, Stone;
     public float Half = 1.5f;
+    /// <summary>Something still holds it where it is.</summary>
+    public bool Held;
+    /// <summary>Begins at the upper stop.</summary>
+    public bool Raised;
+    /// <summary>It has come to rest: true at the top.</summary>
+    public event System.Action<bool> Came;
 
     /// <summary>0 at the bottom, 1 at the top.</summary>
     public float Place { get; private set; }
@@ -61,11 +67,14 @@ public partial class Hoist : Node3D
             stone.Struck += () => { if (!Moving && (Place > .5f) != top) Go(top); };
             AddChild(stone);
         }
+        if (Raised) Place = 1f;
         Settle();
     }
 
-    private void Go(bool up)
+    /// <summary>Sends it to one of its ends.</summary>
+    public void Go(bool up)
     {
+        if (Held) return;
         (Moving, _up, _time, _from) = (true, up, 0f, Place);
         Sfx.Play("vane_turn", _deck.GlobalPosition);
         _creak.Level = 1f;
@@ -101,6 +110,7 @@ public partial class Hoist : Node3D
         _creak.Level = 0f;
         Sfx.Play("stone_stop", _deck.GlobalPosition);
         DungeonDirector.Rumble(this, .06f, 60f);
+        Came?.Invoke(_up);
     }
 
     private void Settle()

@@ -25,6 +25,7 @@ public partial class HighCliffs : Section
         Gatehouse();
         HangingHouses();
         Lift();
+        Winds();
         Cloister();
         Ridge();
         Outlook();

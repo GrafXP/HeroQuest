@@ -4,11 +4,13 @@
 
 **20 rooms · 47 minutes through · 56 with the three detours · Glider**
 
+**Built on 23 December 2026** as `scenes/CliffMonastery.tscn`. [What turned out differently](#what-turned-out-differently) is at the end. No person has timed it yet; the scripted hero, who knows every answer, needs seven minutes.
+
 A dining hall hangs from a single rope. The first time you see it, the bowls are level with your eyes. By the time you leave, the hall is the counterweight that lifts you to the sky.
 
 ## Inside the cliff
 
-Enter through the broken leaf at **249, 636**. Clear a walkable slot beside the collapsed stairs behind the existing scales. It bends west under the houses, well clear of the outdoor lift. Keep the broken door. A splinter from the inside has lodged in the lintel outside.
+Enter through the broken leaf at **249, 636**. Beside the collapsed stairs behind the existing scales a slot is free. It leads into the dungeon, which is a scene of its own. Keep the broken door. A splinter from the inside has lodged in the lintel outside.
 
 Allow roughly **108 × 88 m** in plan, on three tiers. Put the refectory in a 32 m high cut with galleries at the kitchen floor, the door sill 8 m up and the rafters 20 m up. From all three, the player can see a teal wing caught on a peg. Copper ropes run continuously from each winch to the thing it moves.
 
@@ -87,3 +89,19 @@ Outside, the new updrafts lift the flags in sequence towards the ridge and the L
 Checkpoints at 03, 09, 12 and 15. Keep each brake, glider, ladder, crown latch and practice pad. Keep the kitchen block behind the exit grille and route outside cargo into a return bin before 13. Prototype the split freight rig and the plunge first. Extend the weight kit with the crown socket, linked catches, load display and reset. Use a forgiving plunge target above the collar so lock-on pulls towards the clasp.
 
 **Try to break it.** Do laundry first. Smash every jar. Board with a stone in place of the crown and test the return. Throw an iron out of bounds. Fall below 14 after the crown clicks. Enter 16 with base stamina and no ranged weapon. Each failure must leave a short way back to the relevant decision.
+
+## What turned out differently
+
+- **The west door is what the hall pulls up.** In the plan the sinking hall uncovered the door to 08. Now the door hangs on the same rope: 5 m down on one side, 4 m up on the other. It can be seen from the first moment on.
+- **08:** The bench is a block, and it goes *under* the climbing strip instead of uncovering it. The strip begins higher than anybody can jump, so the block is the step.
+- **09:** The glider and the paper bird wait for everyone, also for a hero who starts fully equipped and owns a glider already.
+- **10:** The chaff sleeps until the hero has landed on the far ledge and stands on a plate there. Otherwise the first quiet glide would have been swept up to the window.
+- **11:** Instead of a ladder a hoist links both galleries. It hangs above, and is let down from the rafters. It carries the hero both ways in six seconds.
+- **07, 13:** The baskets stand level with the floor over a well, so nothing has to be carried up a ramp. Whoever falls into a well wakes at the last resting place, unhurt.
+- **13:** The goods weigh what the plan says, 18 studs and the crown. Two things on the wall tell what they are for: the shapes of the freight, and a crown at the catch, over the seat of the iron and over the scales. If somebody waits on the deck in vain, the game says which condition is missing.
+- **14:** The bellows blow out of a chimney whose top lies a metre below the scales. The last tread and the scales open the door together, so flying ahead does not skip the freight. After the scales a rope net hangs down to the floor.
+- **15:** The stair to the refectory goes down 8 m inside the cloister.
+- **16:** Three plates at 6.8 m, their vents at 10.3 m from the middle. Each of the three clasps is a target of its own. A hero who stays within 2.7 m gets a stomp, or the middle would be the safest place.
+- **17:** The last knot counts as finishing the dungeon, not the fight.
+- **On the island,** five winds rise along the cliffs afterwards, and the glider no longer lies in the hall of the gatehouse. An empty rest with its sign is left.
+- **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sound of the machines and the music are unheard and unjudged.

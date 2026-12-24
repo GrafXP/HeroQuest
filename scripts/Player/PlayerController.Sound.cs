@@ -65,12 +65,13 @@ public partial class PlayerController
     /// <summary>The footstep for what is underfoot. The course's ground shader knows its own surface.</summary>
     private string Ground()
     {
-        if (Ambience.AreaOf(GetTree()) == Area.Vault) return "step_stone";
         var feet = GlobalPosition + Vector3.Up * .3f;
         var hit = Ray(feet, feet + Vector3.Down);
         if (hit.Count == 0) return "step_stone";
         var ground = hit["collider"].AsGodotObject();
         if (ground is Node deck && deck.IsInGroup("wood")) return "step_wood";
+        if (ground is Node straw && straw.IsInGroup("straw")) return "step_grass";
+        if (Ambience.AreaOf(GetTree()) == Area.Vault) return "step_stone";
         if (ground is Node beach && beach.IsInGroup("sand")) return "step_sand";
         if (World.Island.Land.Current is { } land)
         {

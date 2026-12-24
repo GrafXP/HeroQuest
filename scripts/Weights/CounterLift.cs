@@ -17,8 +17,18 @@ public partial class CounterLift : Node3D
     /// <summary>Metres both move, and the height of the wheels.</summary>
     public float Travel = 3f, Wheels = 9f;
     public const int Own = 1;
+    /// <summary>Half the width of the basket.</summary>
+    public float Roomy = .8f;
     /// <summary>A catch holds the platform down until somebody stands on it, so that the basket can be filled in peace.</summary>
     public bool Waits = true;
+    /// <summary>Another catch, which holds it down until this is true.</summary>
+    public System.Func<bool> Unbound;
+    /// <summary>A pawl falls in when it arrives at the top with somebody on it, and holds it there.</summary>
+    public bool Pawl;
+    /// <summary>The pawl holds it. Set it before it enters the scene to begin at the top.</summary>
+    public bool Docked;
+    public event System.Action Arrived;
+    private bool _home;
 
     public Deck Platform { get; private set; }
     public Deck Basket { get; private set; }
@@ -46,7 +56,8 @@ public partial class CounterLift : Node3D
         Platform.AddChild(new MeshInstance3D { Mesh = paint.Bake(look) });
 
         // The basket has a rim, so that things can be thrown in.
-        const float rim = .42f, small = .8f;
+        const float rim = .42f;
+        float small = Roomy;
         paint.Block(Up(-.12f), new Vector3(small * 2f, .12f, small * 2f), dark, rough: .006f);
         for (int side = 0; side < 4; side++)
         {
@@ -72,15 +83,24 @@ public partial class CounterLift : Node3D
         span.Shaft(Low with { Y = Wheels + .42f }, High with { Y = Wheels + .42f }, .045f, .045f, Paint("c79a5b"), 6);
         AddChild(new MeshInstance3D { Mesh = span.Bake(look) });
         _creak = SoundLoop.On(this, "clockwork", 0f, Low with { Y = Wheels }, .3f);
+        if (Docked) Risen = Travel;
     }
+
+    /// <summary>Down again, whatever lies in the basket.</summary>
+    public void Return() => (Docked, _home) = (false, true);
 
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
         int more = Basket.Weigh(dt) - Platform.Weigh(dt) - Own;
         float want = more == 0 ? 0f : Mathf.Sign(more) * Mathf.Min(1.5f, .5f + .22f * Mathf.Abs(more));
+        if (_home) want = -2.4f;
+        if (_home && Risen <= 0f) _home = false;
+        if (Docked) want = 0f;
         if (want < 0f && Risen <= 0f || want > 0f && Risen >= Travel) want = 0f;
-        if (Waits && want > 0f && Risen <= 0f && !Platform.Boarded) want = 0f;
+        // At the bottom it only starts when everything has been weighed. Otherwise somebody who steps on and off again
+        // would send it on its way alone.
+        if (want >= 0f && Risen < .06f && !Docked && (Waits && !Platform.Boarded || !Platform.Sure || Unbound?.Invoke() == false)) want = Risen > 0f ? -.4f : 0f;
         // Nobody gets crushed.
         if (want > 0f && Basket.Blocked || want < 0f && Platform.Blocked) (want, _speed) = (0f, 0f);
         _speed = Mathf.MoveToward(_speed, want, dt * 1.6f);
@@ -91,6 +111,12 @@ public partial class CounterLift : Node3D
             Sfx.Play("stone_stop", (_speed > 0f ? Basket : Platform).GlobalPosition, -4f);
             DungeonDirector.Rumble(this, .04f, 16f);
             _speed = 0f;
+            if (Risen > 0f && Pawl && Platform.Boarded && !Docked)
+            {
+                Docked = true;
+                Sfx.Play("stone_lock", Platform.GlobalPosition);
+                Arrived?.Invoke();
+            }
         }
         Platform.MoveTo(Low + Up(Risen));
         Basket.MoveTo(High - Up(Risen));

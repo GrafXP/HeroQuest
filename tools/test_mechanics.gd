@@ -725,7 +725,8 @@ func journey() -> bool:
     await tick(50)
     check(player.get("TorchLit"), "and it burns")
     # The other tools stand on firm ground, where one can get at them.
-    for id in ["glider", "bow", "axe", "greatsword", "spear"]:
+    check(world.get_node_or_null("Finds/Find_glider") == null, "the glider is inside the monastery")
+    for id in ["bow", "axe", "greatsword", "spear"]:
         var tool: Node3D = world.get_node("Finds/Find_" + id)
         if id == "axe":
             # This one lies in the drowned hall of the mill. The bow comes before it, and lets the lake fall.

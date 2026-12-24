@@ -21,6 +21,14 @@ public partial class WeighPlate : Node3D
     [Export] public bool Stays;
 
     public bool Down { get; private set; }
+    /// <summary>It was pressed for good on an earlier visit.</summary>
+    public bool Pressed;
+    /// <summary>It has gone down (true) or let go (false).</summary>
+    public event System.Action<bool> Moved;
+    /// <summary>A weight that a machine puts on it.</summary>
+    public int Bears { get => _deck.Built; set => _deck.Built = value; }
+    /// <summary>The middle of its surface.</summary>
+    public Vector3 Top => _deck.GlobalPosition;
     public int Load => _deck.Load;
     private Deck _deck;
     private MeshInstance3D[] _studs;
@@ -30,6 +38,7 @@ public partial class WeighPlate : Node3D
 
     public override void _Ready()
     {
+        if (Pressed) (Stays, Down, _place) = (true, true, Low);
         var paint = new Painter(61);
         Color rim = Paint("77787a"), top = Paint("a9a08c");
         float half = Size / 2f, edge = half + .13f;
@@ -81,6 +90,7 @@ public partial class WeighPlate : Node3D
         Down = full;
         Sfx.Play(full ? "stone_lock" : "stone_return", GlobalPosition);
         if (full) DungeonDirector.Rumble(this, .05f, 14f);
-        (GetNodeOrNull(Target) as IMechanism)?.Set(full);
+        if (Target != null) (GetNodeOrNull(Target) as IMechanism)?.Set(full);
+        Moved?.Invoke(full);
     }
 }

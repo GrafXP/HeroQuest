@@ -18,11 +18,15 @@ public partial class Deck : AnimatableBody3D
 
     /// <summary>Half its width and depth.</summary>
     public Vector2 Half = Vector2.One;
+    /// <summary>A weight that belongs to it for good, or that a machine puts on it.</summary>
+    public int Built;
     /// <summary>A rim keeps in what is thrown.</summary>
     public float Rim;
     /// <summary>Everything on it together. A jump does not count: it takes a moment until a change is believed.</summary>
     public int Load { get; private set; }
     public bool Boarded { get; private set; }
+    /// <summary>Nothing has come or gone in the last moment.</summary>
+    public bool Sure => _seen == Load;
     /// <summary>The hero is right below it. Then it must not come down any further.</summary>
     public bool Blocked { get; private set; }
 
@@ -65,7 +69,7 @@ public partial class Deck : AnimatableBody3D
         // Nobody is there to put anything on it or to see it.
         if (DungeonDirector.Hero(this) is not { } hero || hero.GlobalPosition.DistanceTo(GlobalPosition) > 60f) return Load;
         var here = _now.AffineInverse();
-        int sum = 0;
+        int sum = Built;
         foreach (var node in GetTree().GetNodesInGroup(Cargo.Group))
         {
             if (node is not Cargo { Slow: true, On: null } cargo) continue;
@@ -112,6 +116,16 @@ public partial class Deck : AnimatableBody3D
     {
         _standing.Remove(cargo);
         cargo.On = null;
+    }
+
+    /// <summary>The marked iron of the monastery lies here.</summary>
+    public bool Crowned
+    {
+        get
+        {
+            foreach (var cargo in _standing.Keys) if (cargo.Crowned) return true;
+            return false;
+        }
     }
 
     /// <summary>Everything on it, for tests and riddles.</summary>

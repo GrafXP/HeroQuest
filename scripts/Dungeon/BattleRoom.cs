@@ -19,6 +19,8 @@ public partial class BattleRoom : Node3D
     [Export] public NodePath Entrance;
     [Export] public NodePath Exit;
     [Export] public NodePath Seed;
+    /// <summary>With a name, a fight that was won stays won.</summary>
+    [Export] public string Id = "";
 
     public bool Running { get; private set; }
     public bool Cleared { get; private set; }
@@ -30,6 +32,7 @@ public partial class BattleRoom : Node3D
 
     public override void _Ready()
     {
+        Cleared = Id != "" && Core.GameState.Done.Contains(Id);
         foreach (var child in GetChildren().OfType<CharacterBody3D>().ToArray())
         {
             _roster.Add((GD.Load<PackedScene>(child.SceneFilePath), child.Transform));
@@ -68,6 +71,7 @@ public partial class BattleRoom : Node3D
         if (_spawned < _roster.Count || _alive.Count > 0) return;
         Running = false;
         Cleared = true;
+        if (Id != "") Core.GameState.Finish(Id);
         GetNodeOrNull<Gate>(Entrance)?.Open();
         GetNodeOrNull<Gate>(Exit)?.Open();
         GetNodeOrNull<GaleSeed>(Seed)?.Reveal();

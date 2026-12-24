@@ -33,6 +33,8 @@ public partial class Cargo : RigidBody3D, IUsable, IHittable, IWeighs
     [Export] public bool Returns = true;
     /// <summary>Belongs to a scale and cannot be lifted.</summary>
     [Export] public bool Fixed;
+    /// <summary>The iron that wears a crown. One machine in the monastery asks for it.</summary>
+    [Export] public bool Crowned;
     /// <summary>For a jar that was an Urn before: surely a heart in it, or how likely one is.</summary>
     public bool Treat;
     public float Chance = .4f;
@@ -76,7 +78,7 @@ public partial class Cargo : RigidBody3D, IUsable, IHittable, IWeighs
         AddToGroup("noclimb");
         AddToGroup(Groups.Hittable);
         if (!Fixed) AddToGroup(IUsable.Group);
-        AddChild(Model = new MeshInstance3D { Name = "Model", Mesh = Shapes[(int)Kind] ??= Shape(Kind) });
+        AddChild(Model = new MeshInstance3D { Name = "Model", Mesh = Shapes[Crowned ? 3 : (int)Kind] ??= Shape(Kind, Crowned) });
         // Boxes stand better on each other than round things do.
         AddChild(_shape = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(Wide * 1.8f, Tall, Wide * 1.8f) }, Position = Vector3.Up * Tall / 2f });
         Mass = 12f * Weight;
@@ -92,7 +94,7 @@ public partial class Cargo : RigidBody3D, IUsable, IHittable, IWeighs
     }
 
     /// <summary>Its size and its studs, one for each weight, on all four sides.</summary>
-    private static Mesh Shape(Load kind)
+    private static Mesh Shape(Load kind, bool crowned)
     {
         var paint = new Painter(77 + (int)kind);
         void Studs(float out_, float high, float gap, int rows)
@@ -138,6 +140,15 @@ public partial class Cargo : RigidBody3D, IUsable, IHittable, IWeighs
                     paint.Shaft(Bend(i), Bend(i + 1), .022f, .022f, iron * 1.35f, 6);
                 }
                 Studs(.243f, .14f, .1f, 2);
+                if (!crowned) break;
+                // Five points around the ring.
+                paint.Shaft(Up(.34f), Up(.42f), .2f, .21f, Gold, 10);
+                for (int i = 0; i < 5; i++)
+                {
+                    var d = Radial(i * Mathf.Tau / 5f);
+                    paint.Shaft(d * .19f + Up(.4f), d * .23f + Up(.58f), .05f, 0f, Gold, 5);
+                    paint.Shaft(d * .205f + Up(.38f), d * .235f + Up(.38f), .03f, .02f, Paint("38b2a6"), 6);
+                }
                 break;
         }
         var stone = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") };

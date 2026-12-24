@@ -686,7 +686,7 @@ msgstr ""
 msgid "{0} has fallen."
 msgstr ""
 
-#: scripts/Dungeon/Urn.cs:13 scripts/Foes/Shell.cs:25 scripts/Weights/Cargo.cs:58
+#: scripts/Dungeon/Urn.cs:13 scripts/Foes/Shell.cs:25 scripts/Weights/Cargo.cs:60
 msgid "Lift"
 msgstr ""
 
@@ -1108,6 +1108,146 @@ msgstr ""
 msgid "Spider's Egg"
 msgstr ""
 
+#: scripts/Monastery/Bearer.cs:43
+msgid "The Bearer"
+msgstr ""
+
+#: scripts/Monastery/Bearer.cs:44
+msgid "First of the Wardens"
+msgstr ""
+
+#: scripts/Monastery/Bearer.cs:46
+msgid "The Bearer Stays"
+msgstr ""
+
+#: scripts/Monastery/Bearer.cs:46
+msgid "Somebody has to hold up the roof. The way to the table is free."
+msgstr ""
+
+#: scripts/Monastery/Bearer.cs:322
+msgid "The bowl falls where you stood when it drew its breath. Three studs light up under your boots, and the plates want five."
+msgstr ""
+
+#: scripts/Monastery/Bearer.cs:350
+msgid "The floor has cracked. Under it a pipe runs on, from each plate to the next one."
+msgstr ""
+
+#: scripts/Monastery/Bearer.cs:353
+msgid "The chain rattles and holds. The clasps sit on top of the yoke, and nothing from below gets there."
+msgstr ""
+
+#: scripts/Monastery/Brake.cs:22
+msgid "Pull the pin"
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:18
+msgid "Five hands, pressed into the clay before it dried. None of them is larger than a child's."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:19
+msgid "Set for five. Four plates are covered. The fifth has been waiting the longest."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:20
+msgid "A model in plaster: five figures around a hole. The sand on it has slipped, and the hole is deeper than the figures are high."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:60
+msgid "The blow that counts comes out of the air. Fold the wing over the mark, and strike."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:259
+msgid "Untie the last knot"
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:266
+msgid "The Table Is Cleared"
+msgstr ""
+
+#: scripts/Monastery/Monastery.Court.cs:266
+msgid "The hall comes to rest, and the wind takes over what it carried."
+msgstr ""
+
+#: scripts/Monastery/Monastery.cs:30
+msgid "The Cliff Monastery"
+msgstr ""
+
+#: scripts/Monastery/Monastery.cs:30
+msgid "In this house everything hangs on something else."
+msgstr ""
+
+#: scripts/Monastery/Monastery.cs:107
+msgid "Nothing holds the hall any more. What goes down here pulls something up there."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Entrance.cs:76
+msgid "The studs say how heavy a thing is, and how much a plate asks for. You weigh three."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Entrance.cs:156
+msgid "Guests leave their shoes. Whoever carries something may bring it in."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Entrance.cs:257
+msgid "Let the hoist down"
+msgstr ""
+
+#: scripts/Monastery/Monastery.Flight.cs:17
+msgid "Nestlings, fast asleep. The nest is lined with threads of teal cloth, the kind the wardens wear."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Flight.cs:18
+msgid "Five pegs. Four of them have been empty for a long time."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Flight.cs:253
+msgid "One treads, one flies. The brothers were never fewer than two."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Freight.cs:108
+msgid "Nothing stays behind and nothing is left over. The crown goes up with whoever carries it, and not alone."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Freight.cs:122
+msgid "The hand on the scales stands level and stays. Below, two cages fall shut over the plates."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Freight.cs:139
+msgid "The tread goes down, but the door is waiting for the scales as well."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Freight.cs:177
+msgid "The catch does not move. A crown is cut into it, just below the hooks."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Freight.cs:178
+msgid "The catch hangs on two white ropes. One of them is still slack."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Freight.cs:179
+msgid "The catch is open, but the basket is no heavier than the deck."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Wings.cs:143
+msgid "A copper rope runs out over the drum. In the refectory something heavy sags to one side."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Wings.cs:144
+msgid "The second rope has gone slack. Nothing holds the hall in the refectory now."
+msgstr ""
+
+#: scripts/Monastery/Monastery.Wings.cs:285
+msgid "Loosen the knot"
+msgstr ""
+
+#: scripts/Monastery/StrikePad.cs:23
+msgid "Pad"
+msgstr ""
+
+#: scripts/Monastery/StrikePad.cs:58
+msgid "The pad only rattles. The blow has to come from above."
+msgstr ""
+
 #: scripts/Night/NightWatch.cs:78
 msgid "The ground is moving. They will not like fire."
 msgstr ""
@@ -1120,7 +1260,7 @@ msgstr ""
 msgid "{use}   let go"
 msgstr ""
 
-#: scripts/Player/PlayerController.Carry.cs:223
+#: scripts/Player/PlayerController.Carry.cs:227
 msgid "There is no room for it here."
 msgstr ""
 
@@ -1858,6 +1998,10 @@ msgstr ""
 msgid "Call the ferry"
 msgstr ""
 
+#: scripts/World/Island/Finds.cs:13
+msgid "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside."
+msgstr ""
+
 #: scripts/World/Island/GreatSeal.cs:89
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr ""
@@ -1866,8 +2010,8 @@ msgstr ""
 msgid "An iron lid, bolted from below. A beam of light is engraved on it, broken in the middle."
 msgstr ""
 
-#: scripts/World/Island/HighCliffs.Monastery.cs:132
-msgid "The stairs behind the door have fallen in. Cold air comes up between the stones, but nobody gets through here now."
+#: scripts/World/Island/HighCliffs.Monastery.cs:138
+msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
 msgstr ""
 
 #: scripts/World/Island/Island.cs:23
