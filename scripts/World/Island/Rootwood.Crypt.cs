@@ -9,7 +9,8 @@ namespace HeroQuest.World.Island;
 /// <summary>
 /// The entrance of the Overgrown Crypt: a stone front in the mound, a door bound shut with roots, a short passage, and
 /// the round room in which a stair winds down around the taproot of the Elder Root. The dungeon begins behind the
-/// pale roots at the bottom.
+/// pale roots at the bottom. On a journey the third warden has to let go of them before: until then a cord with the
+/// sign of the axe holds the lamp beside them, and a torch alone only makes them shrink.
 /// </summary>
 public partial class Rootwood
 {
@@ -167,10 +168,20 @@ public partial class Rootwood
         // The arch that leads on, below the passage.
         foreach (int s in new[] { -1, 1 }) Paint.Block(c + new Vector3(s * 1.62f, floor - .1f, Bore + .35f), new Vector3(.45f, 3f, .8f), Pale * .8f, rough: .02f);
         Paint.Block(c + new Vector3(0, floor + 2.75f, Bore + .35f), new Vector3(3.8f, .5f, .8f), Pale * .8f, rough: .02f);
-        Paint.Block(c + new Vector3(0, floor, Bore + 1.5f), new Vector3(3.2f, 3f, .2f), Night * .7f, rough: 0f);
+        // Behind it the mound begins at once: the dark stands close behind the roots, and the door to the dungeon in it.
+        Paint.Block(c + new Vector3(0, floor - .05f, Bore + .5f), new Vector3(3.3f, 3.1f, .06f), Night * .22f, rough: 0f);
+        Paint.Firm = true;
+        Paint.Block(c + new Vector3(0, floor - .3f, Bore + .35f), new Vector3(3.2f, .3f, 1f), Pale * .4f, rough: 0f);
+        Paint.Firm = false;
         Flush("RoundRoom", 130f, climbable: false);
-        Put(new LivingRoots { Name = "DeepRoots", Width = 2.9f, Height = 2.8f, Stubborn = true }, new Transform3D(new Basis(Vector3.Up, Pi), c + new Vector3(0, floor, Bore + .1f)));
-        Put(new Sight { Name = "DeepSight", Words = Below, Near = 1.9f }, new Transform3D(Basis.Identity, c + new Vector3(0, floor + .3f, Bore - .4f)));
+        Put(new LivingRoots { Name = "DeepRoots", Width = 2.9f, Height = 2.8f, Holds = () => DeepBound }, new Transform3D(new Basis(Vector3.Up, Pi), c + new Vector3(0, floor, Bore + .1f)));
+        Put(new Sight { Name = "DeepSight", Words = DeepBound ? Below : BelowNow, Near = 1.9f }, new Transform3D(Basis.Identity, c + new Vector3(0, floor + .3f, Bore - .4f)));
+        // Whoever has no torch turns up the lamp.
+        var lamp = c + Radial(LampTurn) * 3.8f + Up(floor);
+        Put(new HeroQuest.Crypt.WickLamp { Name = "DeepLamp", Seen = 80f, StartLit = HeroQuest.Crypt.OvergrownCrypt.Over, Held = () => DeepBound }, new Transform3D(new Basis(Vector3.Up, 2.6f), lamp));
+        if (DeepBound) Cord(lamp);
+        Put(new Portal { Name = "WayIn", Scene = HeroQuest.Crypt.OvergrownCrypt.Scene, Arrival = "Entrance", Size = new Vector3(3f, 2.6f, .6f) }, new Transform3D(Basis.Identity, c + new Vector3(0, floor, Bore + .35f)));
+        Put(new ArrivalPoint { Name = "CryptStair" }, new Transform3D(Basis.Identity, HeroQuest.Crypt.OvergrownCrypt.Threshold));
         FourthWarden(c, floor);
         foreach (var (a, y, energy) in new[] { (south + .75f, door + 2f, 1.5f), (south + 3f, door - .6f, 1.3f), (.42f, floor + 3f, 1.7f) })
         {
@@ -180,7 +191,40 @@ public partial class Rootwood
         }
     }
 
-    /// <summary>The painting at the bottom of the stair.</summary>
+    /// <summary>The third warden has not let go of the roots yet. Whoever is fully equipped may go wherever he likes.</summary>
+    public static bool DeepBound => Core.GameState.Journey && !HeroQuest.Mill.DrownedMill.Over;
+
+    /// <summary>Where the lamp stands in the round room: beside the arch.</summary>
+    private const float LampTurn = 2.08f;
+
+    /// <summary>A cord around the lamp, and from there up into the wall. On its knot hangs an axe, the sign of the third warden.</summary>
+    private void Cord(Vector3 lamp)
+    {
+        Paint.At = Transform3D.Identity;
+        for (int k = 0; k < 3; k++)
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i * Tau / 10f, b = (i + 1) * Tau / 10f;
+                Paint.Shaft(lamp + Radial(a) * (.16f + .02f * k) + Up(1.3f + k * .075f + a * .012f), lamp + Radial(b) * (.16f + .02f * k) + Up(1.3f + k * .075f + b * .012f), .032f, .032f, Rope, 5);
+            }
+        var wall = lamp + Radial(LampTurn) * .95f + Up(3.6f);
+        Vector3 from = lamp + Radial(LampTurn) * .17f + Up(1.42f);
+        for (int i = 0; i < 6; i++) Paint.Shaft(from.Lerp(wall, i / 6f) - Up(.12f * Sin(i / 6f * Pi)), from.Lerp(wall, (i + 1) / 6f) - Up(.12f * Sin((i + 1) / 6f * Pi)), .032f, .032f, Rope, 5);
+        // The sign hangs on the side that looks into the room.
+        var out_ = Radial(LampTurn + Pi);
+        var side = out_.Cross(Vector3.Up);
+        var plate = lamp + out_ * .24f + Up(1.16f);
+        Paint.Shaft(plate, plate + out_ * .03f, .16f, .16f, Ink, 14);
+        var sign = TheSink.Signs[2].SrgbToLinear();
+        var face = plate + out_ * .036f;
+        Paint.Quad(face + side * .015f - Up(.11f), face - side * .015f - Up(.11f), face - side * .015f + Up(.11f), face + side * .015f + Up(.11f), sign);
+        Paint.Tri(face + Up(.03f), face + side * .1f + Up(.115f), face + side * .1f - Up(.01f), sign);
+        Paint.Tri(face + Up(.09f), face + side * .1f + Up(.115f), face + Up(.03f), sign);
+        Flush("DeepCord", 60f, climbable: false);
+        Put(new Sight { Name = "CordSight", Words = BelowCord, Near = 1.7f }, new Transform3D(Basis.Identity, lamp + out_ * .4f + Up(.6f)));
+    }
+
+    /// <summary>The painting at the bottom of the stair.</summary
     private void FourthWarden(Vector3 c, float floor)
     {
         const float a = .88f, small = .74f;

@@ -56,13 +56,19 @@ public partial class Rootwood
         Flush("RootNave", 420f);
     }
 
-    /// <summary>It was paved once. The wood takes it back, a few slabs every year.</summary>
+    /// <summary>
+    /// It was paved once. The wood takes it back, a few slabs every year. Since nobody holds the roots any more they have
+    /// drawn back from it, and all of it can be walked again.
+    /// </summary>
     private void OldRoad()
     {
+        bool clear = HeroQuest.Crypt.OvergrownCrypt.Over;
+        RoadHatch(clear);
         for (float m = 58f; m < 178f; m += 1.25f)
         {
             // It comes and goes.
             float seen = Sin(m * .19f) + .5f * Sin(m * .43f + 2f);
+            if (clear) seen = 1.6f;
             if (seen < .15f) continue;
             var (at, way) = OnRoad(m);
             var side = Vector3.Up.Cross(way);
@@ -74,13 +80,13 @@ public partial class Rootwood
                 Paint.At = new Transform3D(new Basis(lie) * new Basis(Vector3.Up, Atan2(way.X, way.Z)), p);
                 Paint.Block(Up(-.18f), new Vector3(1.04f, Paint.Range(.21f, .26f), 1.16f), Pale * Paint.Range(.5f, .8f), rough: .04f);
             }
-            if ((int)(m / 1.25f) % 9 != 0) continue;
+            if (clear || (int)(m / 1.25f) % 9 != 0) continue;
             // A root lies across it.
             Paint.At = Transform3D.Identity;
             Vector3 L(float s) { var q = On(at.X + side.X * s, at.Z + side.Z * s); return q; }
             Tube(Curve(8, L(-4.4f) - Up(.4f), L(-2f) + Up(.12f), L(.2f) + Up(.05f) + way * .5f, L(2.2f) + Up(.13f), L(4.6f) - Up(.4f)), t => .1f + .17f * Sin(t * Pi), Bark, 6, 0f, 5, .5f);
         }
-        Flush("SwallowedRoad", 200f);
+        Flush(clear ? "ClearRoad" : "SwallowedRoad", 200f);
 
         // Where the way to the camp turns off: a post whose arms the wood has bent its own way.
         Paint.At = Stand(903f, 331.4f, 20f);
@@ -95,6 +101,41 @@ public partial class Rootwood
         }
         Tube(Curve(9, new Vector3(.5f, -.2f, .4f), new Vector3(.2f, .8f, .22f), new Vector3(-.2f, 1.5f, .1f), new Vector3(.1f, 2.2f, -.2f), new Vector3(.3f, 3.1f, .1f)), t => Lerp(.1f, .03f, t), Moss_, 5, 0f, 5, .5f);
         Flush("WoodPost", 160f);
+    }
+
+    /// <summary>
+    /// A slab beside the road. From below it can be pushed aside: there the fourth dungeon ends. Nobody finds it before,
+    /// for the wood has grown over it.
+    /// </summary>
+    private void RoadHatch(bool open)
+    {
+        var (road, way) = OnRoad(124f);
+        var side = Vector3.Up.Cross(way);
+        var at = On(road.X + side.X * 4.6f, road.Z + side.Z * 4.6f);
+        Paint.At = new Transform3D(new Basis(Vector3.Up, Atan2(way.X, way.Z)), at);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Paint.Block(new Vector3(s * 1.15f, -.3f, 0), new Vector3(.36f, .56f, 2.6f), Grey * Paint.Range(.8f, 1f), rough: .03f);
+            Paint.Block(new Vector3(0, -.3f, s * 1.15f), new Vector3(2f, .54f, .36f), Grey * Paint.Range(.8f, 1f), rough: .03f);
+        }
+        if (open)
+        {
+            Paint.Block(new Vector3(0, -.1f, 0), new Vector3(1.96f, .12f, 1.96f), Night * .6f, rough: 0f);
+            for (int i = 0; i < 3; i++) Paint.Block(new Vector3(0, .02f - i * .015f, .8f - i * .36f), new Vector3(1.9f, .02f, .32f), Pale * (.5f - .16f * i), rough: .005f);
+            Paint.At *= new Transform3D(new Basis(Vector3.Up, .24f) * new Basis(Vector3.Back, -.12f), new Vector3(2.3f, .22f, .3f));
+            Paint.Block(Vector3.Zero, new Vector3(2.2f, .26f, 2.3f), Pale * .8f, rough: .03f);
+        }
+        else
+        {
+            Paint.Block(new Vector3(0, .1f, 0), new Vector3(2.2f, .26f, 2.3f), Pale * .62f, .03f, rough: .03f);
+            for (int i = 0; i < 7; i++) Paint.Clump(new Vector3(Paint.Range(-1f, 1f), .36f, Paint.Range(-1f, 1f)), Paint.Range(.3f, .55f), Moss_ * Paint.Range(.7f, 1.2f), 6, .2f);
+        }
+        Flush("RoadHatch", 180f);
+        if (!open) return;
+        Put(new Sight { Name = "HatchSight", Words = Hatch, Near = 2.4f }, new Transform3D(Basis.Identity, at + Up(.5f)));
+        // Whoever comes up looks along the road, away from the crypt and towards the river.
+        var out_ = On(road.X + side.X * 1.6f, road.Z + side.Z * 1.6f) + Up(.1f);
+        Put(new ArrivalPoint { Name = "CryptRoad" }, new Transform3D(new Basis(Vector3.Up, Atan2(way.X, way.Z)), out_));
     }
 
     /// <summary>The yard of the woodcutters: a pit saw, the last tree, a tally of all the others, a slide for the timber.</summary>

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Crypt/OvergrownCrypt.cs" id="house"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/UI/Hud.cs" id="hud"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.84, 0.74, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.4
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.015
+fog_enabled = true
+fog_light_color = Color(0.17, 0.17, 0.13, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0075
+volumetric_fog_albedo = Color(0.95, 0.96, 0.84, 1)
+volumetric_fog_length = 52.0
+volumetric_fog_ambient_inject = 0.1
+volumetric_fog_sky_affect = 0.0
+
+[node name="OvergrownCrypt" type="Node3D"]
+script = ExtResource("house")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector3(0, 5.05, -63.4)
+rotation = Vector3(0, 3.14159, 0)
+KillHeight = -60.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")

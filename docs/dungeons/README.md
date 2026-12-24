@@ -15,7 +15,7 @@ Open the [puzzle workbench](puzzles.html) in a browser to try the central mechan
 | [5 · Forge in the Snow](05-forge-in-the-snow.md) | 21 | 52 min | 60 min | How to arrange the empty space in a mould and cast a bridge across the furnace |
 | [6 · Beneath the Land](06-beneath-the-land.md) | 22 | 53 min | 60 min | How to make one extra footprint take the place of five absent guards |
 
-The order, themes, gifts, one scene for each dungeon and the story turn come from the game plan. Room layouts, names, encounters, the temporary spear loan, the state of the lake after the Mill and the nature of the final creature are proposals. The Breathless Vault and Hourless Belfry remain separate test areas. These documents cover the new interiors. **The Cliff Monastery, the Lighthouse and the Drowned Mill are built** and can be played from door to daylight; their room books say what turned out differently. The other three exist on paper only, and nobody has timed a human player yet.
+The order, themes, gifts, one scene for each dungeon and the story turn come from the game plan. Room layouts, names, encounters, the temporary spear loan, the state of the lake after the Mill and the nature of the final creature are proposals. The Breathless Vault and Hourless Belfry remain separate test areas. These documents cover the new interiors. **The Cliff Monastery, the Lighthouse, the Drowned Mill and the Overgrown Crypt are built** and can be played from door to daylight; their room books say what turned out differently. The other two exist on paper only, and nobody has timed a human player yet.
 
 ## Reading a room book
 
@@ -53,7 +53,9 @@ This is a proposed solution to the gap between finding a tool and finishing a du
 
 **The gift waits for everyone** (decided on 24 December). The gift of a dungeon, and whatever wakes when it is taken, is there until it has been taken in that room, even if the hero owns one already. So a fully equipped test run sees the room as a journey does. Give the `Keepsake` an `Event` with the prefix of the dungeon, like `monastery_glider`, and let everything around it ask for that event instead of the satchel.
 
-**Rooms must not overlap.** Their walls are only drawn from inside, so an overlap cannot be seen, but arrows and heroes run into it. The scenario `apart` in `tools/test_lighthouse.gd` and `tools/test_drowned_mill.gd` finds them.
+**Rooms must not overlap.** Their walls are only drawn from inside, so an overlap cannot be seen, but arrows and heroes run into it. The scenario `apart` in `tools/test_lighthouse.gd`, `tools/test_drowned_mill.gd` and `tools/test_crypt.gd` finds them.
+
+**A gap is only a gap if the glider does not cross it.** From the second dungeon on the hero has one. Between banks of the same height a jump and the glider carry 10 m and more. Let the far side lie 1.2 to 2 m higher and give its edge no hold, or let the glider be the answer. `gaps` in `tools/test_crypt.gd` tries it.
 
 **A scene of its own.** Every interior is a separate scene, as the Breathless Vault and the Hourless Belfry are (decided on 23 December). A `Portal` in the door frame on the island fades out and loads it; an `ArrivalPoint` on each side says where the hero stands and looks. So nothing has to fit below the terrain. Treat widths and depths as what the rooms need, and let a dungeon be larger than its hill. Keep three things alike on both sides of a door: the stone and colours, the direction the hero walks in, and the shape of the frame. Inside there is no island, so its clock stands still, no night comes and the outside hour is kept. Outside, show what the dungeon has done as soon as the hero steps out. Every one-time event is saved by name, and the island reads those names when it is built.
 

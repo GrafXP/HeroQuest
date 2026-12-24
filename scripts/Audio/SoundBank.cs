@@ -85,6 +85,11 @@ public static class SoundBank
         ["water_rise"] = new(1, -5, 22, 0), ["water_fall"] = new(1, -5, 22, 0), ["ferry_oar"] = new(2, -4, 22, .03f), ["ferry_foam"] = new(1, -4, 24, 0), ["ferry_flood"] = new(1, -2, 24, 0),
         ["ferry_strain"] = new(2, -4, 22, .03f), ["ferry_hurt"] = new(2, -4, 20, .04f),
 
+        // The Overgrown Crypt, and the Gardener
+        ["root_shrink"] = new(2, -6, 14, .04f), ["root_grow"] = new(2, -9, 12, .04f), ["root_seam"] = new(1, -4, 20, .02f), ["root_lash"] = new(1, -3, 22, .03f), ["thorn_gather"] = new(1, -5, 24, .02f), ["thorn_fan"] = new(2, -5, 24, .03f),
+        ["grave_knock"] = new(1, -3, 16, 0), ["casket_fall"] = new(1, 0, 24, 0), ["drum_turn"] = new(1, -6, 14, .02f), ["lamp_hood"] = new(1, -7, 14, .02f), ["glove_break"] = new(1, 0, 26, 0), ["chain_run"] = new(1, 0, 30, 0),
+        ["gard_groan"] = new(2, -4, 24, .03f), ["gard_hurt"] = new(2, -3, 24, .03f), ["gard_tired"] = new(1, -5, 22, .02f), ["sink_fall"] = new(1, -2, 90, 0),
+
         // Stonework and wind
         ["stone_slide"] = new(1, -9, 8, 0), ["stone_stop"] = new(2, -3, 9), ["stone_knock"] = new(2, -7), ["stone_lock"] = new(1, -5, 10), ["stone_return"] = new(1, -8, 8),
         ["vane_turn"] = new(2, -7, 8), ["wheel_spin"] = new(1, -17, 5, 0), ["gate_open"] = new(1, -3, 10), ["gate_close"] = new(1, -1, 11),

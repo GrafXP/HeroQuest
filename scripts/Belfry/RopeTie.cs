@@ -11,9 +11,11 @@ public partial class RopeTie : StaticBody3D, IHittable, INamed
     /// <summary>The other end of the rope, from this node.</summary>
     [Export] public Vector3 Reach = new(0, 8, -4);
     [Export] public NodePath Target;
+    /// <summary>What it is called when somebody strikes it.</summary>
+    [Export] public string Called = Core.Lang.Key("Bell Rope");
 
     public bool Cut { get; private set; }
-    public string Label => "Bell Rope";
+    public string Label => Called;
     private Node3D _rope;
     private float _time, _shiver;
 

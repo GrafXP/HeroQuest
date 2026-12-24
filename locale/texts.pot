@@ -56,7 +56,7 @@ msgstr ""
 msgid "Cracked Wall"
 msgstr ""
 
-#: scripts/Belfry/CrackedWall.cs:36
+#: scripts/Belfry/CrackedWall.cs:36 scripts/Crypt/Lamps.cs:283
 msgid "Mortar trickles from the cracks. This wall wants a heavier blow."
 msgstr ""
 
@@ -220,11 +220,11 @@ msgstr ""
 msgid "The bell of midnight has lost its tongue. Whoever keeps this tower must have torn it out."
 msgstr ""
 
-#: scripts/Belfry/RopeTie.cs:16
+#: scripts/Belfry/RopeTie.cs:15
 msgid "Bell Rope"
 msgstr ""
 
-#: scripts/Belfry/RopeTie.cs:66
+#: scripts/Belfry/RopeTie.cs:68
 msgid "The rope is as thick as an arm and only shivers. A broad edge might part it."
 msgstr ""
 
@@ -658,6 +658,238 @@ msgstr ""
 msgid "English"
 msgstr ""
 
+#: scripts/Crypt/Gardener.cs:41
+msgid "The Gardener"
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:42
+msgid "Fourth of the Wardens"
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:44
+msgid "Nobody Holds the Chain"
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:44
+msgid "He reached for it once more, and it took him along."
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:158
+msgid "One hand has let go. He reaches for the chain with the next."
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:158
+msgid "Two hands have let go. The last one lies in the light of a lamp whose feather is not beside it."
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:218
+msgid "Petals fall over the hand that has just struck. Its lamp hangs on the wall behind, with a feather beside it."
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:219
+msgid "This hand is tired as well. But its lamp drips light onto the bud of the span, whichever way it points."
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:219
+msgid "The feather beside the last lamp is gone. A pipe of green glass runs from there around the wall."
+msgstr ""
+
+#: scripts/Crypt/Gardener.cs:390
+msgid "The robe hangs on him like bark, and nothing gets through. It is his hands that hold on."
+msgstr ""
+
+#: scripts/Crypt/Lamps.cs:31 scripts/Crypt/OvergrownCrypt.Graves.cs:186
+msgid "Turn up the wick"
+msgstr ""
+
+#: scripts/Crypt/Lamps.cs:239
+msgid "Scored Wall"
+msgstr ""
+
+#: scripts/Crypt/LivingRoot.cs:286 scripts/World/Island/LivingRoots.cs:41
+msgid "Pale Roots"
+msgstr ""
+
+#: scripts/Crypt/LivingRoot.cs:290 scripts/World/Island/LivingRoots.cs:45
+msgid "It has grown again before the blade is back."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:22
+msgid "Five guards with their weapons drawn. The stone cutter has given all of them the same face: they are afraid."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:23
+msgid "The back of the carving. The shields go on here, and every one of them is held towards the inside."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:24
+msgid "A bird of stone, its beak open by the width of a leaf. Above it five signs, and the middle one is worn from touching."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:25
+msgid "Five guards in a circle, shields up, and all of them look at the place where I stand. What they held in had the shape of a man."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:50
+msgid "Behind the plaster the shields go on. A bolt that ran through the wall has come loose with it."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:52 scripts/Crypt/OvergrownCrypt.Graves.cs:37
+msgid "Open the hollow trunk"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:114 scripts/Crypt/OvergrownCrypt.Theatre.cs:251
+msgid "Turn the front drum"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:115
+msgid "Turn the rear drum"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:129
+msgid "Push the feather"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:147
+msgid "Only the ivy is lit. The stone bird opens its beak, and the floor below it gives back what it was hiding."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:189
+msgid "There was a bud under the stone. It feels the lamp, and stays where it is."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:341 scripts/Crypt/OvergrownCrypt.Cloister.cs:215 scripts/Crypt/OvergrownCrypt.Theatre.cs:275
+msgid "Old Rope"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:450
+msgid "They Look Inwards"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:450
+msgid "Both halves meet. Five guards, and their shields are turned towards what they guard."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:23
+msgid "On this side the roots of the door are dry. They have been dead for as long as anybody held them."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:24
+msgid "Five guards, and one only ever sees their backs. All of them look down into the trunk."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:25
+msgid "Night bulbs, planted in a row. Somebody came here to sleep without being found."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:72
+msgid "The bud is shaped like an open hand. Close to a fire the roots draw back, and they stay away as long as it burns."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:84
+msgid "Swing the taper"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:122
+msgid "Turn the shade"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:157
+msgid "Close the lid"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:261
+msgid "The casket stands in the light. Behind it, in its shadow, something begins to grow."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15 scripts/Lighthouse/Lighthouse.Chart.cs:303
+msgid "Turn the mirror"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.cs:37
+msgid "The Overgrown Crypt"
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.cs:37
+msgid "What the light opens, the shadow carries."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:24
+msgid "A hand of stone, as large as a cart, cupped around the roots. It is not holding them back. It is listening."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:25
+msgid "A grave for one, and five hollows around it, each as long as a sword. Nobody has ever lain here."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:26
+msgid "Chisels, sorted by width. Beside them a drawing: a wall, a sword, and two strokes of chalk."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:27
+msgid "On the underside, where nobody was meant to look: I built it. They told me it was a tomb. I scored the walls, so that somebody can get out."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:43
+msgid "The trunk of the Elder Root is hollow. A stair winds up to the well, and down past two more doors."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:127
+msgid "The knocking has stopped."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:191
+msgid "The light goes on through the gap. Behind it, too, something draws back."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:24
+msgid "Every page begins with the same five leaves. Whoever wrote here practised them until they were right."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:25
+msgid "Two drums, one behind the other, and in each a comb of five slits. What the first lets through, the second can still stop."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:69
+msgid "Behind the plaster was a window. Its light lays five leaves on the floor: oak, fern, ivy, thorn, willow."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:75
+msgid "Behind the wall lies the hollow trunk. The stair goes up from here to the well."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:232
+msgid "Beside the bars a bridge comes down, and it stays down. Nobody has to go back through the leaves."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:232
+msgid "The second bridge comes down. One gap is left."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:232
+msgid "The third bridge comes down. The five have let the hero through."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:245
+msgid "An arch wants its leaf in the light. The bridge between them wants its own in the dark."
+msgstr ""
+
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:277
+msgid "The rear drum turns by itself, one face further, and stops. A feather above it shivers."
+msgstr ""
+
+#: scripts/Crypt/StoneGlove.cs:20
+msgid "Stone Hand"
+msgstr ""
+
+#: scripts/Crypt/StoneGlove.cs:100
+msgid "Roots lie around the stone, one over the other. No blade gets through as long as it is dark up here."
+msgstr ""
+
+#: scripts/Crypt/StoneGlove.cs:107
+msgid "A shell of stone. It wants a heavier blow."
+msgstr ""
+
 #: scripts/Dungeon/Borrun.cs:37
 msgid "Borrun"
 msgstr ""
@@ -684,10 +916,6 @@ msgstr ""
 
 #: scripts/Dungeon/Boss.cs:32
 msgid "{0} has fallen."
-msgstr ""
-
-#: scripts/Dungeon/Handle.cs:15 scripts/Lighthouse/Lighthouse.Chart.cs:303 scripts/Lighthouse/Lighthouse.Upper.cs:345
-msgid "Turn the mirror"
 msgstr ""
 
 #: scripts/Dungeon/Urn.cs:13 scripts/Foes/Shell.cs:25 scripts/Weights/Cargo.cs:60
@@ -2354,6 +2582,10 @@ msgstr ""
 msgid "An empty rest, with the sign of an axe. A wet rope is tied to it. It runs across the floor and through the grate."
 msgstr ""
 
+#: scripts/World/Island/Finds.cs:17
+msgid "An empty rest, with the sign of a sword. Pale roots have carried off what lay on it, a finger's breadth every year, through the arch."
+msgstr ""
+
 #: scripts/World/Island/GreatSeal.cs:89
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr ""
@@ -2438,14 +2670,6 @@ msgstr ""
 msgid "Gate Switch"
 msgstr ""
 
-#: scripts/World/Island/LivingRoots.cs:39
-msgid "Pale Roots"
-msgstr ""
-
-#: scripts/World/Island/LivingRoots.cs:43
-msgid "It has grown again before the blade is back."
-msgstr ""
-
 #: scripts/World/Island/MillDoor.cs:17
 msgid "Push it open"
 msgstr ""
@@ -2511,10 +2735,22 @@ msgid "Pale roots, as thick as wrists. They shrink from the flame, but behind ea
 msgstr ""
 
 #: scripts/World/Island/Rootwood.cs:23
-msgid "Notches in the post, one for every tree. The last one is only half cut, and somebody has filled it with wax."
+msgid "Pale roots, as thick as wrists. They shrink from the flame, and nothing waits behind them any more. Cold air comes through the arch."
 msgstr ""
 
 #: scripts/World/Island/Rootwood.cs:24
+msgid "A cord with the sign of an axe is wound around the lamp and its wheel. It leads up through the wall, towards the lake. Somebody there has not let go yet."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:25
+msgid "A stone slab beside the road, pushed aside from below. Under it a stair, and the smell of cold wax."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:26
+msgid "Notches in the post, one for every tree. The last one is only half cut, and somebody has filled it with wax."
+msgstr ""
+
+#: scripts/World/Island/Rootwood.cs:27
 msgid "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time."
 msgstr ""
 
@@ -2554,7 +2790,7 @@ msgstr ""
 msgid "With the spear you open the ground. We ask you not to."
 msgstr ""
 
-#: scripts/World/Island/TheSink.cs:473
+#: scripts/World/Island/TheSink.cs:474
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr ""
 

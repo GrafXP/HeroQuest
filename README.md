@@ -16,7 +16,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
    - **Arena** is a large empty floor on which you call any enemies in any number. See [The arena](#the-arena-scenesarenatscn).
    - **Settings** holds the volume of everything, the music and the sounds, and the [language](#languages). The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test`, `-- --world` and `-- --arena` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
-4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
+4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/OvergrownCrypt.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
 
 ## Controls
 
@@ -117,7 +117,7 @@ One piece of land, 1200 by 1000 m, without loading screens. The [game plan](docs
 | Woodcutters' camp | 880, 326 | A pit saw, the last tree with half a cut in it, a slide for the timber down to the road. The stair around the great tree at 889, 314 leads to the canopy way |
 | Canopy way | 889, 314 to 988, 250 | Four rope bridges from tree to tree above the crowns, up to the Elder Root. A hut on the middle deck with a coffer |
 | Elder Root | 988, 250 | The oldest tree of the wood, 80 m above the sea, on the mound over the crypt. A stair winds down from its deck |
-| Overgrown Crypt | 988, 262 | Four roots bind the door. Only the axe parts them. Behind it a stair winds around the taproot down to the greatsword, a painting, and pale roots that hide the way on. The dungeon does not exist yet |
+| Overgrown Crypt | 988, 262 | Four roots bind the door. Only the axe parts them. Behind it a stair winds around the taproot down to a painting, an empty rest and an arch full of pale roots. Behind them lies [the fourth dungeon](#the-overgrown-crypt-scenesovergrowncrypttscn) |
 | Hollow giant | 1002, 297 | A fallen tree that leans against the cliff. Pale roots close it until a torch comes close, or the brazier in front of it burns. Inside, a way up to the ridge and a coffer |
 | Three knots | 1041, 298 | Stand on the stone with two hooves and throw the spear through all three. Heart Vessel |
 | Hunters' beach | 1070, 176 | The hunting stones, a shelter, and a coffer with arrows |
@@ -306,7 +306,7 @@ Next to each item are its story, effects and controls. Provisions start with spa
 
 What was picked grows again after some days. Jars hold food now and then. In the satchel things are eaten at once; outside, eating takes a moment and can be interrupted. What has just been eaten and lasts for a while is shown under the hearts.
 
-**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse, the axe below the mill. On a journey, the other tools lie where their dungeons are going to be until those exist:
+**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt. On a journey, the other tools lie where their dungeons are going to be until those exist:
 
 | Tool | x, z | Place |
 |---|---|---|
@@ -314,7 +314,7 @@ What was picked grows again after some days. Jars hold food now and then. In the
 | Glider | | In the sail loft of the Cliff Monastery, halfway through the dungeon |
 | Bow | | In the dry magazine of the Lighthouse. Its empty rest is still in the lamp room |
 | Axe | | In the sixth coat of the Drowned Mill. Its empty rest is still in the hall of the mill |
-| Greatsword | 985, 251 | At the bottom of the stair in the Overgrown Crypt |
+| Greatsword | | In the empty grave of the Overgrown Crypt. Its empty rest is still at the bottom of the stair under the Elder Root |
 | Spear | 536, 201 | In front of the forge |
 
 **Twelve coffers** stand on the island, one of them in the rooms of the mill, two on the bed of the lake and three in Rootwood. Another one is locked: the key is with the Gnarls at 443, 657, and its tag says where it belongs. **Three pieces of plaster** are missing from the painting behind the waterfall in the Sink. They lie in half a house (629, 447), on the crown above the monastery (231, 625) and in the barrow (472, 704). Whoever sets all three in finds out what the painting shows, and gets a Breath Vessel.
@@ -446,7 +446,7 @@ Falls cost nothing here. The red stones put loads back. Everything that has been
 | File | |
 |---|---|
 | `scripts/Monastery/Monastery.cs`, `Monastery.*.cs` | The root of the scene, and the rooms in the order of the room book |
-| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`, `drownedmill.gdshader`) |
+| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`, `drownedmill.gdshader`, `overgrowncrypt.gdshader`) |
 | `scripts/Monastery/HangingHall.cs`, `Brake.cs`, `WeightBridge.cs`, `FallingBowl.cs`, `StrikePad.cs`, `RopeNet.cs`, `AirGrate.cs` | Its machines. The others come from the [weights](#carrying-and-weights) |
 | `scripts/Monastery/Bearer.cs`, `BearerClasp.cs` | The warden. Model and clips: `art/blender/build_monastery_creatures.py` |
 
@@ -492,7 +492,7 @@ Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 3
 | File | |
 |---|---|
 | `scripts/Lighthouse/Lighthouse.cs`, `Lighthouse.*.cs` | The root of the scene, and the rooms from top to bottom |
-| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill derives from it as well |
+| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill and the Overgrown Crypt derive from it as well |
 | `scripts/Lighthouse/Beams.cs`, `Mirror.cs`, `Scallop.cs` | Light and everything it can meet. Shaders: `lightbeam`, `lightflare` |
 | `scripts/Lighthouse/Feather.cs` | What an arrow can set. Handles and bridges of leaves are in `scripts/Dungeon` |
 | `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
@@ -546,6 +546,61 @@ Falls cost nothing here. What has been opened stays open: names that begin with 
 | `scripts/World/Island/MillPlug.cs` | The grate on the island |
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_drowned_mill.gd` plays every room with real inputs, then the whole house (`whole`). `sums` works out all sixteen settings of the tanks, `lock` strikes the three vanes of the wharf in every order, `apart` looks for rooms that reach into each other. `-- --only=tanks,court` chooses scenarios. `tools/look_drowned_mill.gd` saves pictures, `-- --step=arm` after a step of the story. (`tools/test_mill.gd` is about the Mill Water on the island.)
+
+## The Overgrown Crypt (`scenes/OvergrownCrypt.tscn`)
+
+The fourth dungeon of the story, behind the pale roots at the bottom of the round room under the Elder Root (988, 255). It is about roots that draw back from light and grow in the shade, so that a shadow can be a bridge. 21 rooms on five levels between 5 m and -21 m, the greatsword, the fourth warden. The plan is in [its room book](docs/dungeons/04-overgrown-crypt.md), with a list of what turned out differently.
+
+**The arch.** A torch or the lamp beside it opens the roots. On a journey a cord holds the lamp until the Ferryman has been relieved, and the roots only shrink; the fully equipped island lets everybody in.
+
+**What the light opens, the shadow carries.** The same light can keep a door open and a bridge away. The first rooms ask for one of the two, the later ones for both at once.
+
+| Part | |
+|---|---|
+| Curtain of roots | Closes an arch. Light on its bud draws it back within a second and a half, in the dark it needs two or three to return. It never closes on anybody |
+| Span of roots | A bridge that only grows in the dark. Before it goes it shivers. Below it lies moss, and a stair leads back |
+| Bud like a hand | Feels a torch and a fire as well |
+| Bud under glass | Only a ray counts. The ray goes on behind it, until it meets a wall |
+| Scored wall | Two blows of the greatsword, or one from above |
+| Lamp with a hood | A feather on a wire opens and shuts it |
+| Two drums | Each has three screens with some of five slits. A leaf is lit when both let it through |
+
+The far side of every gap lies 1.2 to 2 m higher. So a span can be walked, but a glider does not get there.
+
+| Area | What happens there |
+|---|---|
+| Cut ends, taper room | A lamp swings past a curtain. A torch, or a taper on an arm, lights the brazier that holds the next one open |
+| Trunk well | A shade in the light, and the first span grows. *Side room:* a garden that only grows with the lid on |
+| Nest aisle | A Thornling and a Gulper. An old rope, and a mirror that hangs too high |
+| Pallbearers | Two caskets in living roots. The far one brings the light to the exit, the near one throws the shadow for the bridge. Both orders work |
+| Listening post | A crank opens the **hollow trunk**: a stair past four doors, from the well down to the carving. Something knocks |
+| Empty grave | The **greatsword** |
+| Mason's bench, ash chapel | Scored walls. One lamp for a curtain and for the span behind the wall. *Side room:* a stone on a plate, and what the mason wrote |
+| Scribes' gallery | A Weaver. Behind the plaster a window with the five leaves, and the next door of the trunk |
+| Paper theatre, walk of names, last procession | The drums. Three gaps, and each needs another shadow between two lights |
+| Back of the carving | Five guards with swords, and behind the plaster their shields. *Side room:* the drums as a music box, and a stone bird |
+| Gardener's rest | Light, two blows, dark: the last fight in small |
+| Root crown | **The Gardener** |
+| The other side | While the hero climbs, the upper half of a carving turns. Then out onto the old road |
+
+The solutions, for debugging, front drum and rear drum, one turn each for Seed, Shoot, Tree. *First gap:* Tree and Tree (oak, ivy). *Second:* Shoot and Shoot (oak, fern, thorn). *Third:* Tree and Seed (ivy, willow). *Music box:* Tree and Seed, and the feather over the willow. Nine settings exist, and every gap has exactly one.
+
+**The Gardener** kneels on an island with both arms in the earth, and three hands of stone around him hold one chain. He throws two fans of thorns, which a shield stops. Then a white seam runs along the floor right through the hero, and a root comes up where it was: a step inwards or outwards is enough. Afterwards the hand that struck is tired, and petals fall over it. For nine seconds the feather of its lamp can be shot: for thirteen seconds the light leaves the bud of the span and falls on the roots around the stone. Cross, two blows with the greatsword. The lamp of the second hand leaks until an axe cuts its tie. The feather of the third hangs on the far side, at the other end of a green pipe. Whoever stays on the island is shaken off. The scripted hero wins in 72 seconds and takes four hits.
+
+Falls cost nothing here. What has been opened stays open: names that begin with `crypt_lower_` in `GameState.Done`, and `dungeon_4_crypt` for the story. Afterwards the old road through Rootwood is clear, and at the Sink the ground around the fourth statue has cracked: now and then a piece of the rim comes down (`TheSink.Fall.cs`, `Tremor.cs`).
+
+| File | |
+|---|---|
+| `scripts/Crypt/OvergrownCrypt.cs`, `OvergrownCrypt.*.cs` | The root of the scene with the hollow trunk, and the rooms: cloister, graves, theatre, burial |
+| `scripts/Crypt/LivingRoot.cs` | Buds, curtains, spans and wrappings. They grow in the shader `liveroot`: every ring of a root knows when it is reached |
+| `scripts/Crypt/Lamps.cs` | Lamp with a wick, lamp with a hood, swinging lamp, shade, scored wall |
+| `scripts/Crypt/Leaves.cs` | The five leaves, the drums, the board that shows both combs, the pipes |
+| `scripts/Crypt/Casket.cs`, `StoneGlove.cs` | Caskets and the roots that carry them. The hands of stone |
+| `scripts/Crypt/Gardener.cs` | The warden. Model and clips: `art/blender/build_crypt_creatures.py`. Shaders: `seam`, `liveroot` |
+
+Rays, mirrors and feathers come from the Lighthouse (`Beams.cs`, `Mirror.cs`, `Feather.cs`): a bud is one more thing that light can meet.
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_crypt.gd` plays every room with real inputs, then the whole house (`whole`). `nine` tries every setting of the drums, `gaps` tries to glide over every gap and to step around an arch, `orders` lets the caskets fall the other way round, `apart` looks for rooms that reach into each other. `-- --only=leaf1,crown` chooses scenarios. `tools/look_crypt.gd` saves pictures, `-- --step=fist` after a step of the story. (`tools/test_wood.gd` is about Rootwood on the island.)
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -766,7 +821,9 @@ Opening the satchel pauses gameplay while music, ambience and effects keep playi
 | `lamplighter_walk`, `lamplighter_hood`, `lamplighter_light` | The Lamplighter, seven quavers to the bar. One more layer for every shutter |
 | `mill_water`, `mill_wheel`, `mill_turn` | The Drowned Mill. Eight quavers, counted as five and three. The wheels join in with the axe and the free outlet, the last layer comes when both boats lie level |
 | `ferryman_oars`, `ferryman_foam`, `ferryman_flood` | The Ferryman: left and right in twelve quavers. One more layer for every clasp |
-| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
+| `crypt_stone`, `crypt_root`, `crypt_leaf` | The Overgrown Crypt, five beats for five leaves. In its third part the tune stands upside down; the last layer plays both at once. What grows joins in with the greatsword and behind the scribes, the leaves come with the drums |
+| `gardener_earth`, `gardener_thorn`, `gardener_chain` | The Gardener, seven quavers to the bar. One more layer for every hand |
+| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered`, `crypt_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
 
 **Mixer.** Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
 

@@ -1973,6 +1973,139 @@ def _(rng, i):
     return room(rng, mix((0, .9, inside), (0, .5, modes(1., [(742, .5, 1), (1986, .3, .6)], rng, .01))), .9, .18)
 
 
+# ---- the overgrown crypt -----------------------------------------------------------------------------------------
+@sound('root_shrink', 2)
+def _(rng, i):
+    # Something soft pulls itself out of a wall: small wet cracks that hurry, and a breath drawn in.
+    n = 1.3
+    pull = sweep(noise(rng, n, -1.2), curve(n, (0, 260 + 30 * i), (.4, 900), (n, 420), log=True), .8) * curve(n, (0, 0), (.3, 1), (1., .4), (n, 0)) * (1 + .5 * wander(rng, n, 26))
+    snaps = [(.05 + 1.0 * (k / 16) ** 1.4, .32, wood(rng, 330 + 260 * rng.random(), .03, .12)) for k in range(16)]
+    return room(rng, mix((0, .8, pull), (.1, .5, cloth(rng, .9, 240, 1500)), *snaps), .9, .16, 3600)
+
+
+@sound('root_grow', 2)
+def _(rng, i):
+    # And comes back, slowly: fibres that stretch, each a little higher than the one before.
+    n = 2.2
+    creep = bandpass(noise(rng, n, -1.6), 160, 1100) * hump(n, .55, 1.3) * (1 + .6 * wander(rng, n, 12)) * 1.6
+    fibres = [(.1 + 1.7 * k / 13 + .06 * rng.random(), .22, lowpass(saw(curve(.24, (0, 96 + 9 * k + 6 * i), (.24, 150 + 13 * k), log=True) * (1 + .06 * wander(rng, .24, 60))), 1300) * hump(.24, .5, 2)) for k in range(13)]
+    return room(rng, mix((0, .8, creep), *fibres), 1., .18, 3000)
+
+
+@sound('root_seam')
+def _(rng, i):
+    # Under the floor something runs from one side to the other.
+    n = 1.3
+    run = bandpass(noise(rng, n, -2.2), 60, 420) * curve(n, (0, 0), (.2, .7), (1.15, 1), (n, 0)) * 2.4 * (1 + .5 * wander(rng, n, 22))
+    grit = rubble(rng, n, 130, 700, 5200, .2) * curve(n, (0, .2), (1.2, 1), (n, 0))
+    return room(rng, mix((0, 1., run), (0, .5, grit)), .8, .12, 3400)
+
+
+@sound('root_lash')
+def _(rng, i):
+    n = .9
+    burst = [(k * .022, .6, stone(rng, .8 + .5 * rng.random(), .3)) for k in range(6)]
+    return room(rng, mix((0, .9, thump(.5, 150, 46, .2)), (0, .9, whoosh(rng, .5, 300, 2600, .3, .9)), (.02, .6, rubble(rng, .8, 120)), *burst), 1., .18, 4200)
+
+
+@sound('thorn_gather', 1)
+def _(rng, i):
+    # The crown shakes itself.
+    n = .8
+    leaves = sum(bandpass(noise(rng, n, -.4), lo, hi) * hump(n, at, 2.4) for lo, hi, at in ((1400, 5200, .35), (2400, 9000, .6)))
+    return room(rng, mix((0, .9, leaves * (1 + .8 * wander(rng, n, 34))), (.1, .3, wood(rng, 540, .04)), (.34, .3, wood(rng, 610, .04))), .5, .1)
+
+
+@sound('thorn_fan', 2)
+def _(rng, i):
+    shots = [(.012 * k, .5, whoosh(rng, .34, 900 + 90 * k, 5200 + 160 * k, .2, .5)) for k in range(6)]
+    return room(rng, mix((0, .7, wood(rng, 260 + 30 * i, .05)), (0, .5, thump(.2, 220, 90, .08)), *shots), .6, .1)
+
+
+@sound('grave_knock')
+def _(rng, i):
+    # Three knocks from below. The last one waits a little.
+    def knock(level): return mix((0, level * .7, thump(.5, 150, 70, .2)), (0, level * .9, stone(rng, 1.5, .4)), (0, level * .5, wood(rng, 330, .08)))
+    return lowpass(room(rng, mix((0, .9, knock(1.)), (.42, .8, knock(.9)), (1.12, .9, knock(1.))), 1.6, .34, 2400), 2600)
+
+
+@sound('casket_fall')
+def _(rng, i):
+    n = 2.2
+    teeth = [(.5 + .13 * k, .5 - .07 * k, stone(rng, 1.3, .3)) for k in range(5)]
+    return room(rng, mix((0, 1., thump(1.1, 120, 30, .5)), (0, .9, stone(rng, 2.6, .7)), (.02, .6, rubble(rng, 1.6, 150)), *teeth), 1.8, .28, 3600)
+
+
+@sound('drum_turn')
+def _(rng, i):
+    # A heavy door on a post: a turn, a tick for every slit, and it falls into its notch.
+    n = 1.
+    turn_ = lowpass(saw(curve(n, (0, 58), (.4, 82), (.8, 66), (n, 50), log=True) * (1 + .04 * wander(rng, n, 30))), 620) * curve(n, (0, 0), (.1, 1), (.75, .8), (n, 0))
+    ticks = [(.1 + .12 * k, .4, wood(rng, 720 - 24 * k, .03, .1)) for k in range(5)]
+    return room(rng, mix((0, .6, turn_), *ticks, (.8, .9, wood(rng, 210, .1, .4)), (.8, .4, stone(rng, 1.2, .3))), .9, .16, 3600)
+
+
+@sound('lamp_hood', 1)
+def _(rng, i):
+    return room(rng, mix((0, .4, whoosh(rng, .28, 300, 1700, .6, .6)), (.2, .7, steel(rng, 520, .3, .7) * .8), (.2, .5, click(rng, .2, 900, 5000, .02))), .7, .14)
+
+
+@sound('glove_break')
+def _(rng, i):
+    # Stone lets go, and iron rings behind it.
+    n = 2.6
+    links = [(.35 + .11 * k + .04 * rng.random(), .4 - .03 * k, steel(rng, 380 + 60 * (k % 3), .35, .6)) for k in range(9)]
+    return room(rng, mix((0, 1., thump(.8, 160, 40, .3)), (0, 1., stone(rng, 1.8, .6)), (.0, .8, rubble(rng, 1.9, 190)), *links), 1.5, .24, 4400)
+
+
+@sound('chain_run')
+def _(rng, i):
+    # A chain runs down a hole, faster and faster, until there is no more of it.
+    n = 3.4
+    at, links = 0., []
+    gap = .15
+    while at < 2.7:
+        links.append((at, .28 + .1 * rng.random(), steel(rng, 300 + 140 * rng.random(), .22, .4)))
+        at += gap
+        gap = max(.026, gap * .93)
+    return room(rng, mix((0, .7, lowpass(noise(rng, n, -2.4), 240) * curve(n, (0, 0), (2.4, 1), (2.8, .3), (n, 0)) * 2), *links, (2.8, .9, thump(.6, 110, 34, .3))), 2., .3, 3600)
+
+
+@sound('sink_fall')
+def _(rng, i):
+    # Far away a piece of the land lets go: it cracks, it falls for a long time, and it arrives.
+    n = 6.
+    slide = bandpass(noise(rng, n, -2.2), 40, 900) * curve(n, (0, 0), (.3, .5), (2.4, .9), (3.4, 1), (n, 0)) * 2 * (1 + .5 * wander(rng, n, 5))
+    blocks = [(2.6 + 1.6 * (k / 14) ** 1.5, .7 - .03 * k, mix((0, .8, thump(.7, 110 + 30 * rng.random(), 36, .3)), (0, .6, stone(rng, 1.6 + rng.random(), .5)))) for k in range(14)]
+    return room(rng, mix((0, .8, stone(rng, 1.4, .4)), (.16, .6, stone(rng, 1.1, .3)), (0, .9, slide), (2.4, .6, rubble(rng, 2.6, 160, 180, 2600)), *blocks), 2.6, .34, 2600)
+
+
+@sound('gard_groan', 2)
+def _(rng, i):
+    # He has knelt there for a very long time.
+    n = 1.9
+    voice = throat(rng, curve(n, (0, 54 + 5 * i), (.6, 74 + 6 * i), (n, 48), log=True), .5, .55) * curve(n, (0, 0), (.25, 1), (1.3, .8), (n, 0))
+    creak = [(.15 + .19 * k, .34, wood(rng, 190 + 34 * k, .06)) for k in range(8)]
+    return room(rng, mix((0, .9, formants(voice, (300, 70, 1.), (590, 90, .8), (1400, 200, .25))), *creak), 1.3, .22, 2400)
+
+
+@sound('gard_hurt', 2)
+def _(rng, i):
+    n = 1.2
+    voice = throat(rng, curve(n, (0, 84 + 9 * i), (.14, 120 + 9 * i), (n, 54), log=True), .55, .45) * curve(n, (0, 0), (.03, 1), (.6, .6), (n, 0))
+    return room(rng, mix((0, .9, formants(voice, (360, 80, 1.), (720, 100, .8), (1650, 220, .3))), (0, .5, wood(rng, 150, .16, .5)), (.05, .4, cloth(rng, .8))), 1.2, .2, 2700)
+
+
+@sound('gard_tired')
+def _(rng, i):
+    # A long breath out, and leaves that fall after it.
+    n = 2.2
+    breath = bandpass(noise(rng, n, -1.4), 200, 1300) * curve(n, (0, 0), (.3, 1), (1.4, .4), (n, 0)) * 1.8
+    voice = throat(rng, curve(n, (0, 62), (n, 40), log=True), .5, .8) * curve(n, (0, 0), (.2, .8), (1.2, .3), (n, 0))
+    leaves = [(.6 + 1.3 * rng.random(), .16, bandpass(noise(rng, .1, 0), 2200, 7000) * hump(.1, .3, 2)) for _ in range(14)]
+    return room(rng, mix((0, .7, breath), (0, .6, formants(voice, (280, 70, 1.), (560, 90, .6))), *leaves), 1.1, .18, 3000)
+
+
 # ---- the drowned mill --------------------------------------------------------------------------------------------
 @sound('water_rise')
 def _(rng, i):

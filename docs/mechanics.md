@@ -43,7 +43,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 | 8 | **Weights** (built) | Scales, lifts with counterweights, plates that sink. The hero counts as weight too. A first lift runs at the Cliff Monastery (`Hoist.cs`), a second one sinks in the Sink (`GreatSeal.cs`). | Dungeon 1 |
 | 9 | **Beams and mirrors** (built) | A beam of light that can be turned with mirrors and opens things it falls on | Dungeons 2 and 4 |
 | 10 | **Changing water** (built) | Water that rises and falls, currents, wheels, things that float | Dungeon 3 and its entrance |
-| 11 | **Roots** | The axe cuts them, light drives them back, in the dark they grow again | Dungeon 4 and its entrance |
+| 11 | **Roots** (built) | The axe cuts them, light drives them back, in the dark they grow again | Dungeon 4 and its entrance |
 | 12 | **Heat and cold** | Hot floors, ice that melts, metal that flows and hardens | Dungeon 5 |
 
 ### D. What the hero carries
@@ -59,7 +59,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
-| 17 | **A land that changes** (begun: the wind along the cliffs after dungeon 1, the beam over the sea after dungeon 2) | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
+| 17 | **A land that changes** (begun: the wind along the cliffs after dungeon 1, the beam over the sea after dungeon 2, the wheel of the mill after dungeon 3, the clear road and the trembling Sink after dungeon 4) | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
 | 18 | **Scenes without words** | The camera shows something: a door opening, a warden falling, the ground giving way | The story |
 | 19 | **Saving and pause** (built) | One journey that saves itself at every camp fire, with every find, once a minute and when the hero leaves, satchel included; start menu, pause, volume, language | Any game longer than an evening |
 

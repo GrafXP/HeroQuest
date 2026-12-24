@@ -727,8 +727,9 @@ func journey() -> bool:
     # The other tools stand on firm ground, where one can get at them.
     check(world.get_node_or_null("Finds/Find_glider") == null, "the glider is inside the monastery")
     check(world.get_node_or_null("Finds/Find_bow") == null, "the bow below the lighthouse")
-    check(world.get_node_or_null("Finds/Find_axe") == null, "and the axe below the mill")
-    for id in ["greatsword", "spear"]:
+    check(world.get_node_or_null("Finds/Find_axe") == null, "the axe below the mill")
+    check(world.get_node_or_null("Finds/Find_greatsword") == null, "and the greatsword in the crypt")
+    for id in ["spear"]:
         var tool: Node3D = world.get_node("Finds/Find_" + id)
         player.call("Teleport", tool.global_position + Vector3(0, .3, 0), 0.)
         await tick(40)

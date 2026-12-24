@@ -40,7 +40,7 @@ func around(axis: Vector3, radius: float, from: float, to: float, what: String) 
     return check(true, what)
 
 # ---- scenarios ----------------------------------------------------------------------------------------
-## A sword bounces off, the axe parts the four roots, and the stair leads down to the greatsword.
+## A sword bounces off, the axe parts the four roots, and the stair leads down to the arch of the dungeon.
 func crypt() -> bool:
     var door: Node3D = wood.get_node("CryptDoor")
     await put(988, 272, door.global_position)
@@ -82,10 +82,10 @@ func crypt() -> bool:
     await tick(70)
     await tick(70, ["block"])
     keys([])
-    check(player.get("TorchLit") and deep.get("Place") > .2 and not deep.get("Open"), "they shrink from the torch, but do not give way: %.2f" % deep.get("Place"))
-    await around(middle, 3.1, PI / 2 + TAU, PI / 2 + TAU + 1.0, "under the stair to the sword")
+    check(player.get("TorchLit") and deep.get("Open"), "whoever is fully equipped may pass: %.2f" % deep.get("Place"))
+    await around(middle, 3.1, PI / 2 + TAU, PI / 2 + TAU + 1.0, "under the stair to the empty rest")
     await tick(10)
-    check(world.get_node_or_null("Finds/Find_greatsword") == null or str(player.get("OfferedPrompt")).begins_with("Take"), "the greatsword is within reach: '%s'" % player.get("OfferedPrompt"))
+    check(world.get_node_or_null("Finds/Find_greatsword") == null and player.get("OfferedPrompt") == "Look at it", "nothing lies on it any more: '%s'" % player.get("OfferedPrompt"))
     # Up again, and it stays open.
     await around(middle, 3.1, PI / 2 + TAU + 1.0, PI / 2 + 5.3, "back to the foot of the stair")
     await around(middle, 3.1, PI / 2 + 5.2, PI / 2 + .1, "up again")

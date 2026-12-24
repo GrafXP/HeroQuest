@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using HeroQuest.Audio;
 using HeroQuest.Combat;
@@ -18,7 +19,8 @@ public partial class LivingRoots : Node3D
 
     public float Width = 3f, Height = 3f;
     /// <summary>Behind each of these waits the next one: they recoil, but the way stays shut.</summary>
-    public bool Stubborn;
+    public Func<bool> Holds;
+    public bool Stubborn => Holds?.Invoke() == true;
 
     /// <summary>0 grown together, 1 drawn back.</summary>
     public float Place { get; private set; }

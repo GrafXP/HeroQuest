@@ -20,6 +20,9 @@ public partial class Rootwood : Section
     // [texts]
     private const string Painting = "The fourth warden stands among trees that grow out of his sleeves. Their roots hold a door shut. The hands on it push from the other side.";
     private const string Below = "Pale roots, as thick as wrists. They shrink from the flame, but behind each of them waits the next.";
+    private const string BelowNow = "Pale roots, as thick as wrists. They shrink from the flame, and nothing waits behind them any more. Cold air comes through the arch.";
+    private const string BelowCord = "A cord with the sign of an axe is wound around the lamp and its wheel. It leads up through the wall, towards the lake. Somebody there has not let go yet.";
+    private const string Hatch = "A stone slab beside the road, pushed aside from below. Under it a stair, and the smell of cold wax.";
     private const string Tally = "Notches in the post, one for every tree. The last one is only half cut, and somebody has filled it with wax.";
     private const string Hoof = "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time.";
     // [/texts]

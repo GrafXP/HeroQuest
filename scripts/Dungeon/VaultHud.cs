@@ -92,9 +92,11 @@ public partial class VaultHud : Control
         DrawColoredPolygon(new[] { c + Vector2.Up * r, c + Vector2.Right * r * .79f, c + Vector2.Down * r, c + Vector2.Left * r * .79f }, color);
 
     /// <summary>What the hero has gathered here, under the hearts.</summary>
+    /// <summary>How many diamonds there are to fill.</summary>
+    protected virtual int Sockets => 2;
     protected virtual void DrawEmblems(Vector2 origin)
     {
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < Sockets; i++)
         {
             var c = origin + Vector2.Right * i * 38f;
             Diamond(c, 20, new Color(Gold, .9f));

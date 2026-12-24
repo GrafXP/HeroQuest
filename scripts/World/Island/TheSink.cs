@@ -48,6 +48,7 @@ public partial class TheSink : Section
         Lid();
         Detail("RimDebris", 260f, RimDebris);
         Foes();
+        FreshFall();
         AddChild(new Gloom { Name = "Gloom", Land = Land });
     }
 

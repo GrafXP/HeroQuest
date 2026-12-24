@@ -94,3 +94,23 @@ At 18 the stair puts the hero **inside** the circle of shields. Five guardians f
 Checkpoints at 03, 08, 12, 16. Keep the casket stops, hollow stair landings, greatsword, cleared masonry, each theatre landing and the uncovered relief. Prototype a root that can support a player and a glazed bud that observes the beam state. The standing lamps have a mechanical wick lever if the Home fire torch was missed.
 
 **Try to break it.** Bring no torch. Swap to a two-handed weapon under a curtain. Walk into a growing root. Change the drums after crossing and approach backwards. Return through the old doors after the forest recedes. No story clue or essential stair should depend on an optional room.
+
+## What turned out differently
+
+- **The greatsword does not lie at the bottom of the stair any more.** An empty rest stands there, as in the hall of the mill. Beside the arch stands a lamp with a wick, for whoever has no torch.
+- **The banks are not level.** The hero has a glider, and it carries further than any of these gaps is wide. So the far side of every gap lies 1.2 to 2 m higher, and every span is a gentle ramp.
+- **01:** The swinging lamp opens the roots for as long as it is near them. The hero waits for it.
+- **03:** The shade hangs on an arm with a crank. The span reaches over the whole pit.
+- **05 and 06 are one hall.** The mirror has three stops, and the first only lights the ceiling. The mirror for the exit sits on the far casket itself: as long as it hangs, its ray strikes the wall above the door.
+- **07:** The crank opens the trunk here and at the well. The doors at 11 and 15 can only be opened from their rooms, and nobody can take the stair as a short cut.
+- **08:** The blade floats beside the raised end of the slab, like every gift.
+- **10:** One lamp for both roots. The ray passes the bud of the curtain, and after the wall has fallen it goes on to the bud of the span. The feather for the hood can be shot from both sides of the arch.
+- **11:** The five leaves lie on the floor as soon as the plaster is gone. The same light opens the way on.
+- **12 to 14:** The drums are two posts with three screens each, like revolving doors. A board in every hall shows both combs and the lit leaves, and pipes of coloured glass lead to the buds. Instead of a side stair a wooden bridge comes down beside the bars for good. After ten turns at one gap the rule is told once more.
+- **15:** The trunk opens on the front side of the carving, the bolt of 16 lies behind the plaster.
+- **16:** The last span grows out of a bud that sits inside the stone fist.
+- **17:** The island lies 2 m above the walk. A lamp stays up for thirteen seconds, and its feather only moves while the hand is tired. The third feather is on the far side. Whoever stays on the island is shaken off.
+- **18:** The carving is a pillar. Its upper half turns while the hero climbs, and once both halves meet, the dungeon counts as finished. The way out leads onto the old road, 64 m from the door.
+- **19 to 21** as planned. In 20 a shutter moves into the ray while the stone lies on the plate.
+- **On the island** a cord with the sign of the axe holds the lamp until the third warden is relieved. Afterwards the old road is paved again from end to end. At the Sink the ground around the fourth statue has cracked, fresh stones lie below it, and from time to time a piece of the rim falls. The great seal and its five chains hold.
+- **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sounds and the music are unheard and unjudged.

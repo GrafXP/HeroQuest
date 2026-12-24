@@ -8,11 +8,11 @@ namespace HeroQuest.Dungeon;
 /// <summary>
 /// Closes a 3 x 4 m doorway. Origin: middle of the threshold. The slab rises into the wall above,
 /// the grille sinks and lets arrows and blades through, the lid is a 6.6 m trapdoor that slides aside,
-/// and the timber door, the shutter of brass and the sluice go up like the slab.
+/// and the timber door, the shutter of brass, the sluice and the stone of the tomb go up like the slab.
 /// </summary>
 public partial class Gate : Node3D, IMechanism
 {
-    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice }
+    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice, Tomb }
 
     [Export] public Make Style;
     [Export] public bool StartOpen;
@@ -39,6 +39,7 @@ public partial class Gate : Node3D, IMechanism
         {
             if (Style == Make.Timber) _slab.AddChild(new MeshInstance3D { Name = "Timber", Mesh = _timber ??= Timber() });
             else if (Style == Make.Sluice) _slab.AddChild(new MeshInstance3D { Name = "Sluice", Mesh = _sluice ??= Sluice() });
+            else if (Style == Make.Tomb) _slab.AddChild(new MeshInstance3D { Name = "Tomb", Mesh = _tomb ??= Tomb() });
             else if (Style == Make.Shutter) _slab.AddChild(new MeshInstance3D { Name = "Shutter", Mesh = _shutter ??= Shutter() });
             else
             {
@@ -76,6 +77,37 @@ public partial class Gate : Node3D, IMechanism
                     float a = -.84f + i * .21f;
                     paint.Beam(P(a), P(a + .21f), .07f, .1f - .02f * row, row == 1 ? cream : bronze, Vector3.Up);
                 }
+        return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
+    }
+
+    private static Mesh _tomb;
+    /// <summary>A pale slab in a frame of bronze, and on it a tree whose roots are as wide as its crown.</summary>
+    private static Mesh Tomb()
+    {
+        var paint = new World.Painter(92);
+        Color stone = World.Painter.Paint("c4b999"), red = World.Painter.Paint("a93a2d"), bronze = World.Painter.Bronze, bark = World.Painter.Paint("6d5140"), leaf = World.Painter.Paint("6f9145");
+        for (int i = 0; i < 4; i++) paint.Block(new Vector3(0, i, 0), new Vector3(2.96f, .985f, .3f), stone * paint.Range(.8f, .96f), rough: .012f);
+        foreach (int s in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.38f, 0, 0), new Vector3(.2f, 4f, .38f), bronze * .8f, rough: .004f);
+        foreach (float y in new[] { 0f, 3.8f }) paint.Block(new Vector3(0, y, 0), new Vector3(2.9f, .2f, .38f), bronze * .8f, rough: .004f);
+        foreach (int face in new[] { -1, 1 })
+        {
+            Vector3 P(float x, float y) => new(x, 2f + y, face * .17f);
+            for (int i = 0; i < 26; i++)
+            {
+                float a = i * Mathf.Tau / 26f, b = (i + 1) * Mathf.Tau / 26f;
+                paint.Shaft(P(Mathf.Cos(a) * 1.04f, Mathf.Sin(a) * 1.4f), P(Mathf.Cos(b) * 1.04f, Mathf.Sin(b) * 1.4f), .05f, .05f, red, 6);
+            }
+            paint.Shaft(P(0, -.42f), P(0, .42f), .1f, .08f, bark, 7);
+            foreach (int k in new[] { -1, 1 })
+                foreach (int s in new[] { -1, 1 })
+                    foreach (var (x, y) in new[] { (.72f, .5f), (.5f, .82f), (.2f, 1.04f) })
+                    {
+                        Vector3 foot = P(0, k * .3f), elbow = P(s * x * .5f, k * (.34f + y * .3f)), tip = P(s * x, k * y);
+                        paint.Shaft(foot, elbow, .055f, .045f, bark, 6);
+                        paint.Shaft(elbow, tip, .045f, .015f, bark, 6);
+                        if (k > 0) paint.Boulder(tip, .1f, leaf, .8f, 0f, 2, 6, true);
+                    }
+        }
         return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
     }
 
