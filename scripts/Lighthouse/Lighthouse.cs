@@ -19,15 +19,13 @@ namespace HeroQuest.Lighthouse;
 /// magazine at -22 m, the chart hall between -32 and -44 m, the lens chamber at -44 m. All light is followed by Beams.
 /// What has been done here is kept in GameState under names that begin with "lighthouse_".
 /// </summary>
-public partial class Lighthouse : DungeonDirector
+public partial class Lighthouse : House
 {
     public const string Story = "dungeon_2_lighthouse", Scene = "res://scenes/Lighthouse.tscn", Outside = "res://scenes/World.tscn";
     /// <summary>In the tower on the island, beside the open lid. Whoever stops playing inside goes on from here.</summary>
     public static readonly Vector3 Threshold = new(75.3f, 22.7f, 506.4f);
     private const float Stores = -22f, Chart = -32f, Low = -44f;
 
-    private Mason _m;
-    private Painter Paint => _m.Paint;
     private Beams _beams;
 
     public Lighthouse() => (Title, Subtitle) = (Lang.Key("The Lighthouse"), Lang.Key("Somebody has turned the light around."));
@@ -103,13 +101,13 @@ public partial class Lighthouse : DungeonDirector
     }
 
     // ---- small things that many rooms use --------------------------------------------------------------------
-    private static Vector3 V(float x, float y, float z) => new(x, y, z);
-    private static readonly Color Lime = Paint("e4e0d0"), Wet = Paint("5d6c74"), Deck = Paint("8d9a9c"), Cork = Paint("9a6b42"), Brass = Bronze, Night = Paint("142c3f"), Coral = Paint("c9614c"), Foam = Paint("cfe3df"), Sea = Paint("2c7f8c");
+    private static readonly Color Lime = Paint("e4e0d0"), Wet = Paint("5d6c74"), Deck = Paint("8d9a9c"), Cork = Paint("9a6b42"), Night = Paint("142c3f"), Coral = Paint("c9614c"), Foam = Paint("cfe3df"), Sea = Paint("2c7f8c");
 
-    /// <summary>A gate in an opening of the usual size. across: it stands in a wall that runs along z.</summary>
-    private Gate Door(string name, Vector3 at, bool across, bool open, Gate.Make style = Gate.Make.Shutter) => _m.Put(new Gate { Name = name, Style = style, StartOpen = open }, at, across ? Pi / 2f : 0f);
-
-    private Checkpoint Rest(string name, Vector3 at, float yaw, Vector3? size = null) => _m.Put(new Checkpoint { Name = name, Size = size ?? new Vector3(4, 4, 4) }, at + Up(.05f), yaw);
+    protected override Gate.Make Doors => Gate.Make.Shutter;
+    protected override Color Rough => Wet;
+    protected override Color Dressed => Deck;
+    protected override Color Foot1 => Sea * .5f;
+    protected override Color Foot2 => Night * 1.5f;
 
     private PilotLamp Lamp(string name, Vector3 at, Vector3 way, bool lit = true, bool bare = false) => _m.Put(new PilotLamp { Name = name, Way = way, Lit = lit, Bare = bare }, at);
 
@@ -127,13 +125,6 @@ public partial class Lighthouse : DungeonDirector
     }
 
     private Feather Quill(string name, Vector3 at, float yaw, bool stays = false, bool down = false, float size = 1f) => _m.Put(new Feather(down) { Name = name, Stays = stays, Size = size }, at, yaw);
-
-    private Handle Crank(string name, Vector3 at, string does, Action turned)
-    {
-        var handle = _m.Put(new Handle { Name = name, Does = does }, at);
-        handle.Turned += turned;
-        return handle;
-    }
 
     /// <summary>Where unused light ends: a crust of salt on a wall, that glitters in it.</summary>
     private void Salt(Vector3 at, Vector3 out_, float size = .8f)
@@ -175,25 +166,6 @@ public partial class Lighthouse : DungeonDirector
     /// <summary>A groove of brass in a floor or on a wall that shows what belongs together.</summary>
     private void Groove(params Vector3[] points) => _m.Line(Gold * .9f, .035f, 0f, points);
 
-    private void Jug(Vector3 at, bool heart = false) => _m.Put(new Urn { Heart = heart }, at);
-
-    private void Barrel(Vector3 at, float size = 1f)
-    {
-        float r = .42f * size, h = 1.05f * size;
-        Paint.Shaft(at, at + Up(h / 2f), r * .86f, r, Mason.Pine * Paint.Range(.7f, .9f), 11);
-        Paint.Shaft(at + Up(h / 2f), at + Up(h), r, r * .86f, Mason.Pine * Paint.Range(.7f, .9f), 11);
-        foreach (float y in new[] { .14f, .5f, .84f }) Paint.Shaft(at + Up(h * y), at + Up(h * y + .06f), r * 1.03f, r * 1.03f, Mason.Iron, 11);
-        _m.Solid(at, r, h);
-    }
-
-    /// <summary>A coil of rope.</summary>
-    private void Coil(Vector3 at, float r = .5f)
-    {
-        for (int k = 0; k < 4; k++)
-            for (int i = 0; i < 12; i++)
-                Paint.Shaft(at + Radial(i * Tau / 12f) * (r - .03f * k) + Up(.07f + k * .12f), at + Radial((i + 1) * Tau / 12f) * (r - .03f * k) + Up(.07f + k * .12f), .065f, .065f, Mason.Rope * Paint.Range(.78f, 1f), 5);
-    }
-
     /// <summary>A long pennant with the sign of the house: a ray that comes out of a wave. +Z of the frame looks into the room.</summary>
     private void Pennant(Vector3 top, float yaw, float wide, float length, Color tint)
     {
@@ -211,72 +183,6 @@ public partial class Lighthouse : DungeonDirector
         Paint.At = Transform3D.Identity;
     }
 
-    /// <summary>
-    /// A round wall. gaps: turn, width in metres, sill and height above the foot. Its stones are painted in courses, and
-    /// every stretch between two corners has a body of its own that refuses all holds.
-    /// </summary>
-    private void Drum(Vector3 middle, float r, float high, (float Turn, float Wide, float Sill, float High)[] gaps, Color stone, Color upper, int parts = 40, float tiles = 1.7f)
-    {
-        float wide = Tau * r / parts * 1.05f;
-        for (int i = 0; i < parts; i++)
-        {
-            float a = i * Tau / parts;
-            var out_ = Radial(a);
-            var foot = middle + out_ * (r + .5f);
-            var cuts = new System.Collections.Generic.List<(float From, float To)> { (0f, high) };
-            foreach (var gap in gaps)
-                if (Abs(AngleDifference(a, gap.Turn)) * r < gap.Wide / 2f + wide * .45f)
-                    cuts = cuts.SelectMany(c => new[] { (c.From, Min(c.To, gap.Sill)), (Max(c.From, gap.Sill + gap.High), c.To) }).Where(c => c.Item2 - c.Item1 > .05f).ToList();
-            foreach (var (from, to) in cuts)
-            {
-                var body = new StaticBody3D { CollisionLayer = Combat.Layers.World, CollisionMask = 0, Transform = new Transform3D(new Basis(Vector3.Up, -a), foot + Up((from + to) / 2f)) };
-                body.AddToGroup("noclimb");
-                VaultKit.Box(body, V(1f, to - from, wide), Vector3.Zero);
-                _m.Room.AddChild(body);
-                for (float y = from; y < to - .02f; y += .84f)
-                {
-                    float h = Min(.86f, to - y);
-                    var col = PosMod(y, 9f) < tiles ? (Paint.Range(0, 1) < .5f ? Sea * .5f : Night * 1.5f) : i % 2 == 0 ? stone : upper;
-                    Paint.Block(foot + Up(y), V(1f, h, wide), col * Paint.Range(.8f, 1f), -a, rough: .012f);
-                }
-            }
-        }
-    }
-
-    /// <summary>A floor in the shape of a ring, or a part of one. Its edges can be held.</summary>
-    private void Round(Vector3 middle, float r0, float r1, float thick, Color tint, float from = 0f, float to = Tau, int parts = 40)
-    {
-        Paint.Firm = true;
-        int n = Max(1, RoundToInt(parts * (to - from) / Tau));
-        for (int i = 0; i < n; i++)
-        {
-            float a = Lerp(from, to, i / (float)n), b = Lerp(from, to, (i + 1f) / n);
-            Vector3 P(float t, float r, float y) => middle + Radial(t) * r + Up(y);
-            var c = middle + Radial((a + b) / 2f) * (r0 + r1) / 2f - Up(thick / 2f);
-            var col = tint * Paint.Range(.84f, 1.02f);
-            void Side(Vector3 p, Vector3 q, Vector3 r, Vector3 s, float k) { Paint.Face(p, q, r, c, col * k); Paint.Face(p, r, s, c, col * k); }
-            Side(P(a, r0, 0), P(b, r0, 0), P(b, r1, 0), P(a, r1, 0), 1.06f);
-            Side(P(a, r0, -thick), P(b, r0, -thick), P(b, r1, -thick), P(a, r1, -thick), .5f);
-            Side(P(a, r1, -thick), P(b, r1, -thick), P(b, r1, 0), P(a, r1, 0), .8f);
-            if (r0 > .01f) Side(P(a, r0, -thick), P(b, r0, -thick), P(b, r0, 0), P(a, r0, 0), .8f);
-        }
-        Paint.Firm = false;
-        _m.Trim("Ring", climbable: true);
-    }
-
-    /// <summary>Iron bars in an opening. Hands and boots stop there, eyes, light and arrows do not.</summary>
-    private void Bars(Vector3 foot, float wide, float high, bool across)
-    {
-        var body = new StaticBody3D { Name = "Bars", CollisionLayer = Combat.Layers.Grille, CollisionMask = 0 };
-        body.AddToGroup("noclimb");
-        _m.Put(body, foot);
-        VaultKit.Box(body, across ? V(.2f, high, wide) : V(wide, high, .2f), Up(high / 2f));
-        var along = across ? Vector3.Back : Vector3.Right;
-        int n = RoundToInt(wide / .55f);
-        for (int i = 0; i <= n; i++) { var at = foot + along * (wide * (i / (float)n - .5f)); Paint.Shaft(at, at + Up(high), .04f, .04f, Mason.Iron, 6); }
-        foreach (float y in new[] { .02f, .5f, .98f }) Paint.Beam(foot - along * wide / 2f + Up(y * high), foot + along * wide / 2f + Up(y * high), .1f, .08f, Mason.Iron);
-    }
-
     /// <summary>A pane of thick glass that bears a hero, and through which everything can be seen. Arrows go through its lattice.</summary>
     private StaticBody3D Pane(string name, float x0, float x1, float z0, float z1, float top)
     {
@@ -289,9 +195,6 @@ public partial class Lighthouse : DungeonDirector
     }
 
     private static StandardMaterial3D _pane;
-
-    /// <summary>Falls cost nothing here: the sea hands the hero back.</summary>
-    private void Deep(Vector3 at, Vector3 size) => _m.Put(new Abyss { Name = "Deep", Size = size, Price = 0 }, at);
 
     /// <summary>A stretch of still, dark water.</summary>
     private void Pool(float x0, float x1, float z0, float z1, float y)

@@ -491,8 +491,9 @@ Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 3
 | File | |
 |---|---|
 | `scripts/Lighthouse/Lighthouse.cs`, `Lighthouse.*.cs` | The root of the scene, and the rooms from top to bottom |
+| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The next dungeons derive from it |
 | `scripts/Lighthouse/Beams.cs`, `Mirror.cs`, `Scallop.cs` | Light and everything it can meet. Shaders: `lightbeam`, `lightflare` |
-| `scripts/Lighthouse/Works.cs` | Handles, feathers, bridges of leaves |
+| `scripts/Lighthouse/Feather.cs` | What an arrow can set. Handles and bridges of leaves are in `scripts/Dungeon` |
 | `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_lighthouse.gd` plays every room with real inputs, then the whole house (`whole`). `states` compares all sixteen settings of the chart with the drawing, `apart` looks for rooms that reach into each other: their walls are only drawn from inside, so nobody would see it. `-- --only=chart,warden` chooses scenarios. `tools/look_lighthouse.gd` saves pictures, `-- --step=lens` after a step of the story.

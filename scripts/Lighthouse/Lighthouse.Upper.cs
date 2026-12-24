@@ -24,27 +24,6 @@ public partial class Lighthouse
 
     private static readonly Vector3 Door01 = new(0, 7.05f, -49f);
 
-    /// <summary>A short passage from a round room to the next one. side: 0 east, 1 south, 2 west, 3 north.</summary>
-    private void Neck(Vector3 middle, float r, int side, float run)
-    {
-        var way = Radial(side * Pi / 2f).Round();
-        Vector3 a = middle + way * (r + .1f), b = middle + way * (r + run);
-        bool east = side % 2 == 0;
-        float x0 = east ? Min(a.X, b.X) : middle.X - 1.7f, x1 = east ? Max(a.X, b.X) : middle.X + 1.7f, z0 = east ? middle.Z - 1.7f : Min(a.Z, b.Z), z1 = east ? middle.Z + 1.7f : Max(a.Z, b.Z);
-        char near = "WNES"[side], far = "ESWN"[side];
-        float along = east ? middle.Z : middle.X;
-        _m.Shell(x0, x1, middle.Y, middle.Y + 4.6f, z0, z1, Wet, new Hole[] { new(near, along, 3.4f, middle.Y, 4.6f), new(far, along, 3f, middle.Y, 4f) }, Surface.Stone);
-        // Between it and the round wall stands a pier on either side.
-        var across = way.Cross(Vector3.Up);
-        foreach (int s in new[] { -1, 1 })
-        {
-            var at = middle + way * (r - .1f) + across * (s * 2.5f);
-            var size = east ? V(1.3f, 4.7f, 1.6f) : V(1.6f, 4.7f, 1.3f);
-            for (int i = 0; i < 6; i++) Paint.Block(at + Up(i * .78f), size with { Y = .77f }, Deck * Paint.Range(.7f, .95f), rough: .014f);
-            _m.Solid(at, size);
-        }
-    }
-
     /// <summary>The underside of the lid. The joined groove lets the light of the tower in.</summary>
     private void SplitLid()
     {
@@ -241,34 +220,6 @@ public partial class Lighthouse
         }
         Paint.Shaft(V(-3f, .02f, 0), V(-4.1f, .34f, 0), .09f, .03f, Gold, 7);
         Paint.Shaft(Up(2.7f), Up(3f), .16f, .1f, Gold, 10);
-    }
-
-    /// <summary>A picture in a brass frame. draw paints on a plane of 2 w by 2 h.</summary>
-    private void Picture(Vector3 middle, float yaw, float w, float h, Action<Func<float, float, float, Vector3>> draw)
-    {
-        Paint.At = new Transform3D(new Basis(Vector3.Up, yaw), middle);
-        Vector3 P(float x, float y, float lift) => new(x, y, .03f + lift);
-        Paint.Block(V(0, -h - .1f, 0), V(2f * w + .2f, 2f * h + .2f, .05f), Tar, rough: 0f);
-        void Panel(float k, float lift, Color col) => Paint.Quad(P(-w * k, -h * k, lift), P(w * k, -h * k, lift), P(w * k, h * k, lift), P(-w * k, h * k, lift), col);
-        Panel(1f, 0f, Brass);
-        Panel(.955f, .004f, Paint("163a4c"));
-        draw(P);
-        Paint.At = Transform3D.Identity;
-    }
-
-    private void Stroke(Func<float, float, float, Vector3> p, float x0, float y0, float x1, float y1, float wide, float lift, Color col)
-    {
-        var n = new Vector2(y0 - y1, x1 - x0).Normalized() * wide / 2f;
-        Paint.Quad(p(x0 - n.X, y0 - n.Y, lift), p(x0 + n.X, y0 + n.Y, lift), p(x1 + n.X, y1 + n.Y, lift), p(x1 - n.X, y1 - n.Y, lift), col);
-    }
-
-    private void Disc(Func<float, float, float, Vector3> p, float x, float y, float r, float lift, Color col, int sides = 14)
-    {
-        for (int i = 0; i < sides; i++)
-        {
-            float a = i * Tau / sides, b = (i + 1) * Tau / sides;
-            Paint.Tri(p(x, y, lift), p(x + Cos(a) * r, y + Sin(a) * r, lift), p(x + Cos(b) * r, y + Sin(b) * r, lift), col);
-        }
     }
 
     private void PaintedShip(Func<float, float, float, Vector3> p)
