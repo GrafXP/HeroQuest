@@ -726,16 +726,10 @@ func journey() -> bool:
     check(player.get("TorchLit"), "and it burns")
     # The other tools stand on firm ground, where one can get at them.
     check(world.get_node_or_null("Finds/Find_glider") == null, "the glider is inside the monastery")
-    check(world.get_node_or_null("Finds/Find_bow") == null, "and the bow below the lighthouse")
-    for id in ["axe", "greatsword", "spear"]:
+    check(world.get_node_or_null("Finds/Find_bow") == null, "the bow below the lighthouse")
+    check(world.get_node_or_null("Finds/Find_axe") == null, "and the axe below the mill")
+    for id in ["greatsword", "spear"]:
         var tool: Node3D = world.get_node("Finds/Find_" + id)
-        if id == "axe":
-            # This one lies in the drowned hall of the mill. The bow comes before it, and lets the lake fall.
-            player.call("Teleport", tool.global_position + Vector3(0, 2.5, 0), 0.)
-            await tick(60)
-            check(state() == SWIM and not player.get("OfferedPrompt").begins_with("Take"), "nobody dives for the axe: '%s'" % player.get("OfferedPrompt"))
-            world.call("Ebb", true)
-            await tick(5)
         player.call("Teleport", tool.global_position + Vector3(0, .3, 0), 0.)
         await tick(40)
         check(player.is_on_floor() and player.get("OfferedPrompt").begins_with("Take") and player.global_position.distance_to(tool.global_position) < 1.5, "%s can be reached: %.1v, %s" % [id, player.global_position, player.get("OfferedPrompt")])

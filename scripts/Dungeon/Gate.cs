@@ -8,11 +8,11 @@ namespace HeroQuest.Dungeon;
 /// <summary>
 /// Closes a 3 x 4 m doorway. Origin: middle of the threshold. The slab rises into the wall above,
 /// the grille sinks and lets arrows and blades through, the lid is a 6.6 m trapdoor that slides aside,
-/// and the timber door and the shutter of brass go up like the slab.
+/// and the timber door, the shutter of brass and the sluice go up like the slab.
 /// </summary>
 public partial class Gate : Node3D, IMechanism
 {
-    public enum Make { Slab, Grille, Lid, Timber, Shutter }
+    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice }
 
     [Export] public Make Style;
     [Export] public bool StartOpen;
@@ -38,6 +38,7 @@ public partial class Gate : Node3D, IMechanism
         else
         {
             if (Style == Make.Timber) _slab.AddChild(new MeshInstance3D { Name = "Timber", Mesh = _timber ??= Timber() });
+            else if (Style == Make.Sluice) _slab.AddChild(new MeshInstance3D { Name = "Sluice", Mesh = _sluice ??= Sluice() });
             else if (Style == Make.Shutter) _slab.AddChild(new MeshInstance3D { Name = "Shutter", Mesh = _shutter ??= Shutter() });
             else
             {
@@ -49,6 +50,33 @@ public partial class Gate : Node3D, IMechanism
         IsOpen = StartOpen;
         _slab.Position = StartOpen ? Aside : Vector3.Zero;
         SetPhysicsProcess(OpenAt >= 0);
+    }
+
+    private static Mesh _sluice;
+    /// <summary>Thick wet boards between two racks of iron teeth, and a wave cut out of bronze.</summary>
+    private static Mesh Sluice()
+    {
+        var paint = new World.Painter(90);
+        Color tar = World.Painter.Paint("4a3526"), iron = World.Painter.Paint("3c3a38"), bronze = World.Painter.Bronze, cream = World.Painter.Paint("eadfbe"), slime = World.Painter.Paint("55663a");
+        for (int i = 0; i < 9; i++)
+        {
+            var wood = tar.Lerp(slime, Mathf.Clamp(.5f - i * .16f, 0f, 1f)) * paint.Range(.85f, 1.12f);
+            paint.Block(new Vector3(0, i * .445f, 0), new Vector3(2.96f, .435f, .28f), wood, rough: .008f);
+        }
+        foreach (int s in new[] { -1, 1 })
+        {
+            paint.Block(new Vector3(s * 1.08f, 0, 0), new Vector3(.24f, 4f, .4f), iron, rough: .004f);
+            for (int i = 0; i < 16; i++) foreach (int face in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.08f, .06f + i * .25f, face * .23f), new Vector3(.2f, .12f, .1f), iron * 1.25f, rough: .003f);
+        }
+        foreach (int face in new[] { -1, 1 })
+            for (int row = 0; row < 3; row++)
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 P(float x) => new(x, 1.7f + row * .3f + .1f * Mathf.Sin(x * 5f + row), face * .17f);
+                    float a = -.84f + i * .21f;
+                    paint.Beam(P(a), P(a + .21f), .07f, .1f - .02f * row, row == 1 ? cream : bronze, Vector3.Up);
+                }
+        return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
     }
 
     private static Mesh _shutter;

@@ -686,6 +686,10 @@ msgstr ""
 msgid "{0} has fallen."
 msgstr ""
 
+#: scripts/Dungeon/Handle.cs:15 scripts/Lighthouse/Lighthouse.Chart.cs:303 scripts/Lighthouse/Lighthouse.Upper.cs:345
+msgid "Turn the mirror"
+msgstr ""
+
 #: scripts/Dungeon/Urn.cs:13 scripts/Foes/Shell.cs:25 scripts/Weights/Cargo.cs:60
 msgid "Lift"
 msgstr ""
@@ -1108,6 +1112,10 @@ msgstr ""
 msgid "Spider's Egg"
 msgstr ""
 
+#: scripts/Lighthouse/Feather.cs:15
+msgid "Feather"
+msgstr ""
+
 #: scripts/Lighthouse/Lamplighter.cs:43
 msgid "The Lamplighter"
 msgstr ""
@@ -1168,15 +1176,11 @@ msgstr ""
 msgid "Open the way up"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Chart.cs:303 scripts/Lighthouse/Lighthouse.Upper.cs:112 scripts/Lighthouse/Lighthouse.Upper.cs:394
-msgid "Turn the mirror"
-msgstr ""
-
-#: scripts/Lighthouse/Lighthouse.cs:33
+#: scripts/Lighthouse/Lighthouse.cs:31
 msgid "The Lighthouse"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.cs:33
+#: scripts/Lighthouse/Lighthouse.cs:31
 msgid "Somebody has turned the light around."
 msgstr ""
 
@@ -1232,40 +1236,220 @@ msgstr ""
 msgid "The horn of the keeper. Its throat is as wide as a door."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:72
+#: scripts/Lighthouse/Lighthouse.Upper.cs:51
 msgid "Light goes straight on until it finds glass. A shell with teeth remembers it."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:184
+#: scripts/Lighthouse/Lighthouse.Upper.cs:163
 msgid "The ship does not move. Its cable runs up, along the ceiling, and out over the south door."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:325 scripts/Lighthouse/Lighthouse.Upper.cs:486
+#: scripts/Lighthouse/Lighthouse.Upper.cs:276 scripts/Lighthouse/Lighthouse.Upper.cs:437
 msgid "Turn the prism"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:332
+#: scripts/Lighthouse/Lighthouse.Upper.cs:283
 msgid "One half goes back to the well, the other into the pipe. Somewhere beyond the wall a sail begins to glow."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:402
+#: scripts/Lighthouse/Lighthouse.Upper.cs:353
 msgid "The light runs back under the ledge and on through the rock. In the south a lamp has woken."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:436
+#: scripts/Lighthouse/Lighthouse.Upper.cs:387
 msgid "Sound the horn"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:542
+#: scripts/Lighthouse/Lighthouse.Upper.cs:493
 msgid "Turn the rod"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:556
+#: scripts/Lighthouse/Lighthouse.Upper.cs:507
 msgid "The teeth have closed around the pearl. In the well a cable goes slack, and the ship is free."
 msgstr ""
 
-#: scripts/Lighthouse/Works.cs:72
-msgid "Feather"
+#: scripts/Mill/DrownedMill.Court.cs:21
+msgid "Every gouge is on the side that faced the dark. Nothing has ever tried to get in from the lake."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Court.cs:22
+msgid "The empty boat. Six places, and a lantern that still burns."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Court.cs:187
+msgid "Join the wheel to the stones"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Court.cs:194
+msgid "The Wheel Turns"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Court.cs:194
+msgid "Above, two millstones begin to sing. Somebody will have to bring grain."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.cs:30
+msgid "The Drowned Mill"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.cs:30
+msgid "Six coats hung here once."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Lines.cs:21
+msgid "Five hooks are empty. The sixth coat is too large for anybody on the ferry, and it still drips."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Lines.cs:22
+msgid "A small coat. Six names are stitched into its hem, and one of them is much larger than the others."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Lines.cs:115
+msgid "An axe goes where it is sent. It comes back to where you are."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Lines.cs:167
+msgid "Behind the boards a line has parted. In the corner a sack drops, and the lift hangs free."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Lines.cs:241
+msgid "One of two. The bridge has dropped a little and hangs askew."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:22
+msgid "Six pairs of boots, from large to very small. The largest pair is wet inside."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:23
+msgid "Two water marks on the wall, three metres apart. Beside the upper one somebody has painted a boat, and a tunnel behind it."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:51
+msgid "Somewhere below a drain wheel has begun to turn. The water leaves the stair, step by step."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:125
+msgid "A vane shows its blue side or its amber side. Strike it, and the water runs the other way."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:232
+msgid "Lift the screen"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:239
+msgid "Something flat and heavy scrapes along the tunnel. In the lock next door a chain begins to rattle."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Races.cs:354
+msgid "Throw the clutch"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:22
+msgid "A drawing in chalk, half wiped away: the small tank, with two measures in it, and an arrow at the empty stripe."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:23
+msgid "Two halves of a ferry. Between them, at the fourth stripe, a line of brass runs through both tanks."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:42
+msgid "Release the pump"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:92
+msgid "Work the pump"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:105
+msgid "Five into three: the small tank is full, and two measures stay behind. The pump never stops halfway."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:195
+msgid "Choose the tank"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:216
+msgid "The outlet of the small tank swings open. Now the pump can draw from all three."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:281
+msgid "A float at the lip of the small tank has tipped a catch. The lift in the corner is free, and it stays free."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:291
+msgid "Four and four. The pins fall into place, and out of two halves becomes one ferry."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:331
+msgid "Lock the stones"
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:340
+msgid "Both stones turn inwards now, as they were meant to. In the east a winch pays out its rope, all the way back to the great race."
+msgstr ""
+
+#: scripts/Mill/DrownedMill.Tanks.cs:386
+msgid "Sack"
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:41
+msgid "The Ferryman"
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:42
+msgid "Third of the Wardens"
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:44
+msgid "The Gates Stand Open"
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:44
+msgid "He takes the sixth coat from the boat, and lays it over the axle where it leaks."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:211
+msgid "While the water runs off, the vanes behind the piers can be struck."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:211
+msgid "The nearer vanes are jammed. The one behind him still turns."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:345
+msgid "It glances off the oilskin. The clasp wants a blade in the hand."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:358
+msgid "He pulls a second strap across his back, and two of the vanes grind to a halt."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:369
+msgid "One strap has gone. The other still holds."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:373
+msgid "The coat turns every blow from the front. The harness is laced behind, and only what comes home gets there."
+msgstr ""
+
+#: scripts/Mill/Ferryman.cs:373
+msgid "The coat hangs like a sail before him. Nothing gets through as long as he can turn."
+msgstr ""
+
+#: scripts/Mill/Lines.cs:25
+msgid "Tarred Line"
+msgstr ""
+
+#: scripts/Mill/Lines.cs:102
+msgid "The line is soaked in tar. It frays a little and holds. A small axe is stamped into its tag."
+msgstr ""
+
+#: scripts/Mill/Lines.cs:110
+msgid "Iron on this side. The bare fibres are on the other, and an axe comes home by the straightest way."
+msgstr ""
+
+#: scripts/Mill/Lines.cs:138
+msgid "Vane"
 msgstr ""
 
 #: scripts/Monastery/Bearer.cs:43
@@ -2158,12 +2342,16 @@ msgstr ""
 msgid "Call the ferry"
 msgstr ""
 
-#: scripts/World/Island/Finds.cs:13
+#: scripts/World/Island/Finds.cs:14
 msgid "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside."
 msgstr ""
 
-#: scripts/World/Island/Finds.cs:14
+#: scripts/World/Island/Finds.cs:15
 msgid "An empty rest, with the sign of an arrow. A chain runs from it down the well of the tower, and under the lid."
+msgstr ""
+
+#: scripts/World/Island/Finds.cs:16
+msgid "An empty rest, with the sign of an axe. A wet rope is tied to it. It runs across the floor and through the grate."
 msgstr ""
 
 #: scripts/World/Island/GreatSeal.cs:89
@@ -2262,6 +2450,18 @@ msgstr ""
 msgid "Push it open"
 msgstr ""
 
+#: scripts/World/Island/MillPlug.cs:28 scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13
+msgid "Look at it"
+msgstr ""
+
+#: scripts/World/Island/MillPlug.cs:28
+msgid "Turn the plug"
+msgstr ""
+
+#: scripts/World/Island/MillPlug.cs:139
+msgid "A cord is tied around the plug, with the sign of an arrow on its seal. Whoever tied it lives below the lighthouse."
+msgstr ""
+
 #: scripts/World/Island/MillWater.cs:23
 msgid "Names are cut into the altar, one below the other. Behind each of them stands the same word: moved."
 msgstr ""
@@ -2288,10 +2488,6 @@ msgstr ""
 
 #: scripts/World/Island/Mural.cs:17
 msgid "Set the piece in"
-msgstr ""
-
-#: scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13 scripts/World/Island/TowerLid.cs:25
-msgid "Look at it"
 msgstr ""
 
 #: scripts/World/Island/Mural.cs:65

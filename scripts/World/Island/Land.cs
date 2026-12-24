@@ -130,6 +130,10 @@ public sealed class Land
         Mill = new Basin(F(mill.GetProperty("low")), new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(F(dam[2]))), new Vector3(F(dam[0]), 0, F(dam[1]))), F(dam[3]),
             Array.ConvertAll(Of("inflow"), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))), Array.ConvertAll(Of("road"), End),
             Array.ConvertAll(Of("ferry"), p => new Vector3(F(p[0]), LakeFull, F(p[1]))), End(mill.GetProperty("mill")), new Vector2(F(lever[0]), F(lever[1])), End(mill.GetProperty("stack")), End(mill.GetProperty("vault")));
+        // Under the floor of its hall the ground makes room for the first steps of the stair, see MillPlug.
+        var pit = Mill.Mill + MillPlug.Place;
+        for (int j = Mathf.FloorToInt(pit.Z - MillPlug.Half); j <= Mathf.CeilToInt(pit.Z + MillPlug.Half); j++)
+            for (int i = Mathf.FloorToInt(pit.X - MillPlug.Half); i <= Mathf.CeilToInt(pit.X + MillPlug.Half); i++) Heights[j * Width + i] = Mathf.Min(Heights[j * Width + i], pit.Y - 1.4f);
         var wood = _places.GetProperty("wood");
         Vector2 Flat(JsonElement p) => new(F(p[0]), F(p[1]));
         Wood = new Grove(End(wood.GetProperty("crypt")), F(wood.GetProperty("deep")), F(wood.GetProperty("door")), Array.ConvertAll(Items(wood.GetProperty("canopy")), p => new Vector3(F(p[0]), F(p[2]), F(p[1]))),

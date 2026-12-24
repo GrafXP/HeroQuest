@@ -101,3 +101,22 @@ For this draft the lake stays **low**. Victory couples the wheel to the upper mi
 Checkpoints at 03, 07, 11, 16. Keep the ferry clutch, axe, cut bridge, small float catch, joined ferry and engaged stones. Use bounded interior pools and a local water query with a dry exclusion beneath the lake. The surface lake, sea and river must never leak into the lower rooms. Respect `lake_fallen` and `mill_door` independently of completion. Link the plug to the west door bolt so anyone who came down from the garden can open the west door from inside once the lake falls. Split the solid plinth below the existing grate for the stair.
 
 **Try to break it.** Visit the garden before draining the lake. Fall off both ferries at both heights. Recall through a wall, swap weapons and let a throw time out. Drain every tank in turn, reset after 14 opens and leave after 15. An empty quiver and a wet torch must both be recoverable.
+
+## What turned out differently
+
+- **The axe does not hang above the grate.** An empty rest stands in the hall, as in the lamp room of the lighthouse, and a wet rope runs from it through the bars.
+- **01:** The plug is one turn. The grate stands up against the wall, the stair begins behind it. The drain wheel turns inside, below the landing.
+- **03:** There is no work cradle. The stream from 02 lifts the door, and the low bank lies on the same level. The bridge to 11 is there from the start, held up by the tarred line.
+- **05 and 06 are one hall** with one lock instead of two. The ferry rises by three metres, the beam is in the west, the open end in the east. The clutch stands on a platform in the west, reached by the glide from the loft.
+- **07:** The stopped wheel stands beside the hooks. There is no loop in the coat: the axe hovers beside it, like every gift.
+- **08 to 10:** Iron bars keep the hero from walking around a sleeve. The timber has rings painted on it, and the boot prints are numbered by their colour, first amber, then blue.
+- **11:** One Deckhand. It is not there before the hero comes in.
+- **13 and 14 have a board each**, below and on the gallery: the wheel that chooses the tank, three vanes with as many studs as the tank holds, and the red stone. In the first version the vanes stood beside their tanks, and the tanks hid them.
+- **14:** Pouring into Three first frees the lift as well. Both boats stay where they are once they lie level.
+- **15:** The winch is a carriage along a shaft of 88 m, over the water that comes back from the pumps.
+- **16:** The wheel turns once in 4.4 seconds, and the timber shows when the gap is at the top. Nobody waits long for a second chance.
+- **17:** The court is a ring of 32 m around a moat, with the warden on an island. Nobody has to glide. For the last clasp the vane behind him is the only one that turns, and two straps need two throws. A strap that has been cut stays cut.
+- **18:** Joining the wheel to the stones counts as finishing the dungeon, not the fight.
+- **19 to 21** as planned. The ghost rises when Five is full, also on a later visit as long as the pump still runs.
+- **On the island** a cord with the sign of the arrow holds the plug until the second warden is relieved. Afterwards the wheel and the gears in the hall turn. The lake stays low, and the rivers stay as they are.
+- **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sounds and the music are unheard and unjudged.

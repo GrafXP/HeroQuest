@@ -5,13 +5,15 @@ namespace HeroQuest.World.Island;
 /// <summary>
 /// Things to find, all over the island. On a journey from the beginning the tools lie where their dungeons are going
 /// to be, until those exist: the bow in the lighthouse, the axe in the mill, and so on. So the chain of the story can
-/// already be walked. Two dungeons exist: the glider is inside the monastery, the bow below the lighthouse.
+/// already be walked. Three dungeons exist: the glider is inside the monastery, the bow below the lighthouse, and the
+/// axe below the mill.
 /// </summary>
 public partial class Finds : Section
 {
     // [texts]
     private const string EmptyRest = "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside.";
     private const string EmptyBowRest = "An empty rest, with the sign of an arrow. A chain runs from it down the well of the tower, and under the lid.";
+    private const string EmptyAxeRest = "An empty rest, with the sign of an axe. A wet rope is tied to it. It runs across the floor and through the grate.";
     // [/texts]
 
     protected override void Raise()
@@ -24,7 +26,9 @@ public partial class Finds : Section
         Tool("bow", bow, .5f, false);
         Put(new Sight { Name = "EmptyBowRest", Words = EmptyBowRest, Near = 1.8f }, new Transform3D(Basis.Identity, bow + Vector3.Up * .35f));
         // In the hall of the mill, which lies below the lake until its dam is opened.
-        Tool("axe", Land.Mill.Mill + new Vector3(3.9f, .06f, -1.2f), .5f);
+        var axe = Land.Mill.Mill + new Vector3(4.9f, .06f, -1.3f);
+        Tool("axe", axe, .5f, false);
+        Put(new Sight { Name = "EmptyAxeRest", Words = EmptyAxeRest, Near = 1.8f }, new Transform3D(Basis.Identity, axe + Vector3.Up * .35f));
         // At the bottom of the round room, behind the roots that only the axe parts.
         Tool("greatsword", new Vector3(Land.Wood.Crypt.X - 2.9f, Land.Wood.Deep + .05f, Land.Wood.Crypt.Z + 1.3f), .3f);
         Tool("spear", On(536f, 201f), .15f);

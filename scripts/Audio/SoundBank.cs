@@ -81,6 +81,10 @@ public static class SoundBank
         ["feather_ring"] = new(2, -5, 22, .02f), ["foghorn"] = new(1, -1, 40, 0),
         ["lamp_glint"] = new(2, -5, 24, 0), ["lamp_dart"] = new(2, -6, 14), ["lamp_band"] = new(1, -5, 20, 0), ["lamp_sweep"] = new(1, -4, 18, 0), ["lamp_clear"] = new(1, -4, 22, 0), ["lamp_hurt"] = new(2, -6, 16, .04f),
 
+        // The Drowned Mill, and the Ferryman
+        ["water_rise"] = new(1, -5, 22, 0), ["water_fall"] = new(1, -5, 22, 0), ["ferry_oar"] = new(2, -4, 22, .03f), ["ferry_foam"] = new(1, -4, 24, 0), ["ferry_flood"] = new(1, -2, 24, 0),
+        ["ferry_strain"] = new(2, -4, 22, .03f), ["ferry_hurt"] = new(2, -4, 20, .04f),
+
         // Stonework and wind
         ["stone_slide"] = new(1, -9, 8, 0), ["stone_stop"] = new(2, -3, 9), ["stone_knock"] = new(2, -7), ["stone_lock"] = new(1, -5, 10), ["stone_return"] = new(1, -8, 8),
         ["vane_turn"] = new(2, -7, 8), ["wheel_spin"] = new(1, -17, 5, 0), ["gate_open"] = new(1, -3, 10), ["gate_close"] = new(1, -1, 11),

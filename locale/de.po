@@ -689,6 +689,10 @@ msgstr "Sieg"
 msgid "{0} has fallen."
 msgstr "{0} ist gefallen."
 
+#: scripts/Dungeon/Handle.cs:15 scripts/Lighthouse/Lighthouse.Chart.cs:303 scripts/Lighthouse/Lighthouse.Upper.cs:345
+msgid "Turn the mirror"
+msgstr "Spiegel drehen"
+
 #: scripts/Dungeon/Urn.cs:13 scripts/Foes/Shell.cs:25 scripts/Weights/Cargo.cs:60
 msgid "Lift"
 msgstr "Hochheben"
@@ -1111,6 +1115,10 @@ msgstr "Der Wald gibt frei, was er festhielt."
 msgid "Spider's Egg"
 msgstr "Spinnenei"
 
+#: scripts/Lighthouse/Feather.cs:15
+msgid "Feather"
+msgstr "Feder"
+
 #: scripts/Lighthouse/Lamplighter.cs:43
 msgid "The Lamplighter"
 msgstr "Der Laternenanzünder"
@@ -1171,15 +1179,11 @@ msgstr "Ein Bolzen fällt in die große Linse, und sie bleibt aufrecht. Der Weg 
 msgid "Open the way up"
 msgstr "Weg nach oben öffnen"
 
-#: scripts/Lighthouse/Lighthouse.Chart.cs:303 scripts/Lighthouse/Lighthouse.Upper.cs:112 scripts/Lighthouse/Lighthouse.Upper.cs:394
-msgid "Turn the mirror"
-msgstr "Spiegel drehen"
-
-#: scripts/Lighthouse/Lighthouse.cs:33
+#: scripts/Lighthouse/Lighthouse.cs:31
 msgid "The Lighthouse"
 msgstr "Der Leuchtturm"
 
-#: scripts/Lighthouse/Lighthouse.cs:33
+#: scripts/Lighthouse/Lighthouse.cs:31
 msgid "Somebody has turned the light around."
 msgstr "Jemand hat das Licht umgedreht."
 
@@ -1235,41 +1239,221 @@ msgstr "Ein Flaschenschiff, auf die Wand gemalt. Sein Bug zeigt senkrecht nach u
 msgid "The horn of the keeper. Its throat is as wide as a door."
 msgstr "Das Horn des Wärters. Sein Trichter ist so breit wie eine Tür."
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:72
+#: scripts/Lighthouse/Lighthouse.Upper.cs:51
 msgid "Light goes straight on until it finds glass. A shell with teeth remembers it."
 msgstr "Licht geht geradeaus, bis es Glas findet. Eine Muschel mit Zähnen merkt es sich."
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:184
+#: scripts/Lighthouse/Lighthouse.Upper.cs:163
 msgid "The ship does not move. Its cable runs up, along the ceiling, and out over the south door."
 msgstr "Das Schiff rührt sich nicht. Sein Seil läuft hinauf, an der Decke entlang und über der Südtür hinaus."
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:325 scripts/Lighthouse/Lighthouse.Upper.cs:486
+#: scripts/Lighthouse/Lighthouse.Upper.cs:276 scripts/Lighthouse/Lighthouse.Upper.cs:437
 msgid "Turn the prism"
 msgstr "Prisma drehen"
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:332
+#: scripts/Lighthouse/Lighthouse.Upper.cs:283
 msgid "One half goes back to the well, the other into the pipe. Somewhere beyond the wall a sail begins to glow."
 msgstr "Die eine Hälfte geht zurück in den Schacht, die andere ins Rohr. Irgendwo hinter der Wand beginnt ein Segel zu leuchten."
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:402
+#: scripts/Lighthouse/Lighthouse.Upper.cs:353
 msgid "The light runs back under the ledge and on through the rock. In the south a lamp has woken."
 msgstr "Das Licht läuft unter dem Vorsprung zurück und weiter durch den Fels. Im Süden ist eine Lampe erwacht."
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:436
+#: scripts/Lighthouse/Lighthouse.Upper.cs:387
 msgid "Sound the horn"
 msgstr "Horn blasen"
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:542
+#: scripts/Lighthouse/Lighthouse.Upper.cs:493
 msgid "Turn the rod"
 msgstr "Stange drehen"
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:556
+#: scripts/Lighthouse/Lighthouse.Upper.cs:507
 msgid "The teeth have closed around the pearl. In the well a cable goes slack, and the ship is free."
 msgstr "Die Zähne haben sich um die Perle geschlossen. Im Schacht wird ein Seil schlaff, und das Schiff ist frei."
 
-#: scripts/Lighthouse/Works.cs:72
-msgid "Feather"
-msgstr "Feder"
+#: scripts/Mill/DrownedMill.Court.cs:21
+msgid "Every gouge is on the side that faced the dark. Nothing has ever tried to get in from the lake."
+msgstr "Jede Kerbe ist auf der Seite, die dem Dunkel zugewandt war. Vom See her wollte nie etwas herein."
+
+#: scripts/Mill/DrownedMill.Court.cs:22
+msgid "The empty boat. Six places, and a lantern that still burns."
+msgstr "Das leere Boot. Sechs Plätze, und eine Laterne, die noch brennt."
+
+#: scripts/Mill/DrownedMill.Court.cs:187
+msgid "Join the wheel to the stones"
+msgstr "Rad mit den Mühlsteinen verbinden"
+
+#: scripts/Mill/DrownedMill.Court.cs:194
+msgid "The Wheel Turns"
+msgstr "Das Rad dreht sich"
+
+#: scripts/Mill/DrownedMill.Court.cs:194
+msgid "Above, two millstones begin to sing. Somebody will have to bring grain."
+msgstr "Oben beginnen zwei Mühlsteine zu singen. Jemand wird Korn bringen müssen."
+
+#: scripts/Mill/DrownedMill.cs:30
+msgid "The Drowned Mill"
+msgstr "Die versunkene Mühle"
+
+#: scripts/Mill/DrownedMill.cs:30
+msgid "Six coats hung here once."
+msgstr "Einst hingen hier sechs Mäntel."
+
+#: scripts/Mill/DrownedMill.Lines.cs:21
+msgid "Five hooks are empty. The sixth coat is too large for anybody on the ferry, and it still drips."
+msgstr "Fünf Haken sind leer. Der sechste Mantel ist für jeden auf der Fähre zu groß, und er tropft noch."
+
+#: scripts/Mill/DrownedMill.Lines.cs:22
+msgid "A small coat. Six names are stitched into its hem, and one of them is much larger than the others."
+msgstr "Ein kleiner Mantel. In den Saum sind sechs Namen gestickt, und einer davon ist viel größer als die anderen."
+
+#: scripts/Mill/DrownedMill.Lines.cs:115
+msgid "An axe goes where it is sent. It comes back to where you are."
+msgstr "Eine Axt fliegt dahin, wohin man sie schickt. Zurück kommt sie dahin, wo du bist."
+
+#: scripts/Mill/DrownedMill.Lines.cs:167
+msgid "Behind the boards a line has parted. In the corner a sack drops, and the lift hangs free."
+msgstr "Hinter den Brettern ist eine Leine gerissen. In der Ecke fällt ein Sack, und der Aufzug hängt frei."
+
+#: scripts/Mill/DrownedMill.Lines.cs:241
+msgid "One of two. The bridge has dropped a little and hangs askew."
+msgstr "Eine von zweien. Die Brücke ist ein Stück gesunken und hängt schief."
+
+#: scripts/Mill/DrownedMill.Races.cs:22
+msgid "Six pairs of boots, from large to very small. The largest pair is wet inside."
+msgstr "Sechs Paar Stiefel, von groß bis sehr klein. Das größte Paar ist innen nass."
+
+#: scripts/Mill/DrownedMill.Races.cs:23
+msgid "Two water marks on the wall, three metres apart. Beside the upper one somebody has painted a boat, and a tunnel behind it."
+msgstr "Zwei Wasserstände an der Wand, drei Meter auseinander. Neben den oberen hat jemand ein Boot gemalt und einen Tunnel dahinter."
+
+#: scripts/Mill/DrownedMill.Races.cs:51
+msgid "Somewhere below a drain wheel has begun to turn. The water leaves the stair, step by step."
+msgstr "Irgendwo unten dreht sich nun ein Schöpfrad. Das Wasser gibt die Treppe frei, Stufe um Stufe."
+
+#: scripts/Mill/DrownedMill.Races.cs:125
+msgid "A vane shows its blue side or its amber side. Strike it, and the water runs the other way."
+msgstr "Ein Drehblatt zeigt seine blaue oder seine goldene Seite. Triff es, und das Wasser läuft andersherum."
+
+#: scripts/Mill/DrownedMill.Races.cs:232
+msgid "Lift the screen"
+msgstr "Rechen heben"
+
+#: scripts/Mill/DrownedMill.Races.cs:239
+msgid "Something flat and heavy scrapes along the tunnel. In the lock next door a chain begins to rattle."
+msgstr "Etwas Flaches, Schweres schrammt durch den Tunnel. In der Schleuse nebenan rasselt eine Kette."
+
+#: scripts/Mill/DrownedMill.Races.cs:354
+msgid "Throw the clutch"
+msgstr "Kupplung einlegen"
+
+#: scripts/Mill/DrownedMill.Tanks.cs:22
+msgid "A drawing in chalk, half wiped away: the small tank, with two measures in it, and an arrow at the empty stripe."
+msgstr "Eine Kreidezeichnung, halb verwischt: das kleine Becken mit zwei Maß darin, und ein Pfeil am leeren Strich."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:23
+msgid "Two halves of a ferry. Between them, at the fourth stripe, a line of brass runs through both tanks."
+msgstr "Zwei Hälften einer Fähre. Am vierten Strich läuft eine Linie aus Messing durch beide Becken."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:42
+msgid "Release the pump"
+msgstr "Pumpe lösen"
+
+#: scripts/Mill/DrownedMill.Tanks.cs:92
+msgid "Work the pump"
+msgstr "Pumpe betätigen"
+
+#: scripts/Mill/DrownedMill.Tanks.cs:105
+msgid "Five into three: the small tank is full, and two measures stay behind. The pump never stops halfway."
+msgstr "Fünf in drei: Das kleine Becken ist voll, und zwei Maß bleiben zurück. Die Pumpe hält nie auf halbem Weg an."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:195
+msgid "Choose the tank"
+msgstr "Becken wählen"
+
+#: scripts/Mill/DrownedMill.Tanks.cs:216
+msgid "The outlet of the small tank swings open. Now the pump can draw from all three."
+msgstr "Der Auslass des kleinen Beckens schwingt auf. Jetzt kann die Pumpe aus allen dreien schöpfen."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:281
+msgid "A float at the lip of the small tank has tipped a catch. The lift in the corner is free, and it stays free."
+msgstr "Ein Schwimmer am Rand des kleinen Beckens hat eine Sperre gekippt. Der Aufzug in der Ecke ist frei, und er bleibt es."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:291
+msgid "Four and four. The pins fall into place, and out of two halves becomes one ferry."
+msgstr "Vier und vier. Die Bolzen rasten ein, und aus zwei Hälften wird eine Fähre."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:331
+msgid "Lock the stones"
+msgstr "Mühlsteine koppeln"
+
+#: scripts/Mill/DrownedMill.Tanks.cs:340
+msgid "Both stones turn inwards now, as they were meant to. In the east a winch pays out its rope, all the way back to the great race."
+msgstr "Beide Steine drehen sich nun nach innen, wie es gedacht war. Im Osten gibt eine Winde ihr Seil frei, bis zurück zum großen Mühlgraben."
+
+#: scripts/Mill/DrownedMill.Tanks.cs:386
+msgid "Sack"
+msgstr "Sack"
+
+#: scripts/Mill/Ferryman.cs:41
+msgid "The Ferryman"
+msgstr "Der Fährmann"
+
+#: scripts/Mill/Ferryman.cs:42
+msgid "Third of the Wardens"
+msgstr "Dritter der Wächter"
+
+#: scripts/Mill/Ferryman.cs:44
+msgid "The Gates Stand Open"
+msgstr "Die Tore stehen offen"
+
+#: scripts/Mill/Ferryman.cs:44
+msgid "He takes the sixth coat from the boat, and lays it over the axle where it leaks."
+msgstr "Er nimmt den sechsten Mantel aus dem Boot und legt ihn über die Achse, dort, wo es tropft."
+
+#: scripts/Mill/Ferryman.cs:211
+msgid "While the water runs off, the vanes behind the piers can be struck."
+msgstr "Solange das Wasser abläuft, lassen sich die Drehblätter hinter den Stegen treffen."
+
+#: scripts/Mill/Ferryman.cs:211
+msgid "The nearer vanes are jammed. The one behind him still turns."
+msgstr "Die näheren Drehblätter klemmen. Das hinter ihm dreht sich noch."
+
+#: scripts/Mill/Ferryman.cs:345
+msgid "It glances off the oilskin. The clasp wants a blade in the hand."
+msgstr "Am Ölzeug gleitet es ab. Die Schließe verlangt eine Klinge in der Hand."
+
+#: scripts/Mill/Ferryman.cs:358
+msgid "He pulls a second strap across his back, and two of the vanes grind to a halt."
+msgstr "Er zieht einen zweiten Riemen über den Rücken, und zwei der Drehblätter kommen knirschend zum Stehen."
+
+#: scripts/Mill/Ferryman.cs:369
+msgid "One strap has gone. The other still holds."
+msgstr "Ein Riemen ist ab. Der andere hält noch."
+
+#: scripts/Mill/Ferryman.cs:373
+msgid "The coat turns every blow from the front. The harness is laced behind, and only what comes home gets there."
+msgstr "Von vorn wehrt der Mantel jeden Hieb ab. Das Geschirr ist hinten geschnürt, und dorthin kommt nur, was zurückkehrt."
+
+#: scripts/Mill/Ferryman.cs:373
+msgid "The coat hangs like a sail before him. Nothing gets through as long as he can turn."
+msgstr "Der Mantel hängt vor ihm wie ein Segel. Solange er sich drehen kann, dringt nichts hindurch."
+
+#: scripts/Mill/Lines.cs:25
+msgid "Tarred Line"
+msgstr "Geteerte Leine"
+
+#: scripts/Mill/Lines.cs:102
+msgid "The line is soaked in tar. It frays a little and holds. A small axe is stamped into its tag."
+msgstr "Die Leine ist mit Teer getränkt. Sie franst ein wenig aus und hält. In ihre Marke ist eine kleine Axt geprägt."
+
+#: scripts/Mill/Lines.cs:110
+msgid "Iron on this side. The bare fibres are on the other, and an axe comes home by the straightest way."
+msgstr "Auf dieser Seite ist Eisen. Die blanken Fasern liegen auf der anderen, und eine Axt kommt auf dem geradesten Weg zurück."
+
+#: scripts/Mill/Lines.cs:138
+msgid "Vane"
+msgstr "Drehblatt"
 
 #: scripts/Monastery/Bearer.cs:43
 msgid "The Bearer"
@@ -2161,13 +2345,17 @@ msgstr "Winde drehen"
 msgid "Call the ferry"
 msgstr "Fähre rufen"
 
-#: scripts/World/Island/Finds.cs:13
+#: scripts/World/Island/Finds.cs:14
 msgid "An empty rest, with the sign of a wing. Whoever broke the door did not take it: the dust leads inside."
 msgstr "Eine leere Auflage mit dem Zeichen eines Flügels. Wer die Tür aufgebrochen hat, hat ihn nicht mitgenommen: Die Spur im Staub führt hinein."
 
-#: scripts/World/Island/Finds.cs:14
+#: scripts/World/Island/Finds.cs:15
 msgid "An empty rest, with the sign of an arrow. A chain runs from it down the well of the tower, and under the lid."
 msgstr "Eine leere Auflage mit dem Zeichen eines Pfeils. Eine Kette läuft von ihr den Turm hinab und unter den Deckel."
+
+#: scripts/World/Island/Finds.cs:16
+msgid "An empty rest, with the sign of an axe. A wet rope is tied to it. It runs across the floor and through the grate."
+msgstr "Eine leere Auflage mit dem Zeichen einer Axt. Ein nasses Seil ist daran festgebunden. Es läuft über den Boden und durch das Gitter."
 
 #: scripts/World/Island/GreatSeal.cs:89
 msgid "Far below, stone moves on stone. Nothing holds it any more."
@@ -2265,6 +2453,18 @@ msgstr "Es ist nachgewachsen, bevor die Klinge zurück ist."
 msgid "Push it open"
 msgstr "Aufstoßen"
 
+#: scripts/World/Island/MillPlug.cs:28 scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13
+msgid "Look at it"
+msgstr "Ansehen"
+
+#: scripts/World/Island/MillPlug.cs:28
+msgid "Turn the plug"
+msgstr "Stöpsel drehen"
+
+#: scripts/World/Island/MillPlug.cs:139
+msgid "A cord is tied around the plug, with the sign of an arrow on its seal. Whoever tied it lives below the lighthouse."
+msgstr "Um den Stöpsel ist eine Schnur gebunden, auf ihrem Siegel das Zeichen eines Pfeils. Wer sie geknüpft hat, lebt unter dem Leuchtturm."
+
 #: scripts/World/Island/MillWater.cs:23
 msgid "Names are cut into the altar, one below the other. Behind each of them stands the same word: moved."
 msgstr "In den Altar sind Namen geritzt, einer unter dem anderen. Hinter jedem steht dasselbe Wort: fortgezogen."
@@ -2292,10 +2492,6 @@ msgstr "Sie sind alle am selben Tag gegangen."
 #: scripts/World/Island/Mural.cs:17
 msgid "Set the piece in"
 msgstr "Das Stück einsetzen"
-
-#: scripts/World/Island/Mural.cs:17 scripts/World/Island/Sight.cs:13 scripts/World/Island/TowerLid.cs:25
-msgid "Look at it"
-msgstr "Ansehen"
 
 #: scripts/World/Island/Mural.cs:65
 msgid "It fits. Two pieces are still missing."

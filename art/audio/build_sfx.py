@@ -1973,6 +1973,66 @@ def _(rng, i):
     return room(rng, mix((0, .9, inside), (0, .5, modes(1., [(742, .5, 1), (1986, .3, .6)], rng, .01))), .9, .18)
 
 
+# ---- the drowned mill --------------------------------------------------------------------------------------------
+@sound('water_rise')
+def _(rng, i):
+    # A sluice opens: a rush that fills a room, and gets higher while it does.
+    n = 3.2
+    rush = sweep(noise(rng, n, -.6), curve(n, (0, 260), (.5, 620), (n, 1300), log=True), 1.1) * curve(n, (0, 0), (.25, 1), (2.2, .8), (n, 0)) * (1 + .3 * wander(rng, n, 9))
+    gulps = [(.2 + .22 * k + .1 * rng.random(), .3, bandpass(noise(rng, .2, -1), 180 + 40 * k, 700 + 90 * k) * hump(.2, .3, 2)) for k in range(12)]
+    return room(rng, mix((0, .9, rush), *gulps, (0, .4, thump(.6, 90, 42, .3))), 1.2, .2, 3200)
+
+
+@sound('water_fall')
+def _(rng, i):
+    # And the way back: a long swallow, and the last of it gurgles.
+    n = 3.2
+    rush = sweep(noise(rng, n, -.8), curve(n, (0, 1000), (1.6, 520), (n, 190), log=True), 1.) * curve(n, (0, 0), (.2, 1), (2., .7), (n, 0)) * (1 + .4 * wander(rng, n, 7))
+    gulps = [(1.7 + .17 * k, .55 - .03 * k, np.sin(phase(curve(.16, (0, 210 - 9 * k), (.08, 380 - 14 * k), (.16, 240), log=True))) * hump(.16, .4, 2)) for k in range(8)]
+    return room(rng, mix((0, .9, rush), *gulps), 1.2, .2, 3000)
+
+
+@sound('ferry_oar', 2)
+def _(rng, i):
+    # Four metres of ash are lifted out of the water: drops, a creak, and air.
+    n = 1.1
+    creak = lowpass(saw(curve(n, (0, 74 + 8 * i), (.5, 96), (n, 60), log=True) * (1 + .05 * wander(rng, n, 40))), 700) * hump(n, .35, 1.6)
+    drops = [(.1 + .5 * rng.random(), .25, modes(.08, [(1300 + 900 * rng.random(), .03, 1)], rng)) for _ in range(9)]
+    return room(rng, mix((0, .7, creak), (.35, .8, sweep(noise(rng, .7, -1), curve(.7, (0, 300), (.45, 1100), (.7, 400), log=True), .6) * hump(.7, .6, 2)), *drops), .8, .15)
+
+
+@sound('ferry_foam')
+def _(rng, i):
+    n = 1.7
+    hiss = bandpass(noise(rng, n, 0), 1800, 8000) * curve(n, (0, 0), (1.4, .8), (n, 0)) * (1 + .4 * wander(rng, n, 18))
+    deep = lowpass(noise(rng, n, -3), 170) * curve(n, (0, 0), (1.5, 1), (n, 0)) * 2.2
+    return room(rng, mix((0, .6, hiss), (0, .8, deep)), .9, .14)
+
+
+@sound('ferry_flood')
+def _(rng, i):
+    n = 2.4
+    wave = sweep(noise(rng, n, -.7), curve(n, (0, 1500), (.5, 800), (n, 260), log=True), 1.3) * curve(n, (0, 0), (.05, 1), (.9, .8), (n, 0))
+    return room(rng, mix((0, 1., wave), (0, .9, thump(.9, 110, 34, .5)), (1., .7, bandpass(noise(rng, 1.2, -.4), 700, 5200) * hump(1.2, .15, 1.5))), 1.4, .22, 3600)
+
+
+@sound('ferry_strain', 2)
+def _(rng, i):
+    # Leather, rope and a very large pair of lungs.
+    n = 1.5
+    voice = throat(rng, curve(n, (0, 62 + 6 * i), (.4, 88 + 6 * i), (n, 56), log=True), .4, .5) * curve(n, (0, 0), (.15, 1), (1., .8), (n, 0))
+    chest = formants(voice, (320, 70, 1.), (640, 90, .8), (1500, 200, .3))
+    creak = [(.1 + .16 * k, .4, wood(rng, 260 + 40 * k, .05)) for k in range(7)]
+    return room(rng, mix((0, .9, chest), *creak), 1.1, .18, 2600)
+
+
+@sound('ferry_hurt', 2)
+def _(rng, i):
+    n = 1.
+    voice = throat(rng, curve(n, (0, 92 + 10 * i), (.12, 128 + 10 * i), (n, 60), log=True), .5, .4) * curve(n, (0, 0), (.03, 1), (.5, .6), (n, 0))
+    return room(rng, mix((0, .9, formants(voice, (380, 80, 1.), (760, 100, .8), (1700, 220, .35))), (0, .5, thump(.3, 140, 60, .15))), 1., .18, 2800)
+
+
 def level(x):
     """Same loudness for every file, unless its peaks are in the way."""
     gain = db(LOUDNESS - punch(x))

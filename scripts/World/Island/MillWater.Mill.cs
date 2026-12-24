@@ -35,7 +35,10 @@ public partial class MillWater
         Paint.At = MillAt;
         Paint.Firm = true;
         // It stands on a block of its own that goes down to the bed of the river.
-        Paint.Block(new Vector3(0, -3.2f, 0), new Vector3(14.5f, 3.24f, 12.4f), Slate * .55f, rough: .01f);
+        const float pit = MillPlug.Half, sill = -MillPlug.Deep - .1f;
+        Paint.Block(new Vector3(0, -3.2f, 0), new Vector3(14.5f, 3.2f + sill, 12.4f), Slate * .55f, rough: .01f);
+        foreach (var (x0, x1, z0, z1) in new[] { (-7.25f, MillPlug.Place.X - pit, -6.2f, 6.2f), (MillPlug.Place.X + pit, 7.25f, -6.2f, 6.2f), (MillPlug.Place.X - pit, MillPlug.Place.X + pit, -6.2f, MillPlug.Place.Z - pit), (MillPlug.Place.X - pit, MillPlug.Place.X + pit, MillPlug.Place.Z + pit, 6.2f) })
+            Paint.Block(new Vector3((x0 + x1) / 2f, sill, (z0 + z1) / 2f), new Vector3(x1 - x0, .04f - sill, z1 - z0), Slate * .55f, rough: 0f);
         Wall(new Vector3(-6.55f, 0, -6f), new Vector3(-6.55f, 0, 6f), Floor, .9f, Grey, (s, y) => Abs(s - 6f) < 1.45f && y < 3.2f || Abs(Abs(s - 6f) - 3.8f) < .35f && y is > 1.9f and < 3.2f);
         Wall(new Vector3(6.55f, 0, -6f), new Vector3(6.55f, 0, 6f), Floor, .9f, Grey);
         Wall(new Vector3(-6.1f, 0, -5.55f), new Vector3(6.1f, 0, -5.55f), Floor, .9f, Grey, (s, y) => Abs(s - 2.4f) < .35f && y is > 1.9f and < 3.2f);
@@ -66,34 +69,37 @@ public partial class MillWater
             for (int j = 0; j < 9; j++)
             {
                 var p = new Vector3(-5.6f + i * 1.12f, -.12f, -4.7f + j * 1.17f);
-                if (Abs(p.X - 4.3f) < 1.6f && Abs(p.Z - 2.7f) < 1.6f) continue;
+                if (Abs(p.X - MillPlug.Place.X) < 1.6f && Abs(p.Z - MillPlug.Place.Z) < 1.6f) continue;
                 Paint.Block(p, new Vector3(1.08f, Paint.Range(.15f, .18f), 1.13f), Wet(Pale * Paint.Range(.55f, .85f), 7f), rough: .012f);
             }
         foreach (var (x, z, r) in new[] { (-5.3f, 4.5f, 1.1f), (5.4f, -3.3f, .7f), (-5.4f, -2.8f, .8f), (.4f, 4.8f, .9f), (5.5f, 4.7f, .8f) }) Paint.Boulder(new Vector3(x, 0, z), r, Silt, .25f, 0f, 2, 8);
         for (int i = 0; i < 12; i++) Strands(new Vector3(Paint.Range(-5.5f, 5.5f), Paint.Range(2.6f, 4.3f), i % 2 == 0 ? -5.05f : 5.05f), 5, .5f, 1.2f);
 
-        // The grate over the stairs that go on.
-        Paint.At = MillAt * new Transform3D(Basis.Identity, new Vector3(4.3f, 0, 2.7f));
+        // The frame of the grate over the stairs that go on. In the west it is open: there the stairs begin. See MillPlug.
+        Paint.At = MillAt * new Transform3D(Basis.Identity, MillPlug.Place);
         Paint.Firm = true;
-        foreach (int side in new[] { -1, 1 })
-        {
-            Paint.Block(new Vector3(side * 1.45f, -.05f, 0), new Vector3(.42f, .42f, 3.3f), Wet(Pale, 8f), rough: .015f);
-            Paint.Block(new Vector3(0, -.05f, side * 1.45f), new Vector3(3.3f, .42f, .42f), Wet(Pale, 8f), rough: .015f);
-        }
-        for (int i = -3; i <= 3; i++)
-        {
-            Paint.Beam(new Vector3(i * .38f, .27f, -1.4f), new Vector3(i * .38f, .27f, 1.4f), .09f, .09f, Iron);
-            if (i % 2 == 0) Paint.Beam(new Vector3(-1.4f, .21f, i * .38f), new Vector3(1.4f, .21f, i * .38f), .1f, .06f, Iron);
-        }
+        Paint.Block(new Vector3(1.45f, -.05f, 0), new Vector3(.42f, .42f, 3.3f), Wet(Pale, 8f), rough: .015f);
+        foreach (int side in new[] { -1, 1 }) Paint.Block(new Vector3(0, -.05f, side * 1.45f), new Vector3(3.3f, .42f, .42f), Wet(Pale, 8f), rough: .015f);
         Paint.Firm = false;
-        Paint.Quad(new Vector3(-1.3f, .05f, -1.3f), new Vector3(1.3f, .05f, -1.3f), new Vector3(1.3f, .05f, 1.3f), new Vector3(-1.3f, .05f, 1.3f), Night * .8f);
-        for (int i = 0; i < 4; i++) Paint.Beam(new Vector3(-1.2f, .06f - i * .001f, 1.1f - i * .5f), new Vector3(1.2f, .06f, 1.1f - i * .5f), .3f - i * .05f, .02f, Wet(Slate * (.55f - i * .12f), 5f));
-        Paint.Shaft(new Vector3(1.1f, .33f, -1.1f), new Vector3(1.1f, .42f, -1.1f), .16f, .13f, Bronze, 8);
+        for (int i = 0; i < 3; i++) Paint.Block(new Vector3(-1.44f, -.12f, -.83f + i * .83f), new Vector3(.42f, .17f, .81f), Wet(Pale * Paint.Range(.7f, .85f), 7f), rough: .012f);
+        // Whatever lay on the rest has been lowered through the bars: its rope still hangs there. See Finds.
+        Paint.At = MillAt;
+        var rope = new[] { new Vector3(4.86f, .5f, -.72f), new Vector3(4.8f, .1f, -.42f), new Vector3(4.52f, .07f, .1f), new Vector3(4.62f, .07f, .55f), new Vector3(4.4f, .12f, .92f), new Vector3(4.36f, .4f, 1.16f), new Vector3(4.34f, .37f, 1.5f), new Vector3(4.33f, -.6f, 1.56f) };
+        for (int i = 0; i < rope.Length - 1; i++) Paint.Shaft(rope[i], rope[i + 1], .035f, .035f, Rope * .8f, 5);
+        // The hatch of the grain lift, and its rope up to a wheel under the ceiling.
+        Paint.At = MillAt * new Transform3D(Basis.Identity, new Vector3(2.7f, 0, -2.5f));
+        for (int i = 0; i < 4; i++) Paint.Block(new Vector3(-.54f + i * .36f, .04f, 0), new Vector3(.34f, .05f, 1.44f), Wet(Pine * Paint.Range(.7f, .95f), 7.9f), rough: .006f);
+        foreach (int side in new[] { -1, 1 }) Paint.Block(new Vector3(0, .085f, side * .52f), new Vector3(1.4f, .03f, .12f), Iron, rough: .002f);
+        Paint.Shaft(new Vector3(0, .08f, 0), new Vector3(0, Floor - .55f, 0), .03f, .03f, Rope, 4);
+        Paint.Shaft(new Vector3(-.1f, Floor - .5f, 0), new Vector3(.1f, Floor - .5f, 0), .2f, .2f, Iron, 10);
 
         ThirdWarden();
         Flush("MillHall", 260f, climbable: false);
         Put(new Sight { Name = "MillPainting", Words = Painting, Near = 2.6f }, MillAt * new Transform3D(Basis.Identity, new Vector3(5.2f, .1f, -2.7f)));
-        Put(new Sight { Name = "MillGrate", Words = Grate, Near = 2.4f }, MillAt * new Transform3D(Basis.Identity, new Vector3(4.3f, .3f, 2.7f)));
+        if (!GameState.Done.Contains(MillPlug.Id)) Put(new Sight { Name = "MillGrate", Words = Grate, Near = 2.4f }, MillAt * new Transform3D(Basis.Identity, MillPlug.Place + Up(.3f)));
+        Put(new MillPlug { Name = "MillPlug" }, MillAt * new Transform3D(Basis.Identity, MillPlug.Place));
+        Put(new ArrivalPoint { Name = "MillStair" }, new Transform3D(new Basis(Vector3.Up, Pi / 2f), HeroQuest.Mill.DrownedMill.Threshold));
+        Put(new ArrivalPoint { Name = "MillLift" }, new Transform3D(new Basis(Vector3.Up, Pi), Basin.Mill + new Vector3(2.7f, .15f, -2.5f)));
     }
 
     /// <summary>The painting on the eastern wall: the third warden between the gates, houses under waves, and a ferry full of people.</summary>
@@ -301,9 +307,6 @@ public partial class MillWater
         Paint.Shaft(new Vector3(WheelX, Floor + .97f, 0), new Vector3(WheelX, Floor + 1.35f, 0), 1.3f, 1.28f, Pale * .9f, 16);
         foreach (float a in new[] { -1.55f, 1.55f }) Paint.Beam(new Vector3(WheelX - 2.7f, Floor + .4f, a * .7f), new Vector3(WheelX + 2.7f, Floor + .4f, a * .7f), .24f, .3f, Tar);
         Paint.Firm = false;
-        Gear(new Vector3(WheelX, AxleY, 1.35f), new Basis(Vector3.Right, Pi / 2f), 1.75f, 20, .24f, Wet(Pine * .8f, 9f));
-        Gear(new Vector3(WheelX, 3.55f, 0), Basis.Identity, .95f, 12, .24f, Wet(Pine * .8f, 9f));
-        Gear(new Vector3(WheelX, Floor + 3.4f, 0), Basis.Identity, 1.5f, 18, .22f, Pine * .8f);
         Paint.Shaft(new Vector3(WheelX, AxleY, 1f), new Vector3(WheelX, AxleY, 10.3f), .27f, .27f, Wet(Tar * 1.4f, 9f), 9);
         // The hopper.
         for (int i = 0; i < 4; i++)
@@ -312,9 +315,23 @@ public partial class MillWater
             Paint.Quad(at + a * .28f + Up(Floor + 1.4f), at + b * .28f + Up(Floor + 1.4f), at + b * .9f + Up(Floor + 2.3f), at + a * .9f + Up(Floor + 2.3f), Pine * Paint.Range(.75f, .95f));
         }
         Flush("MillWorks", 120f, climbable: false);
+        // The gears are meshes of their own, so that they can turn once the house below lets the wheel go.
+        void Own(string name, Vector3 at, Basis lie, float r, int teeth, float thick, Color col, Vector3 axis, float speed)
+        {
+            Paint.At = MillAt;
+            Gear(at, lie, r, teeth, thick, col);
+            var mesh = Flush(name, 120f, climbable: false);
+            if (HeroQuest.Mill.DrownedMill.Over) mesh.AddChild(new Turns { Middle = MillAt * at, Axis = axis, Speed = speed });
+        }
+        Own("MillGear1", new Vector3(WheelX, AxleY, 1.35f), new Basis(Vector3.Right, Pi / 2f), 1.75f, 20, .24f, Wet(Pine * .8f, 9f), Vector3.Back, Spin);
+        Own("MillGear2", new Vector3(WheelX, 3.55f, 0), Basis.Identity, .95f, 12, .24f, Wet(Pine * .8f, 9f), Vector3.Up, Spin * 1.75f / .95f);
+        Own("MillGear3", new Vector3(WheelX, Floor + 3.4f, 0), Basis.Identity, 1.5f, 18, .22f, Pine * .8f, Vector3.Up, Spin * 1.75f / .95f);
     }
 
-    /// <summary>It stands still. One day the third dungeon will let it turn, so it is a mesh of its own around its axle.</summary>
+    /// <summary>Radians per second at which the wheel turns, once the third dungeon has let it go.</summary>
+    private const float Spin = .42f;
+
+    /// <summary>It stands still until the last ferry has left the house below, so it is a mesh of its own.</summary>
     private void Wheel()
     {
         Paint.At = MillAt * new Transform3D(new Basis(Vector3.Right, Pi / 2f), new Vector3(WheelX, AxleY, WheelZ));
@@ -339,13 +356,14 @@ public partial class MillWater
         }
         Paint.Shaft(Up(-half - .2f), Up(half + .2f), .55f, .55f, Iron, 12);
         Paint.At = MillAt;
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < 16 && !HeroQuest.Mill.DrownedMill.Over; i++)
         {
             float a = i * Tau / 16f;
             var p = new Vector3(WheelX + Cos(a) * (WheelR - .4f), AxleY + Sin(a) * (WheelR - .4f), WheelZ + Paint.Range(-.7f, .7f));
             if (p.Y < Full - 7.6f) Strands(p, 6, .4f, 1.2f);
         }
-        Flush("MillWheel", 900f, climbable: false);
+        var wheel = Flush("MillWheel", 900f, climbable: false);
+        if (HeroQuest.Mill.DrownedMill.Over) wheel.AddChild(new Turns { Middle = MillAt * new Vector3(WheelX, AxleY, WheelZ), Axis = Vector3.Back, Speed = Spin });
         // A box that keeps the hero out of it, and the pier that carries its outer end.
         var body = new StaticBody3D { Name = "MillWheelBody", CollisionLayer = Combat.Layers.World, CollisionMask = 0, Position = Basin.Mill + new Vector3(WheelX, AxleY, WheelZ), Rotation = new Vector3(Pi / 2f, 0, 0) };
         body.AddToGroup("noclimb");

@@ -16,7 +16,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
    - **Arena** is a large empty floor on which you call any enemies in any number. See [The arena](#the-arena-scenesarenatscn).
    - **Settings** holds the volume of everything, the music and the sounds, and the [language](#languages). The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test`, `-- --world` and `-- --arena` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
-4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
+4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
 
 ## Controls
 
@@ -109,7 +109,7 @@ One piece of land, 1200 by 1000 m, without loading screens. The [game plan](docs
 | Ferry house | 738, 622 | Fish rack, pier and a moored skiff. A rope ferry crosses to the mill in 34 seconds; turn its windlass, or ring the bell on the pier to call it |
 | Lake switch | 785, 566 | A bronze disc on a pillar without a hold, 53 m from the end of the pier. An arrow opens the dam, and in 20 seconds the lake sinks by 5 m, for good |
 | Drowned lane | 796, 592 | A road with four houses, a well, a chapel and a barge. Dry once the lake has fallen; then a few Boglings and Deckhands show up as well. A coffer beside the altar (pocket for the satchel) and one in the barge. The tower of the chapel always looks out: a rest for swimmers |
-| Drowned Mill | 870, 596 | The door in the west lies below the lake until it has fallen. Behind it wait the axe, a painting, and a grate over the stairs to the dungeon, which does not exist yet. From the garden behind the mill one gets into the rooms above at any time: a coffer with a Breath Vessel, and a look down into the drowned hall |
+| Drowned Mill | 870, 596 | The door in the west lies below the lake until it has fallen. Behind it wait a painting, and below a grate [the third dungeon](#the-drowned-mill-scenesdrownedmilltscn). From the garden behind the mill one gets into the rooms above at any time: a coffer with a Breath Vessel, and a look down into the drowned hall |
 | Dam | 880, 680 | Holds the lake 5 m above the river below. One can walk across |
 | Bell across the river | 762, 344 | Strike the bell at 799, 314 with an arrow, and the vault opens for 9 seconds. Its door is on the far side. Heart Vessel |
 | Raised rope bridge | 871, 806 | Throw the axe at the rope on the rock in the gorge. Breath Vessel |
@@ -138,6 +138,7 @@ The cottages have closed doors. Five of the six dungeons and the remaining secre
 - `HomeMeadows`, `HighCliffs`, `TheSink`, `MillWater`, `Rootwood`, `Camps`, `Landmarks`, `Bridges` and the `Strongholds` of the enemies each use `Section` to bake scenery and collision from `Painter` meshes. The shelves, ledges and paths of the cliffs are cut in `tools/gen_world.py`.
 - When the first dungeon is finished, five winds rise along the High Cliffs (`Winds` in `HighCliffs.Monastery.cs`): from the meadow, from the ledge below the forecourt, up to the crown, off the ridge above the sea, and in the gorge before the lighthouse.
 - When the second one is finished, the lamp of the lighthouse turns again, and the ground stays shut at night wherever it guards the coast.
+- When the third one is finished, the wheel of the mill turns, and the gears in its hall.
 - `Hoist` is a lift that the hero's weight sets going, `WallLamp` a lamp for arrows, `HangingBasket` falls when its rope is cut, `Den` keeps enemies only while the hero is near. Rock inside the `smooth` circles of the generator cannot be climbed.
 - In the Sink, `SealRow` counts how many seals one throw goes through, `GreatSeal` drops the chains and sinks with whoever stands on its eye, `Breath` is the wind that comes and goes, and `Gloom` darkens light and air on the way down.
 - At the Mill Water, `LakeSwitch` sets off the `Sluice`, `Ferry` runs between two landings and lies on the ground when the water has gone, `MillDoor` only gives way when no lake leans on it, `EchoGate` stays open as long as a bell echoes, and `FallingBridge` comes down when its rope is cut.
@@ -305,14 +306,14 @@ Next to each item are its story, effects and controls. Provisions start with spa
 
 What was picked grows again after some days. Jars hold food now and then. In the satchel things are eaten at once; outside, eating takes a moment and can be interrupted. What has just been eaten and lasts for a while is shown under the hearts.
 
-**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse. On a journey, the other tools lie where their dungeons are going to be until those exist:
+**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse, the axe below the mill. On a journey, the other tools lie where their dungeons are going to be until those exist:
 
 | Tool | x, z | Place |
 |---|---|---|
 | Torch | 503, 823 | Home fire |
 | Glider | | In the sail loft of the Cliff Monastery, halfway through the dungeon |
 | Bow | | In the dry magazine of the Lighthouse. Its empty rest is still in the lamp room |
-| Axe | 874, 595 | In the hall of the Drowned Mill, below the lake |
+| Axe | | In the sixth coat of the Drowned Mill. Its empty rest is still in the hall of the mill |
 | Greatsword | 985, 251 | At the bottom of the stair in the Overgrown Crypt |
 | Spear | 536, 201 | In front of the forge |
 
@@ -445,7 +446,7 @@ Falls cost nothing here. The red stones put loads back. Everything that has been
 | File | |
 |---|---|
 | `scripts/Monastery/Monastery.cs`, `Monastery.*.cs` | The root of the scene, and the rooms in the order of the room book |
-| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`) |
+| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`, `drownedmill.gdshader`) |
 | `scripts/Monastery/HangingHall.cs`, `Brake.cs`, `WeightBridge.cs`, `FallingBowl.cs`, `StrikePad.cs`, `RopeNet.cs`, `AirGrate.cs` | Its machines. The others come from the [weights](#carrying-and-weights) |
 | `scripts/Monastery/Bearer.cs`, `BearerClasp.cs` | The warden. Model and clips: `art/blender/build_monastery_creatures.py` |
 
@@ -491,12 +492,60 @@ Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 3
 | File | |
 |---|---|
 | `scripts/Lighthouse/Lighthouse.cs`, `Lighthouse.*.cs` | The root of the scene, and the rooms from top to bottom |
-| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The next dungeons derive from it |
+| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill derives from it as well |
 | `scripts/Lighthouse/Beams.cs`, `Mirror.cs`, `Scallop.cs` | Light and everything it can meet. Shaders: `lightbeam`, `lightflare` |
 | `scripts/Lighthouse/Feather.cs` | What an arrow can set. Handles and bridges of leaves are in `scripts/Dungeon` |
 | `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_lighthouse.gd` plays every room with real inputs, then the whole house (`whole`). `states` compares all sixteen settings of the chart with the drawing, `apart` looks for rooms that reach into each other: their walls are only drawn from inside, so nobody would see it. `-- --only=chart,warden` chooses scenarios. `tools/look_lighthouse.gd` saves pictures, `-- --step=lens` after a step of the story.
+
+## The Drowned Mill (`scenes/DrownedMill.tscn`)
+
+The third dungeon of the story, below the grate in the hall of the mill at 870, 596. It is about water that has to stand at the right height, and about an axe that comes back to wherever one is. 21 rooms on three levels between -4 m and 9 m, the axe, the third warden. The plan is in [its room book](docs/dungeons/03-drowned-mill.md), with a list of what turned out differently.
+
+**The plug.** One turn, the water under the grate runs off, and the grate stands up. On a journey a cord holds it until the Lamplighter has been relieved; the fully equipped island lets everybody in.
+
+**An axe goes where it is sent and comes back to where you are.** Plain timber with rings holds it. Boot prints on the floor say from where to throw and where to call.
+
+| Part | |
+|---|---|
+| Tarred line | Only an axe parts it, thrown, in the hand, or on its way home. Arrows fray it |
+| Line with an iron sleeve | Bare on its far side only, so nothing but an axe that comes home gets there |
+| Vane | Any blow or shot turns it, blue or amber. With it the water changes its way, or a pump makes a stroke |
+| Ferry in the lock | Rises and falls with the water. A beam keeps it down in the west, a gate keeps it in place while the lock is full |
+| Tanks | Eight, five and three measures. A stroke runs until one is empty or the other is full |
+
+| Area | What happens there |
+|---|---|
+| Last plug, boot rack | The stair comes dry. A swim across the stream, and a vane that turns it into the wheel which lifts the door |
+| Great race (hub) | A tarred line holds the bridge to the pumps out of reach |
+| Strainer | Two Spouters, and a screen behind which the ferry is waiting. *Side room:* a stream that is too strong for any swimmer until it carries them |
+| Two-storey wharf | Drain, haul, fill. From the deck to the quay, up the stair, and a glide to the clutch |
+| Sixth coat | The **axe** |
+| Ropewalk, rigger's blind, double lashing | By hand, across a gap, from behind, from behind and unseen, and two at once. *Side room:* the second recall angle unrolls a sail |
+| Winding house, measuring loft | A Drowned Deckhand, then a small pump that shows the rule |
+| Eight measures, two empty boats | Four and four. The first full Three frees the lift to the upper board. *Side room:* a ghost of flour |
+| Paired runners | Two millstones, a clutch, and the winch back to the great race |
+| Towpath | A throw through a turning gap, and home through a line |
+| Flood court | **The Ferryman** |
+| Last ferry | The wheel is joined to the stones above, and the grain lift goes up into the hall |
+
+The solutions, for debugging. *Lock:* amber "down", the chain, "up". *Tanks:* eight to five, five to three, three to eight, five to three, eight to five, five to three, three to eight. Every setting can still be solved, and the red stones pour everything back.
+
+**The Ferryman** is laced to his gates on an island in a moat. His oars come down on one half of the court and then on the other. Then foam shows which third is going to be flooded; it breaks at the three piers. While the water runs off, the vanes behind the piers can be struck: his harness locks for ten seconds, with its front to that pier. The knot is on his back, where only an axe gets that comes home from beyond him. Unlaced he falls onto the shore, and a blade breaks one of three clasps. After the first the flood comes twice, and for the last one there are two straps, and only the vane behind him still turns. The scripted hero wins in 80 seconds and loses about two hearts.
+
+Falls cost nothing here. What has been opened stays open: names that begin with `mill_lower_` in `GameState.Done`, and `dungeon_3_mill` for the story. Afterwards the wheel of the mill on the island turns, and with it the gears in the hall (`Turns` in `MillPlug.cs`).
+
+| File | |
+|---|---|
+| `scripts/Mill/DrownedMill.cs`, `DrownedMill.*.cs` | The root of the scene, and the rooms: races, lines, tanks, court |
+| `scripts/Mill/Basin.cs` | Water between four walls that rises, falls and flows. Heroes swim in it, and the lake above stays out. Shader: `millwater` |
+| `scripts/Mill/Lines.cs` | Tarred lines and vanes |
+| `scripts/Mill/LockFerry.cs`, `Measures.cs` | The ferry in its lock. Tanks, the pump, the winch, water wheels |
+| `scripts/Mill/Ferryman.cs` | The warden. Model and clips: `art/blender/build_mill_creatures.py`. Shaders: `foamfan`, `floodcrest` |
+| `scripts/World/Island/MillPlug.cs` | The grate on the island |
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_drowned_mill.gd` plays every room with real inputs, then the whole house (`whole`). `sums` works out all sixteen settings of the tanks, `lock` strikes the three vanes of the wharf in every order, `apart` looks for rooms that reach into each other. `-- --only=tanks,court` chooses scenarios. `tools/look_drowned_mill.gd` saves pictures, `-- --step=arm` after a step of the story. (`tools/test_mill.gd` is about the Mill Water on the island.)
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -715,7 +764,9 @@ Opening the satchel pauses gameplay while music, ambience and effects keep playi
 | `bearer_yoke`, `bearer_strain`, `bearer_roof` | The Bearer, five beats to the bar. One more layer for every clasp |
 | `lighthouse_deep`, `lighthouse_glass`, `lighthouse_beam` | The Lighthouse. After its middle every line runs backwards, like a ray that comes back. The second layer grows with the bow and the drained sleeve, the third comes with the lens |
 | `lamplighter_walk`, `lamplighter_hood`, `lamplighter_light` | The Lamplighter, seven quavers to the bar. One more layer for every shutter |
-| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
+| `mill_water`, `mill_wheel`, `mill_turn` | The Drowned Mill. Eight quavers, counted as five and three. The wheels join in with the axe and the free outlet, the last layer comes when both boats lie level |
+| `ferryman_oars`, `ferryman_foam`, `ferryman_flood` | The Ferryman: left and right in twelve quavers. One more layer for every clasp |
+| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
 
 **Mixer.** Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
 
@@ -746,7 +797,8 @@ art/blender/build_belfry_creatures.py -->  assets/characters/{tocsin,vesper,verg
 art/blender/build_belfry_props.py     -->  assets/props/belfry.glb
 art/blender/build_monastery_creatures.py -->  assets/characters/bearer/bearer.glb
 art/blender/build_lighthouse_creatures.py ->  assets/characters/lamplighter/lamplighter.glb
-                            -->  art/previews/bearer/*.png  (with --previews)
+art/blender/build_mill_creatures.py   -->  assets/characters/ferryman/ferryman.glb
+                            -->  art/previews/{bearer,lamplighter,ferryman}/*.png  (with --previews)
 art/blender/build_props.py  -->  assets/props/glider.glb            (hinged sails, grip bar at the origin)
                             -->  assets/props/hill.glb              (Hill-col, Boulders-col: Godot adds trimesh collision)
 ```
