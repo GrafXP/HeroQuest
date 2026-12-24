@@ -932,7 +932,8 @@ To swap in a hand-made model, export a GLB to the same path with the same bone a
 | `scripts/UI/ArmsHud.cs` | Weapon medallion, bow sight, throwing crosshair, hit marker |
 | `scripts/World/ArcheryTarget.cs` | Scoring targets of the archery range |
 | `scripts/Player/PlayerAnimator.cs` | Crossfades, phase-matched locomotion, hit-stop, scarf spring bones, blade markers |
-| `scripts/Player/CameraRig.cs` | Orbit camera with spring arm, lazy vertical follow, shake and sprint FOV. Lock-on framing, target-switch flicks, recentering, and a level, closer camera under low ceilings. |
+| `scripts/Player/CameraRig.cs` | Orbit camera with an arm that walls shorten, lazy vertical follow, shake and sprint FOV. Lock-on framing, target-switch flicks, recentering, and a level, closer camera under low ceilings. Without room behind the hero it rises over his head and looks down; where a ceiling forbids that, he fades (`Veil`, shader `hero_ink` for his outline). |
+| `scripts/Player/Elbowroom.cs`, `scripts/Combat/Girth.cs` | Keeps the hero and his enemies out of each other. `Girth` measures the body of a model as it stands at this moment, without arms, claws and weapons. The giants keep the pillars of their scenes. `elbows` and `lens` in `tools/test_foes.gd` check both. |
 | `scripts/Player/SwordTrail.cs` | Additive ribbon trail during swings |
 | `scripts/Player/ClimbContact.cs` | Skeleton modifier that raycasts the animated hands and boots onto the climbing surface and drives the limb IK targets |
 | `scripts/Player/DemoPilot.cs` | `--demo` scripted run with logs and screenshots |

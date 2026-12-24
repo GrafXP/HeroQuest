@@ -3,7 +3,7 @@
 #   godot --headless --path . --fixed-fps 60 --script tools/test_foes.gd -- --only=shields,flyers
 extends "res://tools/test_wildlife.gd"
 
-const FOES := ["openings", "table", "patterns_a", "patterns_b", "patterns_c", "shields", "slag", "swarms", "shells", "flyers", "ghosts", "packs", "leashes", "giants_a", "giants_b", "giants_c", "post", "strongholds", "spoils", "roamers", "rounds", "peace", "arena", "arena_menu", "arena_crowd", "arena_giants", "arena_hush"]
+const FOES := ["elbows", "lens", "openings", "table", "patterns_a", "patterns_b", "patterns_c", "shields", "slag", "swarms", "shells", "flyers", "ghosts", "packs", "leashes", "giants_a", "giants_b", "giants_c", "post", "strongholds", "spoils", "roamers", "rounds", "peace", "arena", "arena_menu", "arena_crowd", "arena_giants", "arena_hush"]
 const OUTSIDE := ["giants_a", "giants_b", "giants_c", "strongholds", "spoils", "roamers", "rounds", "peace"]
 var pit: Node3D
 var keeper: Node3D
@@ -38,6 +38,87 @@ func run():
     OS.delay_msec(75)
     await process_frame
     quit(1 if failures else 0)
+
+# ---- room to fight -------------------------------------------------------------------------------
+## The smallest distance over the ground between the hero's axis and a bone of the body. Arms, claws and weapons may touch.
+func nearest_bone(foe: Node3D) -> float:
+    var bones: Skeleton3D = foe.find_children("*", "Skeleton3D", true, false)[0]
+    var best := 9.
+    for b in bones.get_bone_count():
+        var name := bones.get_bone_name(b)
+        if not ["Hips", "Spine", "Chest", "Back", "Neck", "Head", "Mantle", "Stem1", "Stem2", "Top"].has(name): continue
+        var p: Vector3 = bones.global_transform * bones.get_bone_global_pose(b).origin - player.global_position
+        if p.y > .1 and p.y < 1.75: best = minf(best, Vector2(p.x, p.z).length())
+    return best
+
+## Three of a kind, and a hero who runs into them and strikes without a pause: nobody stands inside of anybody else.
+func elbows() -> bool:
+    for id in ["gnarling", "knight", "rimeback", "gulper", "weaver", "bogling", "gloomhound", "mosshorn", "deckhand", "sentinel"]:
+        await clean()
+        var three := []
+        for i in 3: three.append(await face(id, 5. + i * .6, true, (i - 1) * 2.))
+        for foe in three: foe.set("MaxHealth", 999); foe.set("Health", 999)
+        var inside := 0
+        var closest := 9.
+        for t in 420:
+            player.call("Heal", 9)
+            three.sort_custom(func(a, b): return flat(a.global_position, player.global_position) < flat(b.global_position, player.global_position))
+            look(three[0].global_position)
+            await tick(1, ["move_forward"] + (["attack"] if t % 26 < 2 else []))
+            var here := minf(nearest_bone(three[0]), nearest_bone(three[1]))
+            closest = minf(closest, here)
+            if here < .27: inside += 1
+        keys([])
+        var struck := 0
+        for foe in three: struck += 999 - life(foe)
+        check(inside <= 6, "%s: %d of 420 steps inside of each other, closest %.2f m" % [id, inside, closest])
+        check(struck > 0, "%s: and the blade still gets there, %d" % [id, struck])
+    check(player.get_node("Elbowroom").get("Longest") < 40., "measuring a new kind holds nobody up: %.1f ms" % player.get_node("Elbowroom").get("Longest"))
+    return true
+
+## Metres between the lens and the hero, taken as a line from his knees to the top of his head.
+func lens_gap() -> float:
+    var lens_: Vector3 = camera.get("Camera").global_position
+    return lens_.distance_to(Geometry3D.get_closest_point_to_segment(lens_, player.global_position + Vector3.UP * .4, player.global_position + Vector3.UP * 1.62))
+
+## With the back to a wall, in a corner, in a passage and in a low room the camera never ends up in the hero's head, and it does not jump.
+func lens() -> bool:
+    slab(Vector3(0, 2, -3.), Vector3(12, 4, .5))
+    slab(Vector3(20, 2, -3.), Vector3(12, 4, .5)); slab(Vector3(26, 2, 2), Vector3(.5, 4, 12))
+    slab(Vector3(40, 2, 1.1), Vector3(20, 4, .5)); slab(Vector3(40, 2, -1.1), Vector3(20, 4, .5))
+    slab(Vector3(60, 2.6, 0), Vector3(6, .5, 6)); slab(Vector3(60, 1.3, 3), Vector3(6, 2.6, .5)); slab(Vector3(60, 1.3, -3), Vector3(6, 2.6, .5)); slab(Vector3(63, 1.3, 0), Vector3(.5, 2.6, 6)); slab(Vector3(57, 1.3, 0), Vector3(.5, 2.6, 6))
+    await tick(3)
+    for spot in [["back to a wall", Vector3(0, .05, -2.4), 1.], ["in a corner", Vector3(25.4, .05, -2.4), 1.], ["in a passage", Vector3(40, .05, 0), 1.], ["in a low room", Vector3(60, .05, 2.4), .35], ["locked on, back to a wall", Vector3(0, .05, -2.4), 1.]]:
+        var locked: bool = spot[0].begins_with("locked")
+        player.call("Teleport", spot[1], PI if locked else 0.)
+        await tick(40)
+        var foe: Node3D
+        if locked:
+            foe = await face("knight", -4.)
+            foe.set("MaxHealth", 999); foe.set("Health", 999)
+            await tick(8)
+            await press("lock_on")
+        var worst := 9.
+        var jump := 0.
+        var solid := 0
+        var last := Vector3.INF
+        for i in 390:
+            if not locked: camera.call("SetYaw", i * TAU / 360.)
+            else: player.call("Heal", 9)
+            await tick(1, ["move_back"] if locked and i % 50 < 40 else ["attack"] if locked else [])
+            await process_frame
+            if i < 30: continue
+            var here: Vector3 = camera.get("Camera").global_position - player.global_position
+            if last != Vector3.INF: jump = maxf(jump, here.distance_to(last))
+            last = here
+            worst = minf(worst, lens_gap())
+            if lens_gap() < .6 and camera.get("Veil") < .5: solid += 1
+        keys([])
+        check(worst > spot[2], "%s: never closer than %.2f m" % [spot[0], worst])
+        check(solid == 0, "%s: so close only when one can look through him" % spot[0])
+        check(jump < .7, "%s: at most %.2f m from one picture to the next" % [spot[0], jump])
+        if foe: foe.free()
+    return true
 
 # ---- helpers ------------------------------------------------------------------------------------
 func slab(at_: Vector3, size: Vector3) -> StaticBody3D:

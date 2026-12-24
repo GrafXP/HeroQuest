@@ -10,6 +10,8 @@ namespace HeroQuest.Player;
 /// vertical follow so jumps feel airy. Mouse + right stick look, wheel zoom, shake and FOV kick.
 /// While locked on it turns to face the target and frames both; mouse or stick flicks are
 /// reported to the controller (ConsumeFlick) to switch targets instead of orbiting.
+/// Without room behind the hero the lens rises over his head and looks down ahead of him; where a low ceiling does not
+/// allow that either, he becomes transparent (Veil). It never ends up inside of him.
 /// </summary>
 public partial class CameraRig : Node3D
 {
@@ -60,6 +62,15 @@ public partial class CameraRig : Node3D
     private int _flick;
     private bool _stickArmed = true;
 
+    /// <summary>How far the lens rises when there is a wall right behind the hero, and how steeply it looks down from there.</summary>
+    private const float CraneHigh = 1.75f, CranePitch = -56f, CraneFov = 9f, LensRadius = .2f;
+    private float _crane, _wish, _run;
+    private uint _walls;
+    /// <summary>0 = nothing in the way, 1 = the lens is so close to the hero that he must not be seen.</summary>
+    public float Veil { get; private set; }
+    private readonly SphereShape3D _lens = new() { Radius = LensRadius };
+    private PhysicsShapeQueryParameters3D _cast;
+
     [ExportGroup("Bow and throwing")]
     [Export] public float EyeHeight = 1.58f;
     [Export] public float AimFov = 56f;
@@ -91,6 +102,8 @@ public partial class CameraRig : Node3D
             _arm.AddExcludedObject(body.GetRid());
         _zoom = Distance;
         _arm.SpringLength = Distance;
+        // The arm only carries the lens. How long it may be is found out here, see Reach.
+        (_walls, _arm.CollisionMask) = (_arm.CollisionMask, 0);
         _yaw = _target.GlobalRotation.Y;
         bool demo = System.Array.Exists(OS.GetCmdlineUserArgs(), a => a.StartsWith("--demo"));
         View = new BowView { Name = "BowView" };
@@ -219,6 +232,7 @@ public partial class CameraRig : Node3D
         {
             _follow = target;
             _snap = false;
+            (_wish, _run) = (_zoom, _zoom);
         }
         float h = 1f - Mathf.Exp(-FollowSharpness * dt);
         float v = 1f - Mathf.Exp(-VerticalSharpness * dt);
@@ -265,16 +279,38 @@ public partial class CameraRig : Node3D
         float inside = Mathf.SmoothStep(0f, 1f, _first), beside = Mathf.SmoothStep(0f, 1f, _shoulder);
         var eye = target + Vector3.Up * (EyeHeight - _crouchOffset * 1.2f);
         pivot += (new Basis(Vector3.Up, _yaw) * Vector3.Right * .62f + Vector3.Up * .12f) * beside;
-        GlobalPosition = (pivot + _framing * _lockBlend).Lerp(eye, inside);
         _duelAngle = Mathf.Lerp(_duelAngle, duelAngle, 1f - Mathf.Exp(-6f * dt));
+        // Room behind the hero's own head, whatever the pivot does.
+        var skull = target + Vector3.Up * (1.5f - _crouchOffset);
+        var back = new Basis(Vector3.Up, _yaw + _duelAngle) * new Basis(Vector3.Right, _pitch) * Vector3.Back;
+        float crane = _first > 0f ? 0f : 1f - Mathf.SmoothStep(.8f, 1.8f, Room(skull, back, 1.8f));
+        _crane = Mathf.Lerp(_crane, crane, 1f - Mathf.Exp((crane > _crane ? -14f : -4f) * dt));
+        // A hand's breadth below the ceiling: whoever starts inside of it does not notice it any more.
+        float lift = _crane < .01f ? 0f : _crane * Mathf.Max(0f, Room(pivot, Vector3.Up, CraneHigh + .15f) - .15f);
+        // Without height above the head it would only look at the hair.
+        float over = _crane * Mathf.SmoothStep(.35f, .9f, lift / Mathf.Max(_crane, .01f));
+        bool low = UnderCeiling(pivot);
+        pivot += Vector3.Up * lift;
+        var place = pivot + _framing * (_lockBlend * (1f - .8f * _crane));
+        // Lagging behind, framing two or looking over the shoulder it must not slip into a wall either.
+        var axis = target with { Y = place.Y };
+        var beyond = place - axis;
+        if (beyond.Length() is > .05f and var astray) place = axis + beyond / astray * Mathf.Min(astray, Room(axis, beyond / astray, astray));
+        GlobalPosition = place.Lerp(eye, inside);
         Rotation = new Vector3(0, _yaw + _duelAngle, 0);
         // Under a low ceiling (crawl spaces) swing the arm level and pull in, instead of letting
         // the spring arm collapse onto the hero's back.
-        _ceiling = _first > 0f ? 0f : Mathf.MoveToward(_ceiling, UnderCeiling(GlobalPosition) ? 1f : 0f, dt * 3f);
-        _pitchNode.Rotation = new Vector3(Mathf.Min(Mathf.Lerp(_pitch, Mathf.DegToRad(4f), _ceiling), Surface(dt)), 0, 0);
-        _arm.SpringLength = Mathf.Lerp(_arm.SpringLength, Mathf.Lerp(_zoom, Mathf.Min(_zoom, 3.4f), _ceiling),
-            1f - Mathf.Exp(-10f * dt));
-        if (inside > 0f || beside > 0f) _arm.SpringLength = Mathf.Lerp(_zoom * Mathf.Lerp(1f, .56f, beside), 0f, inside);
+        _ceiling = _first > 0f ? 0f : Mathf.MoveToward(_ceiling, low ? 1f : 0f, dt * 3f);
+        float tilt = Mathf.Lerp(_pitch, Mathf.Min(_pitch, Mathf.DegToRad(CranePitch)), over);
+        _pitchNode.Rotation = new Vector3(Mathf.Min(Mathf.Lerp(tilt, Mathf.DegToRad(4f), _ceiling), Surface(dt)), 0, 0);
+        // Over the head a short arm is enough. A long one would swing over the wall and back.
+        float length = Mathf.Lerp(Mathf.Lerp(_zoom, Mathf.Min(_zoom, 3.4f), _ceiling), Mathf.Min(_zoom, 1.2f), over);
+        _wish = Mathf.Lerp(_wish, length, 1f - Mathf.Exp(-10f * dt));
+        if (inside > 0f || beside > 0f) _wish = Mathf.Lerp(_zoom * Mathf.Lerp(1f, .56f, beside), 0f, inside);
+        _run = inside > 0f ? _wish : Reach(_wish, dt);
+        _arm.SpringLength = _run;
+        _camera.Position = new Vector3(0, 0, _run);
+        Veil = _first > 0f ? 0f : 1f - Mathf.SmoothStep(.5f, .85f, FromBody(_camera.GlobalPosition, target));
         View.Lens = Mathf.Tan(Mathf.DegToRad(_camera.Fov) * .5f) / Mathf.Tan(Mathf.DegToRad(AimFov) * .5f);
         View.Pose(_firstPerson && _first > .5f ? 1f : 0f, HorizontalSpeed(), Forward, dt);
 
@@ -284,14 +320,47 @@ public partial class CameraRig : Node3D
         _camera.HOffset = _rng.RandfRange(-s, s);
         _camera.VOffset = _rng.RandfRange(-s, s);
         float aimed = Mathf.Lerp(AimFov, ScopeFov, _scope) * (1f - .1f * _tension);
-        float fov = _firstPerson ? aimed : _overShoulder ? 50f : _sprint ? SprintFov : BaseFov;
+        float fov = _firstPerson ? aimed : _overShoulder ? 50f : (_sprint ? SprintFov : BaseFov) + CraneFov * _crane;
         _camera.Fov = Mathf.Lerp(_camera.Fov, fov, 1f - Mathf.Exp((_firstPerson || _overShoulder ? -11f : -4f) * dt));
+    }
+
+    /// <summary>How far the lens could go this way before it meets something.</summary>
+    private float Room(Vector3 from, Vector3 way, float most)
+    {
+        _cast ??= new PhysicsShapeQueryParameters3D { Shape = _lens, CollisionMask = _walls, Exclude = _target is CollisionObject3D body ? new() { body.GetRid() } : new() };
+        _cast.Transform = new Transform3D(Basis.Identity, from);
+        _cast.Motion = way * most;
+        return most * GetWorld3D().DirectSpaceState.CastMotion(_cast)[0];
+    }
+
+    /// <summary>
+    /// How long the arm is now. Near a wall it gets shorter quickly but not in one step: for a moment the lens may be closer
+    /// to the wall than it likes, only never behind it. Out in the open it gets longer again without a jump.
+    /// </summary>
+    private float Reach(float wish, float dt)
+    {
+        var from = GlobalPosition;
+        var way = _pitchNode.GlobalBasis.Z;
+        float free = Room(from, way, wish);
+        float run = free < _run ? Mathf.Max(free, _run - (3f + 9f * (_run - free)) * dt) : Mathf.Min(free, _run + (2f + 4f * _run) * dt);
+        if (run <= free) return run;
+        var ray = PhysicsRayQueryParameters3D.Create(from, from + way * (run + .16f), _walls);
+        if (_target is CollisionObject3D body) ray.Exclude = new() { body.GetRid() };
+        var wall = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+        return wall.Count == 0 ? run : Mathf.Clamp(from.DistanceTo((Vector3)wall["position"]) - .16f, free, run);
+    }
+
+    /// <summary>Metres from the hero, taken as a line from his knees to the top of his head.</summary>
+    private float FromBody(Vector3 lens, Vector3 feet)
+    {
+        float high = Mathf.Clamp(lens.Y - feet.Y, .4f, 1.62f - _crouchOffset);
+        return lens.DistanceTo(feet + Vector3.Up * high);
     }
 
     /// <summary>The steepest look upwards that keeps the lens above the water behind the hero.</summary>
     private float Surface(float dt)
     {
-        float free = Mathf.Pi / 2f, limit = free, length = _arm.SpringLength;
+        float free = Mathf.Pi / 2f, limit = free, length = _wish;
         if (_first <= 0f && length > .5f)
         {
             var back = GlobalPosition + GlobalBasis.Z * length;
@@ -307,7 +376,7 @@ public partial class CameraRig : Node3D
 
     private bool UnderCeiling(Vector3 pivot)
     {
-        var ray = PhysicsRayQueryParameters3D.Create(pivot, pivot + Vector3.Up * 1.1f, _arm.CollisionMask);
+        var ray = PhysicsRayQueryParameters3D.Create(pivot, pivot + Vector3.Up * 1.1f, _walls);
         if (_target is CollisionObject3D body)
             ray.Exclude = new() { body.GetRid() };
         return GetWorld3D().DirectSpaceState.IntersectRay(ray).Count > 0;

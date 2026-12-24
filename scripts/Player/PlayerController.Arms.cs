@@ -64,7 +64,8 @@ public partial class PlayerController
 
     private void TickArms(float dt)
     {
-        bool hide = _camera.FirstPerson > .55f;
+        bool hide = _camera.FirstPerson > .55f || _camera.Veil > .97f;
+        _animator.SetVeil(_camera.Veil);
         if (hide != _bodyHidden) _animator.SetBodyVisible(!(_bodyHidden = hide));
         if (Current is State.Dead or State.Viewer) return;
         ReadArms(dt);

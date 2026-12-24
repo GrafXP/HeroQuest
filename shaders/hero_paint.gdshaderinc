@@ -9,7 +9,9 @@ const float softness = .32;
 const float hair = 0.;
 const bool studio_light = false;
 #else
-instance uniform bool studio_light = false;
+instance uniform bool studio_light : instance_index(0) = false;
+// 1 while the lens is so close that one has to look through him. Dots, not glass: only what lies in front is drawn.
+instance uniform float veil : hint_range(0., 1.), instance_index(1) = 0.;
 uniform vec4 pigment : source_color = vec4(1.0);
 uniform float polish = 0.0;
 uniform float glow = 0.0;
@@ -18,6 +20,9 @@ uniform float hair = 0.0;
 #endif
 
 void fragment() {
+#ifndef WILDLIFE
+	if (veil > 0. && fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(.06711056, .00583715)))) < veil) discard;
+#endif
 	ALBEDO = pigment.rgb;
 	vec3 bounce = studio_light ? vec3(1.0) : day_fill;
 	// Cool bounce in cloth folds, warmer fill on the face. Keep the eyes

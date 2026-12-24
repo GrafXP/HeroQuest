@@ -22,7 +22,14 @@ public partial class Foe
     private float _pause;
     private bool _moved, _aside, _closed = true;
     /// <summary>Where the hero stood when it stopped turning, and the way it leaps or charges.</summary>
-    protected Vector3 Aim, Heading;
+    protected Vector3 Aim;
+    /// <summary>The way of a leap or a charge.</summary>
+    public Vector3 Heading { get; protected set; }
+    /// <summary>In the middle of a leap, or of a charge that does not stop at the hero.</summary>
+    public bool Aloft => Airborne;
+    public bool Charging => Current == Mode.Strike && Now is { Does: Does.Charge } && _moved;
+    /// <summary>There is a body that needs room.</summary>
+    public bool Solid => Embodied;
 
     protected enum Struck { Missed, Landed, Guarded }
 

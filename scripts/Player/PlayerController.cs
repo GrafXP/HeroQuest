@@ -246,6 +246,7 @@ public partial class PlayerController : CharacterBody3D
         CallDeferred(MethodName.InitTrail);
         InitArms();
         InitTorch();
+        AddChild(_elbows = new Elbowroom { Name = "Elbowroom" });
         InitSound();
         InitSwim();
 
@@ -1884,8 +1885,25 @@ public partial class PlayerController : CharacterBody3D
         Velocity = v;
     }
 
+    private Elbowroom _elbows;
+
+    /// <summary>Stands on his own feet, where a body needs its room. On a wall, in the water or out of a plunge he may touch others.</summary>
+    public bool TakesRoom => Current is State.Move or State.Land or State.Roll or State.Attack or State.Charge or State.Spin or State.Block or State.Hit or State.Aim or State.Carry or State.Air || Current == State.JumpAttack && IsOnFloor();
+
+    /// <summary>A step towards an enemy ends where its body begins. See Elbowroom.</summary>
+    private void KeepOff(float dt)
+    {
+        if (!TakesRoom) return;
+        foreach (var (out_, gap) in _elbows.Crowd)
+        {
+            float into = -Velocity.Dot(out_), most = Mathf.Max(0f, gap) / dt;
+            if (into > most) Velocity += out_ * (into - most);
+        }
+    }
+
     private void MoveBody(float dt, bool allowStep)
     {
+        KeepOff(dt);
         if (allowStep)
             TryStepUp(dt);
         SlideWithWind();
@@ -1921,6 +1939,9 @@ public partial class PlayerController : CharacterBody3D
         var motion = horizontal * dt;
         var hit = new KinematicCollision3D();
         if (!TestMove(from, motion, hit) || hit.GetNormal().Y > 0.7f)
+            return;
+        // Nobody walks up an enemy as if it were a stair.
+        if (hit.GetCollider() is CollisionObject3D other && (other.CollisionLayer & Layers.Enemy) != 0)
             return;
         var up = Vector3.Up * StepHeight;
         if (TestMove(from, up))

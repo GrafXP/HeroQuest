@@ -13,8 +13,8 @@ public static class ToonMaterials
     {
         var shader = GD.Load<Shader>("res://shaders/hero.gdshader");
         var ink = new Color("23192b");
-        var silhouette = CreateOutline(0.0045f, ink);
-        var fine = CreateOutline(0.002f, ink);
+        var silhouette = Ink(0.0045f, ink);
+        var fine = Ink(0.002f, ink);
         var palette = new System.Collections.Generic.Dictionary<string, ShaderMaterial>();
         foreach (MeshInstance3D mesh in model.FindChildren("*", "MeshInstance3D", true, false))
         {
@@ -81,6 +81,15 @@ public static class ToonMaterials
                 mesh.SetSurfaceOverrideMaterial(i, paint);
             }
         }
+    }
+
+    /// <summary>The hero's own outline. It can fade with him, see PlayerAnimator.SetVeil.</summary>
+    private static ShaderMaterial Ink(float width, Color color)
+    {
+        var line = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/hero_ink.gdshader") };
+        line.SetShaderParameter("ink", color);
+        line.SetShaderParameter("width", width);
+        return line;
     }
 
     public static StandardMaterial3D CreateOutline(float width, Color color) => new()

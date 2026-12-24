@@ -310,6 +310,18 @@ public partial class PlayerAnimator : Node
         return holder;
     }
 
+    private float _veil;
+
+    /// <summary>Lets one look through the hero while the lens is very close to him. 0 solid, 1 gone.</summary>
+    public void SetVeil(float veil)
+    {
+        veil = Mathf.Round(veil * 20f) / 20f;
+        if (veil == _veil) return;
+        _veil = veil;
+        foreach (var node in Model.FindChildren("*", "MeshInstance3D", true, false))
+            ((MeshInstance3D)node).SetInstanceShaderParameter("veil", veil);
+    }
+
     /// <summary>Hide the body in first person. It keeps its shadow.</summary>
     public void SetBodyVisible(bool visible)
     {
