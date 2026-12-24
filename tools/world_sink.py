@@ -173,7 +173,9 @@ def dig(high, water, river, plants, path, grass, shade, kinds):
                 heights=[round(float(q), 3) for q in before[y0:y1 + 1, x0:x1 + 1].ravel()])
 
     # ---- the floor ----------------------------------------------------------------------------------
-    high = np.where(away < SHAFT_R + 3.2, np.where(away < SHAFT_R, SHAFT, FLOOR), high)
+    # North of the shaft a slot for the room behind the door. The pavement around the great seal lies over it.
+    slot = (np.abs(X - CX) <= 3.2) & (Y < CY) & (Y > CY - 14.6)
+    high = np.where(away < SHAFT_R + 3.2, np.where((away < SHAFT_R) | slot, SHAFT, FLOOR), high)
     seconds = math.sqrt(2 * (level - FLOOR) / 9.8)
     pool = lip + out * (FALL_SPEED * seconds)
     ring = np.hypot(X - pool[0], Y - pool[1]) + .9 * fbm(8, 2, 88)

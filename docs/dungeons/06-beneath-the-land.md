@@ -6,7 +6,7 @@
 
 When you lift your foot from the first plate, a wet footprint stays behind. It weighs exactly as much as you do.
 
-**Story proposal.** Call the thing below **the Borrower**. It has no shape until something stands over it. Centuries of five wardens pressing down have taught it five terrible ways to hold on. The sixth shape it learns is yours. The name, nature of the creature and closing scene are working choices for the open question in the [game plan](../game-plan.md).
+**Story proposal.** Call the thing below **the Borrower**. It has no shape until something stands over it. Centuries of five wardens pressing down have taught it five terrible ways to hold on. The sixth shape it learns is yours. The name, nature of the creature and closing scene are working choices for the open question in the [game plan](../game-plan.md). They are [built like this](#what-turned-out-differently), to be judged.
 
 ## Through the eye
 
@@ -101,3 +101,24 @@ Leave the island playable with all five gifts and shortcuts. As a proposed endin
 Checkpoints at 03, 12, 16 and 17, with a separate fight phase marker. Keep cold and hot feeds separately, the ladder, trough, solid hand, pierced gate, completed battle and final return. On a cold load rebuild from catches with no active print. If loaded directly at the firing step before the throw, provide dry steps back to the Palm.
 
 **Try to break it.** Clear east first and west first. Bring an iron onto a wet plate, transfer to the basket, clear the print during a pour, miss the fifth ring and quit after the battle before riding up. Test a return from below after the seal has gone home. The hero must never be stranded at the bottom.
+
+## What turned out differently
+
+- **Built with the story proposal.** The thing below is the Borrower, "der Leiher" in German. It never says a word, and nobody explains it. Whether it is the right end for this story is for the player to judge.
+- **The entrance is a room of its own:** a door that goes up, a landing that the great seal cannot reach, and a plate that calls it. The chain in 01 is not needed.
+- **The rim (03) lies in the middle of the upper floor**, the water west of it, the heat east. Both arms come back through one gallery in the north. An iron eyelid lies over the hollow until both vessels are full. One can walk on it and look down.
+- **The step shows itself:** a shade in the shape of the hero, two glowing soles and three drops. Wet prints lead away from the stone for a few metres, and a line in the floor lights up as far as the thing it moves. Five basins wash it off.
+- **04:** The way is shut by a wall that ends below the surface, so swimming does not help. There is a drain on both sides. Once the wheel in 05 stands still, the water stays away.
+- **05:** A brake holds both decks until somebody stands on the hero's one. If he jumps off halfway, the wheel winds everything back, with stone and step still in the basket. A slate shows both loads in studs.
+- **06:** The axe goes into the bare board left of the pipes. The line hangs between two pipes and is hit on the way back to the right end of the balcony.
+- **07:** The rings turn out of line again as soon as the step is gone.
+- **08 to 10:** One ray runs through all three rooms, from the lamp behind the marked wall, over a mirror, a prism and a curtain, through a window into the room of the bell. The mirror there has three stops: past the bell, on the root, on the bell. The bell pulls it to the last one itself. There is no hook and no ladder, a stair leads down.
+- **11:** The lever works without a step as well, but then the fire only takes one breath, and says so.
+- **12:** The form is a ring in burnt clay. The iron runs back if the red stone is left for another one too early. The greatsword breaks the clay, and the chain opens the gate.
+- **13 to 16 are one hall** of 30 by 38 m and 29 m high, with two floors, a gantry and a pit. The far floor can also be reached by gliding from the gantry; then only the bridge is spared. The trough has a splash guard that comes down into the ray. The five rings hang still on their rails and slide into line when six studs are lit. They are thrown at from a block that only the wind in the corner reaches.
+- **17:** A stone in the middle of the room is the lock. Whoever walks away from it leaves himself behind.
+- **18:** The palm has a radius of 16 m, two plates for six and three vents. Six gifts make up its life, so every success shows. The bars of light burn at knee height and can be jumped. The fifth ring is the hole in its hand.
+- **19:** The lights wake when the hero walks around the table, or one after the other if he does not. A lift leads up to the first room.
+- **The ending** plays on the island: see `Homecoming`. The nights are quiet afterwards, and the Sink has a steady draught instead of a breath.
+- **Falls cost nothing.** Glowing metal and the Borrower cost one heart each time.
+- **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sounds and the music are unheard and unjudged. The main questions: is it clear in 13 to 16 which changes last and which do not, and is the lane of light in the second act too slow or too fast?

@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Beneath/BeneathTheLand.cs" id="house"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/UI/Hud.cs" id="hud"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.02, 0.018, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.76, 0.9, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_white = 6.0
+ssr_enabled = true
+ssr_max_steps = 40
+ssr_fade_in = 0.1
+ssr_fade_out = 1.5
+ssr_depth_tolerance = 0.3
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.4
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.015
+fog_enabled = true
+fog_light_color = Color(0.10, 0.09, 0.19, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0075
+volumetric_fog_albedo = Color(0.9, 0.9, 1, 1)
+volumetric_fog_length = 52.0
+volumetric_fog_ambient_inject = 0.1
+volumetric_fog_sky_affect = 0.0
+
+[node name="BeneathTheLand" type="Node3D"]
+script = ExtResource("house")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector3(0, 0.05, 52.2)
+rotation = Vector3(0, 0, 0)
+KillHeight = -80.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")

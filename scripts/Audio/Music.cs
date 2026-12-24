@@ -98,10 +98,10 @@ public partial class Music : Node
     }
 
     private Deck _highland, _night, _battle;
-    private Score _vault, _belfry, _monastery, _lighthouse, _mill, _crypt, _forge;
+    private Score _vault, _belfry, _monastery, _lighthouse, _mill, _crypt, _forge, _beneath;
     /// <summary>By Boss.Theme. The first layer plays from the start, one more with every stage of the fight.</summary>
     private readonly Dictionary<string, Score> _themes = new();
-    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered", "monastery_entered", "lighthouse_entered", "mill_entered", "crypt_entered", "forge_entered" };
+    private static readonly string[] Stings = { "fight_won", "boss_won", "breath_taken", "solved", "treasure", "defeat", "vault_entered", "belfry_entered", "monastery_entered", "lighthouse_entered", "mill_entered", "crypt_entered", "forge_entered", "beneath_entered", "homeward" };
     private readonly Dictionary<string, AudioStream> _shelf = new();
     private readonly Deck[] _stings = new Deck[2];
     private readonly string[] _stingNames = { "", "" };
@@ -135,7 +135,8 @@ public partial class Music : Node
         _mill = new Score(this, "mill_water", "mill_wheel", "mill_turn");
         _crypt = new Score(this, "crypt_stone", "crypt_root", "crypt_leaf");
         _forge = new Score(this, "forge_frost", "forge_ember", "forge_iron");
-        foreach (var place in new[] { _vault, _belfry, _monastery, _lighthouse, _mill, _crypt, _forge }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
+        _beneath = new Score(this, "beneath_step", "beneath_fives", "beneath_hand");
+        foreach (var place in new[] { _vault, _belfry, _monastery, _lighthouse, _mill, _crypt, _forge, _beneath }) (place.Deck.Resumes, place.Deck.In, place.Deck.Out) = (true, 5f, 1.5f);
         _themes["borrun"] = new Score(this, "borrun_giant", "borrun_rage");
         _themes["keeper"] = new Score(this, "keeper_hunt", "keeper_fury");
         _themes["curfew"] = new Score(this, "curfew_toll", "curfew_deaf", "curfew_rage");
@@ -144,6 +145,7 @@ public partial class Music : Node
         _themes["ferryman"] = new Score(this, "ferryman_oars", "ferryman_foam", "ferryman_flood");
         _themes["gardener"] = new Score(this, "gardener_earth", "gardener_thorn", "gardener_chain");
         _themes["smith"] = new Score(this, "smith_call", "smith_answer", "smith_line");
+        _themes["borrower"] = new Score(this, "borrower_weight", "borrower_body", "borrower_hold");
         foreach (var theme in _themes.Values) (theme.Deck.In, theme.Deck.Out) = (.1f, 1.2f);
         foreach (string name in Stings) Load(name, false);
         for (int i = 0; i < 2; i++) _stings[i] = new Deck(this, null) { In = .01f, Out = .5f };
@@ -178,7 +180,7 @@ public partial class Music : Node
         if (_highland.Player.Playing && _highland.Level > .01f) names.Add("highland");
         if (_night.Player.Playing && _night.Level > .01f) names.Add("night");
         if (_battle.Player.Playing && _battle.Level > .01f) names.Add("battle");
-        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry), ("monastery", _monastery), ("lighthouse", _lighthouse), ("mill", _mill), ("crypt", _crypt), ("forge", _forge) })
+        foreach (var (name, place) in new[] { ("vault", _vault), ("belfry", _belfry), ("monastery", _monastery), ("lighthouse", _lighthouse), ("mill", _mill), ("crypt", _crypt), ("forge", _forge), ("beneath", _beneath) })
             for (int i = 0; i < place.Levels.Length && place.Sounds; i++)
                 if (place.Levels[i] > .01f) names.Add($"{name}{i}");
         foreach (var (name, theme) in _themes)
@@ -250,6 +252,7 @@ public partial class Music : Node
         _mill.Deck.Tick(dt, _duck);
         _crypt.Deck.Tick(dt, _duck);
         _forge.Deck.Tick(dt, _duck);
+        _beneath.Deck.Tick(dt, _duck);
         foreach (var theme in _themes.Values) theme.Deck.Tick(dt, _duck);
     }
 
@@ -353,6 +356,9 @@ public partial class Music : Node
         // The fires join in with each of the two buckets, and the anvil with the spear.
         if (dungeon is HeroQuest.Forge.ForgeInTheSnow) Fill(_forge, free, (HeroQuest.Forge.ForgeInTheSnow.Did("cold") ? 1 : 0) + (HeroQuest.Forge.ForgeInTheSnow.Did("hot") ? 1 : 0), 2, HeroQuest.Forge.ForgeInTheSnow.Did("spear"), dt);
         else Hush(_forge);
+        // Five houses join in with each of the two feeds, and the voices below the cage. When all is over only the first step is left.
+        if (dungeon is HeroQuest.Beneath.BeneathTheLand) Fill(_beneath, free && !HeroQuest.Beneath.BeneathTheLand.Did("borrower"), (HeroQuest.Beneath.BeneathTheLand.Did("cold") ? 1 : 0) + (HeroQuest.Beneath.BeneathTheLand.Did("hot") ? 1 : 0), 2, HeroQuest.Beneath.BeneathTheLand.Did("link"), dt);
+        else Hush(_beneath);
     }
 
     /// <summary>The music of a place: the second layer grows with what has been won, the third comes when it is awake.</summary>

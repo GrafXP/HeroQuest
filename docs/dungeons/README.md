@@ -15,7 +15,7 @@ Open the [puzzle workbench](puzzles.html) in a browser to try the central mechan
 | [5 · Forge in the Snow](05-forge-in-the-snow.md) | 21 | 52 min | 60 min | How to arrange the empty space in a mould and cast a bridge across the furnace |
 | [6 · Beneath the Land](06-beneath-the-land.md) | 22 | 53 min | 60 min | How to make one extra footprint take the place of five absent guards |
 
-The order, themes, gifts, one scene for each dungeon and the story turn come from the game plan. Room layouts, names, encounters, the temporary spear loan (built like this, to be judged), the state of the lake after the Mill and the nature of the final creature are proposals. The Breathless Vault and Hourless Belfry remain separate test areas. These documents cover the new interiors. **The Cliff Monastery, the Lighthouse, the Drowned Mill, the Overgrown Crypt and the Forge in the Snow are built** and can be played from door to daylight; their room books say what turned out differently. The last one exists on paper only, and nobody has timed a human player yet.
+The order, themes, gifts, one scene for each dungeon and the story turn come from the game plan. Room layouts, names, encounters, the temporary spear loan (built like this, to be judged), the state of the lake after the Mill and the nature of the final creature are proposals. The Breathless Vault and Hourless Belfry remain separate test areas. These documents cover the new interiors. **The Cliff Monastery, the Lighthouse, the Drowned Mill, the Overgrown Crypt, the Forge in the Snow and Beneath the Land are built** and can be played from door to daylight; their room books say what turned out differently. Nobody has timed a human player yet.
 
 ## Reading a room book
 

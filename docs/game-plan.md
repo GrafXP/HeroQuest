@@ -152,7 +152,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 |---|---|
 | 1. Home Meadows | Done: the five stones at the start, Home fire, barrow, old oak, wreck and jetty, two Gnarl dens, field walls, lookout |
 | 2. High Cliffs | Done: the climb in four stages, Pilgrims' rest, the monastery with its broken door, the lift to the crown, ridge path, terrace, lighthouse with stairs to the lamp room, three secrets, a pair of Whistlers |
-| 3. The Sink | Done: cliffs, cracks and a ledge down to the floor, five wardens whose chains fall one after the other, the pier with the five seals, the great seal and the door under it, a cellar behind the waterfall, the broken road with half a house, a wind that rises from the depth, three dens |
+| 3. The Sink | Done: cliffs, cracks and a ledge down to the floor, five wardens whose chains fall one after the other, the pier with the five seals, the great seal, the door under it with a landing and a plate that calls the seal, a cellar behind the waterfall, the broken road with half a house, a wind that rises from the depth, three dens |
 | 4. Mill Water | Done: the lake that falls, the dam, the switch, the rope ferry, the drowned village with its chapel, the mill with hall, rooms, wheel and garden, the bell vault, the raised rope bridge, two fishing stages |
 | 5. Rootwood | Done: the Elder Root on its mound, the bound door with the stair below, the canopy way with a hut, a nave of roots over the swallowed road, the woodcutters' yard, the hollow giant with roots that fear the light, the three knots, the hunters' beach |
 | 6. Forge Peaks | Done: the road up to the walled-up forge with its firelight, the miners' way in seven climbs with shelter and terrace, the ropeway, the frozen lake, the high pass full of ice, the ridge to the summit, the great chimney, the three icicles, the old gallery |
@@ -161,7 +161,7 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 
 **Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
 
-**Dungeons:** the first five are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer), the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter), the Drowned Mill ([its room book](dungeons/03-drowned-mill.md), 21 rooms and the Ferryman), the Overgrown Crypt ([its room book](dungeons/04-overgrown-crypt.md), 21 rooms and the Gardener) and the Forge in the Snow ([its room book](dungeons/05-forge-in-the-snow.md), 21 rooms and the Smith). The last one is planned.
+**Dungeons:** all six are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer), the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter), the Drowned Mill ([its room book](dungeons/03-drowned-mill.md), 21 rooms and the Ferryman), the Overgrown Crypt ([its room book](dungeons/04-overgrown-crypt.md), 21 rooms and the Gardener), the Forge in the Snow ([its room book](dungeons/05-forge-in-the-snow.md), 21 rooms and the Smith) and Beneath the Land ([its room book](dungeons/06-beneath-the-land.md), 22 rooms and the Borrower). With it the story has an end, and the island stays open afterwards.
 
 The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt, the spear in the forge, the torch at the Home fire. So the chain can be walked from the first gift to the last. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, twenty-one coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
@@ -178,13 +178,12 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 - people, if there are to be any (see the open questions)
 - enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
-- the last dungeon, and the thing beneath the land
 
 ## 8. Open questions
 
 1. **Old dungeons:** is it right to leave both out of the game?
 2. **What the secrets hold:** for now the barrow, the two lamps, the skerry, the bell vault, the three knots, the old gallery, the row of moor stones and the sea wall give a heart vessel, the old oak, the hanging basket, the rock in the gorge, the great chimney, the three icicles, the root cellar, the hut in the bog and the white rock a breath vessel. Is that right?
-3. **The thing beneath the land:** what is it? It decides the last dungeon and the look of the cracks.
+3. **The thing beneath the land.** Built as a proposal: the Borrower has no weight and no shape of its own, and holds on to what others leave behind. The hero does not kill it with a blade but gives it three things that it cannot carry. Is that the right end for this story? Its [room book](dungeons/06-beneath-the-land.md) says how it is told.
 4. **The sea:** a current now turns swimmers back about 40 m from the coast. Is that right, or should strong swimmers get further? And should strength come back while the hero holds still in the water?
 5. **Secrets at sea:** the skerry was meant for the glider, so basalt columns keep swimmers out. The white rock in the east has got the same. Or should there be more than one way?
 6. **People:** quest items need someone who asks for something. Proposal: one person at each of the eight camps, each with one short task and few words. Or nobody at all, and quest items are only keys and finds.
@@ -199,7 +198,8 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 15. **The bog.** Going under costs one heart, as drowning does. Is it fair that running makes one sink faster? And is the white cotton grass clear enough as a sign, without anybody saying so?
 16. **The tide.** Breaking one wall lets the sea of the whole island go out and come in, twice a day. Low water falls on the two hours at which one gets up from a camp fire. Is 2.6 m the right measure, and should other places on the coast use it?
 17. **The hand.** At the bottom of the lagoon five furrows run in to the bones of a whale, as if something had held on to it. It is the first hint at what lies beneath the land, and follows the story proposal of the last dungeon. Should it stay?
-18. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
+18. **After the end.** The nights are quiet, nobody climbs out of the ground any more, and the Sink has a steady draught instead of a breath. Is that a reward, or is the island too empty then? Camps, roaming groups and giants stay.
+19. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
 
 ## 9. Next planning steps
 

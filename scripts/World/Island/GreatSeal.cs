@@ -203,7 +203,13 @@ public partial class GreatSeal : Node3D, IMechanism
             return;
         }
         // Nobody gets crushed.
-        if (!_down && off < Radius + .3f && at.Y < -.4f) { _grind.Level = 0f; return; }
+        if (off < Radius + .34f && at.Y < -.4f)
+        {
+            _grind.Level = 0f;
+            // Whoever waits at the edge of the landing is pushed back from it by the air that the stone drives before it.
+            if (off > Radius - .5f) hero.AddWind(((hero.GlobalPosition - _stone.GlobalPosition) with { Y = 0f }).Normalized() * 2.4f);
+            return;
+        }
         _grind.Level = 1f;
         _time += dt;
         float t = Mathf.Min(1f, _time / Seconds);
@@ -214,6 +220,15 @@ public partial class GreatSeal : Node3D, IMechanism
         _grind.Level = 0f;
         Sfx.Play("stone_stop", _stone.GlobalPosition, 2f, .7f);
         DungeonDirector.Rumble(this, .12f, 40f);
+    }
+
+    /// <summary>Somebody at the door wants to go up. Returns whether it starts to come down.</summary>
+    public bool Call()
+    {
+        if (!Loose || Moving || Place > .5f) return false;
+        _left = true;
+        Go(true);
+        return true;
     }
 
     private void Go(bool down)

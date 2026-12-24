@@ -16,7 +16,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
    - **Arena** is a large empty floor on which you call any enemies in any number. See [The arena](#the-arena-scenesarenatscn).
    - **Settings** holds the volume of everything, the music and the sounds, and the [language](#languages). The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test`, `-- --world` and `-- --arena` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
-4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/OvergrownCrypt.tscn`, `res://scenes/ForgeInTheSnow.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
+4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/OvergrownCrypt.tscn`, `res://scenes/ForgeInTheSnow.tscn`, `res://scenes/BeneathTheLand.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
 
 ## Controls
 
@@ -100,7 +100,7 @@ One piece of land, 1200 by 1000 m, without loading screens. The [game plan](docs
 | Hanging basket | 208, 713 | Cut the rope on the plateau (213, 695) with the axe. Breath Vessel |
 | Skerry | 112, 706 | Glide there from the southern cliffs: basalt keeps swimmers out. Heart Vessel, and a blowhole for the way back |
 | Whistlers | 292, 470 | Two, in a ring of stones |
-| The Sink | 572, 478 | A hole 75 m deep. Five wardens stand on its rim, look inwards and hold a chain each. When a dungeon is finished and the hero steps out onto the island, that warden lets go: his chain falls, his eye goes out, and it can be heard everywhere. Every so often it breathes out: jump from the great seal at the bottom, open the glider and the wind carries you over the rim |
+| The Sink | 572, 478 | A hole 75 m deep. Five wardens stand on its rim, look inwards and hold a chain each. When a dungeon is finished and the hero steps out onto the island, that warden lets go: his chain falls, his eye goes out, and it can be heard everywhere. Every so often it breathes out: jump from the great seal at the bottom, open the glider and the wind carries you over the rim. Under the great seal lies [the last dungeon](#beneath-the-land-scenesbeneaththelandtscn) |
 | Pier with five seals | 572, 412 | One throw of the spear has to go through all five. Aim a little below the middle of the first one |
 | Ledge into the Sink | 522, 522 | Starts where the old road breaks off. Planks at one gap, a cellar with paintings behind the waterfall, red strips where the ledge ends and goes on 10 m lower |
 | Great seal | 572, 478 | When the five seals are broken, whatever chains are left fall as well. Then stand on its eye and it sinks to the door, 63 m below the sea. The dungeon behind it does not exist yet |
@@ -178,7 +178,7 @@ A day lasts 24 minutes, one for every hour. The sun rises at 5 and sets at 21. `
 - **Resting.** Every camp fire offers a rest until morning, noon or evening. The hours fly past, all hearts and stamina come back, and the fire becomes the place to return to. It is refused while something is hunting the hero.
 - **Fire** is safe ground. No monster of the night enters the circle of a camp fire (10.5 m) or of a burning brazier (7.5 m).
 - **The torch** lights 15 m around the hero. It works with the sword and the axe. Other weapons go on the back for it, and drawing them puts it away. It burns on over the shoulder while the hero climbs or glides. Deep water puts it out; press B to light it again.
-- **The Umber** climbs out of the ground after dusk, wherever the hero walks in the dark: one or two at a time in the beginning, one more for every finished dungeon, and sooner near the Sink. It has 4 health, swipes for one heart and slams for two (both can be blocked), and digs itself in to come up behind the hero. A stretched-out torch makes it cower and burns it. At dawn it turns to earth.
+- **The Umber** climbs out of the ground after dusk, wherever the hero walks in the dark: one or two at a time in the beginning, one more for every finished dungeon, and sooner near the Sink. After the last dungeon they stay away. It has 4 health, swipes for one heart and slams for two (both can be blocked), and digs itself in to come up behind the hero. A stretched-out torch makes it cower and burns it. At dawn it turns to earth.
 
 | File | |
 |---|---|
@@ -518,7 +518,7 @@ Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 3
 | File | |
 |---|---|
 | `scripts/Lighthouse/Lighthouse.cs`, `Lighthouse.*.cs` | The root of the scene, and the rooms from top to bottom |
-| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill, the Overgrown Crypt and the Forge in the Snow derive from it as well |
+| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill, the Overgrown Crypt, the Forge in the Snow and Beneath the Land derive from it as well |
 | `scripts/Lighthouse/Beams.cs`, `Mirror.cs`, `Scallop.cs` | Light and everything it can meet. Shaders: `lightbeam`, `lightflare` |
 | `scripts/Lighthouse/Feather.cs` | What an arrow can set. Handles and bridges of leaves are in `scripts/Dungeon` |
 | `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
@@ -674,6 +674,43 @@ What has been opened stays open: names that begin with `forge_lower_` in `GameSt
 | `scripts/Forge/MeltPatch.cs`, `Smith.cs`, `SmithFigure.cs` | Iron in the floor that glows and goes dull, the warden, and the warden at work. Model and clips: `art/blender/build_forge_creatures.py` |
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_forge.gd` plays every room with real inputs, then the whole house (`house`). `stuck` pulls bars at random, `early` lets the snow fall too soon, `burnt` walks into the metal, `loan` leaves with the spear, `mercy` stands still before the Smith, `banks` tries to glide over the gaps, `rooms` looks for rooms that reach into each other. `-- --only=bed,line` chooses scenarios. `tools/look_forge.gd` saves pictures, `-- --step=cast` after a step of the story. (`tools/test_peaks.gd` is about the Forge Peaks on the island.)
+
+## Beneath the Land (`scenes/BeneathTheLand.tscn`)
+
+The sixth dungeon of the story, and the end of it. When the five seals are broken, the great seal in the Sink carries the hero down to a door with a shut eye, 62 m below the sea. 22 rooms between 15 m and -36 m, no new gift, and something that five wardens have held down. The plan is in [its room book](docs/dungeons/06-beneath-the-land.md), with a list of what turned out differently.
+
+**One step is always yours.** A wet stone with two footprints goes down under the hero, and stays down when he has gone: a shade stands on it that has exactly his weight, three. There is only ever one of them. Whoever sets foot on another wet stone has lost the first at once, whoever rinses his soles at a basin leaves none, and whoever is defeated takes it along. So everything that is supposed to last needs something solid: a pin, a ladder, a casting.
+
+| Area | What happens there |
+|---|---|
+| Inside of the eyelid, foot bath | Five stones to walk on, and five behind bars that go down a moment later. Two gates, one step |
+| Rim of the hollow | The hall in the middle. Two vessels, a cage, and an iron eyelid that only folds away when both vessels are full. Either side can come first. Two diamonds under the hearts count them |
+| Water, in the west | A stair behind a wall that ends below the surface. Two decks on one rope: a stone of two and a step of three go down, the hero goes up. A glide of 19 m, and an axe that comes home through an organ. Three paddle wheels whose rings only stand in line while somebody keeps the brake off. *Side room:* a stopped pipe |
+| Heat, in the east | Three Gloomhounds in a dead orchard, and a lamp behind a wall. One ray for a curtain and a bridge, and a slate for its lower half. A bell of glass that falls, and wants to be struck from above. Bellows and a lever at two ends of a room. *Side room:* roots through the empty bell |
+| The two ladles | Iron stays what it has become, even when the step that poured it is long dry |
+| The shaft | **The sixth weight.** Five wet stones in one hall: wind, light, iron, water, weight. Each one takes away what the last one gave |
+| Service way | A lift back to the ladles. *Side room:* a cloth, and what the five looked like |
+| No reflection | A Hollow Sentinel, and a floor that shows everything but the hero |
+| The palm | **The Borrower** |
+| Five empty seats | Five lights, and a lift back to the door |
+
+The solution of the shaft, for debugging. *Wing* (wind), up to the gantry; an arrow at the feather in the north turns the mirror; kick the ladder down. *Leaf* (light): the root lets go of the rope, throw the axe into the plank from the north end of the gantry and call it back from the south end. *Flame* (iron), wait until the pawl falls. Over the bridge, *Wave* (water), then tip the bed. Down into the pit, *Palm* (weight): three of iron, three of the step, up with the wind in the north-east corner, and one throw through all five.
+
+**The Borrower** has no weight, no body and nothing to hold, and the fight gives it all three. *Give it weight:* it comes down where the hero last stood, with a wave that has to be jumped. On one of the two plates for six, with a step of the hero on it, it is stuck for nine seconds, and three vents blow. The greatsword from above breaks a sleeve; twice. *Give it a body:* two bars of light and a dark lane between them turn with it. An arrow out of the lane puts out the lamp on its breast, an axe on its way home drops the spout on its hand, the hot stone fills it with iron and the cold one makes it hard. *Make it hold:* it reaches for where the hero was one second ago. Wait on the wet stone in front of it until its shadow stops, and leave: its palm lies on the empty step for ten seconds, and the hole in it stands in one line with four rings. Every one of these gifts counts, six in all. A defeat begins the same act again.
+
+**Afterwards.** The five lights go up one after the other, and whoever comes up on the seal sees them arrive: a new morning, and a flight around the five places of the wardens (`Homecoming.cs`, 75 seconds, once; use, jump or pause ends it). Then the island is as before, only quieter: nothing climbs out of the ground at night any more, and the Sink no longer breathes. A steady draught still rises from it and carries a glider. The palm stays empty, all doors stay open, and there is no second reward.
+
+What has been opened stays open: names that begin with `beneath_` in `GameState.Done`, `dungeon_6_land` for the story, `homecoming` for the flight. Nobody gets stuck at the bottom: behind the door lies a landing that the seal cannot reach, with a plate that calls it.
+
+| File | |
+|---|---|
+| `scripts/Beneath/WetStone.cs` | `Soles`, the one step that is remembered, `WetStone`, `Rinse` and the wet prints behind the hero. Shader: `shade` |
+| `scripts/Beneath/BeneathTheLand.cs`, `BeneathTheLand.*.cs` | The root of the scene and the rooms: rim, water, heat, shaft, palm |
+| `scripts/Beneath/Machines.cs` | The lines of light in the floor, the rope ladder, the twin decks, the paddle wheels, vessels, eyelid, bell and clay |
+| `scripts/Beneath/Borrower.cs` | The Borrower. Model and clips: `art/blender/build_beneath_creatures.py` |
+| `scripts/World/Island/TheSink.Door.cs`, `Homecoming.cs` | The door at the bottom of the shaft with the landing and the plate, and the end of the story |
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_beneath.gd` plays every room with real inputs, then the whole way from door to door (`depths`). `one`, `wash` and `rewind` test the rule itself, `hasty` does things in the wrong order, `alone` loses the second act, `east` begins on the other side, `hurried` walks past the table, `chambers` looks for rooms that reach into each other. `-- --only=six,act3` chooses scenarios. `tools/test_home.gd` is about the way in and out and about the island afterwards. `tools/look_beneath.gd` saves pictures, `-- --step=cold` after a step of the story.
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -898,7 +935,10 @@ Opening the satchel pauses gameplay while music, ambience and effects keep playi
 | `gardener_earth`, `gardener_thorn`, `gardener_chain` | The Gardener, seven quavers to the bar. One more layer for every hand |
 | `forge_frost`, `forge_ember`, `forge_iron` | The Forge in the Snow. Three strokes of the harp and a rest for the other hammer. The second layer grows with each of the two buckets, and with the spear an anvil falls into the rest |
 | `smith_call`, `smith_answer`, `smith_line` | The Smith plays two bars and leaves two for whoever stands across from him. One more layer for every collar |
-| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered`, `crypt_entered`, `forge_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
+| `beneath_step`, `beneath_fives`, `beneath_hand` | Beneath the Land. The call of the island, A D E, and one and a half beats later the same call, an octave down, from somebody who was not asked. The second layer grows with the two vessels, the voices come below the cage |
+| `borrower_weight`, `borrower_body`, `borrower_hold` | The Borrower: five beats, one for each of those who have held it down. It answers with what it has just heard. One more layer for every act |
+| `homeward` | The end of the story: the tune of the island once around it, with one instrument from every house. This time nobody comes after |
+| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered`, `crypt_entered`, `forge_entered`, `beneath_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
 
 **Mixer.** Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
 

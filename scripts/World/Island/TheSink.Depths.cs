@@ -351,8 +351,10 @@ public partial class TheSink
             int n = 34 + ring * 5;
             for (int i = 0; i < n; i++)
             {
-                if (ring == 3 && Paint.Pick(3) == 0) continue;
+                bool worn = ring == 3 && Paint.Pick(3) == 0;
                 float a = (i + ring * .37f) * Tau / n, b = a + Tau / n * .985f, lift = .05f + Paint.Range(-.012f, .02f);
+                // In the north every slab is there: below them lies the room behind the door.
+                if (worn && Abs(AngleDifference((a + b) / 2f, -Pi / 2f)) > .4f) continue;
                 var inside = Radial((a + b) / 2f) * ((r0 + r1) / 2f) - Up(.5f);
                 Vector3 P(float t, float r, float y) => Radial(t) * r + Up(y);
                 var tint = Grey * Paint.Range(.62f, .84f);
@@ -487,11 +489,9 @@ public partial class TheSink
                 Vector3 p = Radial(a) * ShaftR, q = Radial(b) * ShaftR;
                 var outside = Radial((a + b) / 2f) * 20f + Up(y0);
                 var tint = Basalt * (Paint.Range(.8f, 1.15f) * Lerp(.72f, 1f, j / (float)rows));
-                // Keep the collision cylinder continuous across the recessed doorway.
+                // The recessed doorway has bodies of its own, see Vestibule.
                 if (j is >= 1 and <= 5 && p.Z < -9f && q.Z < -9f && p.X < 2.4f && q.X > -2.4f)
                 {
-                    Paint.Barrier(p + Up(y0), q + Up(y0), q + Up(y1));
-                    Paint.Barrier(p + Up(y0), q + Up(y1), p + Up(y1));
                     Paint.Firm = false;
                     foreach (var end in new[] { p, q })
                     {
@@ -535,11 +535,16 @@ public partial class TheSink
         Paint.Block(new(0, 1.46f, -10.22f), new(6.5f, .21f, .91f), Basalt, rough: .01f);
         Paint.Block(new(0, 7.94f, -10.16f), new(6.48f, 1.12f, .72f), Basalt, rough: .01f);
         Paint.Block(new(0, 7.91f, -10.04f), new(5.55f, .29f, .56f), Grey, rough: .008f);
-        Paint.At = new Transform3D(Basis.Identity, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + .3f, Middle.Z - inset)) * Panel(Vector3.Zero);
+        Paint.At = new Transform3D(Basis.Identity, new Vector3(Middle.X, Sill, Middle.Z - inset)) * Panel(Vector3.Zero);
         void Plate(float x0, float y0, float x1, float y1, Color col, float lift) =>
             Paint.Quad(new Vector3(x0, lift, -y1), new Vector3(x1, lift, -y1), new Vector3(x1, lift, -y0), new Vector3(x0, lift, -y0), col);
-        Plate(-2.45f, -.2f, 2.45f, 6.5f, Night, -.02f);
-        Plate(-2.3f, 0, 2.3f, 6.3f, Grey * .7f, -.012f);
+        foreach (int side in new[] { -1, 1 })
+            for (int j = 0; j < 8; j++)
+                Plate(side * 2.14f - .125f, j * .78f, side * 2.14f + .125f, j * .78f + .73f, j % 2 == 1 ? Basalt : Grey * .68f, -.008f);
+        Plate(-2.45f, 6f, 2.45f, 6.5f, Night, -.02f);
+        Flush("Shaft", 200f);
+        // Both leaves with the eye on them go up in one piece.
+        Paint.At = Panel(Vector3.Zero);
         Plate(-2f, 0, 2f, 6f, Iron, -.006f);
         foreach (int side in new[] { -1, 1 })
         {
@@ -559,8 +564,6 @@ public partial class TheSink
             for (int j = 0; j < 5; j++)
                 foreach (float dx in new[] { -.78f, .78f })
                     Paint.Ring(new(x + dx, .01f, -.36f - j * 1.32f), .066f, .066f, Gold * .88f, 8);
-            for (int j = 0; j < 8; j++)
-                Plate(side * 2.14f - .125f, j * .78f, side * 2.14f + .125f, j * .78f + .73f, j % 2 == 1 ? Basalt : Grey * .68f, -.008f);
             Plate(x - .94f, .02f, x - .89f, 5.94f, Bronze, .009f);
             Plate(x + .89f, .02f, x + .94f, 5.94f, Bronze, .009f);
         }
@@ -575,14 +578,8 @@ public partial class TheSink
             float a = Lerp(.45f, Pi - .45f, i / 4f);
             Paint.Tri(new Vector3(Cos(a) * .82f - .07f, .012f, Sin(a) * .5f), new Vector3(Cos(a) * .82f + .07f, .012f, Sin(a) * .5f), new Vector3(Cos(a) * 1.18f, .012f, Sin(a) * 1.02f), Sign(i));
         }
-        Flush("Shaft", 200f);
-        Put(new MeshInstance3D
-        {
-            Name = "DoorSeam", Mesh = new QuadMesh { Size = new Vector2(.05f, 5.6f), Material = VaultKit.Pigment(new Color("8a72e8"), 2.2f) }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        }, new Transform3D(Basis.Identity, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 3.2f, Middle.Z - inset + .028f)));
-        VaultKit.Light(this, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 3.4f, Middle.Z - 8.2f), new Color("9a86ff"), 9f, 1.6f);
-        var door = VaultKit.Trigger(this, new BoxShape3D { Size = new Vector3(5, 3, 3.2f) }, new Vector3(Middle.X, Hollow.Floor - GreatSealTravel + 1.8f, Middle.Z - 8f));
-        door.BodyEntered += _ => DungeonDirector.Hud(this)?.Whisper("The door is cold. Behind it something breathes in whenever you do.");
+        Paint.At = Transform3D.Identity;
+        Vestibule(inset, Paint.Bake(Material));
     }
 
     // ---- the great seal -------------------------------------------------------------------------
@@ -637,16 +634,17 @@ public partial class TheSink
             seal.Chains[i] = Paint.Bake(Material);
             seal.Eyes[i] = GetNode<MeshInstance3D>($"Eye{i + 1}");
             seal.Feet[i] = GetNodeOrNull<Node3D>($"ChainFoot{i + 1}");
-            // Once it has fallen it lies in a heap beside the stone.
+            // Once it has fallen it lies in a heap beside the stone, on the pavement: the ground below that falls off into the shaft.
+            Vector3 Paved(Vector3 p) => On(p.X, p.Z) is var ground && ground.Y < Hollow.Floor + .1f ? ground with { Y = Hollow.Floor + .1f } : ground;
             var heap = new List<Vector3>();
             for (int k = 0; k < 26; k++)
             {
                 float a = k * .62f + i, wide = 1.5f - .035f * k;
                 var p = Middle + d * 12.4f + Radial(a) * wide;
-                heap.Add(On(p.X, p.Z) + Up(.28f + .021f * k + .1f * Sin(k * 1.9f)));
+                heap.Add(Paved(p) + Up(.28f + .021f * k + .1f * Sin(k * 1.9f)));
             }
             var tail = Middle + d * 10.1f;
-            heap.Insert(0, On(tail.X, tail.Z) + Up(.24f));
+            heap.Insert(0, Paved(tail) + Up(.24f));
             Chain(heap, 1.12f, Iron * .95f);
             var trace = new Node3D { Name = $"Fallen{i + 1}" };
             trace.AddChild(new MeshInstance3D { Mesh = Paint.Bake(Material), VisibilityRangeEnd = 260f });
@@ -662,5 +660,6 @@ public partial class TheSink
         Put(seal, new Transform3D(Basis.Identity, Middle));
         GetNode<SealRow>("SealRow").Target = seal;
         Put(new Breath { Name = "Breath", Seal = seal }, new Transform3D(Basis.Identity, Middle));
+        Put(new Homecoming { Name = "Homecoming", Seal = seal }, Transform3D.Identity);
     }
 }

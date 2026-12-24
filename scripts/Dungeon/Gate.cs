@@ -8,11 +8,11 @@ namespace HeroQuest.Dungeon;
 /// <summary>
 /// Closes a 3 x 4 m doorway. Origin: middle of the threshold. The slab rises into the wall above,
 /// the grille sinks and lets arrows and blades through, the lid is a 6.6 m trapdoor that slides aside,
-/// and the timber door, the shutter of brass, the sluice, the stone of the tomb and the plates of the forge go up like the slab.
+/// and the timber door, the shutter of brass, the sluice, the stone of the tomb, the plates of the forge and the eye of the deep go up like the slab.
 /// </summary>
 public partial class Gate : Node3D, IMechanism
 {
-    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice, Tomb, Plates }
+    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice, Tomb, Plates, Eye }
 
     [Export] public Make Style;
     [Export] public bool StartOpen;
@@ -41,6 +41,7 @@ public partial class Gate : Node3D, IMechanism
             else if (Style == Make.Sluice) _slab.AddChild(new MeshInstance3D { Name = "Sluice", Mesh = _sluice ??= Sluice() });
             else if (Style == Make.Tomb) _slab.AddChild(new MeshInstance3D { Name = "Tomb", Mesh = _tomb ??= Tomb() });
             else if (Style == Make.Plates) _slab.AddChild(new MeshInstance3D { Name = "Plates", Mesh = _plates ??= Plates() });
+            else if (Style == Make.Eye) _slab.AddChild(new MeshInstance3D { Name = "Eye", Mesh = _eye ??= Eye() });
             else if (Style == Make.Shutter) _slab.AddChild(new MeshInstance3D { Name = "Shutter", Mesh = _shutter ??= Shutter() });
             else
             {
@@ -78,6 +79,41 @@ public partial class Gate : Node3D, IMechanism
                     float a = -.84f + i * .21f;
                     paint.Beam(P(a), P(a + .21f), .07f, .1f - .02f * row, row == 1 ? cream : bronze, Vector3.Up);
                 }
+        return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
+    }
+
+    private static Mesh _eye;
+    /// <summary>A slab of dark stone with a closed eye on it. Its five lashes have the colours of the wardens.</summary>
+    private static Mesh Eye()
+    {
+        var paint = new World.Painter(95);
+        Color stone = World.Painter.Paint("4f4a63"), dark = World.Painter.Paint("1c1930"), bronze = World.Painter.Bronze, bone = World.Painter.Paint("cfc9d8");
+        for (int i = 0; i < 4; i++)
+            for (int k = 0; k < 2; k++) paint.Block(new Vector3((k - .5f) * 1.48f, i * .995f, 0), new Vector3(1.47f, .985f, .32f), stone * paint.Range(.82f, 1.08f), rough: .012f);
+        foreach (int s in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.42f, 0, 0), new Vector3(.12f, 3.98f, .4f), bronze * .7f, rough: .004f);
+        foreach (int face in new[] { -1, 1 })
+        {
+            Vector3 P(float x, float y, float lift = 0f) => new(x, y, face * (.185f + lift));
+            void Tri(Vector3 a, Vector3 b, Vector3 c, Color col) => paint.Face(a, b, c, new Vector3(0, 2f, 0), col);
+            for (int i = 0; i < 24; i++)
+            {
+                float a = i * Mathf.Tau / 24f, b = (i + 1) * Mathf.Tau / 24f;
+                Tri(P(0, 2.2f), P(Mathf.Cos(a) * 1.05f, 2.2f + Mathf.Sin(a) * 1.05f), P(Mathf.Cos(b) * 1.05f, 2.2f + Mathf.Sin(b) * 1.05f), dark);
+                paint.Beam(P(Mathf.Cos(a) * 1.05f, 2.2f + Mathf.Sin(a) * 1.05f), P(Mathf.Cos(b) * 1.05f, 2.2f + Mathf.Sin(b) * 1.05f), .08f, .06f, bronze);
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                // The lid, and below it the lashes.
+                float x0 = -.84f + i * .14f, x1 = x0 + .14f;
+                float Lid(float x) => 2.32f - .3f * (1f - x * x / .7f);
+                paint.Beam(P(x0, Lid(x0), .012f), P(x1, Lid(x1), .012f), .1f, .06f, bone);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -.6f + i * .3f, y = 2.32f - .3f * (1f - x * x / .7f);
+                Tri(P(x - .07f, y, .02f), P(x + .07f, y, .02f), P(x * 1.35f, y - .5f, .02f), World.Island.TheSink.Signs[i].SrgbToLinear());
+            }
+        }
         return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
     }
 

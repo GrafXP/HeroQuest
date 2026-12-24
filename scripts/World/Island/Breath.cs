@@ -14,6 +14,8 @@ public partial class Breath : Node3D
     public GreatSeal Seal;
     public float Radius = 9f, Height = 106f;
 
+    /// <summary>The story is told: no breath any more, only a draught.</summary>
+    private static bool Quiet => Beneath.BeneathTheLand.Over;
     /// <summary>The wind is rising.</summary>
     public bool Rising => _draft.Active;
     private Updraft _draft;
@@ -57,6 +59,15 @@ public partial class Breath : Node3D
     {
         _time += (float)delta;
         // While the shaft is open there is nothing for the wind to press through.
+        // Nothing breathes down there any more. What still rises is only the draught of a deep shaft: quiet, and always.
+        if (Quiet)
+        {
+            if (_phase == 9) return;
+            _phase = 9;
+            (_drawn.Emitting, _ash.Emitting) = (false, false);
+            _draft.SetActive(true);
+            return;
+        }
         bool shut = Seal == null || Seal.Place < .02f && !Seal.Moving;
         float t = _time % (In + Hold + Out + Rest);
         int phase = !shut ? 3 : t < In ? 0 : t < In + Hold ? 1 : t < In + Hold + Out ? 2 : 3;

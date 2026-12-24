@@ -292,6 +292,394 @@ msgstr ""
 msgid "Her wings are folded like a shield. They do not cover what comes from above, or from behind."
 msgstr ""
 
+#: scripts/Beneath/BeneathTheLand.cs:34
+msgid "Beneath the Land"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.cs:34
+msgid "One step is always yours. The other one is not."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:26
+msgid "Somebody has planted trees here, in rows, where no sun ever was. They have waited for it all the same."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:27
+msgid "The mirror sends the ray into a prism, and the prism splits it: one half goes up to the curtain, the other half down to the bridge. On the lower way stands a slate, and it has swung aside."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:28
+msgid "A bell of glass, as tall as a house. A single root in the roof holds it. The ray goes past it, by an arm's length."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:29
+msgid "Bellows as big as a cart, tied down with a tarred line. They only stay flat as long as somebody stands on the tread, and the lever for the iron is at the other end of the room."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:53
+msgid "Behind the wall somebody has kept a lamp. Its ray goes over the dead trees and through a window that you had not noticed."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:69
+msgid "It is quiet. The wall behind the lamp has a mark on it: a sword, and a crack."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:121 scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15
+msgid "Turn the mirror"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:204
+msgid "It stands. Its chain has pulled the mirror down with it, and the light lies on dull glass."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:213
+msgid "The lining of the bell is polished silver. The ray jumps over to the wall, and on the other side a fire goes up."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:263
+msgid "Shut the hood"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:296
+msgid "The bellows open with a groan, as far as the ceiling lets them."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:328
+msgid "Pull the lever"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:331
+msgid "The lever moves, and nothing comes. The bellows are still tied down, and the fire has no breath."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:332
+msgid "The fire takes one breath and falls together. Somebody has to stand on the tread while you are here."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:339
+msgid "Bright iron runs through the wall. A gate of clay goes up and is baked fast in its frame."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:368 scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17
+msgid "Take   {0}"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:26
+msgid "The floor is so smooth that everybody walks on his own soles. Only in the middle lies a stone that is wet, and shows nobody."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:27
+msgid "Five chairs around a table, and five cuts of light that fall on them. On every chair the dust lies as thick as a finger. Nobody has sat here for longer than anybody can remember."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:30
+msgid "The first light runs up and out. Somewhere far above the grass on the cliffs bends, and then the next."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:31
+msgid "The second light. Over the sea a beam goes round, and finds a ferry with nobody in it, on its way home."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:32
+msgid "The third light. A millstone turns, once, as if it had to remember how."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:33
+msgid "The fourth light. In the wood it begins to snow seeds."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:34
+msgid "The fifth light. At a table in the mountains somebody puts down his hammer, and drinks the second cup."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:85
+msgid "It falls without a sound. The floor shows the walls, the lamps and the gate. It does not show you."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:90
+msgid "There you are. You stand in the middle of the room, and look after yourself as you go."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:275
+msgid "Four rings, and behind them the hole in its palm. All five with one throw, from the step, back towards the door you came in by."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:374
+msgid "Nothing Walks Behind You"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:374
+msgid "Five lights go out of the roof, each in its own direction. The way up is free."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:21
+msgid "Five narrow stones across the way, and behind the bars five more. Over there nobody walks. The dust on them has been trodden down all the same."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:22
+msgid "Two footprints in a stone that does not dry. They are not yours. They fit."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:23
+msgid "Two vessels hang from one beam, and between them a cage. Salt has grown over the spout in the west. From the one in the east hangs a single drop of iron, and it is cold."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:24
+msgid "A door, far below. It is the same one that you came through, seen from the other side. There the eye is open."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:76
+msgid "Five steps. And behind the bars, a moment later, five steps."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:118
+msgid "You have gone, and the stone stays down. A second pair of heels has settled into it."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:119
+msgid "Behind you a gate falls. Whatever stood on the first stone stands on this one now."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:26
+msgid "A form of clay on a chain, and the chain goes to the gate. Over it hang two ladles: the red stone tips the hot one, the blue stone the cold one. They never listen to both."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:27
+msgid "A hand is cut into the wall, as long as a boat, with three studs in its palm. Beside it two wet heels, and three studs under those."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:28
+msgid "The trough for the iron hangs over the shaft, and a root has wound itself around its rope. The root has a bud, and the bud looks for the light."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:29
+msgid "Six studs. The hand of iron lights three of them. In the free corner two footprints are carved."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:30
+msgid "Five gold rings, and they only stand in one line while six weigh down the plate. From down here one sees them from the side, like closed eyes."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:31
+msgid "Behind the cloth, painted on the bare rock: five people at the round table from the monastery. They are laughing. Nobody holds a chain. At the sixth place stands a honeycomb, for whoever comes late."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:97
+msgid "The form is not full yet, and the iron runs back. It wants a moment."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:100
+msgid "The water stops, and the iron stays. It holds the chain now, inside of its clay."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:155
+msgid "The mirror over the gantry turns, and looks down into the shaft now. It still has nothing to throw there."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:160
+msgid "Kick the ladder down"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:206
+msgid "The trough drops into its bearings, from the spout to the bed. Its guard stands in the light, and the bridge below is in the shade again."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:260
+msgid "Five fingertips are full, and a pawl falls over the mouth of the form. Now it may lose its fire."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:261
+msgid "The steam clears. A hand lies in the bed, grey and whole."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:274
+msgid "Tip the bed"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:277
+msgid "The bed gives a little and falls back. There is nothing solid in it yet."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:283
+msgid "Down in the pit the hand lies on the plate, and three of six studs light up."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:304
+msgid "Four of them only come into line while six weigh on the plate. Leave your step there, and throw from the block."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:320
+msgid "Five fingers let go. In the west a gate goes up, and in the east a chain begins to run."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:25
+msgid "The stair goes down into the water, and on the other side of the wall another one comes up. The wall ends somewhere below the surface."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:26
+msgid "Two decks on one rope, and a slate between them that counts. The basket carries two for the stone. Somebody who weighs as much as you do would have to ride with it."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:27
+msgid "Every pipe is made for water, and every one is dry. Behind them, between the bars, a tarred line runs down from the weir. On this side it wears iron."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:28
+msgid "Five pipes, and one of them has a stopper in its mouth. It would sound if water ran down on either side of it."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:29
+msgid "Three paddle wheels on one shaft, each with a ring in it. A brake holds them. A stop of stone waits where all three rings would stand in one line."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:64
+msgid "Behind you the water comes back. It only stayed away as long as you were standing over there."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:135
+msgid "The wheel stops, and a pin falls into the rope. Now the deck stays up here, whoever stands on the other one."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:198
+msgid "The weir comes up. Water runs through the pipes, and the whole wall draws a breath and sings."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:255
+msgid "Turn the spout"
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:265
+msgid "The stopped pipe gives its note, thin and clean. Below it a flap opens, and a very small ferry comes out, with somebody's bread."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:315
+msgid "Three rings in one line, while the wheels lie against their stop. Something has to keep the brake off, and it cannot be you."
+msgstr ""
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:322
+msgid "A ratchet falls in. In the hall behind the wall, salt cracks, and then cold water runs."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:52
+msgid "The Borrower"
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:53
+msgid "Held down by five"
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:55
+msgid "The Empty Hand"
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:55
+msgid "It closes around its own shadow. For the first time, nothing walks behind you."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:222
+msgid "A sleeve of stone falls off. It looks at your feet."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:222
+msgid "The second sleeve. It goes to the middle, kneels, and opens a fan of mirrors."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:234
+msgid "The lamp goes out. By the wall a root lets go of the rope that holds the spout."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:238
+msgid "The blades throw it back. Only from the dark lane between the two lights is the fan open."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:243
+msgid "The blade goes through it as through water. It only has arms where it presses down."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:244
+msgid "It bends around the blow like a reed. The lamp on its breast does not."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:245
+msgid "The iron hand turns every blow. The other one only holds still while it holds something."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:337
+msgid "The spout pins its hand to the floor. Above it is iron, and there are a hot stone and a cold one."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:361
+msgid "It holds what you have left there. Its palm stands behind the four rings, in one line."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:373
+msgid "The hand is empty, and it notices. One throw from the step, as long as it holds your weight."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:459
+msgid "Six. The plate holds it, and around it the wind wakes up. It never looks up."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:471
+msgid "It comes down where you last stood. On a plate for six, your step and its weight would do."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:481
+msgid "It gets free again. Ride the wind, and fall on it with the heaviest blade."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:538
+msgid "Walk along with the dark lane. Whoever stands outside has to jump the light."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:542
+msgid "By the wall the rope of the spout hangs bare. It wears iron on this side, and behind it stands a plank."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:553
+msgid "Its knuckles glow. Now the cold stone, before it understands."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:554
+msgid "The iron runs off again. The hot stone has to stay down until the hand is full."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:559
+msgid "It pulls against an iron copy of its own hand. Now it has a weight, and does not know where to put it."
+msgstr ""
+
+#: scripts/Beneath/Borrower.cs:600
+msgid "It reaches for where you have been. Wait on the wet stone until its shadow stops, and then leave."
+msgstr ""
+
+#: scripts/Beneath/Machines.cs:393
+msgid "Cracked Crown"
+msgstr ""
+
+#: scripts/Beneath/Machines.cs:464
+msgid "The whole bell sings, and the crack runs on by a finger. The blow has to come from above."
+msgstr ""
+
+#: scripts/Beneath/Machines.cs:464
+msgid "It rings, and holds. This wants more weight, and it wants it from above."
+msgstr ""
+
+#: scripts/Beneath/Machines.cs:500
+msgid "Burnt Clay"
+msgstr ""
+
+#: scripts/Beneath/Machines.cs:538
+msgid "The form is empty. As long as nothing is in it, it gives, and does not break."
+msgstr ""
+
+#: scripts/Beneath/Machines.cs:544
+msgid "The clay is burnt as hard as stone. It has a crack, for somebody with a heavier blade."
+msgstr ""
+
+#: scripts/Beneath/WetStone.cs:228
+msgid "Rinse your soles"
+msgstr ""
+
 #: scripts/Core/GameState.cs:49
 msgid "Day {0},  {1}:{2:00}"
 msgstr ""
@@ -658,7 +1046,7 @@ msgstr ""
 msgid "English"
 msgstr ""
 
-#: scripts/Crypt/Gardener.cs:41
+#: scripts/Crypt/Gardener.cs:41 scripts/World/Island/Homecoming.cs:31
 msgid "The Gardener"
 msgstr ""
 
@@ -800,10 +1188,6 @@ msgstr ""
 
 #: scripts/Crypt/OvergrownCrypt.Cloister.cs:261
 msgid "The casket stands in the light. Behind it, in its shadow, something begins to grow."
-msgstr ""
-
-#: scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15 scripts/Lighthouse/Lighthouse.Chart.cs:303
-msgid "Turn the mirror"
 msgstr ""
 
 #: scripts/Crypt/OvergrownCrypt.cs:37
@@ -1624,7 +2008,7 @@ msgstr ""
 msgid "Ring"
 msgstr ""
 
-#: scripts/Forge/Smith.cs:41
+#: scripts/Forge/Smith.cs:41 scripts/World/Island/Homecoming.cs:32
 msgid "The Smith"
 msgstr ""
 
@@ -1684,7 +2068,7 @@ msgstr ""
 msgid "Feather"
 msgstr ""
 
-#: scripts/Lighthouse/Lamplighter.cs:43
+#: scripts/Lighthouse/Lamplighter.cs:43 scripts/World/Island/Homecoming.cs:29
 msgid "The Lamplighter"
 msgstr ""
 
@@ -1960,7 +2344,7 @@ msgstr ""
 msgid "Sack"
 msgstr ""
 
-#: scripts/Mill/Ferryman.cs:41
+#: scripts/Mill/Ferryman.cs:41 scripts/World/Island/Homecoming.cs:30
 msgid "The Ferryman"
 msgstr ""
 
@@ -2020,7 +2404,7 @@ msgstr ""
 msgid "Vane"
 msgstr ""
 
-#: scripts/Monastery/Bearer.cs:43
+#: scripts/Monastery/Bearer.cs:43 scripts/World/Island/Homecoming.cs:28
 msgid "The Bearer"
 msgstr ""
 
@@ -2160,7 +2544,7 @@ msgstr ""
 msgid "The pad only rattles. The blow has to come from above."
 msgstr ""
 
-#: scripts/Night/NightWatch.cs:79
+#: scripts/Night/NightWatch.cs:81
 msgid "The ground is moving. They will not like fire."
 msgstr ""
 
@@ -2734,10 +3118,6 @@ msgstr ""
 msgid "Catch   {0}"
 msgstr ""
 
-#: scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17 scripts/World/Keepsake.cs:22
-msgid "Take   {0}"
-msgstr ""
-
 #: scripts/Wild/Animal.cs:429
 msgid "Feathers"
 msgstr ""
@@ -3090,6 +3470,34 @@ msgstr ""
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
 msgstr ""
 
+#: scripts/World/Island/Homecoming.cs:28
+msgid "On the cliffs the grass bends, and stands up again."
+msgstr ""
+
+#: scripts/World/Island/Homecoming.cs:29
+msgid "Over the sea the light goes round, and there is nobody left to watch for."
+msgstr ""
+
+#: scripts/World/Island/Homecoming.cs:30
+msgid "The wheel turns. The ferry goes across, and comes home by itself."
+msgstr ""
+
+#: scripts/World/Island/Homecoming.cs:31
+msgid "In the old wood something is flowering for the first time."
+msgstr ""
+
+#: scripts/World/Island/Homecoming.cs:32
+msgid "Smoke stands over the peaks. Somebody has put on water for two."
+msgstr ""
+
+#: scripts/World/Island/Homecoming.cs:33
+msgid "The End"
+msgstr ""
+
+#: scripts/World/Island/Homecoming.cs:33
+msgid "The island is yours, for as long as you like."
+msgstr ""
+
 #: scripts/World/Island/IcicleRow.cs:59
 msgid "They ring one after the other, and the last one stays silent. All three must hear the same throw."
 msgstr ""
@@ -3350,7 +3758,7 @@ msgstr ""
 msgid "With the spear you open the ground. We ask you not to."
 msgstr ""
 
-#: scripts/World/Island/TheSink.cs:489
+#: scripts/World/Island/TheSink.cs:492
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr ""
 
@@ -3358,8 +3766,12 @@ msgstr ""
 msgid "Five in a circle. None of them looks out."
 msgstr ""
 
-#: scripts/World/Island/TheSink.Depths.cs:585
+#: scripts/World/Island/TheSink.Door.cs:76
 msgid "The door is cold. Behind it something breathes in whenever you do."
+msgstr ""
+
+#: scripts/World/Island/TheSink.Door.cs:136
+msgid "Far above you a stone lets go of its place, and comes down."
 msgstr ""
 
 #: scripts/World/Island/Tide.cs:54

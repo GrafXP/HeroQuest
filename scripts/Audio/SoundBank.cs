@@ -89,6 +89,10 @@ public static class SoundBank
         ["root_shrink"] = new(2, -6, 14, .04f), ["root_grow"] = new(2, -9, 12, .04f), ["root_seam"] = new(1, -4, 20, .02f), ["root_lash"] = new(1, -3, 22, .03f), ["thorn_gather"] = new(1, -5, 24, .02f), ["thorn_fan"] = new(2, -5, 24, .03f),
         ["grave_knock"] = new(1, -3, 16, 0), ["casket_fall"] = new(1, 0, 24, 0), ["drum_turn"] = new(1, -6, 14, .02f), ["lamp_hood"] = new(1, -7, 14, .02f), ["glove_break"] = new(1, 0, 26, 0), ["chain_run"] = new(1, 0, 30, 0),
         ["gard_groan"] = new(2, -4, 24, .03f), ["gard_hurt"] = new(2, -3, 24, .03f), ["gard_tired"] = new(1, -5, 22, .02f), ["sink_fall"] = new(1, -2, 90, 0),
+        // Beneath the Land, and the Borrower
+        ["wet_step"] = new(2, -7, 16, .03f), ["wet_settle"] = new(1, -4, 24, .02f), ["wet_dry"] = new(1, -9, 26, .02f), ["splash_small"] = new(1, -8, 10), ["flood_organ"] = new(1, 0, 60, 0), ["pipe_note"] = new(1, -6, 24, 0),
+        ["great_glass"] = new(2, -4, 36, .01f), ["glass_break"] = new(1, -2, 36, .02f), ["seat_light"] = new(1, -4, 40, 0),
+        ["borrower_breath"] = new(1, -15, 26, 0), ["borrower_huff"] = new(3, -5, 26, .04f), ["borrower_hurt"] = new(2, -2, 34, .03f), ["borrower_rise"] = new(1, 0, 40, 0), ["borrower_pass"] = new(2, -7, 16, .05f), ["borrower_grab"] = new(1, -2, 28, .03f), ["borrower_fall"] = new(1, 0, 50, 0),
         // The Salt Coast
         ["tide_out"] = new(1, 2, 160, 0), ["tide_run"] = new(1, -7, 40, 0), ["tide_bell"] = new(1, -2, 60, 0), ["pump_creak"] = new(1, -14, 24, 0), ["bone_hum"] = new(1, -13, 26, 0),
         // The Grey Moor

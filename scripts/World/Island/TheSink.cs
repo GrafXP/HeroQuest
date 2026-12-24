@@ -94,9 +94,12 @@ public partial class TheSink : Section
     }
 
     /// <summary>The thing a warden gives away, as a flat sign of half height s. Up is -Z.</summary>
-    private void Emblem(int i, float s, Color col, float lift = 0f)
+    private void Emblem(int i, float s, Color col, float lift = 0f) => Badge(Paint, i, Up(lift), s, col);
+
+    /// <summary>The sign of one of the five, flat on the ground around a point. The dungeon below uses them too.</summary>
+    public static void Badge(Painter Paint, int i, Vector3 at, float s, Color col)
     {
-        Vector3 P(float x, float y) => new(x * s, lift, -y * s);
+        Vector3 P(float x, float y) => at + new Vector3(x * s, 0, -y * s);
         void Bar(float x0, float y0, float x1, float y1, float w)
         {
             var n = new Vector2(y0 - y1, x1 - x0).Normalized() * w;

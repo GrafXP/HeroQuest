@@ -2454,6 +2454,165 @@ def _(rng, i):
     return room(rng, mix((0, .7, chord), (.4, .5, lowpass(noise(rng, 3.4, -2.6), 150) * curve(3.4, (0, 0), (1.2, 1), (3.4, 0)) * 2), (2.5, .5, rubble(rng, 1.2, 40, 200, 2000))), 2.4, .3)
 
 
+# Beneath the Land: a step that somebody else takes, and what takes it.
+@sound('wet_step', 2)
+def _(rng, i):
+    # Two soles on wet stone.
+    flap = bandpass(noise(rng, .16, -.5), 420, 3800) * decay(.16, .05, .002)
+    suck = sweep(noise(rng, .14, -1), np.linspace(380, 1300, frames(.14)), 1.2)[:frames(.14)] * curve(.14, (0, 0), (.09, 1), (.14, 0)) * .5
+    return room(rng, mix((0, .9, flap), (.1, .6, flap * .7), (.04, .22, thump(.22, 130, 62, .07)), (.2, .6, suck), (.24, .45, bubbles(rng, .2, 18, 500, 1600))), 1.3, .2, 2600)
+
+
+@sound('wet_settle')
+def _(rng, i):
+    # The same two soles, slower, and with nobody above them: water that pulls itself together.
+    n = 1.7
+    pull = sweep(noise(rng, .9, -1.4), np.geomspace(1700, 240, frames(.9)), 1.5)[:frames(.9)] * curve(.9, (0, 0), (.5, .7), (.8, 1), (.9, 0)) * .9
+    sole = bandpass(noise(rng, .2, -1.2), 150, 1300) * decay(.2, .07, .004)
+    tone = modes(1.3, [(110, 1., 1), (164.8, .8, .5), (233.1, .6, .3)], rng, .01) * curve(1.3, (0, 0), (.1, 1), (1.3, 0)) * .5
+    return room(rng, mix((0, .6, pull), (.78, 1.2, sole), (1., 1., sole), (.8, .36, thump(.4, 96, 44, .16)), (.8, .5, tone), seconds=n + .4), 1.9, .3, 2200)
+
+
+@sound('wet_dry')
+def _(rng, i):
+    # A breath of warm air over a wet stone, and three drops that are taken away.
+    n = 1.1
+    hiss = bandpass(noise(rng, n, -.3), 1500, 6500) * curve(n, (0, 0), (.08, 1), (.4, .5), (n, 0)) * .5
+    drops = [(.12 + .17 * k, .5, modes(.3, [(880 * 1.26 ** k, .12, 1), (1760 * 1.26 ** k, .06, .3)], rng, .002)) for k in range(3)]
+    return room(rng, mix((0, .7, hiss), *drops), 1.2, .22, 3600)
+
+
+@sound('splash_small')
+def _(rng, i):
+    n = .8
+    run = bandpass(noise(rng, n, -.7), 500, 5200) * curve(n, (0, 0), (.05, 1), (.3, .45), (n, 0)) * .8
+    return room(rng, mix((0, .8, run), (.03, .7, bubbles(rng, .5, 26, 500, 1900))), .7, .15, 3400)
+
+
+@sound('flood_organ')
+def _(rng, i):
+    # Nine pipes that fill one after the other, until the whole wall sounds.
+    n = 7.5
+    t = clock(n)
+    notes = [73.4, 110, 146.8, 185, 220, 293.7, 370, 440, 587.3]
+    voices = 0
+    for k, f in enumerate(notes):
+        swell = curve(n, (0, 0), (.25 + .34 * k, 0), (.9 + .34 * k, 1), (5.4, 1), (n, 0)) / (1 + .22 * k)
+        air = bandpass(noise(rng, n, -.4), f * .96, f * 1.05) * 2.2
+        voices = voices + swell * (np.sin(2 * np.pi * f * t + .5 * wander(rng, n, 4)) * .5 + np.sin(4 * np.pi * f * t) * .16 + np.sin(6 * np.pi * f * t) * .07 + air * .35)
+    water = bandpass(noise(rng, n, -1.1), 160, 2600) * curve(n, (0, .2), (1., .8), (5., .7), (n, 0)) * .5 * (1 + .4 * wander(rng, n, 7))
+    return room(rng, mix((0, .5, voices), (0, .6, water), (0, .5, bubbles(rng, 6., 22, 160, 900))), 3., .32)
+
+
+@sound('pipe_note')
+def _(rng, i):
+    n = 1.9
+    t = clock(n)
+    f = 392.
+    body = (np.sin(2 * np.pi * f * t) + .3 * np.sin(4 * np.pi * f * t) + .12 * np.sin(6 * np.pi * f * t)) * curve(n, (0, 0), (.09, 1), (1.2, .8), (n, 0)) * .5
+    chiff = bandpass(noise(rng, .2, 0), 900, 4200) * decay(.2, .06, .004)
+    return room(rng, mix((0, .8, body), (0, .4, chiff), (0, .3, bandpass(noise(rng, n, -.5), 300, 1500) * curve(n, (0, 0), (.1, 1), (n, 0)))), 1.8, .28)
+
+
+@sound('great_glass', 2)
+def _(rng, i):
+    # Glass as large as a house, struck with something hard.
+    n = 4.6
+    f = 311 * (1.0 if i == 0 else 1.06)
+    ring = modes(n, [(f, 3.6, 1), (f * 2.32, 2.4, .6), (f * 4.25, 1.6, .4), (f * 6.63, .9, .28), (f * 9.4, .5, .2), (f * 1.008, 3.4, .7)], rng, .001)
+    return room(rng, mix((0, .8, ring), (0, .4, bandpass(noise(rng, .05, 0), 2500, 9000) * decay(.05, .015, .0005))), 2.6, .3)
+
+
+@sound('glass_break')
+def _(rng, i):
+    n = 3.2
+    burst = bandpass(noise(rng, .5, .1), 1300, 9500) * decay(.5, .13, .001) * 1.1
+    shards = [(.02 + 1.5 * rng.random() ** 1.7, .16 + .3 * rng.random(), modes(.7, [(f, .25 * rng.random() + .08, 1), (f * 2.4, .09, .4), (f * 4.1, .05, .25)], rng, .0005)) for f in rng.uniform(1100, 5200, 46)]
+    return room(rng, mix((0, 1., burst), (0, .8, thump(.4, 120, 50, .12)), *shards, seconds=n), 1.6, .22)
+
+
+@sound('seat_light')
+def _(rng, i):
+    # A light that goes up through a long shaft: a warm fifth that opens.
+    n = 3.6
+    t = clock(n)
+    chord = sum(g * np.sin(2 * np.pi * f * t + .3 * wander(rng, n, 2)) for f, g in ((293.7, .5), (440, .42), (587.3, .3), (880, .16), (1174.7, .08))) * curve(n, (0, 0), (.5, 1), (1.6, .7), (n, 0)) * .5
+    air = sweep(noise(rng, n, -.5), np.geomspace(500, 4200, frames(n)), 2.2)[:frames(n)] * curve(n, (0, 0), (.8, .6), (n, 0)) * .4
+    return room(rng, mix((0, .8, chord), (0, .6, air), (0, .5, modes(2.6, [(1174.7, 2., 1), (2349, 1., .3)], rng, .002) * .4)), 2.6, .34)
+
+
+@sound('borrower_breath', loop=True)
+def _(rng, i):
+    # It breathes in when you breathe out: air through something that has no throat.
+    n = 8.
+    k = n + 1.2
+    t = clock(k)
+    swell = .5 + .5 * np.sin(2 * np.pi * t / 4. - 1.2)
+    air = sweep(noise(rng, k, -1.2), 260 + 340 * swell, 1.7)[:len(t)] * (.25 + .75 * swell ** 1.6) * 1.1
+    low = lowpass(noise(rng, k, -2.6), 95) * (.5 + .5 * swell) * 1.8
+    drops = [(k * rng.random(), .16, modes(.25, [(f, .1, 1)], rng, .002)) for f in rng.uniform(600, 1500, 10)]
+    return seamless(mix((0, .8, air), (0, .8, low), *drops, seconds=k), 1.2)
+
+
+@sound('borrower_huff', 3)
+def _(rng, i):
+    n = .9
+    voice = throat(rng, curve(n, (0, 70 + 9 * i), (.2, 92 + 8 * i), (n, 48), log=True), .8, .7) * curve(n, (0, 0), (.08, 1), (.4, .5), (n, 0))
+    wet = bandpass(noise(rng, n, -1), 200, 1500) * curve(n, (0, 0), (.1, 1), (n, 0)) * .7
+    return room(rng, mix((0, .8, formants(voice, (330, 90, 1.), (640, 120, .8), (1300, 220, .3))), (0, .6, wet), (.1, .4, bubbles(rng, .5, 14, 140, 700))), 1.7, .3, 2300)
+
+
+@sound('borrower_hurt', 2)
+def _(rng, i):
+    # Five voices at once, none of them its own.
+    n = 1.7
+    out = 0
+    for k, f in enumerate((62, 93, 124, 156, 233)):
+        out = out + throat(rng, curve(n, (0, f * 1.2), (.15, f * 1.5), (.6, f), (n, f * .7), log=True), .5, .5) * curve(n, (0, 0), (.04 + .02 * k, 1), (.5, .6), (n, 0)) / (1 + .5 * k)
+    return room(rng, mix((0, .8, formants(out, (420, 100, 1.), (900, 140, .8), (1900, 260, .4))), (0, .7, thump(.6, 90, 34, .2)), (.05, .4, bubbles(rng, .9, 20, 160, 900))), 2., .3, 3000)
+
+
+@sound('borrower_rise')
+def _(rng, i):
+    # Out of the floor: water that runs upwards, a breath drawn through the whole room, and hands on stone.
+    n = 4.4
+    draw = sweep(noise(rng, n, -1.3), np.geomspace(140, 1500, frames(n)), 1.6)[:frames(n)] * curve(n, (0, 0), (2.4, .8), (3., 1), (3.25, .1), (n, 0)) * 1.3
+    low = lowpass(noise(rng, n, -2.7), 120) * curve(n, (0, .1), (2., .8), (3.1, 1), (n, 0)) * 2.4
+    hands = [(t0, .9, thump(.5, 84, 36, .16)) for t0 in (.72, .95)]
+    return room(rng, mix((0, .8, draw), (0, .9, low), *hands, (.7, .6, stone(rng, .8, .5)), (.5, .5, bubbles(rng, 3., 24, 120, 800))), 2.4, .28)
+
+
+@sound('borrower_pass', 2)
+def _(rng, i):
+    # A blade that goes through it.
+    n = .7
+    cut = sweep(noise(rng, n, -.6), np.geomspace(2800, 420, frames(n)), 1.1)[:frames(n)] * curve(n, (0, 0), (.04, 1), (n, 0)) * .9
+    return room(rng, mix((0, .9, cut), (.05, .5, bubbles(rng, .4, 24, 240, 1200)), (0, .4, thump(.2, 150, 80, .06))), 1.2, .22, 3000)
+
+
+@sound('borrower_grab')
+def _(rng, i):
+    # Five fingers come out of the floor and close.
+    n = 1.5
+    up = bandpass(noise(rng, .5, -1.1), 120, 1900) * curve(.5, (0, 0), (.06, 1), (.3, .5), (.5, 0)) * 1.2
+    knuckles = [(.24 + .035 * k, .5, wood(rng, 130 + 34 * k, .06, .35)) for k in range(5)]
+    return room(rng, mix((0, .9, up), (0, 1., thump(.5, 104, 40, .18)), *knuckles, (.42, .8, thump(.4, 70, 34, .14)), (.1, .4, bubbles(rng, .8, 20, 140, 800)), seconds=n), 1.6, .24, 2800)
+
+
+@sound('borrower_fall')
+def _(rng, i):
+    # The hand closes. Then a very long breath out, and the voices leave it one after the other.
+    n = 7.5
+    shut = mix((0, 1., thump(.8, 96, 30, .3)), (0, .7, stone(rng, 1., .6)), seconds=1.4)
+    out = 0
+    for k, f in enumerate((62, 93, 124, 156, 233)):
+        end = 2.6 + .8 * k
+        out = out + throat(rng, curve(n, (0, f * 1.4), (.5, f * 1.5), (end, f * .8), (n, f * .6), log=True), .5, .5) * curve(n, (0, 0), (.3, 1), (end * .7, .6), (end, 0), (n, 0)) / (1 + .5 * k)
+    air = lowpass(noise(rng, n, -1.6), 700) * curve(n, (0, 0), (1.2, .8), (4., .5), (n, 0)) * 1.1
+    drops = [(5.6 + .5 * k, .4, modes(.4, [(740 * .84 ** k, .2, 1)], rng, .002)) for k in range(3)]
+    return room(rng, mix((0, 1., shut), (.1, .6, formants(out, (420, 100, 1.), (900, 140, .8), (1900, 260, .4))), (.2, .7, air), *drops, seconds=n), 2.8, .34)
+
+
 def level(x):
     """Same loudness for every file, unless its peaks are in the way."""
     gain = db(LOUDNESS - punch(x))

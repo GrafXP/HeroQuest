@@ -12,7 +12,7 @@ namespace HeroQuest.Night;
 /// <summary>
 /// Decides when the ground opens. After dusk, whoever walks outside of the light of a fire gets company. There are
 /// few of them in the beginning. Every finished dungeon adds one, and near the Sink they come sooner. Where the light of
-/// the tower turns again, the ground stays shut.
+/// the tower turns again, the ground stays shut, and after the last dungeon it stays shut for good.
 /// </summary>
 public partial class NightWatch : Node3D
 {
@@ -38,6 +38,8 @@ public partial class NightWatch : Node3D
     {
         if ((_tick -= (float)delta) > 0f) return;
         _tick = .25f;
+        // They came out of the Sink. Since nobody holds on to anything down there, the nights are only dark.
+        if (Beneath.BeneathTheLand.Over) return;
         if (DayNight.Of(this) is not { } clock || DungeonDirector.Hero(this) is not { } hero) return;
         if (clock.Skipping || !clock.Night)
         {

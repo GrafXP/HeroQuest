@@ -13,6 +13,8 @@ public abstract partial class Optic : Node3D
     public static readonly StringName Group = "optics";
     /// <summary>How far beside its middle a ray may pass and still meet it.</summary>
     public float Girth = .6f;
+    /// <summary>It is not there for the light at the moment.</summary>
+    public bool Idle;
     public Vector3 Heart => GlobalPosition;
 
     public override void _EnterTree() => AddToGroup(Group);
@@ -140,7 +142,7 @@ public partial class Beams : Node3D
         float far = Reach;
         foreach (var optic in _optics)
         {
-            if (optic == last) continue;
+            if (optic == last || optic.Idle) continue;
             var to = optic.Heart - from;
             float t = to.Dot(way);
             if (t < .2f || t > far || (to - way * t).LengthSquared() > optic.Girth * optic.Girth) continue;

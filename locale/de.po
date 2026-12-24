@@ -295,6 +295,394 @@ msgstr "Was sie bewachte, liegt im Schrein dahinter."
 msgid "Her wings are folded like a shield. They do not cover what comes from above, or from behind."
 msgstr "Ihre Flügel sind gefaltet wie ein Schild. Vor dem, was von oben oder von hinten kommt, schützen sie nicht."
 
+#: scripts/Beneath/BeneathTheLand.cs:34
+msgid "Beneath the Land"
+msgstr "Unter dem Land"
+
+#: scripts/Beneath/BeneathTheLand.cs:34
+msgid "One step is always yours. The other one is not."
+msgstr "Ein Schritt ist immer deiner. Der andere nicht."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:26
+msgid "Somebody has planted trees here, in rows, where no sun ever was. They have waited for it all the same."
+msgstr "Jemand hat hier Bäume gepflanzt, in Reihen, wo nie eine Sonne war. Sie haben trotzdem auf sie gewartet."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:27
+msgid "The mirror sends the ray into a prism, and the prism splits it: one half goes up to the curtain, the other half down to the bridge. On the lower way stands a slate, and it has swung aside."
+msgstr "Der Spiegel schickt den Strahl in ein Prisma, und das Prisma teilt ihn: eine Hälfte geht hinauf zum Vorhang, die andere hinunter zur Brücke. Am unteren Weg steht eine Schieferscheibe, und sie ist zur Seite geschwenkt."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:28
+msgid "A bell of glass, as tall as a house. A single root in the roof holds it. The ray goes past it, by an arm's length."
+msgstr "Eine Glocke aus Glas, so hoch wie ein Haus. Eine einzige Wurzel im Dach hält sie. Der Strahl geht eine Armlänge daran vorbei."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:29
+msgid "Bellows as big as a cart, tied down with a tarred line. They only stay flat as long as somebody stands on the tread, and the lever for the iron is at the other end of the room."
+msgstr "Ein Blasebalg, so groß wie ein Karren, festgebunden mit einem geteerten Seil. Er bleibt nur flach, solange jemand auf dem Tritt steht, und der Hebel für das Eisen ist am anderen Ende des Raumes."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:53
+msgid "Behind the wall somebody has kept a lamp. Its ray goes over the dead trees and through a window that you had not noticed."
+msgstr "Hinter der Wand hat jemand eine Lampe gehütet. Ihr Strahl geht über die toten Bäume und durch ein Fenster, das dir nicht aufgefallen war."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:69
+msgid "It is quiet. The wall behind the lamp has a mark on it: a sword, and a crack."
+msgstr "Es ist still. Die Wand hinter der Lampe trägt ein Zeichen: ein Schwert und einen Riss."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:121 scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15
+msgid "Turn the mirror"
+msgstr "Spiegel drehen"
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:204
+msgid "It stands. Its chain has pulled the mirror down with it, and the light lies on dull glass."
+msgstr "Sie steht. Ihre Kette hat den Spiegel mitgezogen, und das Licht liegt auf stumpfem Glas."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:213
+msgid "The lining of the bell is polished silver. The ray jumps over to the wall, and on the other side a fire goes up."
+msgstr "Innen ist die Glocke aus blankem Silber. Der Strahl springt hinüber zur Wand, und dahinter geht ein Feuer an."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:263
+msgid "Shut the hood"
+msgstr "Haube schließen"
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:296
+msgid "The bellows open with a groan, as far as the ceiling lets them."
+msgstr "Der Blasebalg öffnet sich ächzend, so weit ihn die Decke lässt."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:328
+msgid "Pull the lever"
+msgstr "Hebel ziehen"
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:331
+msgid "The lever moves, and nothing comes. The bellows are still tied down, and the fire has no breath."
+msgstr "Der Hebel bewegt sich, und nichts kommt. Der Blasebalg ist noch festgebunden, und das Feuer hat keinen Atem."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:332
+msgid "The fire takes one breath and falls together. Somebody has to stand on the tread while you are here."
+msgstr "Das Feuer holt einmal Atem und fällt in sich zusammen. Jemand muss auf dem Tritt stehen, während du hier bist."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:339
+msgid "Bright iron runs through the wall. A gate of clay goes up and is baked fast in its frame."
+msgstr "Helles Eisen läuft durch die Wand. Ein Tor aus Ton geht hoch und brennt in seinem Rahmen fest."
+
+#: scripts/Beneath/BeneathTheLand.Heat.cs:368 scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17
+msgid "Take   {0}"
+msgstr "Nehmen:   {0}"
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:26
+msgid "The floor is so smooth that everybody walks on his own soles. Only in the middle lies a stone that is wet, and shows nobody."
+msgstr "Der Boden ist so glatt, dass jeder auf seinen eigenen Sohlen geht. Nur in der Mitte liegt ein Stein, der nass ist und niemanden zeigt."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:27
+msgid "Five chairs around a table, and five cuts of light that fall on them. On every chair the dust lies as thick as a finger. Nobody has sat here for longer than anybody can remember."
+msgstr "Fünf Stühle um einen Tisch, und fünf Lichtspalten, die auf sie fallen. Auf jedem Stuhl liegt der Staub fingerdick. Hier hat länger niemand gesessen, als irgendwer zurückdenken kann."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:30
+msgid "The first light runs up and out. Somewhere far above the grass on the cliffs bends, and then the next."
+msgstr "Das erste Licht läuft hinauf und hinaus. Weit oben auf den Klippen neigt sich das Gras, und dann das nächste."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:31
+msgid "The second light. Over the sea a beam goes round, and finds a ferry with nobody in it, on its way home."
+msgstr "Das zweite Licht. Über dem Meer kreist ein Strahl und findet eine Fähre, in der niemand sitzt, auf dem Heimweg."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:32
+msgid "The third light. A millstone turns, once, as if it had to remember how."
+msgstr "Das dritte Licht. Ein Mühlstein dreht sich, einmal, als müsste er sich erst erinnern."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:33
+msgid "The fourth light. In the wood it begins to snow seeds."
+msgstr "Das vierte Licht. Im Wald beginnt es Samen zu schneien."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:34
+msgid "The fifth light. At a table in the mountains somebody puts down his hammer, and drinks the second cup."
+msgstr "Das fünfte Licht. An einem Tisch in den Bergen legt jemand den Hammer weg und trinkt den zweiten Becher."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:85
+msgid "It falls without a sound. The floor shows the walls, the lamps and the gate. It does not show you."
+msgstr "Er fällt ohne einen Laut. Der Boden zeigt die Wände, die Lampen und das Tor. Dich zeigt er nicht."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:90
+msgid "There you are. You stand in the middle of the room, and look after yourself as you go."
+msgstr "Da bist du ja. Du stehst mitten im Raum und siehst dir nach, wie du gehst."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:275
+msgid "Four rings, and behind them the hole in its palm. All five with one throw, from the step, back towards the door you came in by."
+msgstr "Vier Ringe, und dahinter das Loch in seiner Hand. Alle fünf mit einem Wurf, vom Podest aus, zurück zur Tür, durch die du gekommen bist."
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:374
+msgid "Nothing Walks Behind You"
+msgstr "Nichts geht hinter dir"
+
+#: scripts/Beneath/BeneathTheLand.Palm.cs:374
+msgid "Five lights go out of the roof, each in its own direction. The way up is free."
+msgstr "Fünf Lichter gehen zum Dach hinaus, jedes in seine Richtung. Der Weg nach oben ist frei."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:21
+msgid "Five narrow stones across the way, and behind the bars five more. Over there nobody walks. The dust on them has been trodden down all the same."
+msgstr "Fünf schmale Steine quer über den Weg, und hinter den Gittern noch einmal fünf. Dort drüben geht niemand. Der Staub darauf ist trotzdem festgetreten."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:22
+msgid "Two footprints in a stone that does not dry. They are not yours. They fit."
+msgstr "Zwei Fußabdrücke in einem Stein, der nicht trocknet. Es sind nicht deine. Sie passen."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:23
+msgid "Two vessels hang from one beam, and between them a cage. Salt has grown over the spout in the west. From the one in the east hangs a single drop of iron, and it is cold."
+msgstr "Zwei Gefäße hängen an einem Balken, und zwischen ihnen ein Förderkorb. Den Auslauf im Westen hat das Salz zugewachsen. Am östlichen hängt ein einziger Tropfen Eisen, und er ist kalt."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:24
+msgid "A door, far below. It is the same one that you came through, seen from the other side. There the eye is open."
+msgstr "Eine Tür, weit unten. Es ist dieselbe, durch die du gekommen bist, von der anderen Seite gesehen. Dort ist das Auge offen."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:76
+msgid "Five steps. And behind the bars, a moment later, five steps."
+msgstr "Fünf Schritte. Und hinter den Gittern, einen Augenblick später, fünf Schritte."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:118
+msgid "You have gone, and the stone stays down. A second pair of heels has settled into it."
+msgstr "Du bist weg, und der Stein bleibt unten. Ein zweites Paar Fersen hat sich hineingestellt."
+
+#: scripts/Beneath/BeneathTheLand.Rim.cs:119
+msgid "Behind you a gate falls. Whatever stood on the first stone stands on this one now."
+msgstr "Hinter dir fällt ein Tor. Was auf dem ersten Stein stand, steht jetzt auf diesem."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:26
+msgid "A form of clay on a chain, and the chain goes to the gate. Over it hang two ladles: the red stone tips the hot one, the blue stone the cold one. They never listen to both."
+msgstr "Eine Form aus Ton an einer Kette, und die Kette geht zum Tor. Darüber hängen zwei Kellen: Der rote Stein kippt die heiße, der blaue die kalte. Auf beide zugleich hören sie nie."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:27
+msgid "A hand is cut into the wall, as long as a boat, with three studs in its palm. Beside it two wet heels, and three studs under those."
+msgstr "In die Wand ist eine Hand gehauen, so lang wie ein Boot, mit drei Knöpfen in der Fläche. Daneben zwei nasse Fersen, und unter ihnen auch drei Knöpfe."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:28
+msgid "The trough for the iron hangs over the shaft, and a root has wound itself around its rope. The root has a bud, and the bud looks for the light."
+msgstr "Die Rinne für das Eisen hängt über dem Schacht, und um ihr Seil hat sich eine Wurzel gewunden. Die Wurzel hat eine Knospe, und die Knospe sucht das Licht."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:29
+msgid "Six studs. The hand of iron lights three of them. In the free corner two footprints are carved."
+msgstr "Sechs Knöpfe. Die Hand aus Eisen lässt drei davon leuchten. In der freien Ecke sind zwei Fußabdrücke eingemeißelt."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:30
+msgid "Five gold rings, and they only stand in one line while six weigh down the plate. From down here one sees them from the side, like closed eyes."
+msgstr "Fünf goldene Ringe, und sie stehen nur in einer Linie, solange sechs auf der Platte lasten. Von hier unten sieht man sie von der Seite, wie geschlossene Augen."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:31
+msgid "Behind the cloth, painted on the bare rock: five people at the round table from the monastery. They are laughing. Nobody holds a chain. At the sixth place stands a honeycomb, for whoever comes late."
+msgstr "Hinter dem Tuch, auf den nackten Fels gemalt: fünf Leute am runden Tisch aus dem Kloster. Sie lachen. Niemand hält eine Kette. Am sechsten Platz steht eine Honigwabe, für den, der zu spät kommt."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:97
+msgid "The form is not full yet, and the iron runs back. It wants a moment."
+msgstr "Die Form ist noch nicht voll, und das Eisen läuft zurück. Es braucht einen Augenblick."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:100
+msgid "The water stops, and the iron stays. It holds the chain now, inside of its clay."
+msgstr "Das Wasser hört auf, und das Eisen bleibt. Jetzt hält es die Kette, innen in seinem Ton."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:155
+msgid "The mirror over the gantry turns, and looks down into the shaft now. It still has nothing to throw there."
+msgstr "Der Spiegel über dem Steg dreht sich und sieht jetzt in den Schacht hinunter. Noch hat er nichts, was er dorthin werfen könnte."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:160
+msgid "Kick the ladder down"
+msgstr "Leiter hinunterstoßen"
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:206
+msgid "The trough drops into its bearings, from the spout to the bed. Its guard stands in the light, and the bridge below is in the shade again."
+msgstr "Die Rinne fällt in ihre Lager, vom Auslauf bis zum Bett. Ihr Schild steht im Licht, und die Brücke darunter liegt wieder im Schatten."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:260
+msgid "Five fingertips are full, and a pawl falls over the mouth of the form. Now it may lose its fire."
+msgstr "Fünf Fingerspitzen sind voll, und eine Klinke fällt über die Mündung der Form. Jetzt darf sie ihr Feuer verlieren."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:261
+msgid "The steam clears. A hand lies in the bed, grey and whole."
+msgstr "Der Dampf verzieht sich. Im Bett liegt eine Hand, grau und ganz."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:274
+msgid "Tip the bed"
+msgstr "Bett kippen"
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:277
+msgid "The bed gives a little and falls back. There is nothing solid in it yet."
+msgstr "Das Bett gibt ein wenig nach und fällt zurück. Es liegt noch nichts Festes darin."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:283
+msgid "Down in the pit the hand lies on the plate, and three of six studs light up."
+msgstr "Unten in der Grube liegt die Hand auf der Platte, und drei von sechs Knöpfen leuchten auf."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:304
+msgid "Four of them only come into line while six weigh on the plate. Leave your step there, and throw from the block."
+msgstr "Vier davon kommen nur in eine Linie, solange sechs auf der Platte lasten. Lass deinen Schritt dort und wirf vom Podest."
+
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:320
+msgid "Five fingers let go. In the west a gate goes up, and in the east a chain begins to run."
+msgstr "Fünf Finger lassen los. Im Westen geht ein Tor hoch, und im Osten beginnt eine Kette zu laufen."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:25
+msgid "The stair goes down into the water, and on the other side of the wall another one comes up. The wall ends somewhere below the surface."
+msgstr "Die Treppe geht ins Wasser hinunter, und auf der anderen Seite der Wand kommt eine zweite herauf. Irgendwo unter der Oberfläche hört die Wand auf."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:26
+msgid "Two decks on one rope, and a slate between them that counts. The basket carries two for the stone. Somebody who weighs as much as you do would have to ride with it."
+msgstr "Zwei Bühnen an einem Seil, und dazwischen eine Tafel, die zählt. Der Stein bringt dem Korb zwei. Jemand, der so viel wiegt wie du, müsste noch mitfahren."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:27
+msgid "Every pipe is made for water, and every one is dry. Behind them, between the bars, a tarred line runs down from the weir. On this side it wears iron."
+msgstr "Jede Pfeife ist für Wasser gemacht, und jede ist trocken. Dahinter, zwischen den Stäben, kommt ein geteertes Seil vom Wehr herunter. Auf dieser Seite trägt es Eisen."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:28
+msgid "Five pipes, and one of them has a stopper in its mouth. It would sound if water ran down on either side of it."
+msgstr "Fünf Pfeifen, und einer steckt ein Stopfen im Mund. Sie würde klingen, wenn links und rechts von ihr Wasser liefe."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:29
+msgid "Three paddle wheels on one shaft, each with a ring in it. A brake holds them. A stop of stone waits where all three rings would stand in one line."
+msgstr "Drei Schaufelräder auf einer Welle, und in jedem ein Ring. Eine Bremse hält sie. Ein Anschlag aus Stein wartet dort, wo alle drei Ringe in einer Linie stünden."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:64
+msgid "Behind you the water comes back. It only stayed away as long as you were standing over there."
+msgstr "Hinter dir kommt das Wasser zurück. Es blieb nur weg, solange du dort drüben gestanden hast."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:135
+msgid "The wheel stops, and a pin falls into the rope. Now the deck stays up here, whoever stands on the other one."
+msgstr "Das Rad bleibt stehen, und ein Stift fällt ins Seil. Jetzt bleibt die Bühne hier oben, wer auch immer auf der anderen steht."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:198
+msgid "The weir comes up. Water runs through the pipes, and the whole wall draws a breath and sings."
+msgstr "Das Wehr geht hoch. Wasser läuft durch die Pfeifen, und die ganze Wand holt Atem und singt."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:255
+msgid "Turn the spout"
+msgstr "Auslauf drehen"
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:265
+msgid "The stopped pipe gives its note, thin and clean. Below it a flap opens, and a very small ferry comes out, with somebody's bread."
+msgstr "Die verstopfte Pfeife gibt ihren Ton, dünn und rein. Darunter geht eine Klappe auf, und eine sehr kleine Fähre kommt heraus, mit dem Brot von jemandem."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:315
+msgid "Three rings in one line, while the wheels lie against their stop. Something has to keep the brake off, and it cannot be you."
+msgstr "Drei Ringe in einer Linie, solange die Räder am Anschlag liegen. Etwas muss die Bremse lösen, und du kannst es nicht sein."
+
+#: scripts/Beneath/BeneathTheLand.Water.cs:322
+msgid "A ratchet falls in. In the hall behind the wall, salt cracks, and then cold water runs."
+msgstr "Eine Sperrklinke fällt ein. In der Halle hinter der Wand knackt Salz, und dann läuft kaltes Wasser."
+
+#: scripts/Beneath/Borrower.cs:52
+msgid "The Borrower"
+msgstr "Der Leiher"
+
+#: scripts/Beneath/Borrower.cs:53
+msgid "Held down by five"
+msgstr "Von Fünfen niedergehalten"
+
+#: scripts/Beneath/Borrower.cs:55
+msgid "The Empty Hand"
+msgstr "Die leere Hand"
+
+#: scripts/Beneath/Borrower.cs:55
+msgid "It closes around its own shadow. For the first time, nothing walks behind you."
+msgstr "Sie schließt sich um ihren eigenen Schatten. Zum ersten Mal geht nichts hinter dir."
+
+#: scripts/Beneath/Borrower.cs:222
+msgid "A sleeve of stone falls off. It looks at your feet."
+msgstr "Ein Ärmel aus Stein fällt ab. Er sieht auf deine Füße."
+
+#: scripts/Beneath/Borrower.cs:222
+msgid "The second sleeve. It goes to the middle, kneels, and opens a fan of mirrors."
+msgstr "Der zweite Ärmel. Er geht in die Mitte, kniet nieder und öffnet einen Fächer aus Spiegeln."
+
+#: scripts/Beneath/Borrower.cs:234
+msgid "The lamp goes out. By the wall a root lets go of the rope that holds the spout."
+msgstr "Die Lampe geht aus. An der Wand lässt eine Wurzel das Seil los, das den Auslauf hält."
+
+#: scripts/Beneath/Borrower.cs:238
+msgid "The blades throw it back. Only from the dark lane between the two lights is the fan open."
+msgstr "Die Lamellen werfen ihn zurück. Nur aus der dunklen Gasse zwischen den zwei Lichtern ist der Fächer offen."
+
+#: scripts/Beneath/Borrower.cs:243
+msgid "The blade goes through it as through water. It only has arms where it presses down."
+msgstr "Die Klinge geht hindurch wie durch Wasser. Arme hat er nur dort, wo er sich aufstützt."
+
+#: scripts/Beneath/Borrower.cs:244
+msgid "It bends around the blow like a reed. The lamp on its breast does not."
+msgstr "Er biegt sich um den Hieb wie Schilf. Die Lampe auf seiner Brust nicht."
+
+#: scripts/Beneath/Borrower.cs:245
+msgid "The iron hand turns every blow. The other one only holds still while it holds something."
+msgstr "Die eiserne Hand wehrt jeden Hieb ab. Die andere hält nur still, solange sie etwas festhält."
+
+#: scripts/Beneath/Borrower.cs:337
+msgid "The spout pins its hand to the floor. Above it is iron, and there are a hot stone and a cold one."
+msgstr "Der Auslauf nagelt seine Hand an den Boden. Darüber ist Eisen, und es gibt einen heißen Stein und einen kalten."
+
+#: scripts/Beneath/Borrower.cs:361
+msgid "It holds what you have left there. Its palm stands behind the four rings, in one line."
+msgstr "Er hält fest, was du dort gelassen hast. Seine Hand steht hinter den vier Ringen, in einer Linie."
+
+#: scripts/Beneath/Borrower.cs:373
+msgid "The hand is empty, and it notices. One throw from the step, as long as it holds your weight."
+msgstr "Die Hand ist leer, und er merkt es. Ein Wurf vom Podest, solange er dein Gewicht hält."
+
+#: scripts/Beneath/Borrower.cs:459
+msgid "Six. The plate holds it, and around it the wind wakes up. It never looks up."
+msgstr "Sechs. Die Platte hält ihn fest, und ringsum wacht der Wind auf. Nach oben sieht er nie."
+
+#: scripts/Beneath/Borrower.cs:471
+msgid "It comes down where you last stood. On a plate for six, your step and its weight would do."
+msgstr "Er kommt dort herunter, wo du zuletzt gestanden hast. Auf einer Platte für sechs reichten dein Schritt und sein Gewicht."
+
+#: scripts/Beneath/Borrower.cs:481
+msgid "It gets free again. Ride the wind, and fall on it with the heaviest blade."
+msgstr "Er kommt wieder frei. Lass dich vom Wind tragen und fall mit der schwersten Klinge auf ihn."
+
+#: scripts/Beneath/Borrower.cs:538
+msgid "Walk along with the dark lane. Whoever stands outside has to jump the light."
+msgstr "Geh mit der dunklen Gasse mit. Wer außerhalb steht, muss über das Licht springen."
+
+#: scripts/Beneath/Borrower.cs:542
+msgid "By the wall the rope of the spout hangs bare. It wears iron on this side, and behind it stands a plank."
+msgstr "An der Wand hängt das Seil des Auslaufs frei. Auf dieser Seite trägt es Eisen, und dahinter steht eine Planke."
+
+#: scripts/Beneath/Borrower.cs:553
+msgid "Its knuckles glow. Now the cold stone, before it understands."
+msgstr "Seine Knöchel glühen. Jetzt der kalte Stein, bevor er begreift."
+
+#: scripts/Beneath/Borrower.cs:554
+msgid "The iron runs off again. The hot stone has to stay down until the hand is full."
+msgstr "Das Eisen läuft wieder ab. Der heiße Stein muss unten bleiben, bis die Hand voll ist."
+
+#: scripts/Beneath/Borrower.cs:559
+msgid "It pulls against an iron copy of its own hand. Now it has a weight, and does not know where to put it."
+msgstr "Er zerrt an einem eisernen Abguss seiner eigenen Hand. Jetzt hat er ein Gewicht und weiß nicht, wohin damit."
+
+#: scripts/Beneath/Borrower.cs:600
+msgid "It reaches for where you have been. Wait on the wet stone until its shadow stops, and then leave."
+msgstr "Er greift dorthin, wo du gewesen bist. Warte auf dem nassen Stein, bis sein Schatten stehen bleibt, und geh dann."
+
+#: scripts/Beneath/Machines.cs:393
+msgid "Cracked Crown"
+msgstr "Gesprungene Krone"
+
+#: scripts/Beneath/Machines.cs:464
+msgid "The whole bell sings, and the crack runs on by a finger. The blow has to come from above."
+msgstr "Die ganze Glocke singt, und der Riss läuft einen Finger weiter. Der Hieb muss von oben kommen."
+
+#: scripts/Beneath/Machines.cs:464
+msgid "It rings, and holds. This wants more weight, and it wants it from above."
+msgstr "Sie klingt und hält. Hier braucht es mehr Gewicht, und zwar von oben."
+
+#: scripts/Beneath/Machines.cs:500
+msgid "Burnt Clay"
+msgstr "Gebrannter Ton"
+
+#: scripts/Beneath/Machines.cs:538
+msgid "The form is empty. As long as nothing is in it, it gives, and does not break."
+msgstr "Die Form ist leer. Solange nichts darin ist, gibt sie nach und bricht nicht."
+
+#: scripts/Beneath/Machines.cs:544
+msgid "The clay is burnt as hard as stone. It has a crack, for somebody with a heavier blade."
+msgstr "Der Ton ist hart wie Stein gebrannt. Er hat einen Riss, für jemanden mit einer schwereren Klinge."
+
+#: scripts/Beneath/WetStone.cs:228
+msgid "Rinse your soles"
+msgstr "Sohlen abspülen"
+
 #: scripts/Core/GameState.cs:49
 msgid "Day {0},  {1}:{2:00}"
 msgstr "Tag {0},  {1}:{2:00} Uhr"
@@ -661,7 +1049,7 @@ msgstr "Gong"
 msgid "English"
 msgstr "Deutsch"
 
-#: scripts/Crypt/Gardener.cs:41
+#: scripts/Crypt/Gardener.cs:41 scripts/World/Island/Homecoming.cs:31
 msgid "The Gardener"
 msgstr "Der Gärtner"
 
@@ -804,10 +1192,6 @@ msgstr "Deckel schließen"
 #: scripts/Crypt/OvergrownCrypt.Cloister.cs:261
 msgid "The casket stands in the light. Behind it, in its shadow, something begins to grow."
 msgstr "Der Sarg steht im Licht. Dahinter, in seinem Schatten, beginnt etwas zu wachsen."
-
-#: scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15 scripts/Lighthouse/Lighthouse.Chart.cs:303
-msgid "Turn the mirror"
-msgstr "Spiegel drehen"
 
 #: scripts/Crypt/OvergrownCrypt.cs:37
 msgid "The Overgrown Crypt"
@@ -1627,7 +2011,7 @@ msgstr "Wollsack"
 msgid "Ring"
 msgstr "Ring"
 
-#: scripts/Forge/Smith.cs:41
+#: scripts/Forge/Smith.cs:41 scripts/World/Island/Homecoming.cs:32
 msgid "The Smith"
 msgstr "Der Schmied"
 
@@ -1687,7 +2071,7 @@ msgstr "Der mittlere Ring gleitet in die Reihe. Dort bleibt er nicht lange."
 msgid "Feather"
 msgstr "Feder"
 
-#: scripts/Lighthouse/Lamplighter.cs:43
+#: scripts/Lighthouse/Lamplighter.cs:43 scripts/World/Island/Homecoming.cs:29
 msgid "The Lamplighter"
 msgstr "Der Laternenanzünder"
 
@@ -1963,7 +2347,7 @@ msgstr "Beide Steine drehen sich nun nach innen, wie es gedacht war. Im Osten gi
 msgid "Sack"
 msgstr "Sack"
 
-#: scripts/Mill/Ferryman.cs:41
+#: scripts/Mill/Ferryman.cs:41 scripts/World/Island/Homecoming.cs:30
 msgid "The Ferryman"
 msgstr "Der Fährmann"
 
@@ -2023,7 +2407,7 @@ msgstr "Auf dieser Seite ist Eisen. Die blanken Fasern liegen auf der anderen, u
 msgid "Vane"
 msgstr "Drehblatt"
 
-#: scripts/Monastery/Bearer.cs:43
+#: scripts/Monastery/Bearer.cs:43 scripts/World/Island/Homecoming.cs:28
 msgid "The Bearer"
 msgstr "Der Träger"
 
@@ -2163,7 +2547,7 @@ msgstr "Polster"
 msgid "The pad only rattles. The blow has to come from above."
 msgstr "Das Polster klappert nur. Der Schlag muss von oben kommen."
 
-#: scripts/Night/NightWatch.cs:79
+#: scripts/Night/NightWatch.cs:81
 msgid "The ground is moving. They will not like fire."
 msgstr "Der Boden bewegt sich. Feuer werden sie nicht mögen."
 
@@ -2737,10 +3121,6 @@ msgstr "Anpacken"
 msgid "Catch   {0}"
 msgstr "Fangen:   {0}"
 
-#: scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17 scripts/World/Keepsake.cs:22
-msgid "Take   {0}"
-msgstr "Nehmen:   {0}"
-
 #: scripts/Wild/Animal.cs:429
 msgid "Feathers"
 msgstr "Federn"
@@ -3093,6 +3473,34 @@ msgstr "Ein niedriger Stein, an einer runden Stelle hell gebrannt, so groß wie 
 msgid "Half of the stairs has fallen in. Beside the rubble a gap is open, and warm air comes out of it."
 msgstr "Die halbe Treppe ist eingestürzt. Neben dem Schutt ist eine Lücke offen, und warme Luft kommt heraus."
 
+#: scripts/World/Island/Homecoming.cs:28
+msgid "On the cliffs the grass bends, and stands up again."
+msgstr "Auf den Klippen neigt sich das Gras und richtet sich wieder auf."
+
+#: scripts/World/Island/Homecoming.cs:29
+msgid "Over the sea the light goes round, and there is nobody left to watch for."
+msgstr "Über dem Meer kreist das Licht, und es gibt niemanden mehr, vor dem es wachen muss."
+
+#: scripts/World/Island/Homecoming.cs:30
+msgid "The wheel turns. The ferry goes across, and comes home by itself."
+msgstr "Das Rad dreht sich. Die Fähre setzt über und kommt von selbst wieder heim."
+
+#: scripts/World/Island/Homecoming.cs:31
+msgid "In the old wood something is flowering for the first time."
+msgstr "Im alten Wald blüht etwas zum ersten Mal."
+
+#: scripts/World/Island/Homecoming.cs:32
+msgid "Smoke stands over the peaks. Somebody has put on water for two."
+msgstr "Über den Gipfeln steht Rauch. Jemand hat Wasser für zwei aufgesetzt."
+
+#: scripts/World/Island/Homecoming.cs:33
+msgid "The End"
+msgstr "Ende"
+
+#: scripts/World/Island/Homecoming.cs:33
+msgid "The island is yours, for as long as you like."
+msgstr "Die Insel gehört dir, solange du willst."
+
 #: scripts/World/Island/IcicleRow.cs:59
 msgid "They ring one after the other, and the last one stays silent. All three must hear the same throw."
 msgstr "Sie klingen einer nach dem anderen, und der letzte bleibt stumm. Alle drei müssen denselben Wurf hören."
@@ -3353,7 +3761,7 @@ msgstr "Mit dem Großschwert entfachst du die Schmiede."
 msgid "With the spear you open the ground. We ask you not to."
 msgstr "Mit dem Speer öffnest du den Grund. Wir bitten dich, es nicht zu tun."
 
-#: scripts/World/Island/TheSink.cs:489
+#: scripts/World/Island/TheSink.cs:492
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr "Fünf halten den Grund verschlossen. Alle in einem Atemzug oder keines."
 
@@ -3361,9 +3769,13 @@ msgstr "Fünf halten den Grund verschlossen. Alle in einem Atemzug oder keines."
 msgid "Five in a circle. None of them looks out."
 msgstr "Fünf im Kreis. Keiner von ihnen blickt hinaus."
 
-#: scripts/World/Island/TheSink.Depths.cs:585
+#: scripts/World/Island/TheSink.Door.cs:76
 msgid "The door is cold. Behind it something breathes in whenever you do."
 msgstr "Die Tür ist kalt. Dahinter atmet etwas ein, immer wenn du es tust."
+
+#: scripts/World/Island/TheSink.Door.cs:136
+msgid "Far above you a stone lets go of its place, and comes down."
+msgstr "Weit über dir löst sich ein Stein von seinem Platz und kommt herunter."
 
 #: scripts/World/Island/Tide.cs:54
 msgid "The sea lets go of a long breath, and goes out."
