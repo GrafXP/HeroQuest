@@ -11,7 +11,7 @@ namespace HeroQuest.Weights;
 
 /// <summary>
 /// A block that is too heavy to lift. The hero takes hold of one of its sides and pushes or pulls it, always straight
-/// ahead. It grinds over low rims and falls over edges.
+/// ahead. It grinds over low rims and falls over edges. Walking against it he only leans on it; a jump takes him up.
 /// </summary>
 public partial class PushBlock : CharacterBody3D, IUsable, IWeighs
 {
@@ -72,7 +72,7 @@ public partial class PushBlock : CharacterBody3D, IUsable, IWeighs
         if (Mathf.Abs(at.Y) > .35f) return Vector3.Zero;
         bool wide = Mathf.Abs(at.X) > Mathf.Abs(at.Z);
         float ahead = wide ? at.X : at.Z, aside = wide ? at.Z : at.X;
-        if (Mathf.Abs(ahead) < Size / 2f || Mathf.Abs(aside) > Size * .42f) return Vector3.Zero;
+        if (Mathf.Abs(ahead) < Size / 2f || Mathf.Abs(aside) > Size * .6f) return Vector3.Zero;
         return GlobalBasis * (wide ? new Vector3(Mathf.Sign(ahead), 0, 0) : new Vector3(0, 0, Mathf.Sign(ahead)));
     }
 

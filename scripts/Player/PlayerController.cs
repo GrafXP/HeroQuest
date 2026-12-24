@@ -986,6 +986,11 @@ public partial class PlayerController : CharacterBody3D
         return false;
     }
 
+    /// <summary>
+    /// A block one can push. Whoever walks up to it wants to take hold of it, so he only climbs it out of a jump.
+    /// </summary>
+    private bool KeepsOff(Godot.Collections.Dictionary hit) => Current == State.Move && hit["collider"].AsGodotObject() is Weights.PushBlock;
+
     private Vector3 FlatNormal
     {
         get
@@ -1015,7 +1020,7 @@ public partial class PlayerController : CharacterBody3D
         {
             var shin = GlobalPosition + Vector3.Up * (StepHeight + .02f);
             var baseHit = Ray(shin, shin + dir * ClimbReach);
-            if (baseHit.Count == 0 || NotClimbable(baseHit)) return false;
+            if (baseHit.Count == 0 || NotClimbable(baseHit) || KeepsOff(baseHit)) return false;
             hit = Ray(chest, chest + dir * (ClimbReach + .42f));
             // A low shelf can block walking but end below the chest. Keep
             // stairs on the ordinary step-up path and require a safe landing.
@@ -1030,7 +1035,7 @@ public partial class PlayerController : CharacterBody3D
                 return true;
             }
         }
-        if (hit.Count == 0 || NotClimbable(hit))
+        if (hit.Count == 0 || NotClimbable(hit) || KeepsOff(hit))
             return false;
         var normal = (Vector3)hit["normal"];
         if (normal.Y >= ClimbMaxNormalY || normal.Y < -0.6f || dir.Dot(-normal) < 0.55f)

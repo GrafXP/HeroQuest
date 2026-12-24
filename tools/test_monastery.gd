@@ -99,9 +99,13 @@ func lay(from: Vector3, toward: Vector3) -> bool:
 ## Takes hold of a block from this side and moves it so many metres, + pushes and - pulls.
 func shove(name: String, side: Vector3, metres: float) -> bool:
     var block := thing(name)
-    # Not too close: whoever walks into it climbs it.
+    # Straight up to it, as anybody would.
     await stand(block.global_position + side * 2.3, block.global_position, .2)
-    await stand(block.global_position + side * 1.42, block.global_position)
+    for i in 45:
+        look(block.global_position)
+        await tick(1, ["move_forward"])
+    keys([])
+    await tick(4)
     await press("use")
     await tick(14)
     if not check(state() == PUSH, "%s is in the hands, state %d, offered '%s'" % [name, state(), player.get("OfferedPrompt")]): return false

@@ -327,6 +327,26 @@ func block() -> bool:
     await stand(at_(4.4, 0, -4.9), it.global_position)
     await tick(10)
     if not check(player.get("OfferedPrompt") == "Take hold", "the block: '%s'" % player.get("OfferedPrompt")): return true
+    # Whoever runs into it stands against it and may take hold, wherever he meets its side.
+    for aside in [0., .5, -.7]:
+        await stand(at_(4.4 + aside, 0, -6.4), at_(4.4 + aside, 0, -3.6))
+        var climbed := false
+        for i in 90:
+            look(at_(4.4 + aside, 0, 0))
+            await tick(1, ["move_forward"])
+            climbed = climbed or state() != MOVE
+        keys([])
+        check(not climbed and here(player).y < .2 and player.get("OfferedPrompt") == "Take hold", "%.1f m beside its middle: leaning on it, '%s'" % [aside, player.get("OfferedPrompt")])
+    # A jump takes him up.
+    await stand(at_(4.4, 0, -4.9), it.global_position)
+    for i in 200:
+        look(at_(4.4, 0, 0))
+        await tick(1, ["move_forward", "jump"] if i < 4 else ["move_forward"])
+        if i > 10 and player.is_on_floor() and here(player).y > 1.3: break
+    keys([])
+    check(here(player).y > 1.3, "out of a jump he climbs it, %.2f" % here(player).y)
+    await stand(at_(4.4, 0, -4.9), it.global_position)
+    await tick(10)
     var z := here(it).z
     await press("use")
     await tick(20)
