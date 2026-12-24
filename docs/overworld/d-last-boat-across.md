@@ -116,3 +116,14 @@ A shallow header tank fills above the salt pans at J3. The boat takes the hero u
 **Another try**
 
 Inspection landings run the whole track. The screws stop in the wrong gear and the catch takes the boat. A lower return lever brings home only the demonstration cargo.
+
+## What turned out differently
+
+**Built on 25 December 2026** in `scripts/World/Island/Trails/LastBoatAcross*.cs`. Nobody has timed it yet.
+
+- **D1.** The four tickets can be swapped and hang in the wrong order, and one of them hangs the wrong way round. So there is something to do besides turning one over. It works at either level of the lake.
+- **D2.** Five cords, and the picture on the shutter marks the third ridge tile. All others stay slack or only rattle. The second way out of the tower is left out: the door is open.
+- **D3.** The head of the well only turns while the bucket hangs at an iron ring halfway down. Four pictures of houses stand around the rim, and the one with the millstone points to the miller's house.
+- **D4.** The sieve is a thing of its own that can stand under any of the four spouts. The pools stand on the crest of the dam, beside the way.
+- **D5.** Not the bars of the bridge, whose shadows wander with the sun, but a wheel of boards with a missing quarter that turns before a niche. The axe has to go through the gap, either on its way there or on its way back. The bridge stays as it is.
+- **D6.** The rails lie on the slope at 907, 787. The boat shows its load by how deep it lies. It comes back down with a lever at the landing, and later it carries the hero both ways.

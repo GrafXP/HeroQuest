@@ -87,6 +87,16 @@ public abstract partial class Trail : Section
         AddChild(new Forage { Name = key, Id = food, Key = key, Position = at });
     }
 
+    /// <summary>For a moment one sees what an eye at this place sees. It ends as soon as the hero moves.</summary>
+    protected void Peek(Vector3 eye, Vector3 at, float angle = 34f)
+    {
+        if (Hero is not { } hero || GetNodeOrNull("Spyglass") != null) return;
+        AddChild(new Spyglass { Name = "Spyglass", Hero = hero, Transform = new Transform3D(Basis.LookingAt((at - eye).Normalized(), Vector3.Up), eye), Fov = angle });
+    }
+
+    /// <summary>How high the water stands over a place, or a negative number.</summary>
+    protected static float Under(Vector3 at) => Water.LevelAt(at) - at.Y;
+
     // ---- loads that belong to a puzzle -----------------------------------------------------------------
     private readonly List<(Weights.Cargo Load, Vector3 Middle, float Reach, float Low)> _loads = new();
     private readonly Dictionary<Weights.Cargo, float> _astray = new();
@@ -119,28 +129,31 @@ public abstract partial class Trail : Section
 
     // ---- shapes many of them need ----------------------------------------------------------------------
     /// <summary>A short flight of wooden steps from the edge at the origin down along local +Z to the ground. What it is baked into must not be climbable.</summary>
-    protected void Steps_(Transform3D top, float width, float run = 1.9f)
+    protected void Steps_(Transform3D top, float width)
     {
+        // The hero feels .32 m ahead. A step that is less deep than that has them touch two edges at once and stand still.
+        const float deep = .37f, rise = .17f;
         // The further it reaches, the lower the ground may be.
         float high = .4f;
+        int n = 1;
         for (int i = 0; i < 8; i++)
         {
             float low = float.MaxValue;
             for (int k = -1; k <= 1; k++)
             {
-                var foot = top * new Vector3(k * width * .4f, 0, high * run + .2f);
+                var foot = top * new Vector3(k * width * .4f, 0, n * deep + .2f);
                 low = Min(low, On(foot.X, foot.Z).Y);
             }
             high = Clamp(top.Origin.Y - low + .02f, .1f, 6f);
+            n = Max(1, CeilToInt(high / rise));
         }
         var before = Paint.At;
         Paint.At = top;
         Paint.Firm = true;
-        int n = Max(1, CeilToInt(high / .17f));
         for (int i = 0; i < n; i++)
         {
-            float y = -(i + 1) * high / n, z = (i + .5f) * high * run / n;
-            Paint.Block(new Vector3(0, -high - .35f, z), new Vector3(width, y + high + .35f, high * run / n + .02f), i % 2 == 0 ? Plank : Pine, rough: .004f);
+            float y = -(i + 1) * high / n;
+            Paint.Block(new Vector3(0, -high - .35f, (i + .5f) * deep), new Vector3(width, y + high + .35f, deep + .02f), i % 2 == 0 ? Plank : Pine, rough: .004f);
         }
         Paint.Firm = false;
         Paint.At = before;
@@ -460,5 +473,36 @@ public partial class Cord : MeshInstance3D
         var up = run / far;
         var side = up.Cross(Abs(up.Y) < .95f ? Vector3.Up : Vector3.Right).Normalized();
         Transform = new Transform3D(new Basis(side * Thick, up * far, side.Cross(up) * Thick), (a + b) / 2f);
+    }
+}
+
+/// <summary>The view through a slit, a rail or a sight. Whoever takes a step, or waits long enough, is back on the ground.</summary>
+public partial class Spyglass : Camera3D
+{
+    public PlayerController Hero;
+    private Vector3 _from;
+    private float _time;
+
+    public override void _Ready()
+    {
+        (Near, Far) = (.05f, 2400f);
+        _from = Hero.GlobalPosition;
+        Hero.Visible = false;
+        MakeCurrent();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        _time += (float)delta;
+        bool moves = false;
+        foreach (string key in new[] { "move_forward", "move_back", "move_left", "move_right", "jump", "attack" }) moves |= InputMap.HasAction(key) && Input.IsActionPressed(key);
+        if (_time > 7f || moves && _time > .25f || Hero.GlobalPosition.DistanceTo(_from) > .3f) QueueFree();
+    }
+
+    public override void _ExitTree()
+    {
+        if (!IsInstanceValid(Hero)) return;
+        Hero.Visible = true;
+        if (Current) Hero.GetNodeOrNull<CameraRig>("CameraRig")?.Camera.MakeCurrent();
     }
 }

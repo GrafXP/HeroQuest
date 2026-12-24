@@ -9,12 +9,19 @@ const PUZZLES := {
     "table": [], "circle_": [], "peat": ["trail_c1", "trail_c2"], "nopeat": ["trail_c1"], "garden": [], "late": [], "board": ["trail_c3", "trail_c5"], "noboard": ["trail_c3"],
     "casts": [], "trunk": [], "reply": ["trail_e1"], "mute": [], "hunters": [], "rings": ["trail_e1"], "norings": [], "fence": ["trail_e2", "trail_e4", "trail_e5"], "nofence": ["trail_e4"],
     "farm": ["trail_c6", "trail_e6"], "nofarm": ["trail_c6"],
+    "tickets": [], "corkbell": ["trail_d1"], "nocork": [], "well": [], "minnow": ["trail_d2", "trail_d3"], "nominnow": ["trail_d3"], "gorge": ["raised_bridge"],
+    "uphill": ["trail_d4", "trail_d5", "dungeon_3_mill"], "inboat": ["trail_d4", "trail_d5", "dungeon_3_mill"], "nouphill": ["trail_d4", "trail_d5"], "ferryback": ["trail_d4", "trail_d5", "trail_d6", "dungeon_3_mill"],
+    "mirror": [], "chart": ["trail_g1"], "nochart": [], "shells": [], "gulls": [], "slits": [], "pilot": ["trail_g2", "trail_g4", "trail_g5"], "nopilot": ["trail_g2", "trail_g4"],
+    "pans": ["trail_d6", "trail_g6"], "nopans": ["trail_g6"], "kept": ["trail_d6"],
     "again": ["old_oak", "trail_a1", "trail_a2", "trail_a3", "trail_a4", "trail_a5", "trail_a6"],
     "againc": ["trail_c1", "trail_c2", "trail_c3", "trail_c4", "trail_c5", "trail_c6"], "againe": ["trail_e1", "trail_e2", "trail_e3", "trail_e4", "trail_e5", "trail_e6", "trail_c6", "trail_j2"],
+    "againd": ["trail_d1", "trail_d2", "trail_d3", "trail_d4", "trail_d5", "trail_d6", "dungeon_3_mill"], "againg": ["trail_g1", "trail_g2", "trail_g3", "trail_g4", "trail_g5", "trail_g6", "trail_d6", "trail_j3"],
     "againb": ["two_lamps", "trail_b1", "trail_b2", "trail_b3", "trail_b4", "trail_b5", "trail_b6", "trail_a6", "trail_j1"],
 }
 ## Everything else belongs to trail A.
 const SECOND := ["finder", "vane", "shadow", "litlamps", "toy", "notoy", "crane", "hoist", "mail", "nomail", "againb"]
+const BOATS := ["tickets", "corkbell", "nocork", "well", "minnow", "nominnow", "gorge", "uphill", "inboat", "nouphill", "ferryback", "againd"]
+const COAST := ["mirror", "chart", "nochart", "shells", "gulls", "slits", "pilot", "nopilot", "againg"]
 const MOOR := ["table", "circle_", "peat", "nopeat", "garden", "late", "board", "noboard", "againc"]
 const FOREST := ["casts", "trunk", "reply", "mute", "hunters", "rings", "norings", "fence", "nofence", "againe"]
 var trail: Node3D
@@ -40,7 +47,7 @@ func run():
 
 func load_world():
     await super()
-    trail = world.get_node("LettersOnTheWind" if scenario in SECOND else "TheMissingHour" if scenario in MOOR else "WhereTheDeerWent" if scenario in FOREST else "LongWayHome" if "parcel" in scenario or "farm" in scenario else "BreadForTheRoad")
+    trail = world.get_node("LettersOnTheWind" if scenario in SECOND else "TheMissingHour" if scenario in MOOR else "LastBoatAcross" if scenario in BOATS else "CoastOnTwoCharts" if scenario in COAST else "WhereTheDeerWent" if scenario in FOREST else "LongWayHome" if "parcel" in scenario or "farm" in scenario or "pans" in scenario or scenario == "kept" else "BreadForTheRoad")
     var wild := world.get_node("Wildlife")
     wild.set("Active", false)
     for animal in wild.get_children(): animal.queue_free()
@@ -938,3 +945,409 @@ func farm() -> bool:
     var f: Transform3D = trail.get("_field")
     for p in [Vector3(0, 0, 8.5), Vector3(2.7, 0, 4), Vector3(2.7, 0, .4), Vector3(2.7, 0, -3.6), Vector3(0, 0, -5), Vector3(-.4, 0, -11.4)]: await walk(f * p, 500, .5)
     return check(flat(player.global_position, f * Vector3(-.4, 0, -11.4)) < 1.2, "through the field into the farm: %.1v" % (f.affine_inverse() * player.global_position))
+
+# ---- trail D -------------------------------------------------------------------------------------------------------
+func tickets() -> bool:
+    var row := part("Tickets")
+    var run := func():
+        await pull("TicketCrank")
+        await wait_until(func(): return trail.get("_loopRun") < 0., 300)
+    await run.call()
+    check(not done("trail_d1"), "a hand waves")
+    # 2 0 3 1 -> 0 1 2 3, and the second one the right way round.
+    for pair in [[1, 2], [2, 4], [3, 4]]:
+        await use(row.get_node("Place%d" % pair[0]))
+        await use(row.get_node("Place%d" % pair[1]))
+    check(Array(row.get("Holds")) == [0, 1, 2, 3], "in order: %s" % [row.get("Holds")])
+    await run.call()
+    check(not done("trail_d1"), "the hand still waves")
+    await use(row.get_node("Place2"))
+    await pull("TurnTicket", Vector3.ZERO)
+    await use(row.get_node("Place2"))
+    await run.call()
+    check(done("trail_d1"), "solved")
+    return check(part("Handle").visible, "the handle is at the chapel")
+
+func nocork() -> bool:
+    world.call("Ebb", true)
+    await tick(10)
+    await stand(part("CorkWinch"))
+    return check(player.get("OfferedPrompt") == "Look at it", "a winch without a handle: '%s'" % player.get("OfferedPrompt"))
+
+func corkbell() -> bool:
+    # With a full lake all of it lies under water.
+    player.call("Teleport", part("CorkWinch").global_position + Vector3.UP * 4.4, 0.)
+    await tick(60)
+    check(player.get("OfferedPrompt") == "" and state() == SWIM, "swimming over it: '%s', state %d" % [player.get("OfferedPrompt"), state()])
+    world.call("Ebb", true)
+    await tick(20)
+    await pull("BellCord3", Vector3.ZERO)
+    check(not done("trail_d2"), "the cord is slack")
+    for i in 6: await pull("CorkWinch", Vector3.ZERO)
+    check(trail.get("_rise") == 6, "the cork: %d" % trail.get("_rise"))
+    await tick(120)
+    check(absf(part("Cork").global_position.y - 12.) < .15, "at the old level of the lake: %.2f" % part("Cork").global_position.y)
+    await tick(40)
+    await pull("BellCord2", Vector3.ZERO)
+    check(not done("trail_d2"), "the wrong cord")
+    await tick(40)
+    await pull("BellCord3", Vector3.ZERO)
+    check(done("trail_d2"), "solved")
+    # Through between the cords and into the tower.
+    await put(794, 603.4, Vector3(794, 0, 609))
+    return check(await walk(Vector3(794, 0, 609.4), 300, .5), "and the way into the tower is free: %.1v" % player.global_position)
+
+func well() -> bool:
+    world.call("Ebb", true)
+    await tick(10)
+    await pull("TurnHead", Vector3.ZERO)
+    check(trail.get("_heading") == 1, "it only turns at the ring")
+    for i in 3: await pull("LowerBucket", Vector3.ZERO)
+    await pull("HaulBucket", Vector3.ZERO)
+    check(await wait_until(func(): return not trail.get("_hauling"), 400) and not done("trail_d3"), "nothing useful in it")
+    for i in 2: await pull("LowerBucket", Vector3.ZERO)
+    await pull("TurnHead", Vector3.ZERO)
+    check(trail.get("_heading") == 2, "towards the miller: %d" % trail.get("_heading"))
+    await tick(60)
+    var ahead: Vector3 = part("WellHead").global_basis.x
+    check(ahead.angle_to((Vector3(823, 0, 609) - Vector3(804, 0, 600)).normalized()) < .05, "the head points to his house")
+    await pull("LowerBucket", Vector3.ZERO)
+    await pull("HaulBucket", Vector3.ZERO)
+    check(await wait_until(func(): return done("trail_d3"), 400), "solved")
+    await tick(5)
+    return check(trail.get_node_or_null("trail_d3_gift") != null and part("Sieve").visible, "a loaf, and the sieve on the dam")
+
+func nominnow() -> bool:
+    await stand(part("PoolWheel1"))
+    return check(player.get("OfferedPrompt") in ["", "Look at it"], "without water nothing turns: '%s'" % player.get("OfferedPrompt"))
+
+func minnow() -> bool:
+    var pools := func() -> Array: return Array(trail.get("_pools"))
+    var fish := func():
+        await pull("FishLever", Vector3(0, 0, .85))
+        await wait_until(func(): return trail.get("_leap") < 0., 600)
+    await fish.call()
+    check(not done("trail_d4"), "no stair, no fish")
+    for i in 3: await pull("PoolWheel3", Vector3.ZERO)
+    await pull("PoolWheel2", Vector3.ZERO)
+    check(pools.call() == [1, 2, 5, 4], "raised: %s" % [pools.call()])
+    for i in 2: await pull("MoveSieve", Vector3.ZERO)
+    check(trail.get("_under") == 2, "the sieve under the two chimneys: %d" % trail.get("_under"))
+    await fish.call()
+    check(not done("trail_d4"), "the third step is too high")
+    for i in 2: await pull("DrainLever", Vector3(0, 0, .85))
+    check(pools.call() == [1, 2, 3, 4], "a stair: %s" % [pools.call()])
+    await fish.call()
+    check(done("trail_d4"), "solved")
+    # The way over the dam stays free.
+    var dam: Transform3D = trail.get("_damAt")
+    player.call("Teleport", dam * Vector3(-4.4, .1, 1.4), 0.)
+    await tick(10)
+    await walk(dam * Vector3(4.8, 0, 1.5), 400, .5)
+    return check(flat(player.global_position, dam * Vector3(4.8, 0, 1.5)) < 1. and player.global_position.y > 12.8, "along the crest: %.1v" % player.global_position)
+
+## The axe goes through the gap when it stands before a line.
+func gorge() -> bool:
+    var hub: Vector3 = trail.get("_wheelAt")
+    await put(853.6, 798.6, hub)
+    await equip(AXE)
+    var hits := 0
+    for n in 2:
+        var line: Node3D = part("WheelLine%d" % (n + 1))
+        var goal := Vector3(hub.x, hub.y - .15, line.global_position.z)
+        for shot in 4:
+            if line.get("Cut"): break
+            for i in 30:
+                var d: Vector3 = goal - player.get("EyePosition")
+                camera.call("SetYaw", atan2(-d.x, -d.z))
+                camera.call("SetPitch", atan2(d.y, Vector2(d.x, d.z).length()))
+                await tick(1, ["throw_weapon"])
+            # Wait for the gap: a ray to the line that meets no board.
+            var space := world.get_world_3d().direct_space_state
+            for i in 900:
+                var from: Vector3 = player.get("EyePosition")
+                var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, Vector3(hub.x + .3, goal.y, goal.z), 1))
+                if hit.is_empty(): break
+                await tick(1, ["throw_weapon"])
+            await tick(8, ["throw_weapon"])
+            await tick(70, [])
+            hits += 1
+            if player.get("WeaponAway"): await recall()
+    check(part("WheelLine1").get("Cut") and part("WheelLine2").get("Cut"), "both lines, after %d throws" % hits)
+    check(done("trail_d5"), "solved")
+    await tick(200)
+    var before: float = trail.get("_turnOf")
+    await tick(30)
+    return check(is_equal_approx(before, trail.get("_turnOf")), "and the wheel stands still")
+
+## Whoever stands in the boat can lift there as well.
+func inboat() -> bool:
+    var slope: Transform3D = trail.get("_slope")
+    var boat: Node3D = trail.get("_boat")
+    var stones := []
+    for one in get_nodes_in_group("cargo"):
+        if one.get("Kind") == 2 and not one.get("Fixed") and one.global_position.distance_to(slope.origin) < 12.: stones.append(one)
+    for i in 2: await carry(stones[i], slope * Vector3(2.2, 1.05, -.6 + i * 1.1), boat.global_position + Vector3(.35, 0, -.6 + i * 1.1))
+    for spot in [Vector3(-.4, .3, 0), Vector3(.6, .3, 1.2)]:
+        player.call("Teleport", boat.global_position + spot, 0.)
+        await tick(40)
+        check(boat.get("Boarded") and boat.get("Load") >= 5, "the hero weighs as well: %d" % boat.get("Load"))
+        look(stones[0].global_position)
+        await tick(2, ["move_forward"])
+        await tick(10)
+        await press("use")
+        await tick(80)
+        check(state() == 22, "lifted in the boat: state %d" % state())
+        await press("use")
+        await tick(80)
+    return check(state() == 0, "and put down again")
+
+func nouphill() -> bool:
+    await pull("BoatLeverLow", Vector3(0, 0, .8))
+    return check(trail.get("_leg") == 0, "the mill stands still, and so does the boat")
+
+func uphill() -> bool:
+    var slope: Transform3D = trail.get("_slope")
+    var boat: Node3D = trail.get("_boat")
+    var basket: Node3D = trail.get("_basket")
+    var stones := []
+    for one in get_nodes_in_group("cargo"):
+        if one.get("Kind") == 2 and not one.get("Fixed") and one.global_position.distance_to(slope.origin) < 12.: stones.append(one)
+    if not check(stones.size() == 2, "two stones: %d" % stones.size()): return false
+    await pull("BoatLeverLow", Vector3(0, 0, .8))
+    check(trail.get("_leg") == 0, "empty, it lies too high")
+    for i in 2: await carry(stones[i], slope * Vector3(2.2, 1.05, -.6 + i * 1.1), boat.global_position + Vector3(.35, 0, -.6 + i * 1.1))
+    # The boat needs a moment until it lies still again.
+    await stand(part("BoatLeverLow"), part("BoatLeverLow").global_basis * Vector3(0, 0, .8))
+    await tick(20)
+    check(boat.get("Load") == 4, "four on board: %d" % boat.get("Load"))
+    await press("use")
+    check(await wait_until(func(): return trail.get("_leg") == 2, 900), "up to the catch")
+    await pull("BoatLeverMid", Vector3(0, 0, .8))
+    check(trail.get("_leg") == 2, "too deep for the upper screw")
+    # One of the stones into the basket.
+    var stone: Node3D = stones[0] if stones[0].global_position.z < stones[1].global_position.z else stones[1]
+    player.call("Teleport", Vector3(slope.origin.x + 1.75, boat.global_position.y + .3, stone.global_position.z), 0.)
+    look(stone.global_position)
+    await tick(8, ["move_forward"])
+    await tick(6, [])
+    await press("use")
+    await tick(80)
+    check(state() == 22, "one stone in the hands: '%s' state %d at %.1v, stone %.1v" % [player.get("OfferedPrompt"), state(), slope.affine_inverse() * stone.global_position, slope.affine_inverse() * player.global_position])
+    for i in 200:
+        look(basket.global_position)
+        await tick(1, ["move_forward"])
+        if flat(player.global_position, basket.global_position) < .95: break
+    await tick(8, [])
+    await press("use")
+    await tick(100)
+    await stand(part("BoatLeverMid"), part("BoatLeverMid").global_basis * Vector3(0, 0, .8))
+    await tick(20)
+    check(boat.get("Load") == 2 and basket.get("Load") == 2, "two and two: %d, %d" % [boat.get("Load"), basket.get("Load")])
+    await press("use")
+    check(await wait_until(func(): return done("trail_d6"), 900), "solved")
+    # Up the steps of the upper landing.
+    var top := slope * Vector3(0, 0, -22)
+    await put(top.x + 8.4, top.z, top)
+    await walk(Vector3(top.x + 2.4, 0, top.z), 500, .4)
+    return check(absf(player.global_position.y - (slope.origin.y + .62 + 5.4 + .32)) < .25, "on the upper landing: %.1v" % player.global_position)
+
+## Later it carries whoever steps in.
+func ferryback() -> bool:
+    var boat: Node3D = trail.get("_boat")
+    player.call("Teleport", boat.global_position + Vector3(.2, .3, 0), 0.)
+    check(await wait_until(func(): return trail.get("_leg") == 6, 200), "it feels the hero")
+    var worst := 0.
+    for i in 1000:
+        await tick(1)
+        worst = maxf(worst, absf(player.global_position.y - boat.global_position.y))
+        if trail.get("_climb") <= 0.: break
+    check(trail.get("_climb") <= 0. and worst < .4, "down with it, %.2f m apart at most" % worst)
+    await walk(boat.global_position + Vector3(2.6, 0, 0), 200, .4)
+    await tick(30)
+    return check(player.is_on_floor() and trail.get("_leg") == 4, "off at the lower landing: %.1v, leg %d" % [player.global_position, trail.get("_leg")])
+
+func againd() -> bool:
+    check(trail.get("_rise") == 6 and trail.get("_climb") == 1. and trail.get("_leg") == 4, "cork, boat")
+    check(Array(trail.get("_pools")) == [1, 2, 3, 4], "the stair stands")
+    for post in get_nodes_in_group("trail_post"): if post.get("Emblem") == "loop": check(post.get("Awake"), "%s shines" % post.name)
+    return true
+
+# ---- trail G -------------------------------------------------------------------------------------------------------
+func mirror() -> bool:
+    var tip := func():
+        await pull("PanelLever", Vector3(0, 0, .85))
+        await wait_until(func(): return not trail.get("_tipping"), 400)
+    await tip.call()
+    check(not done("trail_g1"), "it rests on the posts")
+    for i in 5: await pull("PanelCrank")
+    check(trail.get("_facing") == 0, "turned: %d" % trail.get("_facing"))
+    await tip.call()
+    return check(done("trail_g1") and part("Compass").visible, "solved, and a compass")
+
+func nochart() -> bool:
+    for i in [3, 6]: await pull("Fold%d" % i, Vector3.ZERO)
+    await pull("NeedleLever", Vector3(0, 0, .85))
+    return check(not done("trail_g2"), "without a needle nothing holds")
+
+func chart() -> bool:
+    await pull("NeedleLever", Vector3(0, 0, .85))
+    check(not done("trail_g2"), "the coast is broken")
+    for i in [4, 6]: await pull("Fold%d" % i, Vector3.ZERO)
+    await pull("NeedleLever", Vector3(0, 0, .85))
+    check(not done("trail_g2"), "one leaf too many, one too few")
+    for i in [4, 3]: await pull("Fold%d" % i, Vector3.ZERO)
+    await tick(60)
+    # What is left runs on without a jump.
+    await pull("NeedleLever", Vector3(0, 0, .85))
+    return check(done("trail_g2"), "solved")
+
+func shells() -> bool:
+    var strike := func(name: String, weapon: int, times: int):
+        await equip(weapon)
+        for i in times:
+            var patch := part(name)
+            player.call("Teleport", Vector3(patch.global_position.x, 4.85, patch.global_position.z + 1.5), 0.)
+            look(patch.global_position)
+            await tick(6, ["move_forward"])
+            await tick(2, ["attack"])
+            await tick(80, [])
+    await strike.call("Patch2", SWORD, 1)
+    check(not trail.get("_open"), "the sword only knocks")
+    await strike.call("Patch1", GREAT, 1)
+    check(not trail.get("_open"), "the wrong patch is solid")
+    await strike.call("Patch2", GREAT, 1)
+    if not check(trail.get("_open") and part("WaveBeam").visible, "the right one falls, and the beam comes out"): return false
+    for i in 3: await pull("FulcrumCrank")
+    check(await wait_until(func(): return done("trail_g3"), 200), "solved: fulcrum at %d" % trail.get("_prop"))
+    await put(1068.8, 697.4, Vector3(1068.8, 0, 690))
+    await walk(Vector3(1068.8, 0, 689.4), 400, .4)
+    return check(player.global_position.y > 4.6, "up the steps from the beach: %.1v" % player.global_position)
+
+## The two gulls and the gap lie behind each other for one eye only.
+func gulls() -> bool:
+    var gap: Vector3 = trail.get("_gap")
+    for k in [2, 5]:
+        await pull("GullPlace%d" % (k + 1), Vector3.ZERO)
+        await tick(4)
+        var eye := root.get_camera_3d()
+        if not check(eye.name == "Spyglass", "one looks along the rail: %s" % eye.name): return false
+        var a := eye.unproject_position(part("BrassGull1").global_position)
+        var b := eye.unproject_position(part("BrassGull2").global_position)
+        var c := eye.unproject_position(gap)
+        var far := maxf(a.distance_to(b), b.distance_to(c))
+        check((far < 6.) == (k == 5), "from place %d they are %.0f points apart" % [k + 1, far])
+        await tick(30, ["move_forward"])
+        await tick(5, [])
+        check(root.get_camera_3d().name != "Spyglass" and player.visible, "a step, and one is back")
+        # Nothing stands between the eye and the gap.
+        if k == 5:
+            var from: Vector3 = trail.call("EyeOf", 5)
+            var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from + (gap - from).normalized() * .6, gap, 1))
+            check(hit.is_empty(), "the way to the arch is free: %s" % [hit.get("position", "")])
+    await pull("GullPlace3", Vector3.ZERO)
+    await tick(30, ["move_forward"])
+    await pull("VaneLever", Vector3(0, 0, .8))
+    check(not done("trail_g4"), "not from there")
+    await tick(130)
+    await pull("GullPlace6", Vector3.ZERO)
+    await tick(30, ["move_forward"])
+    await tick(5, [])
+    await pull("VaneLever", Vector3(0, 0, .8))
+    check(done("trail_g4"), "solved")
+    await put(1054.4, 443, Vector3(1054.4, 0, 450))
+    await walk(Vector3(1054.2, 0, 448.4), 300, .4)
+    return check(player.global_position.y > 21.5, "up the steps onto the stage: %.1v" % player.global_position)
+
+## Through both slits one sees the hook, and only when they are set right.
+func slits() -> bool:
+    await pull("HookCatch", Vector3.ZERO)
+    check(not done("trail_g5"), "the catch holds")
+    var hook: Vector3 = trail.get("_hook")
+    var from: Vector3 = trail.get("_peephole")
+    for i in 3: await pull("SlideUpright", Vector3.ZERO)
+    for i in 2: await pull("SlideLevel", Vector3.ZERO)
+    check(trail.get("_across") == 3 and trail.get("_above") == 1, "the slits: %d, %d" % [trail.get("_across"), trail.get("_above")])
+    await tick(60)
+    # The line from the ring to the hook passes both boards in the middle of their slits.
+    var at_: Transform3D = trail.get("_shutterAt")
+    for board: Node3D in [part("UprightBoard"), part("LevelBoard")]:
+        var local: Vector3 = at_.affine_inverse() * board.global_position
+        var a := at_.affine_inverse() * from
+        var b := at_.affine_inverse() * hook
+        var p := a.lerp(b, (a.z - local.z) / (a.z - b.z))
+        var off := absf(p.x - local.x) if board.name == "UprightBoard" else absf(p.y - local.y)
+        check(off < .02, "%s: %.3f beside the line" % [board.name, off])
+    var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from + (hook - from).normalized() * 1.6, hook + Vector3(1.2, 0, 0), 1))
+    check(hit.is_empty(), "nothing stands before the hook: %s" % [hit.get("position", "")])
+    await pull("LookBack", Vector3.ZERO)
+    await tick(4)
+    check(root.get_camera_3d().name == "Spyglass", "one looks through")
+    await tick(30, ["move_forward"])
+    await tick(5, [])
+    await pull("HookCatch", Vector3.ZERO)
+    return check(done("trail_g5"), "solved")
+
+func nopilot() -> bool:
+    await stand(part("MoveStrip"))
+    return check(player.get("OfferedPrompt") == "Look at it" and not part("Shallows").visible, "the strip is missing: '%s'" % player.get("OfferedPrompt"))
+
+func pilot() -> bool:
+    var shut := func():
+        await pull("PressLever", Vector3(0, 0, .85))
+        await wait_until(func(): return not trail.get("_closing"), 400)
+    await shut.call()
+    check(not done("trail_g6"), "as one sees it from the land: wrong")
+    for i in 2:
+        await pull("MoveStrip", Vector3.ZERO)
+        await pull("MoveNotch", Vector3.ZERO)
+    await shut.call()
+    check(not done("trail_g6"), "the chart still lies as before")
+    await pull("TurnChart", Vector3.ZERO)
+    await shut.call()
+    check(done("trail_g6"), "solved")
+    return check(world.get_node("LongWayHome").get("_mask").visible, "the mask hangs over the pans")
+
+func againg() -> bool:
+    check(trail.get("_open") and trail.get("_prop") == 3 and trail.get("_place") == 5, "beam and vane")
+    var home: Node3D = world.get_node("LongWayHome")
+    check(home.get("_rubbing").visible and home.get("_dryWay").visible, "the salt works")
+    for post in get_nodes_in_group("trail_post"): if post.get("Emblem") == "gull": check(post.get("Awake"), "%s shines" % post.name)
+    return true
+
+# ---- the salt works --------------------------------------------------------------------------------------------------
+func nopans() -> bool:
+    await stand(part("Bucket5"))
+    return check(player.get("OfferedNode") != part("Bucket5"), "no water, no buckets: '%s'" % player.get("OfferedPrompt"))
+
+func pans() -> bool:
+    var lower := func():
+        await pull("MaskLever", Vector3(0, 0, .85))
+        await wait_until(func(): return not trail.get("_lowering"), 400)
+    await lower.call()
+    check(not done("trail_j3"), "the mask does not fit")
+    for i in [1, 3, 5, 6, 7, 9]: await pull("Bucket%d" % i, Vector3.ZERO)
+    check(trail.get("White") == 0b001100001, "three are white: %s" % String.num_int64(trail.get("White"), 2))
+    await lower.call()
+    check(done("trail_j3") and part("SeatRubbing").visible, "solved, and a rubbing")
+    # The works can be crossed on foot.
+    var at_: Transform3D = trail.get("_pans")
+    await put((at_ * Vector3(2.2, 0, 10)).x, (at_ * Vector3(2.2, 0, 10)).z, at_ * Vector3(2.2, 0, 0))
+    await walk(at_ * Vector3(2.2, 0, -8), 500, .6)
+    return check(player.global_position.y < at_.origin.y + .6 and flat(player.global_position, at_ * Vector3(2.2, 0, -8)) < 1.2, "through the works: %.1v" % (at_.affine_inverse() * player.global_position))
+
+## Prepared before the mask is there, the pans stay as they are.
+func kept() -> bool:
+    await pull("Bucket5", Vector3.ZERO)
+    var now: int = trail.get("White")
+    check(now != 0, "one bucket: %s" % String.num_int64(now, 2))
+    leave()
+    # Prepare would begin anew. So the island is built again as it is after a visit to a dungeon.
+    world = load("res://scenes/World.tscn").instantiate()
+    root.add_child(world)
+    current_scene = world
+    world.get_node("Threats").set("Active", false)
+    bind()
+    await tick(5)
+    trail = world.get_node("LongWayHome")
+    return check(trail.get("White") == now, "after coming back: %s" % String.num_int64(trail.get("White"), 2))

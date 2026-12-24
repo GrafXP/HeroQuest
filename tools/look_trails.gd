@@ -1,7 +1,7 @@
 # Pictures of the small puzzles at work. The hero comes along, out of sight, because they rest while nobody is near.
 #   godot --path . --resolution 1280x720 --script tools/look_trails.gd -- --to=<folder> --done=two_lamps "LettersOnTheWind:_nearTurn=4,_farSlide=3|282.6,565.6,33,-90,-2"
 # A picture is x,z,height above the sea,yaw (0 = north, 90 = west),pitch. In front of it, up to a |, a trail and what is to be
-# set in it, or called without arguments: name(). Behind another | the seconds to wait first.
+# set in it, or called without arguments: name(), or used by the hero: @Name. Behind another | the seconds to wait first.
 extends SceneTree
 
 func _initialize(): run.call_deferred()
@@ -23,6 +23,8 @@ func run():
     world.get_node("DayNight").set("Running", false)
     world.get_node("DayNight").set("Hour", hour)
     world.get_node("Threats").set("Active", false)
+    # --low: after the dam has been opened.
+    if "--low" in OS.get_cmdline_user_args(): world.call("Ebb", true)
     var hero: Node3D = get_first_node_in_group("player")
     for i in 24: await physics_frame
     # --hud: with everything that is written on the picture.
@@ -49,14 +51,16 @@ func run():
         if orders:
             var trail: Node = world.get_node(orders.get_slice(":", 0))
             for order in orders.get_slice(":", 1).split(","):
-                if order.ends_with("()"): trail.call(order.trim_suffix("()"))
+                if order.begins_with("@"): trail.get_node(order.substr(1)).call("Use", hero)
+                elif order.ends_with("()"): trail.call(order.trim_suffix("()"))
                 else: trail.set(order.get_slice("=", 0), str_to_var(order.get_slice("=", 1)))
         var wait := float(parts[1]) if parts.size() > 1 else .8
         for i in int(wait * 60): await physics_frame
         hero.visible = false
         eye.position = spot
         eye.rotation = Vector3(deg_to_rad(at[4]), turn, 0)
-        eye.make_current()
+        # With "own" at the end the picture is what the hero sees, for example through a sight.
+        if parts.size() < 3: eye.make_current()
         for i in 12: await process_frame
         root.get_texture().get_image().save_jpg("%s/%02d.jpg" % [folder, k], .9)
     quit()

@@ -8,7 +8,7 @@ Someone on the last ferry is waving. Across the valley, a family has packed ston
 
 Follow the cart tracks first and the player can rebuild a freight line over the cliffs. Follow the tide marks and the same question leads to a working boat lift and a picture hidden in the salt pans. Each working route changes an outdoor place the player can visit. At a table near the start, the routes finally tell one story.
 
-**Built so far:** the trails A, B, C and E and the crossings J1 and J2, 26 of the 53. Their books end with what turned out differently.
+**Built so far:** the trails A, B, C, D, E and G and the crossings J1, J2 and J3, 39 of the 53. Their books end with what turned out differently.
 
 This is a proposal for the open island. All 53 encounters are new. They build around the 15 item secrets, including the seven already working, and preserve their original rewards. No side puzzle is required for a dungeon, the five seals, the painting, the story reveal or the ending.
 

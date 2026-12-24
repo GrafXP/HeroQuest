@@ -3933,7 +3933,7 @@ msgstr "Scheibe drehen"
 msgid "Press the stamp"
 msgstr "Stempel drücken"
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:106
+#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:106 scripts/World/Island/Trails/LastBoatAcross.cs:225
 msgid "Pull the cord"
 msgstr "An der Schnur ziehen"
 
@@ -3960,6 +3960,382 @@ msgstr "Hinsetzen"
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:318
 msgid "Slide the armrest"
 msgstr "Armlehne verschieben"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:22
+msgid "A Coast on Two Charts"
+msgstr "Eine Küste auf zwei Karten"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:23
+msgid "A round panel from the deck of the wreck hangs face down over a trough. One only sees what is on it in the water: a coast, and two bright nail holes. Two posts of a small jetty stand in the trough."
+msgstr "Eine runde Platte vom Deck des Wracks hängt mit dem Bild nach unten über einem Trog. Was darauf ist, sieht man nur im Wasser: eine Küste und zwei helle Nagellöcher. Im Trog stehen zwei Pfosten eines kleinen Stegs."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:24
+msgid "The panel comes down on the posts and tips. The holes are somewhere else."
+msgstr "Die Platte setzt auf den Pfosten auf und kippt. Die Löcher sind woanders."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:25
+msgid "Both posts go through the holes, and the panel lies flat. A drawer slides out at the side. In it lies a compass with a long brass needle, and its rose is painted the wrong way round."
+msgstr "Beide Pfosten gehen durch die Löcher, und die Platte liegt flach. An der Seite gleitet eine Schublade heraus. Darin liegt ein Kompass mit einer langen Messingnadel, und seine Rose ist verkehrt herum gemalt."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:26
+msgid "A long chart, folded many times. Its coast is broken in several places, as if two pieces of another shore had been glued in between. Beside it hangs a slot for a long needle."
+msgstr "Eine lange Karte, viele Male gefaltet. Ihre Küste ist an mehreren Stellen unterbrochen, als wären zwei Stücke eines anderen Ufers dazwischengeklebt. Daneben hängt ein Schlitz für eine lange Nadel."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:27
+msgid "Something long and thin belongs into the slot, to hold the folds together."
+msgstr "In den Schlitz gehört etwas Langes, Dünnes, das die Falten zusammenhält."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:28
+msgid "The needle does not go through. The line of the coast still jumps."
+msgstr "Die Nadel geht nicht durch. Die Linie der Küste springt noch."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:29
+msgid "The needle goes through all the folds. The coast runs on without a break, the ship on it is whole, and on the back somebody has drawn a wall by the sea and a white rock with two shutters."
+msgstr "Die Nadel geht durch alle Falten. Die Küste läuft ohne Bruch weiter, das Schiff darauf ist ganz, und auf die Rückseite hat jemand eine Mauer am Meer gezeichnet und einen weißen Felsen mit zwei Brettern."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:30
+msgid "Two old breakwaters, and a wall between them with three patches of mortar. The left one is almost whole, the right one half fallen. Shells still stick to both, on each as high as the water once stood there. The wall must be as old as the older one."
+msgstr "Zwei alte Wellenbrecher und dazwischen eine Mauer mit drei Flicken aus Mörtel. Der linke ist fast ganz, der rechte halb verfallen. An beiden kleben noch Muscheln, an jedem so hoch, wie das Wasser dort einmal stand. Die Mauer ist wohl so alt wie der ältere von beiden."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:31
+msgid "It sounds dull. Behind this patch there is only wall."
+msgstr "Es klingt dumpf. Hinter diesem Flicken ist nur Mauer."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:32
+msgid "Something rattles behind it. That wants a heavier blade."
+msgstr "Dahinter klappert etwas. Das braucht eine schwerere Klinge."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:33
+msgid "The patch falls in, and a beam swings out. A stone hangs on its landward end, and on the other end a wave is carved. It hangs crooked."
+msgstr "Der Flicken bricht ein, und ein Balken schwingt heraus. Am Ende zum Land hängt ein Stein, in das andere Ende ist eine Welle geschnitzt. Er hängt schief."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:34
+msgid "The beam lies level, and its wave is as high as the shells. A strip of slate slides out of the wall, with two shallow rocks marked on it, one at each end."
+msgstr "Der Balken liegt waagerecht, und seine Welle ist so hoch wie die Muscheln. Aus der Mauer gleitet ein Streifen Schiefer, auf dem zwei Untiefen eingezeichnet sind, an jedem Ende eine."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:35
+msgid "The same strip once more, with the two rocks at its ends. This one stays here."
+msgstr "Noch einmal der gleiche Streifen, mit den beiden Untiefen an den Enden. Dieser hier bleibt da."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:119
+msgid "Turn the panel"
+msgstr "Platte drehen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:124
+msgid "Let the panel down"
+msgstr "Platte herablassen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:209
+msgid "Unfold it again"
+msgstr "Wieder aufklappen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:209
+msgid "Fold this leaf away"
+msgstr "Dieses Blatt wegfalten"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:214
+msgid "Push the needle through"
+msgstr "Nadel durchstecken"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:310
+msgid "Move the fulcrum"
+msgstr "Stütze verschieben"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:379
+msgid "Patch of Mortar"
+msgstr "Mörtelflicken"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:16
+msgid "Seven pairs of feet along a rail, and in front of it two brass gulls on posts, one close and one farther out. From one of the places both of them fly through the arch as one."
+msgstr "Sieben Paar Füße an einem Geländer und davor zwei Möwen aus Messing auf Pfosten, eine nah und eine weiter draußen. Von einem der Plätze aus fliegen beide als eine einzige durch den Felsbogen."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:17
+msgid "One gull here, one gull there. They do not fly together."
+msgstr "Eine Möwe hier, eine Möwe dort. Sie fliegen nicht zusammen."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:18
+msgid "The two gulls are one, with four wings, right in the gap of the arch."
+msgstr "Die beiden Möwen sind eine einzige, mit vier Flügeln, genau in der Lücke des Felsbogens."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:19
+msgid "The vane comes down, and its shadow falls between the gulls."
+msgstr "Die Fahne kommt herunter, und ihr Schatten fällt zwischen die Möwen."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:20
+msgid "The vane comes down over a gull with four wings, and its shadow points to a pin in the rail. It turns by itself. A shallow notch is cut into its head, like a dip in a coastline. On the eastern cliff a pennant goes up."
+msgstr "Die Fahne senkt sich über eine Möwe mit vier Flügeln, und ihr Schatten zeigt auf einen Stift im Geländer. Er dreht sich von allein. In seinen Kopf ist eine flache Kerbe geschnitten, wie eine Senke in einer Küstenlinie. Auf der östlichen Klippe steigt ein Wimpel auf."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:21
+msgid "Two boards in a frame on the edge of the rock. One has an upright slit, one a level one. Whoever looks through both sees only a small piece of the cliff over there. A little gull on top looks back at the land."
+msgstr "Zwei Bretter in einem Rahmen am Rand des Felsens. Eines hat einen senkrechten Schlitz, eines einen waagerechten. Wer durch beide schaut, sieht nur ein kleines Stück der Klippe gegenüber. Obenauf blickt eine kleine Möwe zurück zum Land."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:22
+msgid "The catch does not move. There is a hook on it, and the hook wants to see another one."
+msgstr "Die Klinke rührt sich nicht. Ein Haken ist darauf, und der Haken will einen anderen sehen."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:23
+msgid "Through both slits one sees the painted hook, over there on the cliff. The catch gives way. A slate falls out of the frame, with two shallow rocks marked on it, one at each end."
+msgstr "Durch beide Schlitze sieht man den gemalten Haken, drüben an der Klippe. Die Klinke gibt nach. Aus dem Rahmen fällt eine Schiefertafel, auf der zwei Untiefen eingezeichnet sind, an jedem Ende eine."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:24
+msgid "A table with nine fields and a frame that folds down on it. It lacks {0}."
+msgstr "Ein Tisch mit neun Feldern und ein Rahmen, der sich darauf herabklappen lässt. Ihm fehlt {0}."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:25
+msgid "the chart, and the pins that hold its north"
+msgstr "die Karte, mit den Stiften für ihren Norden"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:25
+msgid "a strip that says where the shallows are"
+msgstr "ein Streifen, der sagt, wo die Untiefen sind"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:25
+msgid "something that marks the dip in the coast"
+msgstr "etwas, das die Senke in der Küste zeigt"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:26
+msgid "The chart shows the coast as one sees it from the land. The pilot drew it as it lies in the water. The strip belongs where the sea is, the notch where the land dips, opposite of it."
+msgstr "Die Karte zeigt die Küste, wie man sie vom Land aus sieht. Der Lotse zeichnete sie so, wie sie im Wasser liegt. Der Streifen gehört dorthin, wo das Meer ist, die Kerbe gegenüber, wo das Land sich senkt."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:27
+msgid "The frame prints three marks into the damp salt. The two shallows lie on dry land, or the notch in the sea. It opens again."
+msgstr "Der Rahmen drückt drei Zeichen in das feuchte Salz. Die beiden Untiefen liegen auf dem Trockenen, oder die Kerbe im Meer. Er klappt wieder auf."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:28
+msgid "Three clean marks in the salt: two on the left, at the top and at the bottom, one in the middle of the right side. Behind the headland a mask of slate rises over the salt works."
+msgstr "Drei klare Zeichen im Salz: zwei links, oben und unten, eines rechts in der Mitte. Hinter der Landzunge steigt über den Salzgärten eine Maske aus Schiefer auf."
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:89
+msgid "Look along the gulls"
+msgstr "An den Möwen entlangschauen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:98
+msgid "Let the vane down"
+msgstr "Fahne herablassen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:175
+msgid "Push the upright slit"
+msgstr "Senkrechten Schlitz schieben"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:176
+msgid "Push the level slit"
+msgstr "Waagerechten Schlitz schieben"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:177
+msgid "Look through both slits"
+msgstr "Durch beide Schlitze schauen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:178
+msgid "Pull the catch"
+msgstr "Klinke ziehen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:281
+msgid "Move the strip"
+msgstr "Streifen versetzen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:282
+msgid "Move the notch"
+msgstr "Kerbe versetzen"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:283
+msgid "Turn the chart over"
+msgstr "Karte wenden"
+
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:284
+msgid "Close the frame"
+msgstr "Rahmen schließen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:20
+msgid "Last Boat Across"
+msgstr "Das letzte Boot"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:21
+msgid "Four wooden tickets on a loop of rope. On the front of each is a piece of a row of roofs, on the back a hand. One of them hangs the wrong way round."
+msgstr "Vier Holzbilletts an einem umlaufenden Seil. Vorn auf jedem ist ein Stück einer Reihe von Dächern, hinten eine Hand. Eines hängt verkehrt herum."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:22
+msgid "The rope runs once around and stops. The line of the roofs is broken somewhere, and the hook finds no hold."
+msgstr "Das Seil läuft einmal herum und bleibt stehen. Irgendwo ist die Linie der Dächer unterbrochen, und der Haken findet keinen Halt."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:23
+msgid "The rope runs once around and stops. Between the roofs a hand is waving."
+msgstr "Das Seil läuft einmal herum und bleibt stehen. Zwischen den Dächern winkt eine Hand."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:24
+msgid "One roof after the other, without a gap. The hook catches a shutter and pulls it down. On its back somebody has drawn five ridge tiles and marked the third, and behind it hangs the handle of a winch."
+msgstr "Ein Dach nach dem anderen, ohne Lücke. Der Haken fasst eine Klappe und zieht sie herunter. Auf ihre Rückseite hat jemand fünf Firstziegel gezeichnet und den dritten markiert, und dahinter hängt der Griff einer Winde."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:25
+msgid "A block of cork on a post with a scale, a winch without a handle, and five cords that go up to the ridge of the tower. Around the walls runs the line where the water once stood."
+msgstr "Ein Block aus Kork an einem Pfosten mit Kerben, eine Winde ohne Griff und fünf Schnüre, die zum First des Turms hinaufführen. Rings um die Mauern läuft die Linie, an der einmal das Wasser stand."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:26
+msgid "The cord is slack. Nothing up there moves."
+msgstr "Die Schnur ist schlaff. Dort oben rührt sich nichts."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:27
+msgid "A tile rattles somewhere up there, and that is all."
+msgstr "Irgendwo dort oben klappert ein Ziegel, und das ist alles."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:28
+msgid "The third tile tips over. A small boat of lead starts to slide along its wire, over one roof after the other, and stops above the house with two chimneys. Far away on the dam water begins to run."
+msgstr "Der dritte Ziegel kippt um. Ein kleines Boot aus Blei gleitet an seinem Draht los, über ein Dach nach dem anderen, und hält über dem Haus mit den zwei Schornsteinen. Weit weg auf dem Damm beginnt Wasser zu laufen."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:29
+msgid "A bucket on a rope, and a head that can be turned. On the rim are four pictures of houses. Halfway down an iron ring runs around the wall. There is flour on the handle."
+msgstr "Ein Eimer an einem Seil und ein Aufsatz, der sich drehen lässt. Auf dem Rand sind vier Bilder von Häusern. Auf halber Höhe läuft ein eiserner Ring um die Wand. Am Griff klebt Mehl."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:30
+msgid "The head only turns while the bucket hangs in the iron ring."
+msgstr "Der Aufsatz dreht sich nur, solange der Eimer im eisernen Ring hängt."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:31
+msgid "The bucket comes up damp. There is a little water in it, and a snail."
+msgstr "Der Eimer kommt feucht herauf. Ein wenig Wasser ist darin und eine Schnecke."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:31
+msgid "The bucket comes up with dust in it, grey and dry."
+msgstr "Der Eimer kommt mit Staub darin herauf, grau und trocken."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:31
+msgid "The bucket comes up empty."
+msgstr "Der Eimer kommt leer herauf."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:32
+msgid "The bucket goes sideways into a chute and comes back white with flour. In it lie a loaf in a cloth and a sieve of copper. On the mud under it are two rings from jars, and three marks of boots."
+msgstr "Der Eimer rutscht seitlich in einen Schacht und kommt weiß von Mehl zurück. Darin liegen ein Brot in einem Tuch und ein Sieb aus Kupfer. Im Schlamm darunter sind zwei Ringe von Krügen und drei Stiefelabdrücke."
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:106
+msgid "Turn the ticket over"
+msgstr "Billett umdrehen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:112
+msgid "Run the rope"
+msgstr "Seil laufen lassen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:227
+msgid "Turn the winch"
+msgstr "Winde drehen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:320
+msgid "Lower the bucket"
+msgstr "Eimer hinablassen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:321
+msgid "Turn the head of the well"
+msgstr "Aufsatz des Brunnens drehen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:327
+msgid "Haul the bucket up"
+msgstr "Eimer heraufziehen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:19
+msgid "Four little pools on the wall, and all of them are dry. Four spouts are waiting for water, and each of them bears a picture of a roof."
+msgstr "Vier kleine Becken auf der Mauer, und alle sind trocken. Vier Rinnen warten auf Wasser, und jede trägt das Bild eines Dachs."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:20
+msgid "Water runs from all four spouts, and the pools hold it. There is a place for a sieve under each spout, but no sieve."
+msgstr "Aus allen vier Rinnen läuft Wasser, und die Becken halten es. Unter jeder Rinne ist Platz für ein Sieb, aber da ist kein Sieb."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:21
+msgid "Each wheel lifts the two pools beside it by one notch. The sieve lets one notch out of the pool it lies under. Leaves have piled up under the spout with the two chimneys. At the tail of the stair waits a tin fish."
+msgstr "Jedes Rad hebt die beiden Becken neben sich um eine Kerbe. Das Sieb lässt aus dem Becken, über dem es liegt, eine Kerbe ab. Unter der Rinne mit den zwei Schornsteinen hat sich Laub gesammelt. Am Fuß der Treppe wartet ein Fisch aus Blech."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:22
+msgid "The fish leaps, and the next pool is not one step higher. It falls back into its bowl."
+msgstr "Der Fisch springt, und das nächste Becken ist nicht eine Stufe höher. Er fällt in seine Schale zurück."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:23
+msgid "One, two, three, four: the fish leaps up the whole stair and strikes a little bell. Below the dam a side race opens, and its foam runs down into the gorge."
+msgstr "Eins, zwei, drei, vier: Der Fisch springt die ganze Treppe hinauf und schlägt ein Glöckchen an. Unter dem Damm öffnet sich ein Seitengraben, und sein Schaum läuft in die Schlucht hinab."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:24
+msgid "A wheel of boards turns in front of a niche over the gorge. A quarter of it is missing. Behind it hang two tarred lines, and they show themselves for a moment when the gap goes by."
+msgstr "Vor einer Nische über der Schlucht dreht sich ein Rad aus Brettern. Ein Viertel davon fehlt. Dahinter hängen zwei geteerte Seile, die sich kurz zeigen, wenn die Lücke vorbeikommt."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:25
+msgid "One of the two lines is cut. The wheel shudders and turns on."
+msgstr "Eines der beiden Seile ist durch. Das Rad ruckt und dreht sich weiter."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:26
+msgid "Both lines are cut. A brake falls onto the wheel and holds it, and a cable goes tight, down the gorge and to the other bank."
+msgstr "Beide Seile sind durch. Eine Bremse fällt auf das Rad und hält es fest, und ein Zugseil strafft sich, die Schlucht hinab und hinüber ans andere Ufer."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:27
+msgid "A boat on a slope, and two screws between the rails. Neither of them turns as it should. {0}"
+msgstr "Ein Boot an einem Hang und zwei Schrauben zwischen den Schienen. Keine dreht sich so, wie sie soll. {0}"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:28
+msgid "The upper one has no drive: the great wheel of the mill stands still."
+msgstr "Der oberen fehlt der Antrieb: Das große Rad der Mühle steht still."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:28
+msgid "The upper one is dry: no foam comes down from the dam."
+msgstr "Die obere ist trocken: Vom Damm kommt kein Schaum herab."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:28
+msgid "The lower one runs wild: nothing holds it."
+msgstr "Die untere dreht durch: Nichts hält sie."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:29
+msgid "Empty, the boat rides above both screws. Four studs are set into the low rail, two into the high one. Halfway up a basket hangs beside the track, with two studs of its own."
+msgstr "Leer schwebt das Boot über beiden Schrauben. In die untere Schiene sind vier Knöpfe eingelassen, in die obere zwei. Auf halber Höhe hängt neben der Bahn ein Korb, auch er mit zwei Knöpfen."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:30
+msgid "The screw turns under the keel and does not reach it. The boat lies too high."
+msgstr "Die Schraube dreht sich unter dem Kiel und erreicht ihn nicht. Das Boot liegt zu hoch."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:31
+msgid "The keel grinds on the ground. That is too much for the boat."
+msgstr "Der Kiel schleift am Boden. Das ist zu viel für das Boot."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:32
+msgid "The lower screw bites and pushes the boat up to the catch. From here on it is the high rail."
+msgstr "Die untere Schraube greift und schiebt das Boot bis zur Klinke hinauf. Von hier an gilt die obere Schiene."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:33
+msgid "The boat lies too deep for the upper screw. It would have to be lighter."
+msgstr "Das Boot liegt zu tief für die obere Schraube. Es müsste leichter sein."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:34
+msgid "The boat lies right, but the upper screw does not turn. The basket beside the track hangs empty."
+msgstr "Das Boot liegt richtig, aber die obere Schraube dreht sich nicht. Der Korb neben der Bahn hängt leer."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:35
+msgid "The upper screw bites. The boat climbs the last stretch, knocks against the stop, and a tank tips over the salt works. A child has scratched a fish into the post, on a ladder."
+msgstr "Die obere Schraube greift. Das Boot nimmt das letzte Stück, stößt an den Anschlag, und über den Salzgärten kippt ein Tank. In den Pfosten hat ein Kind einen Fisch geritzt, auf einer Leiter."
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:100
+msgid "Turn the wheel"
+msgstr "Rad drehen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:102
+msgid "Move the sieve"
+msgstr "Sieb versetzen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:103
+msgid "Let one notch out"
+msgstr "Eine Kerbe ablassen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:104
+msgid "Let the fish go"
+msgstr "Fisch loslassen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:105
+msgid "Pull the plugs"
+msgstr "Stöpsel ziehen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:371
+msgid "Let the boat go"
+msgstr "Boot loslassen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:372
+msgid "Let the boat go on"
+msgstr "Boot weiterfahren lassen"
+
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:373
+msgid "Let the boat down again"
+msgstr "Boot wieder hinablassen"
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:21
 msgid "Letters on the Wind"
@@ -4189,19 +4565,19 @@ msgstr "Der Sack sinkt mit der Schlinge ins Gras. So kommt er nicht hinauf zum K
 msgid "High over the peg the bag comes up to the cart. In one letter there is a drawing: a long bench, a loaf at one end of it, a mitten at the other."
 msgstr "Hoch über den Pflock kommt der Sack zum Karren herauf. In einem der Briefe ist eine Zeichnung: eine lange Bank, am einen Ende ein Brot, am anderen ein Fäustling."
 
-#: scripts/World/Island/Trails/LongWayHome.cs:184
+#: scripts/World/Island/Trails/LongWayHome.cs:185
 msgid "Lay the line under the peg"
 msgstr "Leine unter den Pflock legen"
 
-#: scripts/World/Island/Trails/LongWayHome.cs:184
+#: scripts/World/Island/Trails/LongWayHome.cs:185
 msgid "Lay the line over the peg"
 msgstr "Leine über den Pflock legen"
 
-#: scripts/World/Island/Trails/LongWayHome.cs:195
+#: scripts/World/Island/Trails/LongWayHome.cs:196
 msgid "Wind the cart up again"
 msgstr "Karren wieder hochkurbeln"
 
-#: scripts/World/Island/Trails/LongWayHome.cs:195
+#: scripts/World/Island/Trails/LongWayHome.cs:196
 msgid "Let the cart roll down"
 msgstr "Karren hinunterrollen lassen"
 
@@ -4265,7 +4641,7 @@ msgstr "Stab nehmen"
 msgid "Put the staff in here"
 msgstr "Stab hier einstecken"
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:124 scripts/World/Island/Trails/Trail.cs:363
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:124 scripts/World/Island/Trails/Trail.cs:376
 msgid "Put it back"
 msgstr "Zurücklegen"
 
@@ -4276,6 +4652,38 @@ msgstr "Zuerst das Kalb schicken"
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:133
 msgid "Send the doe first"
 msgstr "Zuerst die Hirschkuh schicken"
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:19
+msgid "Nine pans and nine buckets, and not a drop in any of them. The tank over the channel is empty. A fish on a ladder is scratched into it."
+msgstr "Neun Pfannen und neun Eimer, und in keinem ein Tropfen. Der Tank über der Rinne ist leer. Ein Fisch auf einer Leiter ist hineingeritzt."
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:20
+msgid "A bucket turns its own pan, and the pans beside it: white ones get wet, wet ones turn white. The arrow on the beam points north."
+msgstr "Ein Eimer verwandelt seine eigene Pfanne und die Pfannen daneben: Weiße werden nass, nasse werden weiß. Der Pfeil auf dem Balken zeigt nach Norden."
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:21
+msgid "The beam over the pans has two hooks for something wide and flat. Nothing hangs on them."
+msgstr "Der Balken über den Pfannen hat zwei Haken für etwas Breites und Flaches. Es hängt nichts daran."
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:22
+msgid "The mask comes down, and its holes do not meet the white pans. It goes up again."
+msgstr "Die Maske kommt herunter, und ihre Löcher treffen die weißen Pfannen nicht. Sie geht wieder hoch."
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:23
+msgid "Three holes, and under each of them a white pan. The crust breaks and leaves a dry way through the works. Under the mask there is a rubbing: a hoof, an empty seat, then a mitten, and an arrow that points to the right."
+msgstr "Drei Löcher, und unter jedem eine weiße Pfanne. Die Kruste bricht und gibt einen trockenen Weg durch die Salzgärten frei. Unter der Maske ist ein Abrieb: ein Huf, ein leerer Platz, dann ein Fäustling und ein Pfeil, der nach rechts zeigt."
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:98
+msgid "Tip the bucket"
+msgstr "Eimer kippen"
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:119
+msgid "Lower the mask"
+msgstr "Maske senken"
+
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:120
+msgid "Flush the pans"
+msgstr "Pfannen spülen"
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:20
 msgid "A lid of oak over a bed, tied down with a dry line. White roots stick out under its edge."
@@ -4457,15 +4865,15 @@ msgstr "Die Spur ist vollständig."
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
 
-#: scripts/World/Island/Trails/Trail.cs:363
+#: scripts/World/Island/Trails/Trail.cs:376
 msgid "Take it"
 msgstr "Nehmen"
 
-#: scripts/World/Island/Trails/Trail.cs:363
+#: scripts/World/Island/Trails/Trail.cs:376
 msgid "Put it here"
 msgstr "Hier ablegen"
 
-#: scripts/World/Island/Trails/Trail.cs:363
+#: scripts/World/Island/Trails/Trail.cs:376
 msgid "Swap them"
 msgstr "Tauschen"
 
@@ -4537,15 +4945,15 @@ msgstr "Geweih drehen"
 msgid "Swing the arm"
 msgstr "Arm schwenken"
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:361
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:364
 msgid "Sound the small call"
 msgstr "Kleinen Ruf blasen"
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:361
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:364
 msgid "Sound the big call"
 msgstr "Großen Ruf blasen"
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:361
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:364
 msgid "Sound both calls"
 msgstr "Beide Rufe blasen"
 

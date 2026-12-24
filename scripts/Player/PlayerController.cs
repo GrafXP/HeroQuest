@@ -1939,8 +1939,16 @@ public partial class PlayerController : CharacterBody3D
         var from = GlobalTransform;
         var motion = horizontal * dt;
         var hit = new KinematicCollision3D();
-        if (!TestMove(from, motion, hit) || hit.GetNormal().Y > 0.7f)
+        if (!TestMove(from, motion, hit))
             return;
+        if (hit.GetNormal().Y > 0.7f)
+        {
+            // On a slope the ground itself is met first. The edge of a step may come right behind it.
+            from = from.Translated(hit.GetTravel());
+            var rest = hit.GetRemainder().Slide(hit.GetNormal());
+            if (rest.LengthSquared() < 1e-8f || !TestMove(from, rest, hit) || hit.GetNormal().Y > 0.7f)
+                return;
+        }
         // Nobody walks up an enemy as if it were a stair.
         if (hit.GetCollider() is CollisionObject3D other && (other.CollisionLayer & Layers.Enemy) != 0)
             return;

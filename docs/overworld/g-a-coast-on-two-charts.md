@@ -116,3 +116,14 @@ A mask with holes at northwest, southwest and middle east rises on the gantry at
 **Another try**
 
 A hinge lets the player compare direct and reflected coastlines. Wrong masks leave one hole partly covered. Allow free retries and keep all orientation marks on the frame.
+
+## What turned out differently
+
+**Built on 25 December 2026** in `scripts/World/Island/Trails/CoastOnTwoCharts*.cs`. Nobody has timed it yet.
+
+- **G1.** The trough stands on the beach beside the wreck. The picture in the water is painted into the trough and turns with the panel, so it can be read on every computer.
+- **G2.** Seven leaves, and each of them can be folded away. Coast, route and ship all have to run on over the folds.
+- **G3.** Three patches at three heights. Only the one as high as the shells of the older pier is hollow, and only the patch the hero stands before counts, because the greatsword swings wide.
+- **G4.** Seven places along a rail. The key shows what one sees from there, with both gulls and the arch always in the picture.
+- **G5.** The rock is reached with the glider from the pennant. The slits are set by hand, and the view through both of them shows a strip of cliff, or the hook.
+- **G6.** The table stands at 1034, 844. It asks for one strip, from G3 or from G5.

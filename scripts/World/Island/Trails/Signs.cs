@@ -384,7 +384,131 @@ public static class Signs
             p.Line(0, .04f, 0, .46f, .05f, true);
             p.Leaf(true, .05f, .42f, .05f, .1f, .32f, .1f);
         },
+        // ---- the lake -------------------------------------------------------------------------------------
+        ["loop"] = p =>         // a loop of wet rope: the sign of trail D
+        {
+            p.Arc(0, .1f, .26f, -1.1f, Pi + 1.1f, .1f);
+            p.Line(.12f, -.13f, -.2f, -.46f, .1f);
+            p.Line(-.12f, -.13f, .2f, -.46f, .1f);
+            for (int i = 0; i < 3; i++) p.Line(-.12f + i * .12f, .28f + (i == 1 ? .05f : 0f), -.08f + i * .12f, .42f + (i == 1 ? .05f : 0f), .035f, true);
+        },
+        ["roof1"] = p => Roof(p, 0),
+        ["roof2"] = p => Roof(p, 1),
+        ["roof3"] = p => Roof(p, 2),
+        ["roof4"] = p => Roof(p, 3),
+        ["wave"] = p =>         // a hand that waves
+        {
+            p.Leaf(false, 0, -.1f, -.17f, -.34f, -.2f, .08f, .18f, .1f, .16f, -.34f);
+            for (int i = 0; i < 4; i++) p.Line(-.16f + i * .1f, .08f, -.24f + i * .145f, .44f - Abs(i - 1.4f) * .05f, .085f);
+            p.Line(.16f, -.12f, .36f, .06f, .09f);
+        },
+        ["fist"] = p => { p.Leaf(false, 0, 0, -.2f, -.26f, -.24f, .14f, -.1f, .24f, .14f, .24f, .24f, .1f, .2f, -.26f, -.2f, -.26f); for (int i = 0; i < 3; i++) p.Line(-.1f + i * .11f, .04f, -.1f + i * .11f, .22f, .025f, true); p.Line(0, -.26f, 0, -.48f, .16f); },
+        ["chimneys"] = p => { p.Path(.07f, false, -.36f, -.4f, -.36f, .02f, 0, .26f, .36f, .02f, .36f, -.4f, -.36f, -.4f); p.Line(-.2f, .14f, -.2f, .42f, .1f, true); p.Line(.2f, .14f, .2f, .42f, .1f, true); },
+        ["millstone"] = p => { p.Arc(0, 0, .36f, 0, Tau, .12f, false, 18); p.Dot(0, 0, .08f, true); for (int i = 0; i < 6; i++) p.Line(Cos(i * Tau / 6f) * .14f, Sin(i * Tau / 6f) * .14f, Cos(i * Tau / 6f + .35f) * .3f, Sin(i * Tau / 6f + .35f) * .3f, .035f, true); },
+        ["fish"] = p => { p.Leaf(false, -.05f, 0, -.42f, 0, -.2f, .17f, .1f, .13f, .24f, 0, .1f, -.13f, -.2f, -.17f, -.42f, 0); p.Leaf(false, .24f, 0, .46f, .18f, .46f, -.18f); p.Dot(-.26f, .04f, .03f, true); },
+        ["cork"] = p => { p.Line(-.3f, -.46f, -.3f, .46f, .06f); for (int i = 0; i < 5; i++) p.Line(-.3f, -.36f + i * .18f, -.18f, -.36f + i * .18f, .035f); p.Leaf(true, .08f, .16f, -.1f, .06f, -.1f, .26f, .28f, .26f, .28f, .06f); p.Path(.045f, false, -.12f, .02f, .02f, -.04f, .16f, .02f, .32f, -.04f); },
+        ["well"] = p => { p.Path(.08f, false, -.3f, -.42f, -.3f, -.08f, .3f, -.08f, .3f, -.42f, -.3f, -.42f); p.Line(-.26f, -.08f, -.26f, .34f, .06f); p.Line(.26f, -.08f, .26f, .34f, .06f); p.Line(-.34f, .34f, .34f, .34f, .07f); p.Line(0, .34f, 0, .1f, .03f, true); p.Leaf(true, 0, .06f, -.09f, .1f, .09f, .1f, .07f, -.05f, -.07f, -.05f, -.09f, .1f); },
+        ["stair"] = p => { for (int i = 0; i < 4; i++) p.Leaf(i % 2 == 1, -.33f + i * .22f, -.2f, -.42f + i * .22f, -.42f, -.24f + i * .22f, -.42f, -.24f + i * .22f, -.3f + i * .19f, -.42f + i * .22f, -.3f + i * .19f, -.42f + i * .22f, -.42f); },
+        ["sector"] = p => { p.Arc(0, 0, .38f, Pi / 2f, Tau, .1f, false, 14); p.Line(0, 0, 0, .38f, .06f); p.Line(0, 0, .38f, 0, .06f); p.Dot(0, 0, .08f, true); p.Line(.2f, .46f, .2f, .02f, .05f, true); },
+        ["uphill"] = p => { p.Line(-.48f, -.4f, .48f, .02f, .07f, true); p.Leaf(false, -.02f, -.02f, -.36f, -.02f, -.24f, -.16f, .22f, .04f, .3f, .26f); p.Line(-.04f, .06f, -.12f, .44f, .05f); },
+        ["pans"] = p => { for (int i = 0; i < 9; i++) { float x = (i % 3 - 1) * .3f, y = (1 - i / 3) * .3f; p.Path(.045f, i % 2 == 1, x - .11f, y - .11f, x + .11f, y - .11f, x + .11f, y + .11f, x - .11f, y + .11f, x - .11f, y - .11f); } },
+        // ---- the coast --------------------------------------------------------------------------------------
+        ["gull"] = p =>         // a gull above a keel: the sign of trail G
+        {
+            p.Path(.075f, false, -.46f, .18f, -.24f, .36f, 0, .2f, .24f, .36f, .46f, .18f);
+            p.Leaf(true, 0, -.1f, -.36f, -.06f, -.2f, -.36f, .2f, -.36f, .36f, -.06f);
+        },
+        ["wreck"] = p => { p.Leaf(false, 0, .1f, -.42f, .06f, -.24f, .34f, .28f, .3f, .42f, .02f); p.Line(0, .06f, .1f, -.46f, .06f, true); p.Leaf(true, .1f, -.06f, .34f, -.1f, .14f, -.36f); },
+        ["fold"] = p => { p.Path(.07f, false, -.46f, .2f, -.16f, .34f, .16f, .2f, .46f, .34f, .46f, -.24f, .16f, -.38f, -.16f, -.24f, -.46f, -.38f, -.46f, .2f); p.Line(-.16f, .3f, -.16f, -.22f, .03f, true); p.Line(.16f, .18f, .16f, -.34f, .03f, true); },
+        ["shells"] = p => { for (int r = 0; r < 3; r++) for (int i = 0; i < 3 - r % 2; i++) p.Path(.05f, r == 1, -.44f + i * .32f + r % 2 * .16f, -.3f + r * .26f, -.16f + i * .32f + r % 2 * .16f, -.3f + r * .26f); p.Leaf(true, .3f, .2f, .16f, .3f, .3f, .46f, .44f, .3f); },
+        ["arch"] = p => { p.Arc(0, -.36f, .36f, 0, Pi, .2f); p.Path(.045f, true, -.14f, .0f, -.05f, -.1f, .05f, .0f); p.Path(.045f, true, -.46f, -.42f, -.2f, -.46f, 0, -.42f, .2f, -.46f, .46f, -.42f); },
+        ["slits"] = p => { p.Path(.07f, false, -.42f, -.42f, .42f, -.42f, .42f, .42f, -.42f, .42f, -.42f, -.42f); p.Line(.12f, -.4f, .12f, .4f, .05f, true); p.Line(-.4f, -.1f, .4f, -.1f, .05f, true); },
+        ["anglehook"] = p => Hooked(p),
+        ["mask"] = p => { p.Path(.07f, false, -.44f, -.44f, .44f, -.44f, .44f, .44f, -.44f, .44f, -.44f, -.44f); foreach (var (x, y) in new[] { (-.26f, .26f), (-.26f, -.26f), (.26f, 0f) }) p.Dot(x, y, .11f, true); },
+        ["north"] = p => { p.Leaf(false, 0, .5f, -.2f, -.1f, .2f, -.1f); p.Line(0, -.1f, 0, -.48f, .1f, true); },
+        ["empty"] = p => p.Arc(0, 0, .26f, 0, Tau, .06f, false, 16),
+        // ---- the miners, the house on the rim, and the end of the wire -----------------------------------
+        ["seams"] = p =>        // a mitten with three seams
+        {
+            p.Path(.07f, false, -.2f, -.46f, -.24f, .2f, -.14f, .4f, .06f, .44f, .2f, .3f, .22f, -.02f, .4f, .12f, .46f, -.02f, .2f, -.3f, .18f, -.46f, -.2f, -.46f);
+            for (int i = 0; i < 3; i++) p.Line(-.12f + i * .1f, .02f, -.12f + i * .1f, .28f, .045f, true);
+            p.Line(-.22f, -.32f, .2f, -.32f, .05f);
+        },
+        ["shutter"] = p =>      // a shutter that has lost a slat
+        {
+            p.Path(.07f, false, -.32f, -.46f, -.32f, .46f, .32f, .46f, .32f, -.46f, -.32f, -.46f);
+            foreach (float y in new[] { .28f, .1f, -.28f }) p.Line(-.27f, y - .03f, .27f, y + .05f, .1f, true);
+        },
+        ["prop"] = p =>         // two vents, and a beam that wants holding
+        {
+            p.Line(-.46f, .06f, .46f, .06f, .1f);
+            p.Arc(0, .16f, .2f, 0f, Pi, .06f, true);
+            p.Arc(0, -.44f, .24f, 0f, Pi, .06f, true);
+            p.Path(.05f, false, -.06f, -.12f, 0f, -.03f, .06f, -.12f);
+        },
+        ["gauge"] = p =>        // a needle over four notches
+        {
+            p.Arc(0, -.16f, .4f, 0f, Pi, .06f);
+            for (int i = 0; i < 5; i++) { float a = Pi - i * Pi / 4f; p.Line(Cos(a) * .3f, -.16f + Sin(a) * .3f, Cos(a) * .4f, -.16f + Sin(a) * .4f, .05f); }
+            p.Line(0, -.16f, .12f, .14f, .06f, true);
+            p.Dot(0, -.16f, .07f, true);
+        },
+        ["siphon"] = p =>       // water that goes up before it goes down
+        {
+            p.Path(.075f, true, -.34f, -.1f, -.34f, .22f, -.22f, .38f, -.06f, .3f, .1f, 0f, .26f, -.36f);
+            p.Path(.06f, false, -.48f, .06f, -.48f, -.22f, -.2f, -.22f, -.2f, .06f);
+            p.Dot(.3f, -.46f, .05f, true);
+        },
+        ["icicles"] = p =>
+        {
+            p.Line(-.44f, .36f, .44f, .36f, .08f);
+            for (int i = 0; i < 3; i++) p.Leaf(true, -.28f + i * .28f, .32f, -.36f + i * .28f, .32f, -.28f + i * .28f, -.34f - .06f * (i % 2), -.2f + i * .28f, .32f);
+        },
+        ["hoops"] = p =>        // four hoops, and a bird on its way up
+        {
+            for (int i = 0; i < 4; i++) { float x = i % 2 == 0 ? -.08f : .1f, y = -.4f + i * .22f; p.Path(.045f, false, x - .24f, y, x - .12f, y - .06f, x + .12f, y - .06f, x + .24f, y, x + .12f, y + .06f, x - .12f, y + .06f, x - .24f, y); }
+            p.Path(.06f, true, -.16f, .46f, 0, .38f, .16f, .46f);
+        },
+        ["reeds"] = p =>        // three reeds over a pipe with a wide mouth
+        {
+            for (int i = 0; i < 3; i++) p.Path(.05f, true, -.24f + i * .24f, -.06f, -.24f + i * .24f, .24f, -.32f + i * .24f, .42f);
+            p.Line(-.42f, -.18f, .2f, -.18f, .1f);
+            p.Leaf(false, .18f, -.18f, .44f, -.02f, .44f, -.36f);
+        },
+        ["wavehand"] = p =>     // an open hand
+        {
+            p.Leaf(false, 0, -.44f, -.2f, -.36f, -.24f, .02f, .2f, .02f, .2f, -.36f);
+            for (int i = 0; i < 4; i++) p.Line(-.19f + i * .125f, 0f, -.25f + i * .16f, .34f + .07f * (i is 1 or 2 ? 1 : 0), .095f);
+            p.Line(.16f, -.2f, .4f, .04f, .1f);
+        },
+        ["rivet"] = p =>        // two sleeves, and what holds them together
+        {
+            foreach (float y in new[] { .16f, -.16f }) p.Line(-.46f, y, .46f, y, .07f);
+            p.Line(-.2f, -.02f, .46f, -.02f, .07f);
+            p.Line(0, .4f, 0, -.34f, .08f, true);
+            p.Line(-.12f, .4f, .12f, .4f, .1f, true);
+        },
+        ["right"] = p => { p.Line(-.46f, 0, .2f, 0, .1f); p.Leaf(false, .48f, 0, .14f, .22f, .14f, -.22f); },
     };
+
+    /// <summary>One of four pieces of a row of roofs. Only in one order does the line of the ridges run through.</summary>
+    private static readonly (float From, float To)[] Ridges = { (-.42f, .1f), (.1f, -.12f), (-.12f, .22f), (.22f, -.42f) };
+    private static void Roof(Pen p, int k)
+    {
+        var (from, to) = Ridges[k];
+        p.Leaf(false, 0, -.46f, -.5f, -.46f, -.5f, from, .5f, to, .5f, -.46f);
+        p.Line(-.5f, from, .5f, to, .06f, true);
+        float At(float x) => Lerp(from, to, x + .5f);
+        switch (k)
+        {
+            case 0: p.Line(.1f, At(.1f), .1f, At(.1f) + .26f, .12f); break;                                                         // one chimney
+            case 1: p.Leaf(false, 0, .1f, -.13f, -.1f, -.13f, .34f, 0, .52f, .13f, .34f, .13f, -.1f); p.Dot(0, .28f, .05f, true); break;       // the tower of the chapel
+            case 2: foreach (float x in new[] { -.16f, .18f }) p.Line(x, At(x), x, At(x) + .26f, .11f); break;                                // two chimneys
+            default: p.Arc(-.16f, -.18f, .15f, 0, Tau, .06f, true, 14); break;                                                          // the miller's stone
+        }
+    }
+
+    private static void Hooked(Pen p) { p.Line(.1f, .46f, .1f, -.1f, .1f); p.Arc(-.08f, -.1f, .18f, -Pi, 0, .1f); p.Leaf(false, -.26f, .1f, -.36f, -.1f, -.16f, -.1f); }
 
     private static void Sun(Pen p, bool rises)
     {

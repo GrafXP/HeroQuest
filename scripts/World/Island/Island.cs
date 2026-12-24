@@ -98,7 +98,7 @@ public partial class Island : Node3D
         Larder.Build(Land);
         // The camps tell it who lives there.
         Threats = new Foes.Threats { Name = "Threats" };
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Rootwood(), new ForgePeaks(), new GreyMoor(), new SaltCoast(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds(), new Trails.BreadForTheRoad(), new Trails.LettersOnTheWind(), new Trails.TheMissingHour(), new Trails.WhereTheDeerWent(), new Trails.LongWayHome() })
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Rootwood(), new ForgePeaks(), new GreyMoor(), new SaltCoast(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds(), new Trails.BreadForTheRoad(), new Trails.LettersOnTheWind(), new Trails.TheMissingHour(), new Trails.LastBoatAcross(), new Trails.WhereTheDeerWent(), new Trails.CoastOnTwoCharts(), new Trails.LongWayHome() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);
