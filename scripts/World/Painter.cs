@@ -230,6 +230,15 @@ public sealed class Painter
         }
     }
 
+    /// <summary>A hoop of round iron. axis points through its middle.</summary>
+    public void Ring3(Vector3 middle, Vector3 axis, float r, float thick, Color col, int count = 26)
+    {
+        var side = axis.Cross(Abs(axis.Y) < .9f ? Vector3.Up : Vector3.Right).Normalized();
+        var up = axis.Normalized().Cross(side);
+        Vector3 P(int i) => middle + (side * Cos(i * Tau / count) + up * Sin(i * Tau / count)) * r;
+        for (int i = 0; i < count; i++) Shaft(P(i), P(i + 1), thick, thick, col, 7);
+    }
+
     /// <summary>A round pavement with an eight-pointed star.</summary>
     public void Seal(Vector3 p, float r, bool spawn)
     {

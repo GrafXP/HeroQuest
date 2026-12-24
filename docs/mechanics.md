@@ -44,7 +44,7 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 | 9 | **Beams and mirrors** (built) | A beam of light that can be turned with mirrors and opens things it falls on | Dungeons 2 and 4 |
 | 10 | **Changing water** (built) | Water that rises and falls, currents, wheels, things that float | Dungeon 3 and its entrance |
 | 11 | **Roots** (built) | The axe cuts them, light drives them back, in the dark they grow again | Dungeon 4 and its entrance |
-| 12 | **Heat and cold** | Hot floors, ice that melts, metal that flows and hardens | Dungeon 5 |
+| 12 | **Heat and cold** (built) | Hot floors, ice that melts, metal that flows and hardens. No gauge for freezing or burning: heat and cold act on things, not on the hero | Dungeon 5 |
 
 ### D. What the hero carries
 
@@ -52,14 +52,14 @@ Walk, run, sprint, jump, roll, crouch, climb, pull up, glide. Five weapons with 
 |---|---|---|---|
 | 13 | **Finding items** (built) | The hero starts with sword, shield and climbing and gets the rest one by one, with a proper moment for each | The chain |
 | 14 | **Inventory** (built: the satchel) | One screen that pauses the game, with four pages: arms, food and remedies, quest items, treasures. Works with keyboard, mouse and gamepad. Limited room for food, none of the rest can be lost. | Everything below |
-| 15 | **Healing items** (built) | Fruit, herbs and bread restore hearts, other things restore stamina, fight fatigue or hide the hero from Umbers. (Built. Against cold and heat follows with 12.) One key uses the chosen item without opening the inventory; eating takes a moment, so it is a risk in a fight. They grow on the island, lie in jars and are dropped by monsters. | Long nights, longer dungeons |
+| 15 | **Healing items** (built) | Fruit, herbs and bread restore hearts, other things restore stamina, fight fatigue or hide the hero from Umbers. (Built. Food against cold and heat turned out not to be needed.) One key uses the chosen item without opening the inventory; eating takes a moment, so it is a risk in a fight. They grow on the island, lie in jars and are dropped by monsters. | Long nights, longer dungeons |
 | 16 | **Quest items** (built: one key, three parts of a mural) | Dungeon keys, parts of the murals, things that belong to someone. Each has a short text and disappears when it is used. | The story, locked rooms, secrets |
 
 ### E. The frame that holds the story
 
 | # | Mechanic | What it includes | Needed for |
 |---|---|---|---|
-| 17 | **A land that changes** (begun: the wind along the cliffs after dungeon 1, the beam over the sea after dungeon 2, the wheel of the mill after dungeon 3, the clear road and the trembling Sink after dungeon 4) | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
+| 17 | **A land that changes** (begun: the wind along the cliffs after dungeon 1, the beam over the sea after dungeon 2, the wheel of the mill after dungeon 3, the clear road and the trembling Sink after dungeon 4, the free pass, the smoke and the wind in the chimney after dungeon 5; and at the Sink one chain falls after each of them) | It remembers finished dungeons: wind, light, river, wood, forge, and the growing Sink | The story |
 | 18 | **Scenes without words** | The camera shows something: a door opening, a warden falling, the ground giving way | The story |
 | 19 | **Saving and pause** (built) | One journey that saves itself at every camp fire, with every find, once a minute and when the hero leaves, satchel included; start menu, pause, volume, language | Any game longer than an evening |
 
@@ -85,7 +85,7 @@ Each step ends with something that can be played in the test area.
 | 4, done | Animals and hunting (2) | They fill the land between the places, and give bow, sneaking, food and fire something to do. |
 | 5, done | Carrying and weights (7, 8) | Enough to start planning dungeon 1 in detail. |
 | 6, half done | Scenes (18). Saving, pause and volume (19) are done. | Saving came first because everything built later has to fit into it. |
-| 7 | Beams, water, roots, heat (9 to 12), the changing land (17) | Each one right before the dungeon that needs it. |
+| 7, done | Beams, water, roots, heat (9 to 12), the changing land (17) | Each one right before the dungeon that needs it. |
 
 ## Where to test
 

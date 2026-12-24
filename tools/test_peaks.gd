@@ -89,14 +89,13 @@ func forge() -> bool:
     check(absf(player.global_position.y - 76.) < .4, "level ground, %.2f" % player.global_position.y)
     await route([[530.6, 186.2]], "around the corner", .5)
     await tick(10)
-    await route([[526.6, 186]], "to the iron door", .5)
+    await route([[527.8, 186]], "to the iron door", .3)
     await tick(10)
-    check(player.get("OfferedPrompt") == "Look at it", "one can look at it: '%s'" % player.get("OfferedPrompt"))
-    await tick(60, ["move_forward"])
-    check(player.global_position.x > 525., "and it stays shut, %.1f" % player.global_position.x)
+    check(player.get("OfferedPrompt") == "Look at it" and current_scene == world, "one can look at it: '%s'" % player.get("OfferedPrompt"))
+    check(peaks.has_node("WayIn"), "it stands ajar")
     player.call("Teleport", Vector3(536, 100, 190), 0.)
     await tick(120)
-    check(player.global_position.y > 84., "nobody falls through the rock over it: %.1f" % player.global_position.y)
+    check(player.global_position.y > 83., "nobody falls through the rock over it, or into a hole: %.1f" % player.global_position.y)
     await load_world()
     check(peaks.get_node("ForgeWall").get("Broken"), "it stays broken")
     await put(536, 203, Vector3(536, 0, 190))
@@ -116,7 +115,7 @@ func cord() -> bool:
     story = [["forge_wall", "dungeon_4_crypt"], false]
     await load_world()
     check(peaks.get_node("ForgeGrille").get("IsOpen") and not peaks.has_node("GrilleSight"), "afterwards it is open")
-    check(world.get_node_or_null("Finds/Find_spear") != null, "the spear lies on its rest")
+    check(world.get_node_or_null("Finds/Find_spear") == null and world.get_node("Finds").has_node("EmptySpearRest"), "the spear has been taken down from its rest")
     return true
 
 ## From the camp up the south face: seven climbs, and between them ledges on which the breath comes back.

@@ -1280,7 +1280,7 @@ msgstr ""
 msgid "Relieved, after all this time."
 msgstr ""
 
-#: scripts/Foes/Threats.cs:360
+#: scripts/Foes/Threats.cs:362
 msgid "It is quiet here again."
 msgstr ""
 
@@ -1338,6 +1338,346 @@ msgstr ""
 
 #: scripts/Foes/Titans/Weft.cs:228
 msgid "Spider's Egg"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:22
+msgid "He has put his hammer away. On the table stands a second cup, and this time it is clear for whom."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:23
+msgid "Three collars of iron lie in a row beside the anvil. The haft they sat on is bare, and exactly as thick as a hole in the pier at the Sink."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:112
+msgid "The middle ring has to stand between the others. It only stays there for a moment."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:138
+msgid "Four rings and the eye of the hammer. From the middle of the step they lie inside one another."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:220
+msgid "Drink"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:231
+msgid "The Forge Burns"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:231
+msgid "The spear is yours. He nods to the door, where water has begun to drip, and does not say what he would do."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.cs:36
+msgid "The Forge in the Snow"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.cs:36
+msgid "What is left open gives the iron its shape."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:22
+msgid "Two bars of clay in a box of sand, and five studs of bronze. Whatever the clay leaves open, the metal fills. White dust shows how far it would run."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:23
+msgid "Nine studs, from the furnace to the bell. The clay lies on some of them. It keeps the metal out: where there is none, there will be a bridge."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:24
+msgid "In the vault over the bed somebody has left the print of a bridge with two corners. It has the size of the bed, field for field."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:25
+msgid "The old bridge has melted away. Its two ends still stick in the stone, one far to the left, the other far to the right."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:26
+msgid "Five attempts at the same mask. The first one looks angry, the second one tired. The last has no mouth any more, only a triangle."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:27
+msgid "A discarded spiral, still red. It would fit the thread of the winch behind you, if one could touch it."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:69
+msgid "Let the metal run"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:69
+msgid "The furnace stays shut. Every stud has to lie bare, from the inlet to the outlet."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:70 scripts/Forge/ForgeInTheSnow.Tunnel.cs:162
+msgid "Open the snow chute"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:71
+msgid "Too early. A casting that is too short runs back into the pot."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:84
+msgid "A crank with two corners. The square hole of the cage has been waiting for it."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:92
+msgid "Fit the handle"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:101
+msgid "The cage hangs free: it goes up to the hall and down again. Next door a shutter has gone up as well."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:203
+msgid "Nine studs, and the dust runs all the way to the bell. Up on the gallery the third ring sinks into line with the others."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:208
+msgid "The bell. The metal has arrived. Now it wants the cold."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:209
+msgid "Too early. The metal had not reached the bell yet, and has run back. The furnace is shut again."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:214
+msgid "Let in the snow"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:215
+msgid "Put the bars back"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:218
+msgid "The bar with the snake has to make room before the one with the bird can climb."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:261
+msgid "What was empty in the sand lies over the pit now, and carries."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:313
+msgid "It pings, and pings again, and is black."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:318
+msgid "Open the snow tap"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:325
+msgid "Take the spiral"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:325
+msgid "It sits in the thread of the winch as if it had never been thrown away."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:326
+msgid "Wind up the grate"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:326
+msgid "The winch turns, and nothing turns with it. Its thread is missing."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:357
+msgid "Four sleeves, and the light falls through all of them at once. So can a spear."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:22
+msgid "A small fire lights the big one. This one has gone out. Beside it a pair of bellows with a flint in its beak."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:23
+msgid "Two tarred lines hold a plate over the gutter. One can be seen from here. The other runs down behind the chimney, and iron covers it on the side that looks this way."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:83
+msgid "Work the bellows"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:139
+msgid "One of two. The plate hangs askew, and the metal in it leans against the rim."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:139
+msgid "One of two. The nearer line still holds the plate."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:146
+msgid "Bright metal runs along the gutter, through the wall, and into the second bucket."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:22
+msgid "Rough rock, and good holds in it, but all of it lies under a skin of ice. The hood on the wall opposite looks straight at it. Its lever is a plate in the floor, eight studs wide."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:23
+msgid "A wheel with blades as long as a man. It would throw snow through half the mountain if its brake were not frozen fast."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:24
+msgid "Water runs down this wall in thin threads. Where it is stopped by small brackets, it would leave something behind in the cold."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:119
+msgid "The brake is free. Drops still fall from it when the air has long stopped."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:136
+msgid "Start the snow engine"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:140
+msgid "The blades turn. Snow flies through the pipe, down to the hall, into a bucket."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:178
+msgid "Turn the hood"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:23
+msgid "The warden turns the spear in both hands, once, and lays it on the anvil with the haft towards you. On loan, says the gesture. Try it."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:24
+msgid "Three rings, and the middle one stands on a cart beside its rail. From the step, one sees which way it has to go."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:25
+msgid "Warm air stands in the shaft like a pillar. It ends halfway up, where a damper lies across it. On the damper hangs a feather."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:64
+msgid "The warden nods towards the west. Something soft drops to the floor there, twice."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:101
+msgid "Both of them with one throw. Aim at the middle of the first and do not lift the point."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:102
+msgid "Three of them hang in one line. Whoever stands on the mark sees only the first."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:147
+msgid "The point flies straight. As long as one of them stands beside the line, nobody hits all three."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:153
+msgid "Overhead a flap falls open, and in the shaft next door the air begins to climb."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:213
+msgid "From here they stand behind one another, one lower than the next. Follow the line down, and throw along it."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:21
+msgid "Two cups on the table. One is empty and turned over, the other is full and still steams. Whoever lives here was not surprised."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:22
+msgid "Ice as thick as a hand over the whole door. Above it hangs a hood of copper, and a pipe leads from it to the coals."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:23
+msgid "A form of clay in the shape of a stair, and nothing in it. Over it hangs a crucible, and over that a chute from which it snows a little."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:24
+msgid "A balance with two empty buckets. One hangs under a pipe with frost on it, the other under a spout black with soot. Both of them together would pull the rail down."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:153
+msgid "Tip the crucible"
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:166
+msgid "Snow in an empty form. It melts and runs away."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:167
+msgid "Too early. What has not run to the end runs back."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:253
+msgid "The cage does not move. Its crank has no handle, only a square hole where one belongs."
+msgstr ""
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:286
+msgid "Both buckets hang low. In the hall a rail has gone down into the floor."
+msgstr ""
+
+#: scripts/Forge/Mould.cs:213
+msgid "Pull the bar closer"
+msgstr ""
+
+#: scripts/Forge/Mould.cs:277
+msgid "Something is in its way. No bar slides through another, and none leaves its line."
+msgstr ""
+
+#: scripts/Forge/Rings.cs:75
+msgid "Bag of Wool"
+msgstr ""
+
+#: scripts/Forge/Rings.cs:75
+msgid "Ring"
+msgstr ""
+
+#: scripts/Forge/Smith.cs:41
+msgid "The Smith"
+msgstr ""
+
+#: scripts/Forge/Smith.cs:42
+msgid "Fifth of the Wardens"
+msgstr ""
+
+#: scripts/Forge/Smith.cs:44
+msgid "The Last Collar"
+msgstr ""
+
+#: scripts/Forge/Smith.cs:44
+msgid "He catches the point with an open hand, and turns it to the ground."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:139
+msgid "One collar. He nods, and points at the plates in the floor, and at the rings along the wall."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:139
+msgid "Two collars. One leap, and he is at the far end, kneels, and sets up his hammer like a door frame."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:148
+msgid "He turns the haft aside, and the spear slides off. From this far it does not count. He wants to see you cross."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:157
+msgid "He looks at the blade and shakes his head. It is the spear he wants to see."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:159
+msgid "Every blow lands on the haft or on the leather. He does not want to be hurt, he wants to be understood."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:187
+msgid "He lowers the hammer. Get your breath back, says his hand. Once more, from the line."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:237
+msgid "He leans on his hammer until the iron is dull. A feather on the wall lets snow fall on one quarter of it, and then there is a way to him."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:304
+msgid "The iron glows around the step, and then on it. In between, both are dull, and the rings hang still."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:338
+msgid "He thrusts to where you stand when the hammer hangs low. One of the three plates is lit, and wants to be struck."
+msgstr ""
+
+#: scripts/Forge/Smith.cs:345
+msgid "The middle cuff slides into line. It will not stay there."
 msgstr ""
 
 #: scripts/Lighthouse/Feather.cs:15
@@ -2506,7 +2846,7 @@ msgstr ""
 msgid "Grey Dolphin"
 msgstr ""
 
-#: scripts/Wild/Wildlife.cs:360
+#: scripts/Wild/Wildlife.cs:361
 msgid "{0}. ({1} of {2} animals)"
 msgstr ""
 
@@ -2594,6 +2934,10 @@ msgstr ""
 msgid "An empty rest, with the sign of a sword. Pale roots have carried off what lay on it, a finger's breadth every year, through the arch."
 msgstr ""
 
+#: scripts/World/Island/Finds.cs:18
+msgid "An empty rest, with the sign of a spear. No dust lies on it. Whoever took it down did so this morning."
+msgstr ""
+
 #: scripts/World/Island/ForgePeaks.cs:27
 msgid "A broom, and a heap of snow on either side. The bristles are still wet."
 msgstr ""
@@ -2607,7 +2951,7 @@ msgid "Two cups on a plank. One of them is full, and it still steams."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:30
-msgid "The iron is warm, and it does not move. Behind it somebody puts something down, carefully, and then waits."
+msgid "The iron is warm, and the door stands ajar. Whoever swept the steps has not locked it."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:31
@@ -2631,38 +2975,42 @@ msgid "The handrail is hollow. It once carried heat down to the hut. Now it tick
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:36
-msgid "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back."
+msgid "The handrail is warm. Somebody has hung a pair of wet mittens over it, a big one and a middle one."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:37
-msgid "The high pass, buried in ice from the brink down to the forge. Nothing holds on it. In the depth of it one can make out steps."
+msgid "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:38
-msgid "Steps, and between them wet rock. Of the ice nothing is left but the sound of dripping."
+msgid "The high pass, buried in ice from the brink down to the forge. Nothing holds on it. In the depth of it one can make out steps."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:39
-msgid "An iron hatch, thick with soot. On this side it has no handle. High above, the wind hums over the mouth of the chimney."
+msgid "Steps, and between them wet rock. Of the ice nothing is left but the sound of dripping."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:40
-msgid "Three drops in one line, scratched into the rock, and below them the soles of two boots. They point north."
+msgid "An iron hatch, thick with soot. On this side it has no handle. High above, the wind hums over the mouth of the chimney."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:41
-msgid "Three names are cut into the beam, a big one, a middle one and a small one. Under the small one lies a helmet full of candle ends."
+msgid "Three drops in one line, scratched into the rock, and below them the soles of two boots. They point north."
 msgstr ""
 
 #: scripts/World/Island/ForgePeaks.cs:42
+msgid "Three names are cut into the beam, a big one, a middle one and a small one. Under the small one lies a helmet full of candle ends."
+msgstr ""
+
+#: scripts/World/Island/ForgePeaks.cs:43
 msgid "From here one sees all of it: the wood, the lake, the cliffs, and in the middle the hole, and the five who stand around it."
 msgstr ""
 
-#: scripts/World/Island/ForgePeaks.Heights.cs:243
+#: scripts/World/Island/ForgePeaks.Heights.cs:245
 msgid "Loosen the brake"
 msgstr ""
 
-#: scripts/World/Island/ForgePeaks.Heights.cs:250
+#: scripts/World/Island/ForgePeaks.Heights.cs:252
 msgid "The block lets go of the cable. Far below, something heavy answers."
 msgstr ""
 

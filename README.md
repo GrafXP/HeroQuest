@@ -16,7 +16,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
    - **Arena** is a large empty floor on which you call any enemies in any number. See [The arena](#the-arena-scenesarenatscn).
    - **Settings** holds the volume of everything, the music and the sounds, and the [language](#languages). The pause has the same page.
 3. From a terminal, run `godot --path .` to play, or `godot --path . -- --demo` to watch a scripted run through every move. Add `--shots=<folder>` to save screenshots along the way. `-- --test`, `-- --world` and `-- --arena` skip the menu, and `-- --at=474,730` starts at that place of the island (x and z in metres, as in `docs/world_plan.py`).
-4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/OvergrownCrypt.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
+4. To start in a dungeon, run `godot --path . res://scenes/CliffMonastery.tscn`, `res://scenes/Lighthouse.tscn`, `res://scenes/DrownedMill.tscn`, `res://scenes/OvergrownCrypt.tscn`, `res://scenes/ForgeInTheSnow.tscn`, `res://scenes/BreathlessVault.tscn` or `res://scenes/HourlessBelfry.tscn`. Started like this, the hero owns everything.
 
 ## Controls
 
@@ -123,11 +123,11 @@ One piece of land, 1200 by 1000 m, without loading screens. The [game plan](docs
 | Hunters' beach | 1070, 176 | The hunting stones, a shelter, and a coffer with arrows |
 | Salt huts | 984, 726 | A pair of cottages near the salt pans at 926, 802 |
 | Miners' hut | 614, 262 | The lower end of a hollow handrail that leads up the south face |
-| Forge in the Snow | 536, 200 | A road with bends leads up from the hut. The tunnel is walled up, and firelight shines through the joints, down as far as the Sink. Only the greatsword breaks the wall, in two blows. Behind it a painting, two cups, for now the spear on its rest, and an iron door that does not open yet. On a journey a grille stays shut until the fourth warden has let go |
+| Forge in the Snow | 536, 200 | A road with bends leads up from the hut. The tunnel is walled up, and firelight shines through the joints, down as far as the Sink. Only the greatsword breaks the wall, in two blows. Behind it a painting, two cups, an empty rest, and an iron door that stands ajar. Behind that lies [the fifth dungeon](#the-forge-in-the-snow-scenesforgeinthesnowtscn). On a journey a grille stays shut until the fourth warden has let go |
 | Miners' way | 621, 232 to 602, 184 | Seven climbs of 9 to 18 m with ledges between them. The copper pipe shows the way, iron stirrups show where to climb. A shelter with a fire at 64 m, a terrace with a chimney, a bench and a coffer at 106 m |
 | Ropeway | 597, 268 to 597, 189 | Loosen the brake beside the upper headframe. From then on the car carries the hero 131 m up or down in 33 seconds, and strike stones call it |
 | Frozen lake | 612, 141 | 150 m up, with a fire behind a wall of snow and a fish beside the hole in the ice |
-| High pass | 554, 188 to 588, 181 | The short way from the forge to the lake lies under ice, and nothing holds on it. It melts when the forge burns again |
+| High pass | 554, 188 to 588, 181 | The short way from the forge to the lake lies under ice, and nothing holds on it. It melts when the forge burns again, and the way out of the forge ends here |
 | Ridge and summit | 690, 132 | Three climbs from the lake, then along a rope. Cairn, banner, coffer and a seat above the Sink |
 | Great chimney | 640, 116 | 45 m of brick without a hold. Leap from the ridge at 641, 137, glide into its mouth and fall. Breath Vessel. The hatch at the foot opens from inside |
 | Three icicles | 727, 121 | Down from the lookout in two drops. Stand on the stone with the boots and throw the spear level through all three. Breath Vessel |
@@ -316,7 +316,7 @@ Next to each item are its story, effects and controls. Provisions start with spa
 
 What was picked grows again after some days. Jars hold food now and then. In the satchel things are eaten at once; outside, eating takes a moment and can be interrupted. What has just been eaten and lasts for a while is shown under the hearts.
 
-**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt. On a journey, the other tools lie where their dungeons are going to be until those exist:
+**Finding things.** Tools, keys to the story and vessels are held up for everyone to see, with a card that says how they are used. The glider hangs in the Cliff Monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt, the spear in the forge:
 
 | Tool | x, z | Place |
 |---|---|---|
@@ -325,7 +325,7 @@ What was picked grows again after some days. Jars hold food now and then. In the
 | Bow | | In the dry magazine of the Lighthouse. Its empty rest is still in the lamp room |
 | Axe | | In the sixth coat of the Drowned Mill. Its empty rest is still in the hall of the mill |
 | Greatsword | | In the empty grave of the Overgrown Crypt. Its empty rest is still at the bottom of the stair under the Elder Root |
-| Spear | 536, 201 | In front of the forge |
+| Spear | | On the anvil of the Forge in the Snow, on loan until the fifth warden has let go. Its empty rest is still behind the broken wall |
 
 **Thirteen coffers** stand on the island, one of them in the rooms of the mill, two on the bed of the lake, three in Rootwood and one on the terrace of the miners. Another one is locked: the key is with the Gnarls at 443, 657, and its tag says where it belongs. **Three pieces of plaster** are missing from the painting behind the waterfall in the Sink. They lie in half a house (629, 447), on the crown above the monastery (231, 625) and in the barrow (472, 704). Whoever sets all three in finds out what the painting shows, and gets a Breath Vessel.
 
@@ -456,7 +456,7 @@ Falls cost nothing here. The red stones put loads back. Everything that has been
 | File | |
 |---|---|
 | `scripts/Monastery/Monastery.cs`, `Monastery.*.cs` | The root of the scene, and the rooms in the order of the room book |
-| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`, `drownedmill.gdshader`, `overgrowncrypt.gdshader`) |
+| `scripts/Monastery/Mason.cs` | Builds rooms: walls with openings, floors with holes, ledges, stairs, climbing strips, windows, light. The other dungeons use it as well, each with a look of its own (`shaders/monastery.gdshader`, `lighthouse.gdshader`, `drownedmill.gdshader`, `overgrowncrypt.gdshader`, `forgeinthesnow.gdshader`) |
 | `scripts/Monastery/HangingHall.cs`, `Brake.cs`, `WeightBridge.cs`, `FallingBowl.cs`, `StrikePad.cs`, `RopeNet.cs`, `AirGrate.cs` | Its machines. The others come from the [weights](#carrying-and-weights) |
 | `scripts/Monastery/Bearer.cs`, `BearerClasp.cs` | The warden. Model and clips: `art/blender/build_monastery_creatures.py` |
 
@@ -502,7 +502,7 @@ Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 3
 | File | |
 |---|---|
 | `scripts/Lighthouse/Lighthouse.cs`, `Lighthouse.*.cs` | The root of the scene, and the rooms from top to bottom |
-| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill and the Overgrown Crypt derive from it as well |
+| `scripts/Dungeon/House.cs`, `Handle.cs`, `LeafWay.cs` | What every house built in code needs: gates, round rooms, necks between rooms, bars, pictures, furniture. The Drowned Mill, the Overgrown Crypt and the Forge in the Snow derive from it as well |
 | `scripts/Lighthouse/Beams.cs`, `Mirror.cs`, `Scallop.cs` | Light and everything it can meet. Shaders: `lightbeam`, `lightflare` |
 | `scripts/Lighthouse/Feather.cs` | What an arrow can set. Handles and bridges of leaves are in `scripts/Dungeon` |
 | `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
@@ -611,6 +611,53 @@ Falls cost nothing here. What has been opened stays open: names that begin with 
 Rays, mirrors and feathers come from the Lighthouse (`Beams.cs`, `Mirror.cs`, `Feather.cs`): a bud is one more thing that light can meet.
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_crypt.gd` plays every room with real inputs, then the whole house (`whole`). `nine` tries every setting of the drums, `gaps` tries to glide over every gap and to step around an arch, `orders` lets the caskets fall the other way round, `apart` looks for rooms that reach into each other. `-- --only=leaf1,crown` chooses scenarios. `tools/look_crypt.gd` saves pictures, `-- --step=fist` after a step of the story. (`tools/test_wood.gd` is about Rootwood on the island.)
+
+## The Forge in the Snow (`scenes/ForgeInTheSnow.tscn`)
+
+The fifth dungeon of the story, behind the iron door at the end of the walled-up tunnel (524.7, 186). It is about iron that runs, sets and carries, and about the room one has to leave it. 21 rooms between 20 m and -17 m, the spear, the fifth warden. The plan is in [its room book](docs/dungeons/05-forge-in-the-snow.md), with a list of what turned out differently.
+
+**What is left open gives the iron its shape.** Metal runs into every form that is open to it, glows, and only carries once snow has fallen on it. Snow that comes too early makes a short casting, and that runs back. Nothing is lost by it.
+
+| Part | |
+|---|---|
+| Hood | Blows warm or cold air at one place. It works as long as somebody stands on its bellows, or something heavy lies there |
+| Ice | Melts in the warm air within three seconds and grows back afterwards. Rock under ice gives no hold, ice on a wet wall does. Once it is off a door or a brake, it stays off |
+| Casting | Tip, wait until it has run to the end, let the snow fall, climb over it. Glowing metal costs one heart and puts the hero back on the last safe floor |
+| Rings in a row | One throw of the spear has to go through all of them. The way back into the hand does not count. Whoever stands in the line and has one of them under the crosshair hits them all; whoever stands beside it does not |
+| Casting bed | Bars of clay in a box of sand, a pair of capstans for each. White dust shows how far the metal would run. The bars stay where they are when the hero leaves |
+
+| Area | What happens there |
+|---|---|
+| Banked fire, first casting | A bellows in the floor, a hood, a door under ice. A stair of iron over a gap |
+| Two chimneys | The hall in the middle. A balance with two buckets: snow from one side, metal from the other. Both sides can come first, and with both the rail goes down |
+| Ice quarry, snow engine | A Rimeback, and a sled that keeps a hood breathing. Then a bridge of ice and a frozen brake under one and the same hood: turn it first, then step on the bellows. *Side room:* a wet wall that freezes into a ladder |
+| Coke ovens, split flue | Three Cinderlings between low walls. Two lines, one of them behind a chimney, and an axe that comes home |
+| Anvil at the rail | The **spear**, on loan |
+| Rings in wool, crooked ranks, smokestack | Two, three, three with one out of line, and three on a slope that can only be seen from the upper shelf. *Side room:* a quiver behind bars |
+| Pattern shop | The casting bed in small. What comes out of it is the handle for the cage up to the hall |
+| Foundry | **The casting bed.** Nine studs, eight bars, a print of the missing bridge in the vault. Then a throw through three rings, the metal runs for nine seconds, a bell, and snow. The bridge flies to its place over the pit. *Side room:* five attempts at a mask |
+| Temper walk | Four sleeves, and a white line across the floor |
+| White line | **The Smith** |
+| Second cup | Somebody has poured it for the hero. Then out onto the high pass |
+
+The solutions, for debugging. *Pattern shop:* fish S, bird N. *Foundry,* each step one pull: snail W, bird N, bird N, snake S, snake S, hare W, snake S, fox S, snail W, fish S, stag E, stag E, snail W, boar E. That is the shortest way, and the only layout that frees all nine studs.
+
+**The spear is on loan.** Whoever leaves the forge before the trial is over has given it back, and it lies on the anvil again. Every door that has been opened stays open. After the last room it belongs to the hero.
+
+**The Smith** does not want to win, he wants to be understood. Three collars sit on his hammer, one for each lesson. *Make footing:* he taps twice, and the iron around his stone glows for nine seconds. An arrow at one of four feathers lets snow fall on a quarter of it; cross, and strike the haft with the spear while he leans on it. *Move the line:* he draws back low and thrusts to where the hero stands. If one of the three plates lies there and is lit, the middle ring slides into line for eight seconds. *Show the way down:* he kneels behind his hammer, four rings come down in front of its eye, and the iron glows by turns around the step and on it. One throw through all five. At the last heart he lowers the hammer, gives three hearts back and begins that lesson again: nobody dies here. The scripted hero wins in 38 seconds and takes one or two hits.
+
+What has been opened stays open: names that begin with `forge_lower_` in `GameState.Done`, and `dungeon_5_forge` for the story. Afterwards the ice on the high pass is gone, all three chimneys of the forge smoke, the handrail of the miners' way is warm, wind rises in the great chimney, and the last chain at the Sink falls.
+
+| File | |
+|---|---|
+| `scripts/Forge/ForgeInTheSnow.cs`, `ForgeInTheSnow.*.cs` | The root of the scene with the loan and the two buckets, and the rooms: tunnel, intake, hearth, trial, foundry, court |
+| `scripts/Forge/Heat.cs` | `Blast`, a hood with warm or cold breath, and `IceSheet`, everything that melts and grows |
+| `scripts/Forge/Casting.cs` | A form that fills, sets and carries. Shader: `molten` |
+| `scripts/Forge/Mould.cs` | The casting bed: `Mould` knows the rules, `MouldBed` shows them |
+| `scripts/Forge/Rings.cs` | Rings and bags of wool in a row. `ISkewered` tells the hand where to throw |
+| `scripts/Forge/MeltPatch.cs`, `Smith.cs`, `SmithFigure.cs` | Iron in the floor that glows and goes dull, the warden, and the warden at work. Model and clips: `art/blender/build_forge_creatures.py` |
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_forge.gd` plays every room with real inputs, then the whole house (`house`). `stuck` pulls bars at random, `early` lets the snow fall too soon, `burnt` walks into the metal, `loan` leaves with the spear, `mercy` stands still before the Smith, `banks` tries to glide over the gaps, `rooms` looks for rooms that reach into each other. `-- --only=bed,line` chooses scenarios. `tools/look_forge.gd` saves pictures, `-- --step=cast` after a step of the story. (`tools/test_peaks.gd` is about the Forge Peaks on the island.)
 
 ## The Breathless Vault (`scenes/BreathlessVault.tscn`)
 
@@ -833,7 +880,9 @@ Opening the satchel pauses gameplay while music, ambience and effects keep playi
 | `ferryman_oars`, `ferryman_foam`, `ferryman_flood` | The Ferryman: left and right in twelve quavers. One more layer for every clasp |
 | `crypt_stone`, `crypt_root`, `crypt_leaf` | The Overgrown Crypt, five beats for five leaves. In its third part the tune stands upside down; the last layer plays both at once. What grows joins in with the greatsword and behind the scribes, the leaves come with the drums |
 | `gardener_earth`, `gardener_thorn`, `gardener_chain` | The Gardener, seven quavers to the bar. One more layer for every hand |
-| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered`, `crypt_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
+| `forge_frost`, `forge_ember`, `forge_iron` | The Forge in the Snow. Three strokes of the harp and a rest for the other hammer. The second layer grows with each of the two buckets, and with the spear an anvil falls into the rest |
+| `smith_call`, `smith_answer`, `smith_line` | The Smith plays two bars and leaves two for whoever stands across from him. One more layer for every collar |
+| `fight_won`, `boss_won`, `breath_taken`, `solved`, `treasure`, `defeat`, `vault_entered`, `belfry_entered`, `monastery_entered`, `lighthouse_entered`, `mill_entered`, `crypt_entered`, `forge_entered` | Short pieces for moments, started with `Music.Sting("solved")`. The rest steps back while they play. |
 
 **Mixer.** Music, Sfx, Ambience and Interface are in `default_bus_layout.tres` and can be adjusted in the editor's Audio tab. Sfx has a reverb that is only on in the vault. Master ends in a limiter.
 

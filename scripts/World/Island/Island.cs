@@ -62,6 +62,8 @@ public partial class Island : Node3D
     public override void _EnterTree()
     {
         AddToGroup("highland");
+        // What has only been lent in the forge stays there.
+        HeroQuest.Forge.ForgeInTheSnow.TakeBack();
         Land.Current = Land = new Land();
     }
 

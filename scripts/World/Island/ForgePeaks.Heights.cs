@@ -62,7 +62,7 @@ public partial class ForgePeaks
             last = next;
         }
         Flush("MinersFoot", 240f);
-        Put(new Sight { Name = "PipeSight", Words = Pipe, Near = 1.5f }, new Transform3D(Basis.Identity, On(615f, 225.6f) + Up(.5f)));
+        Put(new Sight { Name = "PipeSight", Words = Thawed ? PipeNow : Pipe, Near = 1.5f }, new Transform3D(Basis.Identity, On(615f, 225.6f) + Up(.5f)));
 
         // On the fifth ledge something small is still frozen to the pipe.
         var (glove, along) = Along(way[5], 5.2f);
@@ -124,6 +124,7 @@ public partial class ForgePeaks
         Paint.Shaft(foot - Up(1.8f), foot + Up(2.6f), 1.29f, 1.22f, Night * .6f, 14);
         Paint.Block(foot + Radial(1.2f) * 1.6f + Up(1.62f), new Vector3(.42f, .34f, 1.7f), Soot, -1.2f, rough: .03f);
         Flush("TerraceChimney", 900f, climbable: false);
+        if (Thawed) Smoke("TerraceSmoke", foot + Up(18f));
         Cart(Stand(604.4f, 204.4f, 68f), Basalt);
         Paint.At = Transform3D.Identity;
         Track(new Vector3(599.6f, 106f, 203.4f), new Vector3(604.8f, 106f, 203.2f), .12f);
@@ -266,6 +267,8 @@ public partial class ForgePeaks
             Paint.Block(at - Up(.2f), new Vector3(2f, .26f, 4f), Pale * Paint.Range(.6f, .8f), rough: .04f);
         }
         Flush("PassSteps", 240f);
+        // Here the furnace door of the forge leads out into the open.
+        Put(new ArrivalPoint { Name = "ForgePass" }, new Transform3D(new Basis(Vector3.Up, 1.9f), On(590.6f, 181.5f) + Up(.05f)));
         if (Thawed)
         {
             Put(new Sight { Name = "PassSight", Words = PassNow, Near = 2.2f }, new Transform3D(Basis.Identity, On(556.6f, 186.6f) + Up(.4f)));

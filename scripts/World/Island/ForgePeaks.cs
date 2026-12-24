@@ -14,8 +14,8 @@ namespace HeroQuest.World.Island;
 /// </summary>
 public partial class ForgePeaks : Section
 {
-    /// <summary>The dungeon behind the wall. As long as it does not exist nobody finishes it.</summary>
-    public const string Story = "dungeon_5_forge";
+    /// <summary>The dungeon behind the wall, see ForgeInTheSnow.</summary>
+    public const string Story = Forge.ForgeInTheSnow.Story;
     /// <summary>The forge burns again: the ice on the high pass is gone.</summary>
     public static bool Thawed => Core.GameState.Done.Contains(Story);
 
@@ -27,12 +27,13 @@ public partial class ForgePeaks : Section
     private const string Broom = "A broom, and a heap of snow on either side. The bristles are still wet.";
     private const string Bricks = "The joints are warm. This door was walled up from the inside, and whoever did it has a fire in there.";
     private const string Cups = "Two cups on a plank. One of them is full, and it still steams.";
-    private const string IronDoor = "The iron is warm, and it does not move. Behind it somebody puts something down, carefully, and then waits.";
+    private const string IronDoor = "The iron is warm, and the door stands ajar. Whoever swept the steps has not locked it.";
     private const string Tied = "A cord with the sign of a sword is wound around the grille. It leads up through the rock, towards the wood. Somebody there has not let go yet.";
     private const string Painting = "The fifth warden pours light into the earth, and it takes the shape of a spear. The spear points down. Under its tip, something holds still.";
     private const string LowerStation = "The cable goes up into the snow, further than one can see. The car hangs at the other end, and something holds it there.";
     private const string Mitten = "A child's mitten, frozen to the wrong side of the pipe. It has three seams. The other one is not here.";
     private const string Pipe = "The handrail is hollow. It once carried heat down to the hut. Now it ticks, very seldom, as if it were counting.";
+    private const string PipeNow = "The handrail is warm. Somebody has hung a pair of wet mittens over it, a big one and a middle one.";
     private const string Hole = "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back.";
     private const string Pass = "The high pass, buried in ice from the brink down to the forge. Nothing holds on it. In the depth of it one can make out steps.";
     private const string PassNow = "Steps, and between them wet rock. Of the ice nothing is left but the sound of dripping.";

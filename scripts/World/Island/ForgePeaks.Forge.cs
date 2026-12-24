@@ -9,8 +9,8 @@ namespace HeroQuest.World.Island;
 /// <summary>
 /// The entrance of the forge: a road with bends, a forecourt that somebody keeps free of snow, and an arch filled up
 /// with bricks. Firelight shines through the joints and can be seen from the pass below. Only the greatsword breaks the
-/// wall. Behind it the tunnel turns, and ends for now at a door of warm iron. On a journey a grille stays down in front
-/// of it until the fourth warden has let go.
+/// wall. Behind it the tunnel turns, and at its end stands an iron door that is ajar: there the dungeon begins. On a
+/// journey a grille stays down in front of it until the fourth warden has let go.
 /// </summary>
 public partial class ForgePeaks
 {
@@ -121,6 +121,13 @@ public partial class ForgePeaks
             Paint.Boulder(new Vector3(x, y, z), r, Basalt * Paint.Range(.85f, 1.05f), 1f, 0f, 3, 8, true);
             Paint.Boulder(new Vector3(x, y + r * .78f, z - .1f), r * .62f, Snow, .42f, 0f, 2, 8);
         }
+        // Rubble and snow between the front and the rock behind it, or whoever slides down there would sit in a hole.
+        for (float x = -6f; x < 6.4f; x += 1.2f)
+        {
+            float top = Edge(x) - .45f;
+            Paint.Block(new Vector3(x, 4.3f, -2.6f), new Vector3(1.24f, top - 4.3f, 4.4f), Basalt * Paint.Range(.85f, 1.05f), rough: .03f);
+            Paint.Block(new Vector3(x, top - .12f, -2.6f), new Vector3(1.26f, .4f, 4.6f), Snow * Paint.Range(.94f, 1f), Paint.Range(-.05f, .05f), .1f, .08f);
+        }
         Flush("ForgeRocks", 520f);
 
         // The bricks, loosely set, and the light behind them.
@@ -172,6 +179,7 @@ public partial class ForgePeaks
         Chimney(three - Up(1.4f), 1.5f, 1.1f, 9f, .4f, 13, course: .8f, broken: 1.6f);
         Flush("ForgeChimneys", 900f, climbable: false);
         Smoke("ForgeSmoke", one + Up(10.8f));
+        if (Thawed) { Smoke("ForgeSmoke2", two + Up(15.6f)); Smoke("ForgeSmoke3", three + Up(7f)); }
     }
 
     /// <summary>The ground, or the rock over a tunnel.</summary>
@@ -223,20 +231,23 @@ public partial class ForgePeaks
         }
         Flush("ForgeTunnel", 110f, climbable: false);
 
-        Paint.At = Transform3D.Identity;
+        // It stands ajar, and warm light falls out of it. Its leaf turns around the northern post.
+        Paint.At = new Transform3D(new Basis(Vector3.Up, 1.22f), V(west + .5f, 0, 184.44f));
         Paint.Firm = true;
-        for (int i = 0; i < 5; i++) Paint.Block(V(west + .4f, .02f, 184.72f + i * .64f), new Vector3(.24f, 3.1f, .62f), Iron * Paint.Range(.85f, 1.05f), rough: .004f);
+        for (int i = 0; i < 5; i++) Paint.Block(new Vector3(0, .02f, .31f + i * .62f), new Vector3(.2f, 3.1f, .6f), Iron * Paint.Range(.85f, 1.05f), rough: .004f);
         Paint.Firm = false;
         foreach (float h in new[] { .5f, 1.6f, 2.7f })
-        {
-            Paint.Block(V(west + .55f, h, 186f), new Vector3(.1f, .2f, 3.2f), Iron * .75f, rough: .003f);
-            for (int i = 0; i < 7; i++) Paint.Shaft(V(west + .58f, h + .1f, 184.8f + i * .4f), V(west + .65f, h + .1f, 184.8f + i * .4f), .055f, .04f, Copper * .8f, 7);
-        }
-        // Light under the door.
+            foreach (int s in new[] { -1, 1 })
+            {
+                Paint.Block(new Vector3(s * .13f, h, 1.55f), new Vector3(.08f, .2f, 3.06f), Iron * .75f, rough: .003f);
+                for (int i = 0; i < 7; i++) Paint.Shaft(new Vector3(s * .16f, h + .1f, .35f + i * .4f), new Vector3(s * .23f, h + .1f, .35f + i * .4f), .055f, .04f, Copper * .8f, 7);
+            }
         Flush("IronDoor", 90f, climbable: false);
-        AddChild(new MeshInstance3D { Name = "DoorGlow", Mesh = new BoxMesh { Size = new Vector3(.06f, .05f, 3f), Material = VaultKit.Pigment(VaultKit.Flame, 2.6f) }, Position = V(west + .56f, .03f, 186f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        VaultKit.Light(this, V(west + 1.1f, .3f, 186f), VaultKit.Flame, 4f, 1.4f);
-        Put(new Sight { Name = "IronDoorSight", Words = IronDoor, Near = 1.7f }, new Transform3D(Basis.Identity, V(west + 1.3f, .4f, 186f)));
+        AddChild(new MeshInstance3D { Name = "DoorDeep", Mesh = new QuadMesh { Size = new Vector2(3.1f, 3.2f), Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(.62f, .3f, .12f) } }, Transform = new Transform3D(new Basis(Vector3.Up, Pi / 2f), V(west + .02f, 1.6f, 186f)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        Put(new Portal { Name = "WayIn", Scene = HeroQuest.Forge.ForgeInTheSnow.Scene, Arrival = "Entrance", Size = new Vector3(1f, 3f, 3f) }, new Transform3D(Basis.Identity, V(west + .3f, 0, 186f)));
+        Put(new ArrivalPoint { Name = "ForgeThreshold" }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), HeroQuest.Forge.ForgeInTheSnow.Threshold));
+        VaultKit.Light(this, V(west + 1.1f, 1.6f, 186.4f), VaultKit.Flame, 7f, 2f);
+        Put(new Sight { Name = "IronDoorSight", Words = IronDoor, Near = 1.3f }, new Transform3D(Basis.Identity, V(west + 2.6f, .4f, 184.9f)));
         Put(new Sight { Name = "CupSight", Words = Cups, Near = 1.3f }, new Transform3D(Basis.Identity, V(533.2f, .5f, 184.4f)));
         Mist("CupSteam", V(532.92f, .72f, 183.72f), .03f, 5, .3f, 18f);
         Put(new VaultProp { Name = "ForgeFire", Prop = "Brazier", LightRange = 11f, LightEnergy = 2.4f }, new Transform3D(Basis.Identity, V(537.2f, 0, 184.2f)));

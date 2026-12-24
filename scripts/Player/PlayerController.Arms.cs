@@ -278,7 +278,9 @@ public partial class PlayerController
         float skip = Mathf.Max(.5f, (GlobalPosition + Vector3.Up * 1.4f - eye).Dot(way) + .4f);
         var ray = PhysicsRayQueryParameters3D.Create(eye + way * skip, eye + way * 46f, Layers.World | Layers.Hittable | Layers.Enemy, new() { GetRid() });
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
-        return hit.Count > 0 ? (Vector3)hit["position"] : eye + way * 32f;
+        if (hit.Count == 0) return eye + way * 32f;
+        var at = (Vector3)hit["position"];
+        return Weapon.Id == WeaponId.Spear && (GodotObject)hit["collider"] is ISkewered first ? first.Through(_animator.Fist, at) : at;
     }
 
     /// <summary>The weapon is back within reach.</summary>

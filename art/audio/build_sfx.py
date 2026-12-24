@@ -2132,6 +2132,142 @@ def _(rng, i):
     return room(rng, mix((0, .7, breath), (0, .6, formants(voice, (280, 70, 1.), (560, 90, .6))), *leaves), 1.1, .18, 3000)
 
 
+# ---- the forge in the snow ------------------------------------------------------------------------------------------------
+@sound('blast_air', loop=True)
+def _(rng, i):
+    # Air that is pressed through a pipe as thick as a leg.
+    n = 4.
+    k = n + .8
+    pipe = sweep(noise(rng, k, -1.6), 520 * 2 ** (.35 * wander(rng, k, 2.4)), .4) * 2.2
+    hiss = bandpass(noise(rng, k, -.4), 1500, 6200) * (.7 + .3 * wander(rng, k, 5)) * .5
+    return seamless(mix((0, 1, pipe), (0, .5, hiss), (0, .5, lowpass(noise(rng, k, -3), 130) * 2.4)), .8)
+
+
+@sound('ice_melt', 2)
+def _(rng, i):
+    # It ticks, it runs, and it begins to drip.
+    n = 1.6
+    ticks = [(.05 + 1.2 * rng.random(), .16 + .1 * rng.random(), glass(1500 + 2200 * rng.random(), .3, .05)) for _ in range(12)]
+    drops = [(.4 + 1.1 * rng.random(), .3, modes(.1, [(900 + 900 * rng.random(), .035, 1)], rng)) for _ in range(10)]
+    run = bandpass(noise(rng, n, -.6), 900, 5200) * curve(n, (0, 0), (.4, .7), (1.2, .5), (n, 0)) * (1 + .5 * wander(rng, n, 14)) * .5
+    return room(rng, mix((0, .7, run), *ticks, *drops), .9, .16)
+
+
+@sound('ice_grow', 2)
+def _(rng, i):
+    # Cold closes over water: a creak that climbs, and needles.
+    n = 1.
+    creak = lowpass(saw(curve(n, (0, 150 + 20 * i), (n, 420), log=True) * (1 + .08 * wander(rng, n, 50))), 2600) * curve(n, (0, 0), (.3, .7), (.8, .9), (n, 0)) * .5
+    needles = [(.1 + .8 * rng.random(), .2, glass(2400 + 2600 * rng.random(), .35, .09)) for _ in range(16)]
+    return room(rng, mix((0, .6, creak), *needles, (.86, .5, stone(rng, .5, .1))), .9, .18)
+
+
+@sound('snow_fall')
+def _(rng, i):
+    # A flap, and a cartload of snow comes down.
+    n = 1.9
+    fall = bandpass(noise(rng, n, -1.4), 160, 2600) * curve(n, (0, 0), (.12, .4), (.5, 1), (1.1, .5), (n, 0)) * 2 * (1 + .3 * wander(rng, n, 9))
+    return room(rng, mix((0, .6, steel(rng, 240, .16, .3)), (0, .5, wood(rng, 210, .1, .3)), (.05, .9, fall), (.62, .6, thump(.5, 80, 34, .2))), .7, .12, 3000)
+
+
+@sound('metal_pour')
+def _(rng, i):
+    # Heavy and bright at once: it glugs, it spits, it roars a little.
+    n = 2.8
+    body = lowpass(noise(rng, n, -2.6), 420) * curve(n, (0, 0), (.25, 1), (2., .7), (n, 0)) * 2.6 * (1 + .4 * wander(rng, n, 7))
+    glug = [(.12 + .22 * k + .06 * rng.random(), .5 - .03 * k, modes(.3, [(130 + 60 * rng.random(), .1, 1), (260 + 80 * rng.random(), .06, .5)], rng)) for k in range(10)]
+    spit = [(.2 + 2.3 * rng.random(), .16, bandpass(noise(rng, .05, 0), 2500, 8000) * decay(.05, .05, .002)) for _ in range(40)]
+    hiss = bandpass(noise(rng, n, -.4), 1800, 7000) * curve(n, (0, 0), (.4, .5), (2., .4), (n, 0)) * .4
+    return room(rng, mix((0, .9, body), *glug, *spit, (0, .6, hiss)), 1.4, .2, 3600)
+
+
+@sound('metal_seethe', loop=True)
+def _(rng, i):
+    n = 4.
+    k = n + .8
+    low = lowpass(noise(rng, k, -2.8), 260) * (1 + .4 * wander(rng, k, 4)) * 2.2
+    spit = [(k * rng.random() * .95, .12 + .1 * rng.random(), bandpass(noise(rng, .06, 0), 2200, 8200) * decay(.06, .06, .002)) for _ in range(26)]
+    return seamless(mix((0, .9, low), *spit, (0, .3, bandpass(noise(rng, k, -.8), 700, 2600) * (1 + .5 * wander(rng, k, 9)) * .5), seconds=k), .8)
+
+
+@sound('metal_ping', 3)
+def _(rng, i):
+    # Iron on its way through a field of sand: one small high note.
+    return room(rng, mix((0, .6, steel(rng, 1180 + 170 * i, .5, .7)), (0, .3, stone(rng, .4, .1)), (.02, .2, rubble(rng, .3, 20, 1800, 6400))), .8, .18, 5200)
+
+
+@sound('metal_quench')
+def _(rng, i):
+    # Cold on hot: a crack, and a cloud.
+    n = 2.2
+    steam = bandpass(noise(rng, n, -.2), 1100, 9000) * curve(n, (0, 0), (.04, 1), (.5, .6), (n, 0)) * (1 + .3 * wander(rng, n, 22))
+    ticks = [(.1 + 1.4 * rng.random(), .2, steel(rng, 1500 + 1500 * rng.random(), .08, .12)) for _ in range(14)]
+    return room(rng, mix((0, .9, steam), (0, .6, thump(.25, 200, 70, .1)), (0, .5, lowpass(noise(rng, n, -2.4), 400) * curve(n, (0, 0), (.06, 1), (1., .3), (n, 0)) * 1.8), *ticks), 1.1, .16, 6000)
+
+
+@sound('metal_set')
+def _(rng, i):
+    # One low note: now it carries.
+    return room(rng, mix((0, .8, steel(rng, 98, 2.2, 2.6, .004)), (0, .4, steel(rng, 147, 1.6, 2., .004)), (0, .6, thump(.6, 90, 42, .3)), (.0, .3, stone(rng, 1., .2))), 1.6, .24, 3200)
+
+
+@sound('ring_pierce')
+def _(rng, i):
+    # Skin gives way, bronze answers.
+    return room(rng, mix((0, .5, cloth(rng, .12, 700, 5200)), (0, .8, chime(74, 1.3)), (.004, .4, steel(rng, 1175, .3, .5))), 1., .2, 6000)
+
+
+@sound('ring_row')
+def _(rng, i):
+    # All of them at once, one after the other.
+    return room(rng, mix(*[(.07 * k, .55, chime(note, 1.8)) for k, note in enumerate((69, 74, 77, 81, 86))], (.34, .5, steel(rng, 294, 1.2, 1.6))), 1.8, .28)
+
+
+@sound('anvil_ring')
+def _(rng, i):
+    # A hammer that knows its anvil.
+    return room(rng, mix((0, .9, steel(rng, 640, .5, .9, .02)), (0, .5, steel(rng, 1710, .22, .4, .02)), (0, .7, thump(.16, 210, 90, .06)), (.09, .22, steel(rng, 655, .3, .5, .02))), 1.4, .24, 5200)
+
+
+@sound('collar_drop')
+def _(rng, i):
+    # A ring of iron springs open, falls, and rolls until it lies.
+    rolls, at, gap = [], .5, .2
+    while gap > .02:
+        rolls.append((at, .5, steel(rng, 720 + 60 * rng.random(), .12, .22, .03)))
+        at += gap
+        gap *= .82
+    return room(rng, mix((0, 1., steel(rng, 420, .6, 1., .03)), (0, .6, stone(rng, .8, .2)), *rolls), 1.3, .22, 5200)
+
+
+@sound('smith_hum', 2)
+def _(rng, i):
+    # He greets with his mouth closed.
+    n = 1.5
+    voice = throat(rng, curve(n, (0, 92 - 6 * i), (.3, 104 - 6 * i), (.8, 98), (n, 78), log=True), .16, .22) * curve(n, (0, 0), (.12, 1), (1., .8), (n, 0))
+    return room(rng, mix((0, 1., formants(voice, (250, 60, 1.), (620, 90, .35), (2100, 220, .08)))), .9, .16, 2600)
+
+
+@sound('smith_huff', 3)
+def _(rng, i):
+    # The breath of somebody who swings something heavy.
+    n = .55
+    air = bandpass(noise(rng, n, -.8), 380, 3200) * hump(n, .3, 2) * 1.4
+    voice = throat(rng, curve(n, (0, 118 + 9 * i), (.12, 142 + 9 * i), (n, 84), log=True), .35, .5) * hump(n, .28, 2)
+    return room(rng, mix((0, .7, air), (0, .8, formants(voice, (420, 80, 1.), (940, 110, .6), (2300, 240, .2)))), .7, .14, 3400)
+
+
+@sound('smith_laugh')
+def _(rng, i):
+    # Short, low, and surprised at itself.
+    parts = []
+    for k, at in enumerate((0, .27, .52, .8)):
+        n = .3 - .02 * k
+        voice = throat(rng, curve(n, (0, 128 - 9 * k), (.08, 146 - 11 * k), (n, 96 - 6 * k), log=True), .22, .4) * hump(n, .3, 1.8)
+        parts.append((at, .95 - .16 * k, formants(voice, (520, 90, 1.), (1080, 120, .6), (2400, 240, .2))))
+    return room(rng, mix(*parts), 1., .18, 3000)
+
+
 # ---- the drowned mill --------------------------------------------------------------------------------------------
 @sound('water_rise')
 def _(rng, i):

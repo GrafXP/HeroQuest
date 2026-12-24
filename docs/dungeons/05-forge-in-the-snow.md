@@ -101,12 +101,12 @@ The Smith catches the point and lowers it to the ground at the centre of the cha
 
 ## What stands outside already
 
-The way there is built, in `ForgePeaks.Forge.cs`: the road from the hut, the swept steps with the broom, the walled-up arch with firelight in its joints (`forge_wall`), and a tunnel of 14 m that turns west and ends at an iron door at **524.7, 186**. That door is where the scene of the dungeon begins; for now it only answers that it is warm.
+The way there is built, in `ForgePeaks.Forge.cs`: the road from the hut, the swept steps with the broom, the walled-up arch with firelight in its joints (`forge_wall`), and a tunnel of 14 m that turns west and ends at an iron door at **524.7, 186**. It stands ajar, and behind it the scene of the dungeon begins.
 
 - Two cups stand on a plank, one of them full. The painting shows the fifth warden pouring light into the earth in the shape of a spear.
 - On a journey a grille with the sign of the sword stays shut until the fourth warden is relieved (`ForgePeaks.Shut`).
-- The spear still lies on its rest beside the door. When the dungeon exists it moves inside, and the rest stays empty.
-- `ForgePeaks.Story` is `dungeon_5_forge`. As soon as it is finished, the ice on the high pass is gone (`ForgePeaks.Thawed`), and the last of the five chains falls at the Sink. Not built yet: smoke from all chimneys, warmth in the handrail, and an updraft in the great chimney.
+- The rest beside the door is empty. Whoever took the spear down did so this morning.
+- `ForgePeaks.Story` is `dungeon_5_forge`. As soon as it is finished, the ice on the high pass is gone (`ForgePeaks.Thawed`), all three chimneys smoke, the handrail of the miners' way is warm with wet mittens over it, wind rises in the great chimney, and the last of the five chains falls at the Sink.
 
 ## First blockout
 
@@ -115,3 +115,25 @@ Checkpoints at 03, 08, 12, 16. Keep both chimney releases, the loan, practice ro
 Prototype the casting preview with tiles, cold collision and a silhouette overhead. Check the final five targets with the actual throw arc, from the lowest and highest camera positions. Tune height and radius before tightening alignment.
 
 **Try to break it.** Melt the ledge, drop off the bridge, quench one square early, quit with the loan active and leave before accepting the spear at 18. The Smith must still offer it. Test against the five real seals on the pier with the same aiming habit.
+
+## What turned out differently
+
+- **The house runs west and down**, from the coals behind the door to the court of the Smith, 20 m below. The way out is not the way in: it leads onto the high pass, where the ice has just melted.
+- **The banks are not level**, as in the crypt. The far side of every gap lies 1.4 m higher, so a glider does not replace a bridge.
+- **01 to 03:** There is a step of iron to cast in 02, a full stair of four. The hall shows its goal at once: two buckets on one balance, and behind the rail somebody at work. Two diamonds under the hearts count the buckets.
+- **04:** The sled holds down the plate of the hood. The wall behind the ice has its holds all the time, the ice covers them. It grows back within five seconds.
+- **05:** The bridge itself is ice. The hood starts out aimed at it. The feather on the wall turns it to the brake and back. Whoever steps on the bellows first loses the bridge for three seconds and learns the rule. The pit under it has a stair.
+- **06:** The arrow is not needed for the Cinderlings, but it helps. The torch or the bellows light the pilot.
+- **07:** The two lines can be cut in either order. Bars keep the hero out, blades fly through them.
+- **08:** The warden lays the spear on the anvil instead of holding it out: a gift is something one takes. He is gone as soon as both rows of the lane are done, and stands at his next piece of work when the hero gets there.
+- **09 to 11, 15 to 17:** Rings are 2.1 m across. **The hand sits beside the eye, and over 20 m that alone is enough to miss the last ring.** So a throw is aimed at the whole row as soon as the hero stands in its line and has one of its rings under the crosshair. Whoever stands beside the line gets no help.
+- **11:** Two columns of air share one shaft, a short one below the damper and a tall one after it. Behind the upper shelf an old flue leads down 26 m to the pattern shop. One can walk it or glide.
+- **12:** The casting bed in small has five studs and two bars. It teaches everything 13 asks for: the capstans, the dust, the outlet, the snow, and that a short casting costs nothing.
+- **13 and 14 are one place.** All capstans stand around the bed, two for each bar, with its animal on the plate. There is no lever on the gallery and no undo: to take a pull back, one walks to the other side. A crank puts all bars back. After 14 pulls that free no new stud, a sentence tells of the snake and the bird.
+- **15:** The third ring sinks into line as soon as all nine studs lie bare. The metal takes nine seconds, then a bell rings. Snow that falls too early costs nothing but another throw. The bridge rises on four chains, crosses the hall and comes down over the pit.
+- **16:** The sleeves are four rings. There is no trench back to 12, because the bridge stays.
+- **17:** The court is a square of 34 m with an island of stone in the middle and iron around it. In the third lesson the iron glows by turns on the step and around it. Whoever has one heart left gets three back, and the lesson begins again. The spear has to strike while he leans on his hammer; thrown from afar it slides off, and he shakes his head.
+- **18:** The spear belongs to the hero with the second cup. The three collars lie beside the anvil.
+- **19 to 21** as planned. The door of 20 opens when the axe comes home through a line in a sleeve.
+- **Falls into the slag cost nothing**, walking into glowing castings costs a heart. That is a proposal.
+- **Open:** nobody but the scripted hero has played it. Difficulty, the time in each room, the sounds and the music are unheard and unjudged. The main question is the casting bed: 14 pulls are the shortest way, and it is unknown how long a person needs to find it.

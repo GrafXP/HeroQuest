@@ -56,6 +56,13 @@ public interface IGiant : IHasHealth, IProvokable
     string Theme { get; }
 }
 
+/// <summary>Something that a thrown spear flies on through, and that knows what stands behind it.</summary>
+public interface ISkewered
+{
+    /// <summary>Where a spear from this hand should be thrown if the crosshair is at this point.</summary>
+    Vector3 Through(Vector3 from, Vector3 at);
+}
+
 /// <summary>Implemented by anything the hero's sword (or a hazard) can hit.</summary>
 public interface IHittable
 {

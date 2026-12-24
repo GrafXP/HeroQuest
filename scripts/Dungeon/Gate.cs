@@ -8,11 +8,11 @@ namespace HeroQuest.Dungeon;
 /// <summary>
 /// Closes a 3 x 4 m doorway. Origin: middle of the threshold. The slab rises into the wall above,
 /// the grille sinks and lets arrows and blades through, the lid is a 6.6 m trapdoor that slides aside,
-/// and the timber door, the shutter of brass, the sluice and the stone of the tomb go up like the slab.
+/// and the timber door, the shutter of brass, the sluice, the stone of the tomb and the plates of the forge go up like the slab.
 /// </summary>
 public partial class Gate : Node3D, IMechanism
 {
-    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice, Tomb }
+    public enum Make { Slab, Grille, Lid, Timber, Shutter, Sluice, Tomb, Plates }
 
     [Export] public Make Style;
     [Export] public bool StartOpen;
@@ -40,6 +40,7 @@ public partial class Gate : Node3D, IMechanism
             if (Style == Make.Timber) _slab.AddChild(new MeshInstance3D { Name = "Timber", Mesh = _timber ??= Timber() });
             else if (Style == Make.Sluice) _slab.AddChild(new MeshInstance3D { Name = "Sluice", Mesh = _sluice ??= Sluice() });
             else if (Style == Make.Tomb) _slab.AddChild(new MeshInstance3D { Name = "Tomb", Mesh = _tomb ??= Tomb() });
+            else if (Style == Make.Plates) _slab.AddChild(new MeshInstance3D { Name = "Plates", Mesh = _plates ??= Plates() });
             else if (Style == Make.Shutter) _slab.AddChild(new MeshInstance3D { Name = "Shutter", Mesh = _shutter ??= Shutter() });
             else
             {
@@ -77,6 +78,36 @@ public partial class Gate : Node3D, IMechanism
                     float a = -.84f + i * .21f;
                     paint.Beam(P(a), P(a + .21f), .07f, .1f - .02f * row, row == 1 ? cream : bronze, Vector3.Up);
                 }
+        return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
+    }
+
+    private static Mesh _plates;
+    /// <summary>Six plates of iron, riveted like scales, and on them a spear of bronze that points down into a drop of light.</summary>
+    private static Mesh Plates()
+    {
+        var paint = new World.Painter(94);
+        Color iron = World.Painter.Paint("4b4753"), dark = World.Painter.Paint("2b2831"), copper = World.Painter.Paint("c9773f"), bronze = World.Painter.Bronze, ember = World.Painter.Paint("ffb45e");
+        paint.Block(Vector3.Zero, new Vector3(2.96f, 3.98f, .2f), dark, rough: .004f);
+        for (int i = 0; i < 6; i++)
+            for (int k = 0; k < 3; k++)
+            {
+                float wide = i % 2 == 0 ? .96f : k == 1 ? .96f : 1f, x = (k - 1) * .985f + (i % 2 == 0 ? 0f : (k - 1) * -.02f);
+                paint.Block(new Vector3(x, .03f + i * .655f, 0), new Vector3(wide, .64f, .3f + .03f * (i % 2)), iron * paint.Range(.82f, 1.12f), rough: .012f);
+                foreach (int face in new[] { -1, 1 }) foreach (int s in new[] { -1, 1 }) paint.Shaft(new Vector3(x + s * .4f, .56f + i * .655f, face * .15f), new Vector3(x + s * .4f, .56f + i * .655f, face * .2f), .045f, .03f, copper, 6);
+            }
+        foreach (int s in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.4f, 0, 0), new Vector3(.16f, 3.98f, .4f), copper * .75f, rough: .004f);
+        foreach (int face in new[] { -1, 1 })
+        {
+            Vector3 P(float x, float y) => new(x, y, face * .2f);
+            var inside = new Vector3(0, 2f, 0);
+            paint.Beam(P(0, 1.35f), P(0, 3.3f), .1f, .08f, bronze, Vector3.Right);
+            paint.Beam(P(-.3f, 2.9f), P(.3f, 2.9f), .08f, .07f, bronze, Vector3.Up);
+            paint.Face(P(-.24f, 1.5f), P(.24f, 1.5f), P(0, .86f), inside, bronze * 1.1f);
+            paint.Face(P(-.24f, 1.5f), P(.24f, 1.5f), P(0, 1.72f), inside, bronze);
+            for (int i = 0; i < 14; i++) { float a = i * Mathf.Tau / 14f, b = (i + 1) * Mathf.Tau / 14f; paint.Beam(P(Mathf.Cos(a) * .78f, 2.05f + Mathf.Sin(a) * .78f), P(Mathf.Cos(b) * .78f, 2.05f + Mathf.Sin(b) * .78f), .07f, .07f, copper, Vector3.Back); }
+            paint.Face(P(-.1f, .62f), P(.1f, .62f), P(0, .82f), inside, ember);
+            paint.Face(P(-.1f, .62f), P(.1f, .62f), P(0, .5f), inside, ember);
+        }
         return paint.Bake(new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/valley.gdshader") });
     }
 

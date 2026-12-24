@@ -98,6 +98,12 @@ public static class Satchel
         return added;
     }
 
+    /// <summary>A tool that was only borrowed goes back to its owner.</summary>
+    public static void HandBack(string id)
+    {
+        if (Gear.Remove(id) && Items.Of(id).Shelf == Shelf.Arms) GameState.Weapon = 0;
+    }
+
     /// <summary>Takes one out. Returns false when there is none.</summary>
     public static bool Remove(string id)
     {

@@ -38,6 +38,8 @@ public partial class ForgePeaks
         Paint.Block(sill - Up(.2f), new Vector3(1.4f, .24f, 1.9f), Soot * 1.3f, -StackDoor, 0f, .01f);
         for (int i = 0; i < 16; i++) { var p = c + Radial(i * 2.4f) * Paint.Range(1.7f, 3.4f); if (p.X > c.X - 2.4f || Abs(p.Z - c.Z) > 1.3f) Paint.Boulder(p, Paint.Range(.15f, .42f), i % 3 == 0 ? Brick * .7f : Soot * 1.2f, .55f, 0f, 2, 6, true); }
         Flush("GreatChimney", 0f, climbable: false);
+        // Since the forge burns, warm air climbs through it: a way up, for whoever has a wing.
+        if (Thawed) Put(new HeroQuest.World.Updraft { Name = "ChimneyWind", Radius = 2.3f, Height = StackHigh + 14f, Speed = 8.5f, Gather = 3f }, new Transform3D(Basis.Identity, c + Up(.3f)));
         // What lies on its floor: the last bit of warmth.
         Paint.At = new Transform3D(Basis.Identity, c + new Vector3(1.3f, 0, 0));
         Paint.Shaft(Up(-.2f), Up(.5f), .8f, .62f, Basalt, 10);

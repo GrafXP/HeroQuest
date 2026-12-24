@@ -44,7 +44,8 @@ public partial class Updraft : Area3D
         BodyExited += body =>
         {
             if (body != _rider) return;
-            _rider.SetUpdraft(0f);
+            // A column that is switched off has nothing to take away: the hero may be riding another one in the same place.
+            if (Active) _rider.SetUpdraft(0f);
             _rider = null;
         };
 

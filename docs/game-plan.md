@@ -161,9 +161,9 @@ The ground, water, paths, bridges, forests and rocks of the whole island are the
 
 **Enemies** are not bound to the sections: 28 kinds live on the whole island, in ten camps, about 120 roaming groups and six lairs of giants. The camps give the unfurnished regions a first goal each. [enemies.md](enemies.md) has the places and the patterns.
 
-**Dungeons:** the first four are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer), the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter), the Drowned Mill ([its room book](dungeons/03-drowned-mill.md), 21 rooms and the Ferryman) and the Overgrown Crypt ([its room book](dungeons/04-overgrown-crypt.md), 21 rooms and the Gardener). The other two are planned.
+**Dungeons:** the first five are built, the Cliff Monastery ([its room book](dungeons/01-cliff-monastery.md), 20 rooms and the Bearer), the Lighthouse ([its room book](dungeons/02-lighthouse.md), 20 rooms and the Lamplighter), the Drowned Mill ([its room book](dungeons/03-drowned-mill.md), 21 rooms and the Ferryman), the Overgrown Crypt ([its room book](dungeons/04-overgrown-crypt.md), 21 rooms and the Gardener) and the Forge in the Snow ([its room book](dungeons/05-forge-in-the-snow.md), 21 rooms and the Smith). The last one is planned.
 
-The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt. The other tools lie at the entrances of their dungeons until those exist (the torch at the Home fire), so the chain can already be walked. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, thirteen coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
+The toll house and old farm also stand along the inland routes. The hero swims in the lake, the rivers and along the coast, and about 40 m out the sea carries everybody back. Campfires set a return point, and the huts have closed doors. On a new journey the hero starts with sword and shield. The glider hangs inside the monastery, the bow below the lighthouse, the axe below the mill, the greatsword in the crypt, the spear in the forge, the torch at the Home fire. So the chain can be walked from the first gift to the last. 24 kinds of animals live on the whole island, each where the land suits it, and can be hunted. Food grows all over the island, thirteen coffers hold provisions and more, and three lost pieces complete the painting in the Sink.
 
 ## 7. What we have and what is missing
 
@@ -178,7 +178,7 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 - four of the fifteen secrets, and people or stories in the last two regions
 - enemies that find their way over longer distances (they now walk around trees, rocks and tents)
 - what is not marked as built in [mechanics.md](mechanics.md)
-- two dungeons, one warden and the thing beneath the land
+- the last dungeon, and the thing beneath the land
 
 ## 8. Open questions
 
@@ -195,7 +195,8 @@ The toll house and old farm also stand along the inland routes. The hero swims i
 11. **The river.** The plan says that dungeon 3 gives the river back. Proposal: the lake stays low for good, and when the hero comes out of the mill the wheel turns in the old river and the machinery runs again.
 12. **Food.** Is it right that the satchel holds six kinds and five of each? And that eating is safe inside the satchel, but takes a moment outside?
 13. **Animals.** Are bears, wolves and boars strong enough? Should seals, otters and foxes be fair game, or left alone?
-14. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
+14. **The loan.** Whoever leaves the forge early has given the spear back, and it lies on the anvil again. Is that understandable, or is it annoying? Falls into the slag cost nothing, glowing castings cost one heart. The Smith never takes the last heart. Is that right?
+15. **Enemies.** Is the way to the first dungeon too crowded, or too empty? Are the giants the right size for a hero with five hearts? Each of them leaves a vessel, six in all: too generous?
 
 ## 9. Next planning steps
 

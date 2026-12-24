@@ -1283,7 +1283,7 @@ msgstr "Die leere Wache"
 msgid "Relieved, after all this time."
 msgstr "Abgelöst, nach all der Zeit."
 
-#: scripts/Foes/Threats.cs:360
+#: scripts/Foes/Threats.cs:362
 msgid "It is quiet here again."
 msgstr "Hier ist es wieder ruhig."
 
@@ -1342,6 +1342,346 @@ msgstr "Der Wald gibt frei, was er festhielt."
 #: scripts/Foes/Titans/Weft.cs:228
 msgid "Spider's Egg"
 msgstr "Spinnenei"
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:22
+msgid "He has put his hammer away. On the table stands a second cup, and this time it is clear for whom."
+msgstr "Er hat seinen Hammer weggestellt. Auf dem Tisch steht ein zweiter Becher, und diesmal ist klar, für wen."
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:23
+msgid "Three collars of iron lie in a row beside the anvil. The haft they sat on is bare, and exactly as thick as a hole in the pier at the Sink."
+msgstr "Drei Eisenreife liegen nebeneinander neben dem Amboss. Der Stiel, auf dem sie saßen, ist blank und genau so dick wie ein Loch im Steg an der Senke."
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:112
+msgid "The middle ring has to stand between the others. It only stays there for a moment."
+msgstr "Der mittlere Ring muss zwischen den anderen stehen. Dort bleibt er nur einen Moment."
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:138
+msgid "Four rings and the eye of the hammer. From the middle of the step they lie inside one another."
+msgstr "Vier Ringe und das Auge des Hammers. Von der Mitte des Podests aus liegen sie ineinander."
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:220
+msgid "Drink"
+msgstr "Trinken"
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:231
+msgid "The Forge Burns"
+msgstr "Die Schmiede brennt"
+
+#: scripts/Forge/ForgeInTheSnow.Court.cs:231
+msgid "The spear is yours. He nods to the door, where water has begun to drip, and does not say what he would do."
+msgstr "Der Speer gehört dir. Er nickt zur Tür, an der es zu tropfen beginnt, und sagt nicht, was er tun würde."
+
+#: scripts/Forge/ForgeInTheSnow.cs:36
+msgid "The Forge in the Snow"
+msgstr "Die Schmiede im Schnee"
+
+#: scripts/Forge/ForgeInTheSnow.cs:36
+msgid "What is left open gives the iron its shape."
+msgstr "Was offen bleibt, gibt dem Eisen seine Form."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:22
+msgid "Two bars of clay in a box of sand, and five studs of bronze. Whatever the clay leaves open, the metal fills. White dust shows how far it would run."
+msgstr "Zwei Riegel aus Ton in einem Kasten voll Sand und fünf Knöpfe aus Bronze. Was der Ton offen lässt, füllt das Metall. Weißer Staub zeigt, wie weit es laufen würde."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:23
+msgid "Nine studs, from the furnace to the bell. The clay lies on some of them. It keeps the metal out: where there is none, there will be a bridge."
+msgstr "Neun Knöpfe, vom Ofen bis zur Glocke. Auf manchen liegt der Ton. Er hält das Metall ab: Wo keiner ist, wird eine Brücke sein."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:24
+msgid "In the vault over the bed somebody has left the print of a bridge with two corners. It has the size of the bed, field for field."
+msgstr "An der Decke über dem Gussbett ist der Abdruck einer Brücke mit zwei Ecken geblieben. Er ist so groß wie das Bett, Feld für Feld."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:25
+msgid "The old bridge has melted away. Its two ends still stick in the stone, one far to the left, the other far to the right."
+msgstr "Die alte Brücke ist weggeschmolzen. Ihre beiden Enden stecken noch im Stein, das eine weit links, das andere weit rechts."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:26
+msgid "Five attempts at the same mask. The first one looks angry, the second one tired. The last has no mouth any more, only a triangle."
+msgstr "Fünf Versuche an derselben Maske. Die erste sieht zornig aus, die zweite müde. Die letzte hat keinen Mund mehr, nur noch ein Dreieck."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:27
+msgid "A discarded spiral, still red. It would fit the thread of the winch behind you, if one could touch it."
+msgstr "Eine verworfene Spirale, noch rot. Sie würde in das Gewinde der Winde hinter dir passen, wenn man sie anfassen könnte."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:69
+msgid "Let the metal run"
+msgstr "Metall laufen lassen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:69
+msgid "The furnace stays shut. Every stud has to lie bare, from the inlet to the outlet."
+msgstr "Der Ofen bleibt zu. Jeder Knopf muss frei liegen, vom Einlauf bis zum Auslauf."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:70 scripts/Forge/ForgeInTheSnow.Tunnel.cs:162
+msgid "Open the snow chute"
+msgstr "Schneeschacht öffnen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:71
+msgid "Too early. A casting that is too short runs back into the pot."
+msgstr "Zu früh. Ein Guss, der zu kurz ist, läuft in den Tiegel zurück."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:84
+msgid "A crank with two corners. The square hole of the cage has been waiting for it."
+msgstr "Eine Kurbel mit zwei Ecken. Auf sie hat das eckige Loch am Förderkorb gewartet."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:92
+msgid "Fit the handle"
+msgstr "Kurbel einsetzen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:101
+msgid "The cage hangs free: it goes up to the hall and down again. Next door a shutter has gone up as well."
+msgstr "Der Förderkorb hängt frei: Er fährt hinauf in die Halle und wieder herunter. Nebenan ist auch ein Tor hochgegangen."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:203
+msgid "Nine studs, and the dust runs all the way to the bell. Up on the gallery the third ring sinks into line with the others."
+msgstr "Neun Knöpfe, und der Staub reicht bis zur Glocke. Oben an der Galerie sinkt der dritte Ring in eine Reihe mit den anderen."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:208
+msgid "The bell. The metal has arrived. Now it wants the cold."
+msgstr "Die Glocke. Das Metall ist angekommen. Jetzt braucht es Kälte."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:209
+msgid "Too early. The metal had not reached the bell yet, and has run back. The furnace is shut again."
+msgstr "Zu früh. Das Metall war noch nicht bei der Glocke und ist zurückgelaufen. Der Ofen ist wieder zu."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:214
+msgid "Let in the snow"
+msgstr "Schnee einlassen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:215
+msgid "Put the bars back"
+msgstr "Riegel zurückstellen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:218
+msgid "The bar with the snake has to make room before the one with the bird can climb."
+msgstr "Der Riegel mit der Schlange muss Platz machen, bevor der mit dem Vogel nach oben kann."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:261
+msgid "What was empty in the sand lies over the pit now, and carries."
+msgstr "Was im Sand leer war, liegt jetzt über der Grube und trägt."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:313
+msgid "It pings, and pings again, and is black."
+msgstr "Es knackt, knackt noch einmal und ist schwarz."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:318
+msgid "Open the snow tap"
+msgstr "Schneehahn öffnen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:325
+msgid "Take the spiral"
+msgstr "Spirale nehmen"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:325
+msgid "It sits in the thread of the winch as if it had never been thrown away."
+msgstr "Sie sitzt im Gewinde der Winde, als wäre sie nie weggeworfen worden."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:326
+msgid "Wind up the grate"
+msgstr "Gitter hochwinden"
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:326
+msgid "The winch turns, and nothing turns with it. Its thread is missing."
+msgstr "Die Winde dreht sich, und nichts dreht sich mit. Ihr fehlt das Gewinde."
+
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:357
+msgid "Four sleeves, and the light falls through all of them at once. So can a spear."
+msgstr "Vier Ringe, und das Licht fällt durch alle zugleich. Das kann ein Speer auch."
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:22
+msgid "A small fire lights the big one. This one has gone out. Beside it a pair of bellows with a flint in its beak."
+msgstr "Ein kleines Feuer zündet das große. Dieses hier ist ausgegangen. Daneben liegt ein Blasebalg mit einem Feuerstein im Schnabel."
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:23
+msgid "Two tarred lines hold a plate over the gutter. One can be seen from here. The other runs down behind the chimney, and iron covers it on the side that looks this way."
+msgstr "Zwei geteerte Seile halten eine Platte über der Rinne. Eines sieht man von hier. Das andere läuft hinter dem Kamin hinunter, und auf der Seite, die herschaut, deckt Eisen es zu."
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:83
+msgid "Work the bellows"
+msgstr "Blasebalg treten"
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:139
+msgid "One of two. The plate hangs askew, and the metal in it leans against the rim."
+msgstr "Eines von zweien. Die Platte hängt schief, und das Metall darauf lehnt sich an den Rand."
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:139
+msgid "One of two. The nearer line still holds the plate."
+msgstr "Eines von zweien. Das vordere Seil hält die Platte noch."
+
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:146
+msgid "Bright metal runs along the gutter, through the wall, and into the second bucket."
+msgstr "Helles Metall läuft die Rinne entlang, durch die Wand und in den zweiten Eimer."
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:22
+msgid "Rough rock, and good holds in it, but all of it lies under a skin of ice. The hood on the wall opposite looks straight at it. Its lever is a plate in the floor, eight studs wide."
+msgstr "Rauer Fels mit guten Griffen, aber alles liegt unter einer Haut aus Eis. Die Haube an der Wand gegenüber schaut genau darauf. Ihr Hebel ist eine Platte im Boden, acht Nägel breit."
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:23
+msgid "A wheel with blades as long as a man. It would throw snow through half the mountain if its brake were not frozen fast."
+msgstr "Ein Rad mit mannslangen Schaufeln. Es würde Schnee durch den halben Berg werfen, wäre seine Bremse nicht festgefroren."
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:24
+msgid "Water runs down this wall in thin threads. Where it is stopped by small brackets, it would leave something behind in the cold."
+msgstr "Wasser läuft in dünnen Fäden an dieser Wand herunter. Wo kleine Konsolen es aufhalten, würde es in der Kälte etwas zurücklassen."
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:119
+msgid "The brake is free. Drops still fall from it when the air has long stopped."
+msgstr "Die Bremse ist frei. Sie tropft noch, als die Luft schon lange steht."
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:136
+msgid "Start the snow engine"
+msgstr "Schneemaschine starten"
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:140
+msgid "The blades turn. Snow flies through the pipe, down to the hall, into a bucket."
+msgstr "Die Schaufeln drehen sich. Schnee fliegt durch das Rohr hinunter in die Halle und in einen Eimer."
+
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:178
+msgid "Turn the hood"
+msgstr "Haube drehen"
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:23
+msgid "The warden turns the spear in both hands, once, and lays it on the anvil with the haft towards you. On loan, says the gesture. Try it."
+msgstr "Der Wächter dreht den Speer einmal in beiden Händen und legt ihn auf den Amboss, mit dem Schaft zu dir. Geliehen, sagt die Geste. Versuch es."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:24
+msgid "Three rings, and the middle one stands on a cart beside its rail. From the step, one sees which way it has to go."
+msgstr "Drei Ringe, und der mittlere steht auf einem Wagen neben der Reihe. Vom Podest aus sieht man, wohin er muss."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:25
+msgid "Warm air stands in the shaft like a pillar. It ends halfway up, where a damper lies across it. On the damper hangs a feather."
+msgstr "Warme Luft steht im Schacht wie eine Säule. Auf halber Höhe endet sie, dort liegt eine Klappe quer. An der Klappe hängt eine Feder."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:64
+msgid "The warden nods towards the west. Something soft drops to the floor there, twice."
+msgstr "Der Wächter nickt nach Westen. Dort fällt zweimal etwas Weiches zu Boden."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:101
+msgid "Both of them with one throw. Aim at the middle of the first and do not lift the point."
+msgstr "Beide mit einem Wurf. Ziel auf die Mitte des ersten und heb die Spitze nicht an."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:102
+msgid "Three of them hang in one line. Whoever stands on the mark sees only the first."
+msgstr "Drei hängen in einer Reihe. Wer auf der Marke steht, sieht nur den ersten."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:147
+msgid "The point flies straight. As long as one of them stands beside the line, nobody hits all three."
+msgstr "Die Spitze fliegt gerade. Solange einer neben der Reihe steht, trifft niemand alle drei."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:153
+msgid "Overhead a flap falls open, and in the shaft next door the air begins to climb."
+msgstr "Oben fällt eine Klappe auf, und im Schacht nebenan beginnt die Luft zu steigen."
+
+#: scripts/Forge/ForgeInTheSnow.Trial.cs:213
+msgid "From here they stand behind one another, one lower than the next. Follow the line down, and throw along it."
+msgstr "Von hier aus hängen sie hintereinander, einer tiefer als der andere. Folg der Reihe nach unten und wirf daran entlang."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:21
+msgid "Two cups on the table. One is empty and turned over, the other is full and still steams. Whoever lives here was not surprised."
+msgstr "Zwei Becher auf dem Tisch. Einer ist leer und umgedreht, der andere ist voll und dampft noch. Wer hier wohnt, war nicht überrascht."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:22
+msgid "Ice as thick as a hand over the whole door. Above it hangs a hood of copper, and a pipe leads from it to the coals."
+msgstr "Handdickes Eis über der ganzen Tür. Darüber hängt eine Haube aus Kupfer, und von ihr führt ein Rohr zu den Kohlen."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:23
+msgid "A form of clay in the shape of a stair, and nothing in it. Over it hangs a crucible, and over that a chute from which it snows a little."
+msgstr "Eine Form aus Ton, so geformt wie eine Treppe, und nichts darin. Darüber hängt ein Tiegel, und über dem ein Schacht, aus dem es ein wenig schneit."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:24
+msgid "A balance with two empty buckets. One hangs under a pipe with frost on it, the other under a spout black with soot. Both of them together would pull the rail down."
+msgstr "Eine Waage mit zwei leeren Eimern. Einer hängt unter einem bereiften Rohr, der andere unter einer rußschwarzen Tülle. Beide zusammen würden das Gitter hinunterziehen."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:153
+msgid "Tip the crucible"
+msgstr "Tiegel kippen"
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:166
+msgid "Snow in an empty form. It melts and runs away."
+msgstr "Schnee in einer leeren Form. Er schmilzt und läuft davon."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:167
+msgid "Too early. What has not run to the end runs back."
+msgstr "Zu früh. Was nicht bis zum Ende gelaufen ist, läuft zurück."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:253
+msgid "The cage does not move. Its crank has no handle, only a square hole where one belongs."
+msgstr "Der Förderkorb rührt sich nicht. Seiner Winde fehlt die Kurbel, da ist nur ein eckiges Loch."
+
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:286
+msgid "Both buckets hang low. In the hall a rail has gone down into the floor."
+msgstr "Beide Eimer hängen tief. In der Halle ist ein Gitter im Boden versunken."
+
+#: scripts/Forge/Mould.cs:213
+msgid "Pull the bar closer"
+msgstr "Riegel heranziehen"
+
+#: scripts/Forge/Mould.cs:277
+msgid "Something is in its way. No bar slides through another, and none leaves its line."
+msgstr "Da ist etwas im Weg. Kein Riegel gleitet durch einen anderen, und keiner verlässt seine Bahn."
+
+#: scripts/Forge/Rings.cs:75
+msgid "Bag of Wool"
+msgstr "Wollsack"
+
+#: scripts/Forge/Rings.cs:75
+msgid "Ring"
+msgstr "Ring"
+
+#: scripts/Forge/Smith.cs:41
+msgid "The Smith"
+msgstr "Der Schmied"
+
+#: scripts/Forge/Smith.cs:42
+msgid "Fifth of the Wardens"
+msgstr "Fünfter der Wächter"
+
+#: scripts/Forge/Smith.cs:44
+msgid "The Last Collar"
+msgstr "Der letzte Reif"
+
+#: scripts/Forge/Smith.cs:44
+msgid "He catches the point with an open hand, and turns it to the ground."
+msgstr "Er fängt die Spitze mit der offenen Hand und dreht sie zu Boden."
+
+#: scripts/Forge/Smith.cs:139
+msgid "One collar. He nods, and points at the plates in the floor, and at the rings along the wall."
+msgstr "Ein Reif. Er nickt und zeigt auf die Platten im Boden und auf die Ringe an der Wand."
+
+#: scripts/Forge/Smith.cs:139
+msgid "Two collars. One leap, and he is at the far end, kneels, and sets up his hammer like a door frame."
+msgstr "Zwei Reife. Mit einem Satz ist er am anderen Ende, kniet sich hin und stellt seinen Hammer auf wie einen Türrahmen."
+
+#: scripts/Forge/Smith.cs:148
+msgid "He turns the haft aside, and the spear slides off. From this far it does not count. He wants to see you cross."
+msgstr "Er dreht den Stiel zur Seite, und der Speer gleitet ab. Von so weit weg zählt es nicht. Er will sehen, wie du herüberkommst."
+
+#: scripts/Forge/Smith.cs:157
+msgid "He looks at the blade and shakes his head. It is the spear he wants to see."
+msgstr "Er sieht die Klinge an und schüttelt den Kopf. Er will den Speer sehen."
+
+#: scripts/Forge/Smith.cs:159
+msgid "Every blow lands on the haft or on the leather. He does not want to be hurt, he wants to be understood."
+msgstr "Jeder Hieb trifft den Stiel oder das Leder. Er will nicht verletzt werden, er will verstanden werden."
+
+#: scripts/Forge/Smith.cs:187
+msgid "He lowers the hammer. Get your breath back, says his hand. Once more, from the line."
+msgstr "Er lässt den Hammer sinken. Komm zu Atem, sagt seine Hand. Noch einmal, von der Linie an."
+
+#: scripts/Forge/Smith.cs:237
+msgid "He leans on his hammer until the iron is dull. A feather on the wall lets snow fall on one quarter of it, and then there is a way to him."
+msgstr "Er stützt sich auf den Hammer, bis das Eisen matt ist. Eine Feder an der Wand lässt Schnee auf ein Viertel davon fallen, und dann führt ein Weg zu ihm."
+
+#: scripts/Forge/Smith.cs:304
+msgid "The iron glows around the step, and then on it. In between, both are dull, and the rings hang still."
+msgstr "Das Eisen glüht erst um das Podest herum und dann darauf. Dazwischen ist beides matt, und die Ringe hängen still."
+
+#: scripts/Forge/Smith.cs:338
+msgid "He thrusts to where you stand when the hammer hangs low. One of the three plates is lit, and wants to be struck."
+msgstr "Er stößt dorthin, wo du stehst, wenn der Hammer tief hängt. Eine der drei Platten leuchtet und will getroffen werden."
+
+#: scripts/Forge/Smith.cs:345
+msgid "The middle cuff slides into line. It will not stay there."
+msgstr "Der mittlere Ring gleitet in die Reihe. Dort bleibt er nicht lange."
 
 #: scripts/Lighthouse/Feather.cs:15
 msgid "Feather"
@@ -2509,7 +2849,7 @@ msgstr "Alter Hecht"
 msgid "Grey Dolphin"
 msgstr "Grauer Delfin"
 
-#: scripts/Wild/Wildlife.cs:360
+#: scripts/Wild/Wildlife.cs:361
 msgid "{0}. ({1} of {2} animals)"
 msgstr "{0}. ({1} von {2} Tieren)"
 
@@ -2597,6 +2937,10 @@ msgstr "Eine leere Auflage mit dem Zeichen einer Axt. Ein nasses Seil ist daran 
 msgid "An empty rest, with the sign of a sword. Pale roots have carried off what lay on it, a finger's breadth every year, through the arch."
 msgstr "Eine leere Auflage mit dem Zeichen eines Schwerts. Bleiche Wurzeln haben fortgetragen, was darauf lag, jedes Jahr einen Fingerbreit, durch den Bogen."
 
+#: scripts/World/Island/Finds.cs:18
+msgid "An empty rest, with the sign of a spear. No dust lies on it. Whoever took it down did so this morning."
+msgstr "Eine leere Halterung mit dem Zeichen eines Speers. Kein Staub liegt darauf. Wer ihn heruntergenommen hat, tat es heute Morgen."
+
 #: scripts/World/Island/ForgePeaks.cs:27
 msgid "A broom, and a heap of snow on either side. The bristles are still wet."
 msgstr "Ein Besen, und auf beiden Seiten ein Haufen Schnee. Die Borsten sind noch nass."
@@ -2610,8 +2954,8 @@ msgid "Two cups on a plank. One of them is full, and it still steams."
 msgstr "Zwei Becher auf einem Brett. Einer davon ist voll und dampft noch."
 
 #: scripts/World/Island/ForgePeaks.cs:30
-msgid "The iron is warm, and it does not move. Behind it somebody puts something down, carefully, and then waits."
-msgstr "Das Eisen ist warm und bewegt sich nicht. Dahinter stellt jemand behutsam etwas ab und wartet dann."
+msgid "The iron is warm, and the door stands ajar. Whoever swept the steps has not locked it."
+msgstr "Das Eisen ist warm, und die Tür steht einen Spalt offen. Wer die Stufen gefegt hat, hat nicht abgeschlossen."
 
 #: scripts/World/Island/ForgePeaks.cs:31
 msgid "A cord with the sign of a sword is wound around the grille. It leads up through the rock, towards the wood. Somebody there has not let go yet."
@@ -2634,38 +2978,42 @@ msgid "The handrail is hollow. It once carried heat down to the hut. Now it tick
 msgstr "Der Handlauf ist hohl. Einst trug er Wärme hinunter zur Hütte. Jetzt tickt er, sehr selten, als würde er zählen."
 
 #: scripts/World/Island/ForgePeaks.cs:36
+msgid "The handrail is warm. Somebody has hung a pair of wet mittens over it, a big one and a middle one."
+msgstr "Das Geländer ist warm. Jemand hat nasse Handschuhe darübergehängt, einen großen und einen mittleren."
+
+#: scripts/World/Island/ForgePeaks.cs:37
 msgid "A hole in the ice, freshly cut, and a stool beside it. Whoever sat here has put the first fish back."
 msgstr "Ein Loch im Eis, frisch geschlagen, und daneben ein Hocker. Wer hier saß, hat den ersten Fisch zurückgesetzt."
 
-#: scripts/World/Island/ForgePeaks.cs:37
+#: scripts/World/Island/ForgePeaks.cs:38
 msgid "The high pass, buried in ice from the brink down to the forge. Nothing holds on it. In the depth of it one can make out steps."
 msgstr "Der hohe Pass, von der Kante bis hinunter zur Schmiede unter Eis begraben. Nichts findet daran Halt. Tief im Inneren erkennt man Stufen."
 
-#: scripts/World/Island/ForgePeaks.cs:38
+#: scripts/World/Island/ForgePeaks.cs:39
 msgid "Steps, and between them wet rock. Of the ice nothing is left but the sound of dripping."
 msgstr "Stufen, und dazwischen nasser Fels. Vom Eis ist nur das Tropfen geblieben."
 
-#: scripts/World/Island/ForgePeaks.cs:39
+#: scripts/World/Island/ForgePeaks.cs:40
 msgid "An iron hatch, thick with soot. On this side it has no handle. High above, the wind hums over the mouth of the chimney."
 msgstr "Eine eiserne Klappe, dick mit Ruß bedeckt. Auf dieser Seite hat sie keinen Griff. Hoch oben summt der Wind über die Mündung des Schlots."
 
-#: scripts/World/Island/ForgePeaks.cs:40
+#: scripts/World/Island/ForgePeaks.cs:41
 msgid "Three drops in one line, scratched into the rock, and below them the soles of two boots. They point north."
 msgstr "Drei Tropfen in einer Linie, in den Fels geritzt, und darunter die Sohlen zweier Stiefel. Sie zeigen nach Norden."
 
-#: scripts/World/Island/ForgePeaks.cs:41
+#: scripts/World/Island/ForgePeaks.cs:42
 msgid "Three names are cut into the beam, a big one, a middle one and a small one. Under the small one lies a helmet full of candle ends."
 msgstr "Drei Namen sind in den Balken geschnitten, ein großer, ein mittlerer und ein kleiner. Unter dem kleinen liegt ein Helm voller Kerzenstummel."
 
-#: scripts/World/Island/ForgePeaks.cs:42
+#: scripts/World/Island/ForgePeaks.cs:43
 msgid "From here one sees all of it: the wood, the lake, the cliffs, and in the middle the hole, and the five who stand around it."
 msgstr "Von hier sieht man alles: den Wald, den See, die Klippen, und in der Mitte das Loch und die fünf, die darum herumstehen."
 
-#: scripts/World/Island/ForgePeaks.Heights.cs:243
+#: scripts/World/Island/ForgePeaks.Heights.cs:245
 msgid "Loosen the brake"
 msgstr "Bremse lösen"
 
-#: scripts/World/Island/ForgePeaks.Heights.cs:250
+#: scripts/World/Island/ForgePeaks.Heights.cs:252
 msgid "The block lets go of the cable. Far below, something heavy answers."
 msgstr "Der Klotz gibt das Seil frei. Weit unten antwortet etwas Schweres."
 

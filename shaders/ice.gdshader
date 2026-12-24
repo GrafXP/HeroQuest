@@ -10,15 +10,19 @@ uniform float falls = 1.;
 // Something in it burns.
 uniform vec4 heart : source_color = vec4(.54, .45, .91, 1.);
 uniform float glow = 0.;
+// 0 frozen through, 1 melted away. It goes in holes, from thin places to thick ones.
+uniform float melt = 0.;
 varying vec3 world;
 varying vec3 face;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	face = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	VERTEX -= NORMAL * .16 * melt;
 }
 
 void fragment() {
+	if (melt > 0. && brush(world.xy * 2.1 + world.zz * 1.7) * .62 + brush(world.zy * 5.3 + world.xx * 3.1) * .38 < melt * 1.05 - .04) discard;
 	float rim = pow(1. - clamp(abs(dot(NORMAL, VIEW)), 0., 1.), 2.);
 	float near = 1. - smoothstep(20., 90., distance(CAMERA_POSITION_WORLD, world));
 	float along = world.x * .74 + world.z * .67;
