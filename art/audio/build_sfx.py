@@ -2328,6 +2328,63 @@ def _(rng, i):
     return room(rng, mix((0, .9, formants(voice, (380, 80, 1.), (760, 100, .8), (1700, 220, .35))), (0, .5, thump(.3, 140, 60, .15))), 1., .18, 2800)
 
 
+# The Salt Coast: a sea that breathes again.
+@sound('tide_out')
+def _(rng, i):
+    # A very long breath out: the roar comes from everywhere, and runs away over sand and stones.
+    n = 9.
+    deep = lowpass(noise(rng, n, -2.6), 210) * curve(n, (0, 0), (1.1, 1), (4., .8), (n, 0)) * 2.4 * (1 + .3 * wander(rng, n, 1.5))
+    roar = sweep(noise(rng, n, -1.2), np.geomspace(420, 1900, int(n * SR)), 1.8)[:int(n * SR)] * curve(n, (0, 0), (1.6, .8), (3.5, 1), (6.5, .45), (n, 0)) * .9
+    hiss = bandpass(noise(rng, n, -.2), 2600, 8000) * curve(n, (0, 0), (2.5, .2), (5.5, .7), (n, 0)) * .35 * (1 + .5 * wander(rng, n, 7))
+    return room(rng, mix((0, .9, deep), (0, .8, roar), (0, .7, hiss), (.05, .7, thump(1.2, 58, 26, .5)), (3.5, .4, bubbles(rng, 4., 22, 160, 900))), 2.2, .2)
+
+
+@sound('tide_run', loop=True)
+def _(rng, i):
+    # Water that shoots through a gate.
+    n = 5.
+    k = n + 1.2
+    body = bandpass(noise(rng, k, -1.2), 130, 1700) * (.75 + .25 * wander(rng, k, 3)) * 1.2
+    spray = bandpass(noise(rng, k, -.3), 2100, 7600) * (.55 + .45 * wander(rng, k, 6)) * .4
+    return seamless(mix((0, .9, body), (0, .8, spray), (0, .5, bubbles(rng, k, 20, 180, 900)), seconds=k), 1.2)
+
+
+@sound('tide_bell')
+def _(rng, i):
+    # A small bell by the sea: three strokes, each a little weaker.
+    n = 5.
+    def stroke(gain):
+        return modes(3.4, [(523, 2.6, 1), (1046, 1.9, .55), (1255, 1.5, .4), (1571, 1.1, .3), (2093, .8, .2), (2790, .5, .12)], rng, .002) * gain
+    return room(rng, mix((0, .8, stroke(1.)), (.95, .8, stroke(.72)), (1.95, .8, stroke(.45)), (0, .25, steel(rng, 900, .05, .1)), seconds=n), 2.4, .3)
+
+
+@sound('pump_creak', loop=True)
+def _(rng, i):
+    # Four sails of cloth, an axle without grease, and a rod in its well.
+    n = 7.4
+    k = n + .9
+    cloth = bandpass(noise(rng, k, -1.4), 200, 1500) * (.3 + .7 * np.clip(np.sin(2 * np.pi * np.arange(int(k * SR)) / SR / 1.85), 0, 1) ** 2) * .7
+    groan = [(t0, .4, modes(.55, [(210 + 40 * (j % 3), .2, 1), (433 + 30 * (j % 2), .14, .6), (707, .1, .3)], rng, .01) * curve(.55, (0, 0), (.2, 1), (.55, 0)) * (1 + .8 * wander(rng, .55, 40))) for j, t0 in enumerate(np.arange(.5, k - .7, 1.85))]
+    drops = [(t0 + .9, .4, bubbles(rng, .35, 16, 260, 900)) for t0 in np.arange(.5, k - 1.4, 1.85)]
+    knocks = [(t0 + .86, .4, wood(rng, 170, .08, .2)) for t0 in np.arange(.5, k - 1.2, 1.85)]
+    return seamless(mix((0, .7, cloth), *groan, *drops, *knocks, seconds=k), .9)
+
+
+@sound('bone_hum', loop=True)
+def _(rng, i):
+    # Wind between ribs: a few notes that come and go, like breath over a bottle.
+    n = 11.
+    k = n + 1.6
+    t = np.arange(int(k * SR)) / SR
+    voices = 0
+    for f, rate in ((98., .23), (146.8, .31), (196., .27), (220., .37)):
+        swell = np.clip(wander(rng, k, rate), 0, 1) ** 1.5
+        breath = bandpass(noise(rng, k, -.6), f * .94, f * 1.06) * 3.
+        voices = voices + swell * (np.sin(2 * np.pi * f * t + .6 * wander(rng, k, 3)) * .16 + breath * .6)
+    air = bandpass(noise(rng, k, -1.5), 160, 1100) * (.4 + .6 * np.clip(wander(rng, k, .5), 0, 1)) * .5
+    return seamless(mix((0, .9, voices), (0, .5, air), seconds=k), 1.6)
+
+
 # The Grey Moor: moss that gives way, a road that comes up again, and stones that hum.
 @sound('step_moss', 5)
 def _(rng, i):

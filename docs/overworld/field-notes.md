@@ -17,7 +17,7 @@ The current game plan has three secrets for each tool. Each gets a nearby connec
 | Existing secret or proposed site | Connected puzzle | How they share the location |
 |---|---|---|
 | Skerry, built | B2 | Missing seventh stone and blowhole. Keep the main vent free even while aligning the vane. |
-| Eastern sea stack | G5 | Take a bearing on the way back. Keep the launch, arrival and return safe with the mirror untouched. |
+| Eastern sea stack, built | G5 | The white rock at 1180, 520, with a pole for the leap at 1120, 524, and a second rock at 1160, 598. Take a bearing on the way back. Keep the launch, arrival and return safe with the mirror untouched. |
 | Ledge below summit | F4 | Find the siphon after landing. Provide a way up whether or not the player found F3. |
 | Two cliff lamps, built | B3 | Read the lit wall after the original lamp test. The second puzzle never douses a lamp. |
 | Old oak chimes, built | A3 | Additional puppets use the finished state. Pull an independent cord to see them again. |
@@ -26,7 +26,7 @@ The current game plan has three secrets for each tool. Each gets a nearby connec
 | Moor root cellar, built | C4 | The door looks west, at 293, 292, and a path comes up from the bog. Put the onion grate on the south approach so arriving after the cellar is empty still works. |
 | Hanging basket, built | B5 | Use the fixed upper mast, away from the basket’s old fall volume. |
 | Home barrow, built | A4 | Exterior seating and jars work from the start. The greatsword reveals a later visual echo inside. |
-| Cracked sea wall | G3 | New scored plug north of the wall. Let both secrets survive destruction of the other. |
+| Cracked sea wall, built | G3 | It stands in the spit at 1086, 726, and breaking it sets the tide free. New scored plug north of the wall. Let both secrets survive destruction of the other. |
 | Old gallery | F2 | The vent test runs on the apron. It must never collapse the gallery entrance. |
 | Three knots | E5 | Use the same trees for a second row of moving seed rings. Separate sight lines and hit groups. |
 | Moor stone row, built | C5 | It stands on the rock at 247 to 236, 272, and its line is that of the evening sun. A turf sled on the eastern approach can be operated from cover. Preserve the main row. |

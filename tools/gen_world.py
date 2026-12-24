@@ -294,7 +294,7 @@ region[coast < 0] = 0
 # ---- plants -------------------------------------------------------------------------------------
 KINDS = ('leaf', 'fir', 'bush', 'rock', 'snag', 'fern', 'flowers', 'rushes', 'gravel', 'driftwood')
 LEAF, FIR, BUSH, ROCK, SNAG, FERN, FLOWERS, RUSHES, GRAVEL, DRIFTWOOD = range(len(KINDS))
-busy = [(d_[2], 40) for d_ in plan.DUNGEONS] + [(d_[3], 14) for d_ in plan.DUNGEONS] + [(p, 15) for _, p, _ in plan.CAMPS] + [(plan.DRAFT_GALLERY if n == 'Old gallery' else plan.DRAFT_ROW if n == 'Row of moor stones' else p, 11) for _, p, n in plan.SECRETS] + [(p, 11) for p in FOES] \
+busy = [(d_[2], 40) for d_ in plan.DUNGEONS] + [(d_[3], 14) for d_ in plan.DUNGEONS] + [(p, 15) for _, p, _ in plan.CAMPS] + [(plan.DRAFT_GALLERY if n == 'Old gallery' else plan.DRAFT_ROW if n == 'Row of moor stones' else plan.DRAFT_WALL if n == 'Cracked sea wall' else p, 11) for _, p, n in plan.SECRETS] + [(p, 11) for p in FOES] \
     + [((x, y), max(a, b) + 3) for x, y, a, b, _ in LEDGES] + [((253, 648), 12), ((258, 655), 8), ((256, 612), 8), ((224, 627), 17), ((188, 505), 13), ((204, 540), 5), (plan.SPIRE, 22), ((112, 706), 10), ((278, 651), 6), ((364, 702), 5), ((284, 572), 9)] \
     + [(p, 10) for p in plan.VIEWS] + [(plan.START, 20)] + [(p, 19) for _, p, _ in plan.LANDMARKS] + [((b['x'], b['z']), 14) for b in bridges]
 rich = np.clip(1.25 * smooth(.2, .7, wood) + .03 + .75 * smooth(.42, .8, fbm(110, 3, 21)) + .5 * peaks * (high < 92), 0, 1)
@@ -422,6 +422,10 @@ import world_moor                                                               
 high, water, plants, path, grass, shade, moor, moor_roofs, moor_places = world_moor.soak(high, water, plants, path, grass, shade, moor, KINDS)
 roofs += moor_roofs
 
+# ---- the Salt Coast: spit, lagoon, dunes ---------------------------------------------------------------------------------
+import world_salt                                                                 # noqa: E402
+high, water, plants, path, grass, sand, shade, snow, coast, region, salt_places = world_salt.brine(high, water, plants, path, grass, sand, shade, snow, coast, region, KINDS)
+
 # ---- write --------------------------------------------------------------------------------------
 wide, deep_ = CELLS[0] + 1, CELLS[1] + 1
 
@@ -441,7 +445,7 @@ data += byte(moor, wood, peaks, dead) + byte(path, sand, snow, grass) + byte(np.
 data += plants.astype('<f4').tobytes()
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'island.bin').write_bytes(gzip.compress(data, 6, mtime=0))
-places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25], [*plan.STACK, plan.STACK_R + 3.2]], sink=[*plan.SINK, plan.SINK_R], hollow=sink_places, mill=mill_places, wood=wood_places, peaks=peak_places, moor=moor_places, regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
+places = dict(start=plan.START, smooth=[[*plan.SPIRE, 25], [*plan.STACK, plan.STACK_R + 3.2], [*plan.EAST_STACK, 15.5]], sink=[*plan.SINK, plan.SINK_R], hollow=sink_places, mill=mill_places, wood=wood_places, peaks=peak_places, moor=moor_places, salt=salt_places, regions=REGIONS, rivers=rivers, bridges=bridges, roofs=roofs,
               camps={n: p for n, p, _ in plan.CAMPS}, views=plan.VIEWS, landmarks=PLACE, foes=plan.FOES,
               dungeons={d_[1]: dict(at=d_[2], door=d_[3]) for d_ in plan.DUNGEONS}, secrets={n: dict(at=p, needs=i) for i, p, n in plan.SECRETS})
 (OUT / 'island.json').write_text(json.dumps(places, separators=(',', ':')), encoding='utf-8')

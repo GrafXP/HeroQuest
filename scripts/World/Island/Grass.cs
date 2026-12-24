@@ -164,7 +164,8 @@ public partial class Grass : Node3D
                 float tall = s * Range(.85f, 1.2f), cos = Mathf.Cos(yaw) * s, sin = Mathf.Sin(yaw) * s;
                 (low, high) = (Mathf.Min(low, y), Mathf.Max(high, y));
                 float light = Range(.8f, 1.24f) * (1f - .28f * shade - .12f * wood);
-                float r = light * Range(.78f, 1.1f) * (1f + .5f * moor), g = light * (1f - .2f * moor), b = light * Range(.75f, 1.2f) * (1f + .35f * moor + .25f * peaks);
+                float sand = Mathf.SmoothStep(.12f, .4f, _land.Sample(_land.B, 1, x, z));
+                float r = light * Range(.78f, 1.1f) * (1f + .5f * moor + 1.1f * sand), g = light * (1f - .2f * moor + .32f * sand), b = light * Range(.75f, 1.2f) * (1f + .35f * moor + .25f * peaks + 1.3f * sand);
                 var row = sheet.AsSpan(filled, Stride);
                 filled += Stride;
                 (row[0], row[1], row[2], row[3]) = (cos, 0, sin, x);

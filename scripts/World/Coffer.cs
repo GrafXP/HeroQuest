@@ -133,7 +133,8 @@ public partial class Coffer : StaticBody3D, IUsable
         return (box, paint.Bake(plate));
     }
 
-    public bool CanUse(PlayerController hero) => !Open;
+    /// <summary>Nobody opens it under water.</summary>
+    public bool CanUse(PlayerController hero) => !Open && Water.LevelAt(GlobalPosition) < GlobalPosition.Y + .5f;
 
     public void Use(PlayerController hero)
     {

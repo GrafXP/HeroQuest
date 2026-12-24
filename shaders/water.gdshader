@@ -10,6 +10,9 @@ uniform float grain = 1.;
 global uniform vec4 swimmer; // x, z, how much of the hero is in the water (0 to 1), size of the foam around the body
 uniform vec2 impact; // centre of a plunge pool, zero on other sheets
 uniform vec3 sink; // x, z, radius: no sea under the dead ground
+uniform bool basin_on = false; // no sea where another water stands on its own: a picture of it, and its frame
+uniform sampler2D basin : filter_linear, repeat_disable;
+uniform vec4 basin_frame;
 uniform sampler2D behind : hint_depth_texture, filter_nearest, repeat_disable;
 global uniform vec4 day_sky;
 global uniform vec3 day_moon;
@@ -23,6 +26,10 @@ void fragment() {
 	vec2 at = ((world.xz - corner) / grain + .5) / land_size;
 	bool inside = all(greaterThan(at, vec2(0.))) && all(lessThan(at, vec2(1.)));
 	if (kind == 0 && distance(world.xz, sink.xy) < sink.z) discard;
+	if (kind == 0 && basin_on) {
+		vec2 q = (world.xz - basin_frame.xy) / basin_frame.zw;
+		if (all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.))) && texture(basin, q).r > .5) discard;
+	}
 	float depth = world.y - (inside ? texture(ground, at).r : -13.);
 	float shore = inside ? texture(land_c, at).r * 51. : 51.;
 	float far = distance(CAMERA_POSITION_WORLD, world);

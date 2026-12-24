@@ -130,7 +130,9 @@ public partial class Threats : Node3D
         // The Forge Peaks: the road, the fires on the way up, the summit, and wherever one has to climb, glide or aim in peace.
         new(566, 236, 24), new(622, 212, 18), new(602, 196, 20), new(610, 152, 26), new(640, 116, 18), new(690, 132, 16), new(725, 112, 24), new(392, 210, 24), new(385, 238, 18), new(597, 268, 14),
         // The Grey Moor: the bog and its banks, the cellar, the row of stones, the seat above the sea.
-        new(278, 346, 42), new(294, 292, 20), new(248, 272, 22), new(200, 352, 16) };
+        new(278, 346, 42), new(294, 292, 20), new(248, 272, 22), new(200, 352, 16),
+        // The Salt Coast: the lagoon and its spit, the salt works, the leap to the white rock.
+        new(1048, 764, 46), new(1090, 742, 30), new(1088, 790, 26), new(924, 800, 24), new(1118, 526, 18) };
 
     public void Build(Land land)
     {

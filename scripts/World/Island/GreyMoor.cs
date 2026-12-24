@@ -52,16 +52,6 @@ public partial class GreyMoor : Section
         AddChild(new MoorMist { Name = "MoorMist", Land = Land, Lit = () => RoadStands });
     }
 
-    /// <summary>Something thick and crooked along a line of points: a root, a trunk.</summary>
-    private void Limb(Vector3[] line, float from, float to, Color col, int sides = 7)
-    {
-        for (int i = 0; i + 1 < line.Length; i++)
-        {
-            float a = Lerp(from, to, i / (line.Length - 1f)), b = Lerp(from, to, (i + 1f) / (line.Length - 1f));
-            Paint.Shaft(line[i], line[i + 1] + (line[i + 1] - line[i]).Normalized() * b * .5f, a, b, col * Paint.Range(.86f, 1.08f), sides);
-        }
-    }
-
     // ---- the road through the bog --------------------------------------------------------------------------------------------
     private void Road()
     {

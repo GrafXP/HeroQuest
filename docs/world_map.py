@@ -266,6 +266,16 @@ poly(bog, fill('#77803f', .92)); poly(bog, line('#4a4a2a', 3.2, .9))
 for x, y, k in BOG_POOLS: c.drawOval(skia.Rect.MakeXYWH(px((x, y))[0] - k * S * .95, px((x, y))[1] - k * S * .72, k * S * 1.9, k * S * 1.44), fill('#2d3438'))
 for x, y, k, _ in BOG_ISLES: c.drawCircle(*px((x, y)), k * S * .9, fill('#b3ab7c')); c.drawCircle(*px((x, y)), k * S * .9, line('#4a4a2a', 2.2))
 c.drawPath(path_of(BOG_ROAD, k=S, off=(PAD, PAD)), line('#5a3a1e', 7, .95, [3.4, 4.2]))
+# The lagoon behind its spit, the wall in it, and the bones with their five furrows.
+poly([px(p) for p in curve(LAGOON, True)], fill('#a9d6cf', .95))
+bar = path_of(curve([p[:2] for p in SPIT]), k=S, off=(PAD, PAD))
+for w, colour in ((44, '#6b5a3a'), (39, '#ecdcae')): c.drawPath(bar, line(colour, w))
+for f in FURROWS: c.drawPath(path_of(curve(f), k=S, off=(PAD, PAD)), line('#6fb0ab', 9, .9))
+bx, by = px(BONES[:2])
+c.save(); c.translate(bx, by); c.rotate(BONES[2])
+c.drawLine(-26, 0, 26, 0, line('#fbf6e8', 5)); [c.drawLine(k, -11, k + 3, 11, line('#fbf6e8', 3.4)) for k in range(-20, 24, 7)]; poly([(-26, -7), (-46, 0), (-26, 7)], fill('#fbf6e8')); c.restore()
+gx, gy = px(SEA_GATE[:2])
+c.save(); c.translate(gx, gy); c.rotate(SEA_GATE[2]); poly(box(-24, -7, 24, 7), fill('#9b7a5c')); poly(box(-24, -7, 24, 7), line(INK, 2.6)); poly(box(-6, -8, 6, 8), fill('#8e2f24')); c.restore()
 # Ways, with a bridge or a ford wherever one meets a river.
 for p in PATHS: c.drawPath(path_of(curve(p), k=S, off=(PAD, PAD)), line('#6d5231', 5.5, .85, [2, 13]))
 for *_, p in ROUTE:
@@ -288,7 +298,7 @@ for w in [p for *_, p in ROUTE] + PATHS:
         poly(box(-half, -10, half, 10), fill('#a9794a')); [c.drawLine(k, -10, k, 10, line('#5a3a1e', 2)) for k in np.arange(-half + 6, half, 9)]; poly(box(-half, -10, half, 10), line(INK, 3)); c.restore()
 
 # Trees, from north to south so that they overlap like in a drawing.
-busy = [(d[2], 44) for d in DUNGEONS] + [(d[3], 16) for d in DUNGEONS] + [(p, 17) for _, p, _ in CAMPS] + [(p, 13) for _, p, _ in SECRETS] + [(p, 13) for _, p in FOES] + [(p, 12) for p in VIEWS] + [(START, 22), (SWITCH, 10), ((278, 338), 30), ((277, 362), 30)] + [(p, 20) for _, p, _ in LANDMARKS]
+busy = [(d[2], 44) for d in DUNGEONS] + [(d[3], 16) for d in DUNGEONS] + [(p, 17) for _, p, _ in CAMPS] + [(p, 13) for _, p, _ in SECRETS] + [(p, 13) for _, p in FOES] + [(p, 12) for p in VIEWS] + [(START, 22), (SWITCH, 10), ((278, 338), 30), ((277, 362), 30), ((1046, 764), 46), ((1090, 760), 22)] + [(p, 20) for _, p, _ in LANDMARKS]
 ways = np.vstack([curve(p, step=8) for *_, p in ROUTE] + [curve(p, step=8) for p in PATHS] + [curve(p, step=8) for p, _, _ in RIVERS])
 woods = np.clip(1.25 * smooth(.2, .7, wood) + .035 + .75 * smooth(.42, .8, fbm(110, 3, 21)) + .5 * peaks * (high < 92), 0, 1)
 trees = []

@@ -1283,7 +1283,7 @@ msgstr "Die leere Wache"
 msgid "Relieved, after all this time."
 msgstr "Abgelöst, nach all der Zeit."
 
-#: scripts/Foes/Threats.cs:364
+#: scripts/Foes/Threats.cs:366
 msgid "It is quiet here again."
 msgstr "Hier ist es wieder ruhig."
 
@@ -2849,7 +2849,7 @@ msgstr "Alter Hecht"
 msgid "Grey Dolphin"
 msgstr "Grauer Delfin"
 
-#: scripts/Wild/Wildlife.cs:361
+#: scripts/Wild/Wildlife.cs:382
 msgid "{0}. ({1} of {2} animals)"
 msgstr "{0}. ({1} von {2} Tieren)"
 
@@ -2869,11 +2869,11 @@ msgstr "Trocken wie Zunder und zäher als die Klinge."
 msgid "Open"
 msgstr "Öffnen"
 
-#: scripts/World/Coffer.cs:143
+#: scripts/World/Coffer.cs:144
 msgid "Not while one of them is still standing."
 msgstr "Nicht, solange noch einer von ihnen steht."
 
-#: scripts/World/Coffer.cs:151
+#: scripts/World/Coffer.cs:152
 msgid "Locked. Somebody will have the key."
 msgstr "Verschlossen. Irgendwer wird den Schlüssel haben."
 
@@ -2897,11 +2897,11 @@ msgstr "Die Wurzel schließt sich hinter der Klinge. Es bräuchte eine breite Sc
 msgid "Root"
 msgstr "Wurzel"
 
-#: scripts/World/Island/BrickWall.cs:25
+#: scripts/World/Island/BrickWall.cs:29
 msgid "Brick Wall"
 msgstr "Ziegelmauer"
 
-#: scripts/World/Island/BrickWall.cs:81
+#: scripts/World/Island/BrickWall.cs:85
 msgid "Mortar trickles from the joints. This wall wants a heavier blow."
 msgstr "Mörtel rieselt aus den Fugen. Diese Mauer verlangt einen schwereren Hieb."
 
@@ -3269,6 +3269,46 @@ msgstr "Kerben im Pfosten, eine für jeden Baum. Die letzte ist nur halb geschni
 msgid "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time."
 msgstr "Zwei Hufe sind in den Stein gehauen, dicht beieinander. Wer hier stand, stand lange still."
 
+#: scripts/World/Island/SaltCoast.cs:21
+msgid "Pictures, one below the other. The sun low, and the water low. The sun high, and the water high. The sun low again, and the water low again. The lowest ones have been under water for a long time."
+msgstr "Bilder, eines unter dem anderen. Die Sonne steht tief, und das Wasser steht tief. Die Sonne steht hoch, und das Wasser steht hoch. Die Sonne steht wieder tief, und das Wasser auch. Die untersten standen lange unter Wasser."
+
+#: scripts/World/Island/SaltCoast.cs:22
+msgid "A board with names, and under every name an oar. None of them is missing. Nobody has left by water."
+msgstr "Ein Brett mit Namen, und unter jedem Namen ein Ruder. Keines fehlt. Übers Wasser ist niemand gegangen."
+
+#: scripts/World/Island/SaltCoast.cs:23
+msgid "Sacks, counted every evening. On the last one it says: one for the road, one for the door, and one for each of the five."
+msgstr "Säcke, jeden Abend gezählt. Beim letzten steht: einer für den Weg, einer für die Tür und einer für jeden der fünf."
+
+#: scripts/World/Island/SaltCoast.cs:24
+msgid "From up here one sees the whole lagoon. When it lies dry, the furrows down there look like a hand."
+msgstr "Von hier oben sieht man die ganze Lagune. Wenn sie trocken liegt, sehen die Furchen dort unten aus wie eine Hand."
+
+#: scripts/World/Island/SaltCoast.cs:25
+msgid "Somebody has slept in the bow of this ship, and has scratched a line for every day. Then the lines stop, and a boat is drawn, with three in it and an empty place."
+msgstr "Im Bug dieses Schiffs hat jemand geschlafen und für jeden Tag einen Strich gekratzt. Dann hören die Striche auf, und da ist ein Boot gezeichnet, mit dreien darin und einem leeren Platz."
+
+#: scripts/World/Island/SaltCoast.cs:26
+msgid "Two jaws, as high as a house. In between the wind hums a single note."
+msgstr "Zwei Kiefer, so hoch wie ein Haus. Dazwischen summt der Wind einen einzigen Ton."
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:17
+msgid "The arch has been bricked up in a hurry, from this side. The mortar is full of fingerprints. On the last brick somebody has scratched: Let it stay in there."
+msgstr "Der Bogen wurde in Eile zugemauert, von dieser Seite aus. Der Mörtel ist voller Fingerabdrücke. In den letzten Ziegel hat jemand geritzt: Es soll da drin bleiben."
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:18
+msgid "Five furrows run in from all sides and end at the bones. The bottom is smooth in them, as if something had closed around the whale and held on."
+msgstr "Fünf Furchen laufen von allen Seiten herbei und enden an den Knochen. In ihnen ist der Grund glatt, als hätte sich etwas um den Wal geschlossen und ihn festgehalten."
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:19
+msgid "A pole with feathers. They all point the same way: over the water, to the white rock in the east."
+msgstr "Ein Pfahl mit Federn. Sie zeigen alle in dieselbe Richtung: übers Wasser, zum weißen Felsen im Osten."
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:20
+msgid "A seat of stone, its back to the land. Beside it the pilot has carved what the sea did: in, out, in, out, and then one long line."
+msgstr "Ein Sitz aus Stein, mit dem Rücken zum Land. Daneben hat der Lotse eingeritzt, was das Meer tat: herein, hinaus, herein, hinaus und dann eine lange Linie."
+
 #: scripts/World/Island/SealRow.cs:52
 msgid "They answered each other, almost to the last. Straighter."
 msgstr "Sie haben einander geantwortet, fast bis zum letzten. Gerader."
@@ -3324,6 +3364,10 @@ msgstr "Fünf im Kreis. Keiner von ihnen blickt hinaus."
 #: scripts/World/Island/TheSink.Depths.cs:585
 msgid "The door is cold. Behind it something breathes in whenever you do."
 msgstr "Die Tür ist kalt. Dahinter atmet etwas ein, immer wenn du es tust."
+
+#: scripts/World/Island/Tide.cs:54
+msgid "The sea lets go of a long breath, and goes out."
+msgstr "Das Meer lässt einen langen Atem los und geht hinaus."
 
 #: scripts/World/Island/TowerLid.cs:25
 msgid "Turn the ray"

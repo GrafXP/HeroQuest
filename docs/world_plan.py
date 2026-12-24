@@ -77,6 +77,7 @@ ROUTE = [   # the story route, leg by leg
 DRAFT_LEG = [(950, 218), (880, 204), (800, 216), (720, 238), (640, 244), (576, 226), (536, 200)]
 DRAFT_GALLERY = (384, 168)
 DRAFT_ROW = (252, 258)
+DRAFT_WALL = (1060, 700)
 PATHS = [[(540, 790), (584, 740), (600, 670), (586, 600), (560, 566)], [(600, 700), (700, 730), (780, 750), (852, 760)], [(852, 760), (930, 742), (990, 700), (1040, 640), (1060, 560), (1030, 470), (1000, 380), (988, 300)],
          [(226, 436), (238, 404), (247, 366), (256, 300), (300, 246), (372, 254), (446, 258), (515, 276)], [(752, 580), (760, 660), (800, 716), (852, 760)], [(372, 706), (400, 620), (440, 540), (450, 480)]]
 RIVERS = [([(700, 190), (742, 240), (770, 300), (812, 350), (800, 420), (842, 480), (858, 530)], 3.2, 9), ([(882, 676), (868, 720), (884, 772), (862, 826), (838, 894), (826, 936)], 9, 13),
@@ -99,7 +100,7 @@ LAIRS = [
 SECRETS = [('glider', (112, 706), 'Skerry below the high cliffs'), ('glider', (1180, 520), 'Sea stack in the east'), ('glider', (640, 116), 'The great chimney'),
            ('bow', (283, 572), 'Two lamps in the cliff wall'), ('bow', (704, 752), 'Chimes in the old oak'), ('bow', (770, 338), 'Bell across the river'),
            ('axe', (860, 806), 'Raised rope bridge'), ('axe', (296, 292), 'Root cellar on the moor'), ('axe', (208, 704), 'Hanging basket at the cliff'),
-           ('greatsword', (506, 716), 'Barrow in the home meadow'), ('greatsword', (1060, 700), 'Cracked sea wall'), ('greatsword', (392, 206), 'Old gallery'),
+           ('greatsword', (506, 716), 'Barrow in the home meadow'), ('greatsword', (1086, 726), 'Cracked sea wall'), ('greatsword', (392, 206), 'Old gallery'),
            ('spear', (1062, 312), 'Three knots in the wood'), ('spear', (244, 272), 'Row of moor stones'), ('spear', (728, 112), 'Three icicles in a row')]
 REGIONS = [('HOME MEADOWS', (372, 846), 34, 5, '#3d4a1c'), ('HIGH CLIFFS', (302, 752), 30, 4, '#4a4326'), ('GREY MOOR', (300, 348), 32, 5, '#4b4730'), ('FORGE PEAKS', (372, 122), 36, 7, '#35404a'),
            ('ROOTWOOD', (972, 158), 36, 7, '#1f3a1c'), ('MILL WATER', (968, 492), 32, 5, '#20424a'), ('SALT COAST', (1012, 776), 26, 4, '#5d4a24'), ('THE SINK', (712, 470), 30, 6, '#4a2f28')]
@@ -129,6 +130,25 @@ MOOR_STAIR = [(268, 246.6, 17.6), (264.6, 252, 19.8), (262.6, 258.6, 22.2), (260
 MOOR_ROW = (252.4, 272.4, 26.3)  # where to stand
 MOOR_HOUR = 19.75                # when the sun looks through them
 MOOR_PINE = (200, 352, 32.8)
+
+
+# ---- the Salt Coast, tools/world_salt.py -------------------------------------------------------------------
+# A long spit of sand has cut a lagoon off from the sea. As long as its gate is walled up it stands a little higher than the
+# sea; afterwards both rise and fall together.
+LAGOON = [(1002, 744), (1014, 728), (1038, 717), (1060, 707), (1074, 710), (1085, 722), (1091, 742), (1093, 760), (1090, 778), (1082, 795), (1070, 807), (1056, 813), (1034, 806), (1019, 792), (1007, 770)]
+LAGOON_FULL, EBB = .35, -2.6
+SPIT = [(1062, 703, 2.2), (1074, 711, 2.6), (1086, 726, 2.6), (1092.6, 742, 2.6), (1094.6, 760, 3.4), (1091.4, 778, 2.8), (1083, 795, 3.2), (1071, 808, 3), (1058, 817, 3.6)]
+SEA_GATE = (1086, 726, 57)       # the middle of the wall, and which way it runs, in degrees from east towards south
+BONES = (1046, 763, 14)          # the middle of the skeleton, and which way it lies
+# Five furrows in the bottom of the lagoon, from their tips to the bones. In them water stays behind.
+FURROWS = [[(1021, 757), (1030, 757), (1038, 761)], [(1027, 739), (1035, 745), (1040.6, 755)], [(1046, 733), (1047.4, 743), (1047, 754)], [(1066, 740), (1060, 748), (1053.6, 757)], [(1052, 791), (1053.6, 780), (1050, 771.6)]]
+TIDE_POST = (1003.6, 748.6)
+BOW = (1094.6, 760.4, 3.4)       # what is left of a ship, on the spit
+SALT_ROAD = [(962, 736), (951, 752), (942, 769), (933, 785), (929, 793)]
+BEACH_WAY = [(987, 735), (996, 740), (1004, 744.6)]
+LEAP = (1120.6, 524.6)           # from here the wind carries as far as the stack
+LEAP_WAY = [(1058, 545), (1076, 541), (1098, 533), (1119, 525)]
+EAST_STACK, PILOTS_ROCK = (1180, 520), (1160, 598)
 
 
 # ---- terrain -----------------------------------------------------------------------------------

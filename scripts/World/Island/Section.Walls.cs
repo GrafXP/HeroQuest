@@ -27,6 +27,16 @@ public abstract partial class Section
             }
     }
 
+    /// <summary>Something thick and crooked along a line of points: a root, a trunk, a rib.</summary>
+    protected void Limb(Vector3[] line, float from, float to, Color col, int sides = 7)
+    {
+        for (int i = 0; i + 1 < line.Length; i++)
+        {
+            float a = Lerp(from, to, i / (line.Length - 1f)), b = Lerp(from, to, (i + 1f) / (line.Length - 1f));
+            Paint.Shaft(line[i], line[i + 1] + (line[i + 1] - line[i]).Normalized() * b * .5f, a, b, col * Paint.Range(.86f, 1.08f), sides);
+        }
+    }
+
     /// <summary>A tiled gable roof. at is the middle of the eaves, the ridge runs along local X.</summary>
     protected void TileRoof(Vector3 at, float half, float length, float rise, Color tiles)
     {

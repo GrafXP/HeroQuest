@@ -21,6 +21,10 @@ public partial class BrickWall : StaticBody3D, IHittable, INamed
     /// <summary>The colour of the light behind it. Black: nothing shines there.</summary>
     public Color Glow = Colors.Black;
 
+    /// <summary>The blow that breaks it.</summary>
+    public System.Action Fell;
+    public Color Dust = new("96594a");
+
     public bool Broken { get; private set; }
     public string Label => "Brick Wall";
     private float _left = 4f, _time;
@@ -84,7 +88,7 @@ public partial class BrickWall : StaticBody3D, IHittable, INamed
         }
         _left -= hit.Damage;
         Fx.Dust(GetParent(), at, 1.6f);
-        VaultKit.Shatter(GetParent(), at, new Color("96594a"), 26, 5f);
+        VaultKit.Shatter(GetParent(), at, Dust, 26, 5f);
         DungeonDirector.Rumble(this, .22f, 20f);
         if (_left > 0f)
         {
@@ -94,6 +98,7 @@ public partial class BrickWall : StaticBody3D, IHittable, INamed
         }
         Broken = true;
         GameState.Finish(Id);
+        Fell?.Invoke();
         Sfx.Play("wall_break", at);
         for (int i = 0; i < 4; i++) VaultKit.Shatter(GetParent(), at + new Vector3((i - 1.5f) * .6f, .4f, 0), new Color(i % 2 == 0 ? "7c4a3e" : "6f6a62"), 24, 6f);
         // The bricks fly into the tunnel.

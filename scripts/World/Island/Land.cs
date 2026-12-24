@@ -67,6 +67,13 @@ public sealed class Land
     /// </summary>
     public sealed record Fen(float Level, Vector2[] Shore, Vector4[] Isles, Vector3[] Tufts, Vector3[] Weak, Vector3[] Pools, Vector2[] Road, Vector3 Cellar, Vector3[] Stair, Vector3 Row, Vector3 Sun, float Hour, Vector3 Pine);
 
+    /// <summary>
+    /// The Salt Coast, see tools/world_salt.py. Full: the lagoon while its gate is walled up; Ebb: the sea at its lowest. Gate:
+    /// the middle of the wall (x, z) and which way it runs, in degrees from east towards south. Bones: the skeleton, and which way
+    /// it lies. Furrows: from their tips to the bones. Leap: from here the wind carries as far as Stack, and from there to Pilot.
+    /// </summary>
+    public sealed record Strand(float Full, float Ebb, Vector3 Gate, Vector3 Bones, Vector2[][] Furrows, Vector3[] Spit, Vector2 Post, Vector3 Bow, Vector2[] Road, Vector2[] Beach, Vector2 Leap, Vector2 Stack, Vector2 Pilot, Vector2[] LeapWay);
+
     /// <summary>The land of the scene that is open, or null.</summary>
     public static Land Current { get; internal set; }
 
@@ -88,6 +95,10 @@ public sealed class Land
     public readonly Grove Wood;
     public readonly Massif Peaks;
     public readonly Fen Moor;
+    public readonly Strand Salt;
+    /// <summary>The sea and the lagoon at this moment. Tide moves them.</summary>
+    public float Sea { get; internal set; }
+    public float Lagoon { get; internal set; }
     /// <summary>Height of the lake while its dam is shut, and at this moment. Waters lets it fall.</summary>
     public const float LakeFull = 12f;
     public float Lake { get; internal set; } = LakeFull;
@@ -169,6 +180,13 @@ public sealed class Land
         Moor = new Fen(F(moor.GetProperty("level")), Array.ConvertAll(Moss("shore"), Flat), Array.ConvertAll(Moss("isles"), p => new Vector4(F(p[0]), F(p[1]), F(p[2]), F(p[3]))), Array.ConvertAll(Moss("tufts"), Round),
             Array.ConvertAll(Moss("weak"), Round), Array.ConvertAll(Moss("pools"), Round), Array.ConvertAll(Moss("road"), Flat), End(moor.GetProperty("cellar")), Array.ConvertAll(Moss("stair"), Step), End(moor.GetProperty("row")),
             new Vector3(F(moor.GetProperty("sun")[0]), F(moor.GetProperty("sun")[2]), F(moor.GetProperty("sun")[1])), F(moor.GetProperty("hour")), End(moor.GetProperty("pine")));
+        var salt = _places.GetProperty("salt");
+        JsonElement[] Sand(string name) => Items(salt.GetProperty(name));
+        Vector2[] Trail(string name) => Array.ConvertAll(Sand(name), Flat);
+        Vector2 Place(string name) => Flat(salt.GetProperty(name));
+        Salt = new Strand(F(salt.GetProperty("full")), F(salt.GetProperty("ebb")), Round(salt.GetProperty("gate")), Round(salt.GetProperty("bones")), Array.ConvertAll(Sand("furrows"), line => Array.ConvertAll(Items(line), Flat)),
+            Array.ConvertAll(Sand("spit"), Round), Place("post"), Round(salt.GetProperty("bow")), Trail("road"), Trail("beach"), Place("leap"), Place("stack"), Place("pilot"), Trail("leap_way"));
+        Lagoon = Salt.Full;
         var hollow = _places.GetProperty("hollow");
         JsonElement[] List(string name) => Items(hollow.GetProperty(name));
         var (gap, cellar, fall, pool) = (List("planks"), List("cellar"), List("fall"), List("pool"));
@@ -219,9 +237,12 @@ public sealed class Land
     /// <summary>Height of the water surface at x, z, or a value far below everything.</summary>
     public float WaterAt(float x, float z)
     {
-        if (x < 0 || z < 0 || x > Width - 1 || z > Depth - 1) return 0f;
+        if (x < 0 || z < 0 || x > Width - 1 || z > Depth - 1) return Sea;
         int cell = Cell(x, z);
         float level = Water[cell];
+        // The sea goes out, and leaves dry sand behind.
+        if (Sea < 0f && Mathf.Abs(level) < .005f) return Sea > Heights[cell] - .02f ? Sea : -999f;
+        if (InLagoon(x, z)) return Lagoon > Heights[cell] - .02f ? Lagoon : -999f;
         // Where the lake has gone there is no water at all, not even below the ground.
         if (Lake < LakeFull && IsLake(level)) return Lake > Heights[cell] - .02f ? Lake : -999f;
         return float.IsNaN(level) ? -999f : level;
@@ -230,6 +251,11 @@ public sealed class Land
     private static bool IsLake(float level) => Mathf.Abs(level - LakeFull) < .01f;
     /// <summary>Whether this belongs to the lake while it is full.</summary>
     public bool InLake(float x, float z) => IsLake(Water[Cell(x, z)]);
+
+    /// <summary>Whether this belongs to the sea when it is in.</summary>
+    public bool IsSea(float x, float z) => x < 0 || z < 0 || x > Width - 1 || z > Depth - 1 || Mathf.Abs(Water[Cell(x, z)]) < .005f;
+    /// <summary>Whether this belongs to the lagoon of the Salt Coast.</summary>
+    public bool InLagoon(float x, float z) => x is > 996f and < 1100f && z is > 700f and < 820f && Mathf.Abs(Water[Cell(x, z)] - Salt.Full) < .02f;
 
     /// <summary>Whether this point lies in the bog of the Grey Moor.</summary>
     public bool InBog(float x, float z) => x is > 240f and < 312f && z is > 300f and < 392f && Mathf.Abs(Water[Cell(x, z)] - Moor.Level) < .02f;

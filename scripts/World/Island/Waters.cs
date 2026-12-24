@@ -18,7 +18,8 @@ public partial class Waters : Node3D, IWaterBody
 
     private Land _land;
     private ImageTexture _heights, _shore;
-    private MeshInstance3D _lake, _inflow;
+    private MeshInstance3D _lake, _inflow, _sea, _lagoon, _outfall;
+    private ShaderMaterial _seaPaint;
     private SoundLoop _run;
     private float _ebb = -1f;
     private readonly List<(Node3D Node, float Ground, float Draft)> _afloat = new();
@@ -39,14 +40,67 @@ public partial class Waters : Node3D, IWaterBody
             return node;
         }
 
-        Add("Sea", new PlaneMesh { Size = new Vector2(7000, 7000), Material = Paint(0) }, new Vector3(600, 0, 500));
+        _sea = Add("Sea", new PlaneMesh { Size = new Vector2(7000, 7000), Material = _seaPaint = Paint(0) }, new Vector3(600, 0, 500));
+        _lagoon = Add("Lagoon", Lagoon(Paint(1)));
         _lake = Add("Lake", Lake(Paint(1)));
         var river = Paint(2);
         for (int i = 0; i < land.Rivers.Length; i++) Add($"River{i}", Ribbon(land.Rivers[i], river));
         _inflow = Add("Inflow", Ribbon(land.Mill.Inflow, river));
+        _outfall = Add("Outfall", Ribbon(Outfall(land.Rivers[1]), river));
         var mouth = land.Mill.Inflow[land.Mill.Inflow.Length / 2];
         _run = SoundLoop.On(this, "brook", 0f, new Vector3(mouth.X, mouth.Y, mouth.Z), 2f);
         Settle();
+        Swell();
+    }
+
+    // ---- the tide ----------------------------------------------------------------------------------------------------------
+    /// <summary>After Tide has moved the sea or the lagoon.</summary>
+    public void Swell()
+    {
+        _sea.Position = _sea.Position with { Y = _land.Sea };
+        // The lagoon has a surface of its own as long as it does not stand level with the sea.
+        bool alone = _land.Lagoon > _land.Sea + .02f;
+        _lagoon.Visible = alone;
+        _lagoon.Position = Vector3.Up * _land.Lagoon;
+        _seaPaint.SetShaderParameter("basin_on", alone);
+        _outfall.Visible = _land.Sea < -.25f;
+    }
+
+    /// <summary>Every square metre of the lagoon, and a picture of it that keeps the sea out.</summary>
+    private Mesh Lagoon(Material paint)
+    {
+        const int x0 = 996, z0 = 700, w = 104, d = 120;
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetNormal(Vector3.Up);
+        var map = Image.CreateEmpty(w, d, false, Image.Format.R8);
+        for (int z = z0; z < z0 + d; z++)
+            for (int x = x0; x < x0 + w; x++)
+            {
+                bool In(int i, int j) => _land.InLagoon(i, j);
+                if (In(x, z)) map.SetPixel(x - x0, z - z0, Colors.White);
+                if (!In(x, z) && !In(x + 1, z) && !In(x, z + 1) && !In(x + 1, z + 1)) continue;
+                Vector3 a = new(x, 0, z), b = new(x + 1, 0, z), c = new(x, 0, z + 1), e = new(x + 1, 0, z + 1);
+                foreach (var p in new[] { a, b, c, b, e, c }) tool.AddVertex(p);
+            }
+        tool.SetMaterial(paint);
+        _seaPaint.SetShaderParameter("basin", ImageTexture.CreateFromImage(map));
+        _seaPaint.SetShaderParameter("basin_frame", new Vector4(x0 - .5f, z0 - .5f, w, d));
+        return tool.Commit();
+    }
+
+    /// <summary>Where the southern river runs on over the sand when the sea is out.</summary>
+    private Vector4[] Outfall(Vector4[] river)
+    {
+        var line = new List<Vector4>();
+        var (last, before) = (river[^1], river[Mathf.Max(0, river.Length - 5)]);
+        var way = new Vector2(last.X - before.X, last.Z - before.Z).Normalized();
+        for (int i = 0; i <= 8; i++)
+        {
+            var at = new Vector2(last.X, last.Z) + way * (i - 1) * 1.7f;
+            line.Add(new Vector4(at.X, Mathf.Lerp(last.Y, _land.Salt.Ebb - .2f, Mathf.SmoothStep(0f, 1f, i / 8f)), at.Y, last.W * (1f + i * .015f)));
+        }
+        return line.ToArray();
     }
 
     /// <summary>The dam is open: the lake sinks to the level of the old river. atOnce: it did so long ago.</summary>
@@ -173,7 +227,7 @@ public partial class Waters : Node3D, IWaterBody
         float level = _land.WaterAt(at.X, at.Z);
         if (Ebbing && Rill(at, level, out wet)) return true;
         if (level < -900f) return false;
-        wet = new Wet(level, level - _land.HeightAt(at.X, at.Z), Mathf.Abs(level) < .01f ? Tide(at) : _land.InLake(at.X, at.Z) || _land.InBog(at.X, at.Z) ? Vector3.Zero : Stream(at)) { Mire = _land.InBog(at.X, at.Z) };
+        wet = new Wet(level, level - _land.HeightAt(at.X, at.Z), _land.IsSea(at.X, at.Z) ? Tide(at) : _land.InLake(at.X, at.Z) || _land.InBog(at.X, at.Z) || _land.InLagoon(at.X, at.Z) ? Vector3.Zero : Stream(at)) { Mire = _land.InBog(at.X, at.Z) };
         return true;
     }
 

@@ -174,6 +174,9 @@ public partial class Plants : Node3D
             tint = tint.Lerp(new Color(.72f, .82f, 1f) * .92f, Mathf.Max(peaks, moor * .5f));
             tint = tint.Lerp(new Color(.52f, .42f, .47f), dead);
         }
+        // On the sand of the coast dead wood is white, and the stiff grass is pale.
+        else if (plant.Kind == Land.Plant.Snag) tint *= new Color(1f, 1f, 1f).Lerp(new Color(2.3f, 2.45f, 2.7f), Mathf.SmoothStep(.15f, .4f, land.Sample(land.B, 1, at.X, at.Z)));
+        else if (plant.Kind == Land.Plant.Rushes) tint = tint.Lerp(new Color(1.7f, 1.35f, 1.5f), Mathf.SmoothStep(.15f, .4f, land.Sample(land.B, 1, at.X, at.Z)));
         else if (plant.Kind == Land.Plant.Bush) tint = tint.Lerp(new Color(1.5f, .95f, .9f), moor * .8f).Lerp(new Color(.7f, .85f, .8f), wood * .7f);
         else if (plant.Kind == Land.Plant.Flowers) tint = tint.Lerp(new Color(.96f, .54f, 2.6f), moor);
         else if (plant.Kind == Land.Plant.Fern) tint = tint.Lerp(new Color(.62f, .85f, .89f), wood);

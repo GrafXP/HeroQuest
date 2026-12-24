@@ -1280,7 +1280,7 @@ msgstr ""
 msgid "Relieved, after all this time."
 msgstr ""
 
-#: scripts/Foes/Threats.cs:364
+#: scripts/Foes/Threats.cs:366
 msgid "It is quiet here again."
 msgstr ""
 
@@ -2846,7 +2846,7 @@ msgstr ""
 msgid "Grey Dolphin"
 msgstr ""
 
-#: scripts/Wild/Wildlife.cs:361
+#: scripts/Wild/Wildlife.cs:382
 msgid "{0}. ({1} of {2} animals)"
 msgstr ""
 
@@ -2866,11 +2866,11 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: scripts/World/Coffer.cs:143
+#: scripts/World/Coffer.cs:144
 msgid "Not while one of them is still standing."
 msgstr ""
 
-#: scripts/World/Coffer.cs:151
+#: scripts/World/Coffer.cs:152
 msgid "Locked. Somebody will have the key."
 msgstr ""
 
@@ -2894,11 +2894,11 @@ msgstr ""
 msgid "Root"
 msgstr ""
 
-#: scripts/World/Island/BrickWall.cs:25
+#: scripts/World/Island/BrickWall.cs:29
 msgid "Brick Wall"
 msgstr ""
 
-#: scripts/World/Island/BrickWall.cs:81
+#: scripts/World/Island/BrickWall.cs:85
 msgid "Mortar trickles from the joints. This wall wants a heavier blow."
 msgstr ""
 
@@ -3266,6 +3266,46 @@ msgstr ""
 msgid "Two hooves are cut into the stone, close together. Whoever stood here stood still for a long time."
 msgstr ""
 
+#: scripts/World/Island/SaltCoast.cs:21
+msgid "Pictures, one below the other. The sun low, and the water low. The sun high, and the water high. The sun low again, and the water low again. The lowest ones have been under water for a long time."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.cs:22
+msgid "A board with names, and under every name an oar. None of them is missing. Nobody has left by water."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.cs:23
+msgid "Sacks, counted every evening. On the last one it says: one for the road, one for the door, and one for each of the five."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.cs:24
+msgid "From up here one sees the whole lagoon. When it lies dry, the furrows down there look like a hand."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.cs:25
+msgid "Somebody has slept in the bow of this ship, and has scratched a line for every day. Then the lines stop, and a boat is drawn, with three in it and an empty place."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.cs:26
+msgid "Two jaws, as high as a house. In between the wind hums a single note."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:17
+msgid "The arch has been bricked up in a hurry, from this side. The mortar is full of fingerprints. On the last brick somebody has scratched: Let it stay in there."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:18
+msgid "Five furrows run in from all sides and end at the bones. The bottom is smooth in them, as if something had closed around the whale and held on."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:19
+msgid "A pole with feathers. They all point the same way: over the water, to the white rock in the east."
+msgstr ""
+
+#: scripts/World/Island/SaltCoast.Secrets.cs:20
+msgid "A seat of stone, its back to the land. Beside it the pilot has carved what the sea did: in, out, in, out, and then one long line."
+msgstr ""
+
 #: scripts/World/Island/SealRow.cs:52
 msgid "They answered each other, almost to the last. Straighter."
 msgstr ""
@@ -3320,6 +3360,10 @@ msgstr ""
 
 #: scripts/World/Island/TheSink.Depths.cs:585
 msgid "The door is cold. Behind it something breathes in whenever you do."
+msgstr ""
+
+#: scripts/World/Island/Tide.cs:54
+msgid "The sea lets go of a long breath, and goes out."
 msgstr ""
 
 #: scripts/World/Island/TowerLid.cs:25

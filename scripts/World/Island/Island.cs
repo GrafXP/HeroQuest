@@ -98,7 +98,7 @@ public partial class Island : Node3D
         Larder.Build(Land);
         // The camps tell it who lives there.
         Threats = new Foes.Threats { Name = "Threats" };
-        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Rootwood(), new ForgePeaks(), new GreyMoor(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
+        foreach (var section in new Section[] { new Bridges(), new HomeMeadows(), new HighCliffs(), new TheSink(), new MillWater(), new Rootwood(), new ForgePeaks(), new GreyMoor(), new SaltCoast(), new Camps(), new Landmarks(), new Finds(), new Foes.Strongholds() })
         {
             section.Name = section.GetType().Name;
             AddChild(section);
@@ -190,7 +190,7 @@ public partial class Island : Node3D
             for (int i = 0; i < 16; i++)
             {
                 var p = at + Painter.Radial(i * Mathf.Tau / 16f) * r;
-                if (Land.HeightAt(p.X, p.Z) > -.1f || Land.WaterAt(p.X, p.Z) != 0f) continue;
+                if (Land.HeightAt(p.X, p.Z) > -.1f || !Land.IsSea(p.X, p.Z) || Land.WaterAt(p.X, p.Z) < -900f) continue;
                 best = r;
                 _surf.GlobalPosition = p with { Y = Mathf.Max(0f, Mathf.Min(at.Y, 3f)) };
                 break;

@@ -101,6 +101,27 @@ public partial class Wildlife : Node3D
             if (!coffer.Open && _land.WaterAt(coffer.GlobalPosition.X, coffer.GlobalPosition.Z) < coffer.GlobalPosition.Y) Homes.Add(new Hold { Kind = Bestiary.Of("raven"), At = coffer.GlobalPosition, Count = 2, Key = "raven@" + coffer.Id, Watched = coffer });
     }
 
+    /// <summary>From now on the sea comes and goes. Whoever lives in it moves to where water always remains.</summary>
+    public void Tide()
+    {
+        foreach (var hold in Homes)
+        {
+            if (hold.Kind.Realm != Realm.Water || !_land.IsSea(hold.At.X, hold.At.Z) || _land.HeightAt(hold.At.X, hold.At.Z) < _land.Salt.Ebb - 1.5f) continue;
+            for (float r = 3f; r < 90f; r += 3f)
+            {
+                bool found = false;
+                for (float a = 0f; a < Mathf.Tau && !found; a += 3f / r)
+                {
+                    var p = hold.At + Painter.Radial(a) * r;
+                    if (!_land.IsSea(p.X, p.Z) || _land.HeightAt(p.X, p.Z) > _land.Salt.Ebb - 1.6f) continue;
+                    (hold.At, found) = (p with { Y = -.7f }, true);
+                }
+                if (found) break;
+            }
+            foreach (var one in hold.Out) if (IsInstanceValid(one)) one.Home = hold.At;
+        }
+    }
+
     /// <summary>The lake falls, or has fallen: whoever lives on it or in it moves to where water is going to remain.</summary>
     public void Ebb()
     {
@@ -143,7 +164,7 @@ public partial class Wildlife : Node3D
         var region = _land.RegionAt(x, z);
         float y = _land.HeightAt(x, z), level = _land.WaterAt(x, z), deep = level > -900f ? level - y : 0f, flat = _land.NormalAt(x, z).Y;
         float shade = _land.Sample(_land.C, 1, x, z), path = _land.Sample(_land.B, 0, x, z), sand = _land.Sample(_land.B, 1, x, z), snow = _land.Sample(_land.B, 2, x, z), dead = _land.Sample(_land.A, 3, x, z), coast = _land.Sample(_land.C, 0, x, z) * 51f;
-        bool dry = deep <= 0f, sea = Mathf.Abs(level) < .01f, lake = Mathf.Abs(level - 12f) < .02f;
+        bool dry = deep <= 0f, sea = _land.IsSea(x, z) && level > -900f, lake = Mathf.Abs(level - 12f) < .02f;
         bool wood = region == Land.Region.Rootwood, moor = region == Land.Region.GreyMoor, peaks = region == Land.Region.ForgePeaks, cliffs = region == Land.Region.HighCliffs, home = region == Land.Region.HomeMeadows, mill = region == Land.Region.MillWater, salt = region == Land.Region.SaltCoast;
         bool Bank(float near) { for (int i = 0; i < 8; i++) { var p = Painter.Radial(i * Mathf.Tau / 8f) * near; float l = _land.WaterAt(x + p.X, z + p.Z); if (l > -900f && l - _land.HeightAt(x + p.X, z + p.Z) > .5f && Mathf.Abs(l - y) < 2f) return true; } return false; }
         bool Fresh() { for (int i = 0; i < 8; i++) { var p = Painter.Radial(i * Mathf.Tau / 8f) * 5f; float l = _land.WaterAt(x + p.X, z + p.Z); if (l > 1f) return true; } return false; }
