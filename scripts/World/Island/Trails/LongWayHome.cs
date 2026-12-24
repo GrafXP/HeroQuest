@@ -26,10 +26,14 @@ public partial class LongWayHome : Trail
     // [/texts]
 
     protected override string Name_ => Title;
-    protected override string[] Steps => new[] { "trail_j1" };
+    protected override string[] Steps => new[] { "trail_j1", "trail_j2" };
     protected override string Emblem => "hands";
 
-    protected override void Raise() => ParcelForTheOtherSide();
+    protected override void Raise()
+    {
+        ParcelForTheOtherSide();
+        LastToCross();
+    }
 
     /// <summary>Where the wire from the toll house ends: on the ground below the drum.</summary>
     internal static Vector3 DrumPlace(Land land) => land.On(371f, 661.6f);
@@ -208,6 +212,7 @@ public partial class LongWayHome : Trail
     {
         if (id == "trail_a6") _onTheWire = true;
         Outfit();
+        OutfitFarm();
     }
 
     internal void DrumArrives()
@@ -296,6 +301,7 @@ public partial class LongWayHome : Trail
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        TickFarm(dt);
         if (!Close(_peg, 130f)) return;
         _time += dt;
         if (!Close(_peg, 60f) && !Did("trail_j1") && (_goal > 0f || _tight))

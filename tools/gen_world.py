@@ -436,7 +436,8 @@ for (x, z), wide_, small in plan.TRAIL_ROOM:
 (x, z), (u, v) = plan.TRAIL_WIRE
 t_ = np.clip(((plants[:, 1] - x) * (u - x) + (plants[:, 2] - z) * (v - z)) / ((u - x) ** 2 + (v - z) ** 2), 0, 1)
 stay &= ~(np.isin(plants[:, 0], (LEAF, FIR, SNAG)) & (np.hypot(plants[:, 1] - x - t_ * (u - x), plants[:, 2] - z - t_ * (v - z)) < 3.6 * plants[:, 4]))
-plants = plants[stay]
+# They keep their place in the list, without a size: the shape of every plant hangs on its number, and nothing else may change.
+plants[~stay, 4] = 0
 
 # ---- write --------------------------------------------------------------------------------------
 wide, deep_ = CELLS[0] + 1, CELLS[1] + 1

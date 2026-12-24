@@ -14,6 +14,8 @@ public partial class Chime : StaticBody3D, IHittable, INamed
     public bool Rung { get; private set; }
     /// <summary>It passes every stroke on, not only the first.</summary>
     public bool Repeats;
+    /// <summary>Every stroke, also those nobody has to answer.</summary>
+    public event System.Action Struck;
     public string Label => "Chime";
     private Node3D _pivot;
     private ShaderMaterial _glow;
@@ -38,6 +40,7 @@ public partial class Chime : StaticBody3D, IHittable, INamed
     {
         (_swing, _time) = (1f, 0f);
         Sfx.Play(Voice, GlobalPosition, 2f, Pitch);
+        Struck?.Invoke();
         if (Rung && !Repeats) return true;
         Rung = true;
         Target?.Set(true);

@@ -102,6 +102,7 @@ Wrong neighbours leave a gap in the loaf or an incomplete picture on a napkin. M
 
 ## What turned out differently
 
-**J1 was built on 24 December 2026** in `scripts/World/Island/Trails/LongWayHome.cs`. J2 to J5 are still a plan.
+**J1 was built on 24 December 2026** in `scripts/World/Island/Trails/LongWayHome.cs`. **J2** followed on the same day in `LongWayHome.Farm.cs`. J3 to J5 are still a plan.
 
 - **J1.** The loop hangs above the grille and the bag comes over its top. The mail lift is a wind that climbs the cliff where the kite stands, up to the plateau at 51 m, past the Pilgrims' rest. The letter hangs on a board beside the track. The two empty seats between the loaf and the mitten are circles.
+- **J2.** The field with its two ditches lies in front of the farm gate. The doe steps over the first ditch, the calf vanishes in a pipe at the second, so one plank is enough for both if the calf goes first. The clue hangs on a board in front of the farm.

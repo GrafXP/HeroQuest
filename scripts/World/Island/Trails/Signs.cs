@@ -250,7 +250,173 @@ public static class Signs
             p.Leaf(false, -.16f, -.2f, -.42f, .02f, -.36f, .16f, -.18f, .04f);
             p.Line(-.22f, -.38f, .2f, -.38f, .12f, true);
         },
+        // ---- the moor ---------------------------------------------------------------------------------
+        ["hour"] = p =>         // a sun with a bite taken out of it: the sign of trail C
+        {
+            p.Arc(0, 0, .24f, .75f, Tau - .15f, .1f);
+            p.Arc(.2f, .13f, .13f, 2.3f, 5.2f, .06f, true);
+            for (int i = 0; i < 9; i++)
+            {
+                float a = .9f + i * (Tau - 1.1f) / 9f;
+                p.Line(Cos(a) * .34f, Sin(a) * .34f, Cos(a) * .48f, Sin(a) * .48f, .06f, true);
+            }
+        },
+        ["sunrise"] = p => Sun(p, true),
+        ["sunset"] = p => Sun(p, false),
+        ["cup"] = p =>          // with a chip in its rim
+        {
+            p.Leaf(false, 0, -.3f, -.2f, -.3f, -.3f, .2f, .06f, .2f, .12f, .06f, .2f, .2f, .3f, .2f, .2f, -.3f);
+            p.Arc(.3f, -.02f, .13f, -1.3f, 1.3f, .06f, true);
+        },
+        ["ring"] = p =>         // stones around a middle, three of them low
+        {
+            for (int i = 0; i < 13; i++)
+            {
+                float a = i * Tau / 13f - Pi / 2f, far = i % 5 == 2 ? .07f : .16f;
+                p.Line(Cos(a) * .32f, -Sin(a) * .32f, Cos(a) * (.32f + far), -Sin(a) * (.32f + far), .09f, i % 5 == 2);
+            }
+            p.Dot(0, 0, .07f);
+        },
+        ["boot"] = p => { Boot(p, true); Boot(p, false); },
+        ["toe"] = p => Boot(p, true),
+        ["heel"] = p => Boot(p, false),
+        ["hook"] = p =>         // three squares and one that turns the corner
+        {
+            foreach (var (x, y) in new[] { (.3f, .15f), (0f, .15f), (-.3f, .15f), (-.3f, -.15f) }) p.Leaf(false, x, y, x - .13f, y - .13f, x + .13f, y - .13f, x + .13f, y + .13f, x - .13f, y + .13f, x - .13f, y - .13f);
+        },
+        ["onion"] = p =>
+        {
+            p.Leaf(false, 0, -.1f, -.26f, -.14f, -.2f, .1f, -.05f, .24f, .05f, .24f, .2f, .1f, .26f, -.14f, .12f, -.28f, -.12f, -.28f, -.26f, -.14f);
+            p.Line(0, .24f, .05f, .48f, .06f, true);
+            for (int i = -1; i <= 1; i++) p.Line(i * .08f, -.28f, i * .14f, -.46f, .035f, true);
+        },
+        ["row"] = p =>          // three rings and a spear through them
+        {
+            for (int i = -1; i <= 1; i++) p.Arc(i * .26f, .04f * i, .16f, 0, Tau, .05f, false, 12);
+            p.Line(-.5f, -.08f, .46f, .07f, .045f, true);
+            p.Leaf(true, .5f, .08f, .36f, .13f, .38f, -.01f);
+        },
+        ["board"] = p =>        // nine squares, and a way over four of them
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                float x = (i % 3 - 1) * .3f, y = (1 - i / 3) * .3f;
+                p.Leaf(i is 3 or 4 or 5 or 6, x, y, x - .12f, y - .12f, x + .12f, y - .12f, x + .12f, y + .12f, x - .12f, y + .12f, x - .12f, y - .12f);
+            }
+        },
+        ["farm"] = p =>
+        {
+            p.Path(.07f, false, -.42f, -.4f, -.42f, .02f, .42f, .02f, .42f, -.4f);
+            p.Path(.08f, true, -.5f, .02f, 0, .4f, .5f, .02f);
+            p.Line(-.12f, -.4f, -.12f, -.12f, .06f);
+            p.Line(.12f, -.4f, .12f, -.12f, .06f);
+            p.Line(-.15f, -.12f, .15f, -.12f, .06f);
+        },
+        // ---- the forest -------------------------------------------------------------------------------
+        ["split"] = p =>        // a hoof with a twig between its halves: the sign of trail E
+        {
+            p.Leaf(false, -.12f, 0, -.08f, .44f, -.3f, .18f, -.33f, -.2f, -.1f, -.4f, -.06f, -.1f);
+            p.Leaf(false, .12f, 0, .08f, .44f, .3f, .18f, .33f, -.2f, .1f, -.4f, .06f, -.1f);
+            p.Path(.05f, true, .02f, -.5f, -.02f, 0, .03f, .5f);
+            p.Line(0, .1f, .2f, .32f, .035f, true);
+        },
+        ["hoof"] = p =>
+        {
+            p.Leaf(false, -.12f, 0, -.05f, .4f, -.28f, .16f, -.3f, -.2f, -.08f, -.36f, -.05f, -.05f);
+            p.Leaf(false, .12f, 0, .05f, .4f, .28f, .16f, .3f, -.2f, .08f, -.36f, .05f, -.05f);
+        },
+        ["deer"] = p => Deer(p, 0f, -.04f, 1f, true),
+        ["doe"] = p => Deer(p, 0f, .02f, 1f, false),
+        ["calf"] = p => Deer(p, 0f, -.18f, .62f, false),
+        ["family"] = p => { Deer(p, .2f, .02f, .74f, false); Deer(p, -.3f, -.2f, .46f, false); },
+        ["tower"] = p =>
+        {
+            p.Line(-.2f, -.48f, -.2f, .26f, .09f);
+            p.Line(.2f, -.48f, .2f, .26f, .09f);
+            p.Line(-.3f, .28f, .3f, .28f, .08f);
+            for (int i = -1; i <= 1; i++) p.Line(i * .24f, .3f, i * .24f, .46f, .12f);
+            p.Line(0, -.1f, 0, .1f, .07f, true);
+        },
+        ["trunks"] = p => { for (int i = -2; i <= 2; i++) p.Line(i * .2f, -.44f, i * .2f + .02f * i, .44f, .08f, i == -1); },
+        ["flaps"] = p =>        // two mouths in a wall, a big one and a small one
+        {
+            p.Path(.05f, false, -.48f, -.42f, -.48f, .42f, .48f, .42f, .48f, -.42f, -.48f, -.42f);
+            p.Arc(-.18f, 0, .2f, 0, Tau, .07f, true);
+            p.Arc(.26f, -.06f, .1f, 0, Tau, .05f, true, 10);
+        },
+        ["hunters"] = p =>
+        {
+            float[] tall = { .4f, .6f, .8f, .6f, .4f };
+            for (int i = 0; i < 5; i++)
+            {
+                float x = (i - 2) * .22f;
+                p.Line(x, -.42f, x, -.42f + tall[i], .15f);
+                p.Dot(x, -.5f + tall[i], .04f, true);
+            }
+        },
+        ["fence"] = p =>
+        {
+            foreach (float x in new[] { -.42f, -.14f, .14f, .42f }) p.Line(x, -.42f, x, .3f, .08f);
+            p.Line(-.48f, .12f, .48f, .12f, .06f, true);
+            p.Line(-.48f, -.16f, -.14f, -.16f, .06f, true);
+            p.Line(.14f, -.16f, .48f, -.16f, .06f, true);
+        },
+        ["hunter"] = p =>
+        {
+            p.Dot(-.1f, .32f, .11f);
+            p.Path(.12f, false, -.1f, .2f, -.08f, -.12f, -.18f, -.46f);
+            p.Line(-.08f, -.12f, .06f, -.46f, .1f);
+            p.Line(-.1f, .12f, .2f, .12f, .07f);
+            p.Arc(.12f, .12f, .28f, -1.2f, 1.2f, .05f, true);
+        },
+        ["branch"] = p =>       // a bent branch with something small below it
+        {
+            p.Arc(0, -.44f, .44f, .1f, Pi - .1f, .08f);
+            p.Line(-.2f, -.06f, -.36f, .14f, .05f, true);
+            p.Line(.1f, .0f, .2f, .22f, .05f, true);
+            Deer(p, 0, -.3f, .34f, false);
+        },
+        ["staff"] = p => { p.Arc(.08f, .3f, .13f, -.6f, Pi, .07f); p.Line(-.05f, .3f, -.05f, -.48f, .07f); },
+        ["scratch"] = p => { for (int i = -1; i <= 1; i++) p.Line(i * .16f - .06f, .34f, i * .16f + .06f, -.34f, .07f); },
+        ["keel"] = p =>         // a small boat from the side
+        {
+            p.Leaf(false, 0, -.1f, -.46f, .06f, -.28f, -.26f, .28f, -.26f, .46f, .06f);
+            p.Line(0, .04f, 0, .46f, .05f, true);
+            p.Leaf(true, .05f, .42f, .05f, .1f, .32f, .1f);
+        },
     };
+
+    private static void Sun(Pen p, bool rises)
+    {
+        p.Arc(0, -.12f, .22f, 0, Pi, .09f);
+        for (int i = 1; i < 6; i++) { float a = i * Pi / 6f; p.Line(Cos(a) * .32f, -.12f + Sin(a) * .32f, Cos(a) * .44f, -.12f + Sin(a) * .44f, .05f); }
+        p.Line(-.46f, -.14f, .46f, -.14f, .06f, true);
+        float s = rises ? 1f : -1f;
+        p.Line(0, -.34f - s * .12f, 0, -.34f + s * .1f, .05f, true);
+        p.Line(-.09f, -.34f + s * .02f, 0, -.34f + s * .12f, .05f, true);
+        p.Line(.09f, -.34f + s * .02f, 0, -.34f + s * .12f, .05f, true);
+    }
+
+    private static void Boot(Pen p, bool toe)
+    {
+        // The heel is on the right, the toe points to the left.
+        if (toe) p.Leaf(false, -.12f, 0, .06f, -.17f, .06f, .17f, -.16f, .2f, -.38f, .15f, -.47f, 0, -.38f, -.15f, -.16f, -.2f, .06f, -.17f);
+        else p.Leaf(true, .3f, 0, .14f, -.16f, .14f, .16f, .34f, .16f, .44f, .06f, .44f, -.06f, .34f, -.16f, .14f, -.16f);
+    }
+
+    private static void Deer(Pen p, float x, float y, float k, bool antlers)
+    {
+        // It walks to the left.
+        p.Leaf(false, x, y, x - .2f * k, y + .12f * k, x + .24f * k, y + .12f * k, x + .27f * k, y - .06f * k, x - .2f * k, y - .08f * k, x - .2f * k, y + .12f * k);
+        foreach (float leg in new[] { -.17f, -.08f, .15f, .23f }) p.Line(x + leg * k, y - .04f * k, x + (leg - .02f) * k, y - .4f * k, .05f * k);
+        p.Line(x - .17f * k, y + .08f * k, x - .32f * k, y + .32f * k, .11f * k);
+        p.Line(x - .3f * k, y + .33f * k, x - .46f * k, y + .27f * k, .09f * k);
+        p.Line(x + .25f * k, y + .08f * k, x + .32f * k, y - .02f * k, .05f * k);
+        if (!antlers) { p.Line(x - .28f * k, y + .34f * k, x - .22f * k, y + .46f * k, .06f * k); return; }
+        p.Path(.04f * k, true, x - .3f * k, y + .36f * k, x - .22f * k, y + .54f * k, x - .28f * k, y + .66f * k);
+        p.Path(.04f * k, true, x - .24f * k, y + .5f * k, x - .1f * k, y + .6f * k);
+        p.Path(.04f * k, true, x - .33f * k, y + .36f * k, x - .42f * k, y + .58f * k);
+    }
 
     private static void Ear(Pen p, int rows)
     {

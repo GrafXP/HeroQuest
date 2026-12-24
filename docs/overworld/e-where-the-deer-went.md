@@ -116,3 +116,14 @@ The whole fence folds into a stile. Two lines of hoof marks are now visible by t
 **Another try**
 
 The figures pause at each detent. The hunter setting returns both to the start. The real path to the farm and the vault remains open around the fence.
+
+## What turned out differently
+
+**Built on 24 December 2026** in `scripts/World/Island/Trails/WhereTheDeerWent*.cs`. Nobody has timed it yet.
+
+- **E1.** The little hoof has the long stride and the big one the short: the calf was running beside its mother. Without that turn the riddle solved itself. The board stands on the east side of the camp, where no logs are piled.
+- **E2.** The false trunk stands closer to the tower than the other four, so it really moves between them when one walks along the wall. Its arm stays bolted until the antler points at it. A wire leads whoever finds the trunk first up to the tower. The climb takes most of a full breath.
+- **E3.** The answering wall stands on its own north of the vault, in plain sight of the bell. It keeps the question once the bell has asked it.
+- **E4.** No forks in the track, because B4 already asks for three settings in a row. Instead the eyes in the stones open and close, and the deer has to be pushed from hurdle to hurdle at the right moment. It is the only small puzzle about timing so far.
+- **E5.** The longest cord belongs to the farthest cleat. The book had it the other way round, and then the rings would never hang level. The rings stand in the wood at 1037, 319, some way from the three knots. The canopy crossing is left out.
+- **E6.** As planned, in three moves. The fence lies at 838, 353.

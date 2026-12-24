@@ -35,6 +35,7 @@ public partial class Larder : Node3D
         for (int i = 0; i < land.Plants.Length; i++)
         {
             var plant = land.Plants[i];
+            if (plant.Scale <= 0f) continue;
             // The same tree bears every time.
             uint luck = (uint)(plant.At.X * 7919f) * 2654435761u ^ (uint)(plant.At.Z * 6007f) * 2246822519u;
             luck ^= luck >> 15;

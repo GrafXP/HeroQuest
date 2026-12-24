@@ -367,6 +367,8 @@ public partial class Swapper : Node3D
     public Action Changed;
     public float Near = 1.5f, Raise = .3f;
     public string Sound = "stone_knock";
+    /// <summary>Somebody else moves the things for now.</summary>
+    public bool Frozen;
     /// <summary>The place from which something has been taken out, or -1.</summary>
     public int Held { get; private set; } = -1;
 
@@ -428,7 +430,7 @@ public partial class Swapper : Node3D
     {
         if (DungeonDirector.Hero(this) is not { } hero || hero.GlobalPosition.DistanceTo(GlobalPosition) > 30f) return;
         if (Held >= 0 && hero.GlobalPosition.DistanceTo(GlobalTransform * Places[Held].Origin) > 6f) Held = -1;
-        Pose(1f - Exp(-12f * (float)delta));
+        if (!Frozen) Pose(1f - Exp(-12f * (float)delta));
     }
 }
 

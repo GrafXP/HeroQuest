@@ -61,7 +61,7 @@ public partial class Wildlife : Node3D
         _land = land;
         Animal.Prepare();
         Snags.Clear();
-        foreach (var plant in land.Plants) if (plant.Kind == Land.Plant.Snag) Snags.Add(plant.At);
+        foreach (var plant in land.Plants) if (plant.Kind == Land.Plant.Snag && plant.Scale > 0f) Snags.Add(plant.At);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         foreach (var wish in Wishes)
         {

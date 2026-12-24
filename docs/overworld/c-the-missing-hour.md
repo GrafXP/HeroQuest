@@ -116,3 +116,14 @@ An old fence of shutters rises along the bog, marking a dry line across it. The 
 **Another try**
 
 Track the ordered path on the board, not exact foot placement. The trailing edge gently rolls the strip home on a wrong step. The lift can be reopened from both ends.
+
+## What turned out differently
+
+**Built on 24 December 2026** in `scripts/World/Island/Trails/TheMissingHour*.cs`. Nobody has timed it yet.
+
+- **C1.** The table throws a shadow of its own from the little sun on its bow. The real hour does not matter.
+- **C2.** The model skyline lies on the pavement around the rod, so that every small stone points at its big one. Thirteen pegs, one for each stone.
+- **C3.** The press stands at 366, 410. Turning, pushing and folding the strip, then two foot plates. The mistake with the toe costs nothing but a moment.
+- **C4.** The three rows of onions are rollers with four faces. The riddle is the hinge: the row nearest to it down here is the row nearest to it on the lid. The bed lies on the hill above the cellar at 300, 300.
+- **C5.** A string over the sleeves shows which one is out of line. Without it nobody could see that from the step, because the first ring hides the others. The sled has a windlass.
+- **C6.** The board stands on the top of the hill at 353, 339, ten metres west of the pin, where the ground is level. The boot and the hook hang in a frame beside it. The shutters stand on the firm places of the bog, so the way through is marked even without the sunken road.

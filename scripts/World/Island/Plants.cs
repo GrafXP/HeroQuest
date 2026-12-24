@@ -82,12 +82,19 @@ public partial class Plants : Node3D
                 var shape = new Shape { Reach = reach, Levels = new Patch[reach.Length][] };
                 var patches = new List<Patch>();
                 var some = new List<Land.Sprout>();
-                for (int i = s; i < mine.Length; i += count) some.Add(mine[i]);
+                // A plant without a size has made room for something. It keeps its number, or all the others would change.
+                var numbers = new List<int>();
+                for (int i = s; i < mine.Length; i += count)
+                {
+                    if (mine[i].Scale <= 0f) continue;
+                    some.Add(mine[i]);
+                    numbers.Add(i / count);
+                }
                 if (some.Count == 0) continue;
                 shape.Has = new byte[some.Count];
                 shape.Spots = new Vector3[some.Count];
                 shape.Rows = new float[some.Count * Stride];
-                for (int i = 0; i < some.Count; i++) Row(shape, i, some[i], land);
+                for (int i = 0; i < some.Count; i++) Row(shape, i, some[i], land, numbers[i]);
                 Vector3[] hull = null;
                 for (int k = 0; k < reach.Length; k++)
                 {
@@ -152,9 +159,9 @@ public partial class Plants : Node3D
         return new Transform3D(basis, at);
     }
 
-    private static void Row(Shape shape, int i, Land.Sprout plant, Land land)
+    private static void Row(Shape shape, int i, Land.Sprout plant, Land land, int number)
     {
-        var rng = new System.Random(i * 31 + (int)(plant.At.X * 7) + (int)(plant.At.Z * 131));
+        var rng = new System.Random(number * 31 + (int)(plant.At.X * 7) + (int)(plant.At.Z * 131));
         float Range(float a, float b) => Mathf.Lerp(a, b, rng.NextSingle());
         var frame = Placement(plant, land);
         var at = frame.Origin;
