@@ -231,8 +231,17 @@ public partial class ForgeInTheSnow
         _m.Open("OldQuiver");
         float y = Hall + Niche_, x = Shaft.X;
         _m.Shell(x - 4.5f, x + 4.5f, y, y + 6f, -48, -39, Rough, new Hole[] { new('S', x, 3, y, 4) }, Surface.Stone, floorTint: Cinder);
-
+        // The passage from the smokestack: a floor, two sides that reach behind the round wall, a ceiling a little below its
+        // stones, and the wall of the niche as one sees it from here.
+        const float high = 4.36f;
         _m.Box(x - 1.7f, x + 1.7f, y - 1f, y, -38.5f, -36.6f, Surface.Stone, Flag, "Floors", "TSEWB");
+        foreach (int s in new[] { -1, 1 })
+        {
+            _m.Box(x + (s < 0 ? -2.6f : 1.7f), x + (s < 0 ? -1.7f : 2.6f), y - 1f, y + high, -38.5f, -37f, Surface.Stone, Rough, "Walls", s < 0 ? "ES" : "WS");
+            _m.Box(x + (s < 0 ? -1.7f : 1.5f), x + (s < 0 ? -1.5f : 1.7f), y, y + high, -39, -38.5f, Surface.Stone, Rough, "", "S");
+        }
+        _m.Box(x - 1.5f, x + 1.5f, y + 4f, y + high, -39, -38.5f, Surface.Stone, Rough, "", "S");
+        _m.Box(x - 1.7f, x + 1.7f, y + high, y + high + .3f, -38.5f, -37.02f, Surface.Stone, Rough, "Walls", "SB");
         _m.Frame(V(x, y, -39), Pi);
         bool cut = Did("quiver");
         // Bars, and behind them a line in a sleeve. The wall behind it is wood.

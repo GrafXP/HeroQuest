@@ -197,7 +197,8 @@ public partial class GreyMoor : Section
     // ---- the peat cut ---------------------------------------------------------------------------------------------------------------
     private void PeatCut()
     {
-        // The steps are in the ground already. Here they get their dark faces, with the marks of the spade.
+        // The steps are in the ground already. Here they get their dark faces, with the marks of the spade. They can be
+        // climbed, and at both ends of the cut the slope leads up beside them.
         Paint.At = Transform3D.Identity;
         for (float z = 331.6f; z < 357f; z += 1.1f)
         {
@@ -210,7 +211,9 @@ public partial class GreyMoor : Section
                 last = high;
                 steps++;
                 float tall = high - low - .04f;
+                Paint.Firm = true;
                 Paint.Block(new Vector3(x + .28f, low - .06f, z), new Vector3(.95f, tall + .06f, 1.12f), Peat * Paint.Range(.72f, 1.12f), Paint.Range(-.05f, .05f), 0f, .03f);
+                Paint.Firm = false;
                 Paint.Block(new Vector3(x - .22f, low + tall * .52f, z), new Vector3(.05f, tall * .42f, .9f), Peat * .55f, rough: .02f);
             }
         }
@@ -219,8 +222,11 @@ public partial class GreyMoor : Section
         var dry = new[] { (301.6f, 334f), (302f, 340.4f), (301.4f, 349f), (305.2f, 336.6f), (305.4f, 346f), (305f, 354.6f), (308.6f, 333f), (308.8f, 342.6f), (308.4f, 351f), (312f, 338.4f), (312.2f, 347.6f) };
         foreach (var (x, z) in dry)
         {
-            var foot = On(x, z);
             if (Land.NormalAt(x, z).Y < .85f) continue;
+            // Clear of the next face.
+            float off = 0f;
+            while (off < 1.5f && Land.HeightAt(x - off + 1.4f, z) - Land.HeightAt(x - off, z) > .3f) off += .1f;
+            var foot = On(x - off, z);
             float turn = Paint.Range(0f, Pi);
             for (int j = 0; j < 6; j++)
                 for (int i = 0; i < 4 - j / 2; i++)

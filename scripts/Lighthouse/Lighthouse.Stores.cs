@@ -110,7 +110,7 @@ public partial class Lighthouse
         // Cork wherever an arrow may land.
         _m.Box(37.5f, 38, -18, -14, -5, 5, Surface.Straw, Cork, "Walls", "NSWB");
         foreach (var (z0, z1) in new[] { (-5f, -1.9f), (1.9f, 5f) }) _m.Box(37.5f, 38, Stores, -18, z0, z1, Surface.Straw, Cork, "Walls", "NSW");
-        _m.Box(25.6f, 26, Stores, Stores + 3.4f, -4.9f, -1.4f, Surface.Straw, Cork, "Walls", "NSWT");
+        _m.Box(25.6f, 26, Stores, Stores + 3.4f, -4.9f, -1.4f, Surface.Straw, Cork);
         for (int i = 0; i < 14; i++)
         {
             var at = V(37.45f, Paint.Range(-21f, -14.6f), Paint.Range(2.1f, 4.7f) * (i % 2 == 0 ? 1 : -1));

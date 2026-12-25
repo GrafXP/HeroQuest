@@ -309,7 +309,7 @@ public partial class Arena : Node3D
         for (int ring = 0; ring < 21; ring++)
         {
             int count = Mathf.Max(8, Mathf.Min(96, ring * 8));
-            float near = ring * 4f, far = near + 4.02f;
+            float near = ring * 4f, far = near + 4f;
             for (int i = 0; i < count; i++)
             {
                 float a = i * Mathf.Tau / count, b = (i + 1) * Mathf.Tau / count;
@@ -319,6 +319,9 @@ public partial class Arena : Node3D
                 if (ring > 0) paint.Face(Radial(a) * near, Radial(b) * near, Radial(b) * far, below, tone);
             }
         }
+        // Every ring has more corners than the one inside of it, so a crack stays open at each seam. A plain floor a finger
+        // lower fills them all.
+        for (int i = 0; i < 96; i++) paint.Face(Up(-.01f), Radial(i * Mathf.Tau / 96f) * 84f - Up(.01f), Radial((i + 1) * Mathf.Tau / 96f) * 84f - Up(.01f), Up(-3f), sand);
         // A ring for every ten metres, to judge how far a blow reaches.
         for (int r = 10; r < 80; r += 10)
         {

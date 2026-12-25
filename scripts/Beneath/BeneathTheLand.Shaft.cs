@@ -156,7 +156,7 @@ public partial class BeneathTheLand
         }, 1.4f, true, mirrored);
         Paint.Block(V(-4f, Gantry + .2f, z0 + .1f), V(1.6f, .4f, .5f), Dressed * .7f, rough: .01f);
         var ladder = _m.Put(new RopeLadder { Name = "GantryLadder", High = -Ladle + Gantry, Down = laddered }, V(-10.95f, Ladle, -24.4f), Pi / 2f);
-        _m.Box(-11.4f, -11f, Ladle, Gantry - .5f, -25.6f, -23.2f, Surface.Stone, Rough, "Walls", "NSE");
+        _m.Box(-11.4f, -11f, Ladle, Gantry - .5f, -25.6f, -23.2f, Surface.Stone, Rough, "Walls", "NSEW");
         _m.Put(new Spot3 { Name = "LadderKick", Does = Lang.Key("Kick the ladder down"), When = () => !Did("ladder"), Done = () => { Mark("ladder"); ladder.Drop(); } }, V(-11.7f, Gantry, -24.4f));
 
         // ---- 14: a light, a root around a rope, and a trough

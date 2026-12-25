@@ -159,7 +159,7 @@ public partial class OvergrownCrypt
             _m.Ledge(Min(a.X, b.X), Max(a.X, b.X), Min(a.Z, b.Z), Max(a.Z, b.Z), a.Y, b.Y, rim: rim, sides: sides);
         }
         Mass(-landing, 0, -7, 7, -PitDeep, 0, true, ">");
-        Mass(Gap, Gap + bank, -7, 7, -PitDeep, Step, false, "<");
+        Mass(Gap, Gap + bank, -7, 7, -PitDeep, Step, false, "<>");
         // Back up from the moss: a stair on the other side of the lane.
         float stairs = -lane * 5.6f;
         _m.Stair(P(7.6f, -PitDeep, stairs), P(0, 0, stairs), 2.4f);

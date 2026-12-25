@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 12 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09 and CM06.
+**Repaired so far:** 20 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09, CM06, AR01, GM03, BT08, OC05, LH07, FS05, DM03 and CM05.
 
-Go on with the walls and floors that are missing or give way (AR01, GM03, BT08, OC05, LH07, FS05, DM03 and CM05), then with the hoist wheels (BT02). The repaired objects were tried out in the engine by the hero, and the play-tests of all places touched passed.
+Go on with the hoist wheels (BT02), the floors and decks that lie twice (BV01, RW01 and DM04) and the edges of the water (MW05 and HM03), then with the other P2 entries. The repaired objects were tried out in the engine by the hero, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -249,11 +249,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Monastery/Mason.cs` L212, 240–246](../scripts/Monastery/Mason.cs#L212) · [`scripts/Beneath/BeneathTheLand.Shaft.cs` L133, 391](../scripts/Beneath/BeneathTheLand.Shaft.cs#L133) · [`scripts/Beneath/BeneathTheLand.Water.cs` L94](../scripts/Beneath/BeneathTheLand.Water.cs#L94) · [`scripts/Beneath/BeneathTheLand.Heat.cs` L253](../scripts/Beneath/BeneathTheLand.Heat.cs#L253) · [`scripts/Beneath/BeneathTheLand.Rim.cs` L176](../scripts/Beneath/BeneathTheLand.Rim.cs#L176) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L398](../scripts/Beneath/BeneathTheLand.Palm.cs#L398)<br>
   **Repaired** — Mason.Ledge always draws its underside, in every dungeon. The rim bridge is a ledge now and has sides as well.
 
-- [ ] **[BT08](geometry-audit.html#BT08) · Beneath the Land · The pier below the gantry is open at the back** · *second pass*<br>
+- [x] **[BT08](geometry-audit.html#BT08) · Beneath the Land · The pier below the gantry is open at the back** · *second pass*<br>
   The Shaft · (−11.2, −17, −24.4)<br>
   The box is drawn on its north, south and east side only. From the strip along the west wall the 10 m pier turns into a thin plate, and one looks through it into the room.<br>
   **Fix and verify** — Add W to its sides. Walk around the pier on the shaft floor and look back from the west door.<br>
-  [`scripts/Beneath/BeneathTheLand.Shaft.cs` L159](../scripts/Beneath/BeneathTheLand.Shaft.cs#L159)
+  [`scripts/Beneath/BeneathTheLand.Shaft.cs` L159](../scripts/Beneath/BeneathTheLand.Shaft.cs#L159)<br>
+  **Repaired** — The pier has its west side.
 
 - [x] **[BT09](geometry-audit.html#BT09) · Beneath the Land · Door thresholds are paved twice and flicker** · *second pass*<br>
   Hollow Trunk (−7.3, −21, −0.5) · The Palm (−40.3, −36, −20.3) and (−39.7, −36, 12.3) · Two Ladles (9.3, −20, 0.2) and (−0.3, −20, −9.3) · Lens Chamber (−22.7, −44, 55) · Smokestack (−48, 1.4, −20.7) · also in Lighthouse, Drowned Mill, Overgrown Crypt and Forge in the Snow<br>
@@ -262,17 +263,19 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Dungeon/House.cs` L100, 137–147](../scripts/Dungeon/House.cs#L100) · [`scripts/Monastery/Mason.cs` L207](../scripts/Monastery/Mason.cs#L207) · [`scripts/Forge/ForgeInTheSnow.Trial.cs` L235](../scripts/Forge/ForgeInTheSnow.Trial.cs#L235)<br>
   **Repaired** — Under the floor of a round room the floor of the neck now lies 1 cm lower, but only to the eye. The same repair covers three faults found on the way: the ceiling of a neck was level with the round wall above the opening, rough stones came through floors above a sill, and the upper neck of the smokestack reached 1 m into the old flue.
 
-- [ ] **[OC05](geometry-audit.html#OC05) · Overgrown Crypt · The far bank of the last crossing is missing from behind** · *second pass*<br>
+- [x] **[OC05](geometry-audit.html#OC05) · Overgrown Crypt · The far bank of the last crossing is missing from behind** · *second pass*<br>
   Last Procession · back of the bank X −29.3, Z 8 to 22, Y −21.5 to −16<br>
   The crossing helper draws the far bank only on the side of the gap. In the first two rooms a wall hides the back. Here the floor behind the bank goes down to the last stair, and from there one looks through the stage into the pit. The body is in place.<br>
   **Fix and verify** — Draw the rear face for this crossing. Look back from both sides of the short stair and from the Burial Stair.<br>
-  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L152–161, 319–321](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L152)
+  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L152–161, 319–321](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L152)<br>
+  **Repaired** — The helper draws the back of the far bank in every crossing. In the first two rooms it lies against the wall and is never seen.
 
-- [ ] **[LH07](geometry-audit.html#LH07) · Lighthouse · The cork wall vanishes from behind** · *second pass*<br>
+- [x] **[LH07](geometry-audit.html#LH07) · Lighthouse · The cork wall vanishes from behind** · *second pass*<br>
   Cork Butts · (25.8, −20.3, −3.15)<br>
   The 3.5 m wide cork wall is drawn without its east side. Seen from the eastern half of the room it is gone and only the feather in front of it remains. From the side a loose strip stands there. It still stops the hero, at X 26.3 in the engine test. It is missing from 181 sampled places.<br>
   **Fix and verify** — Add E to its sides. Look at it from the feather, from the side and from the far butts.<br>
-  [`scripts/Lighthouse/Lighthouse.Stores.cs` L113](../scripts/Lighthouse/Lighthouse.Stores.cs#L113)
+  [`scripts/Lighthouse/Lighthouse.Stores.cs` L113](../scripts/Lighthouse/Lighthouse.Stores.cs#L113)<br>
+  **Repaired** — The cork wall is drawn on all sides.
 
 - [ ] **[LH08](geometry-audit.html#LH08) · Lighthouse · The horizon chest stands on an invisible block** · *second pass*<br>
   False Horizon, once the canvas is open · HorizonCoffer (−41, −42, −5.3) · front of the block Z −3.6<br>
@@ -280,17 +283,19 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Add S to the sides of the ledge. Open the canvas and look from the entrance and from the foot of the stair.<br>
   [`scripts/Lighthouse/Lighthouse.Chart.cs` L332–334](../scripts/Lighthouse/Lighthouse.Chart.cs#L332)
 
-- [ ] **[FS05](geometry-audit.html#FS05) · Forge in the Snow · The front wall of the Old Quiver cannot be seen from the passage** · *second pass*<br>
+- [x] **[FS05](geometry-audit.html#FS05) · Forge in the Snow · The front wall of the Old Quiver cannot be seen from the passage** · *second pass*<br>
   Old Quiver · wall at Z −39 on both sides of the door (−48.8, 14, −39)<br>
   The room draws its walls only from the inside. The passage from the smokestack ends 2.4 m in front of this wall, so the door frame stands alone and one looks past it at the lamp and the chest. Narrow black slits show beside the round wall.<br>
   **Fix and verify** — Draw an outer face for the south wall or build the passage with Neck. Close the slits at the round wall. Look from the shelf and from inside the passage.<br>
-  [`scripts/Forge/ForgeInTheSnow.Trial.cs` L231–236](../scripts/Forge/ForgeInTheSnow.Trial.cs#L231)
+  [`scripts/Forge/ForgeInTheSnow.Trial.cs` L231–236](../scripts/Forge/ForgeInTheSnow.Trial.cs#L231)<br>
+  **Repaired** — The passage has two solid sides, a ceiling and the outer face of the wall. The sides reach behind the round wall and close the slits. The opening is as wide as its floor.
 
-- [ ] **[DM03](geometry-audit.html#DM03) · Drowned Mill · The wall between quay and lock is hollow at its end** · *second pass*<br>
+- [x] **[DM03](geometry-audit.html#DM03) · Drowned Mill · The wall between quay and lock is hollow at its end** · *second pass*<br>
   Wharf · X −44.4, Z −8.4 to −7.6 · below Y 2.6 and above Y 7.4<br>
   Both long wall pieces are drawn only on their north and south side. At the free east end an 80 cm wide gap shows the next room between two thin faces. The sill at Y 2.6 has no top either. The lower part shows from 159 sampled places, the upper one from 102.<br>
   **Fix and verify** — Add E to both boxes and T to the lower one. Look from the quay, from the lock at low water and up along the pillar.<br>
-  [`scripts/Mill/DrownedMill.Races.cs` L308–310](../scripts/Mill/DrownedMill.Races.cs#L308)
+  [`scripts/Mill/DrownedMill.Races.cs` L308–310](../scripts/Mill/DrownedMill.Races.cs#L308)<br>
+  **Repaired** — The lower wall has its end and its top, the upper wall its end.
 
 - [ ] **[DM04](geometry-audit.html#DM04) · Drowned Mill · Two resting lift decks flicker against the floor** · *second pass*<br>
   Eight Measures · TankLift (−8.7, 1.2, 47.1) · Rigger’s Blind · RiggerLift (−44.5, 1.2, 29.7)<br>
@@ -298,11 +303,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Let both decks rest 2 to 3 cm above the floor or cut a pit for them. Check that stepping on stays smooth and that the lift still notices the hero.<br>
   [`scripts/Mill/DrownedMill.Tanks.cs` L167](../scripts/Mill/DrownedMill.Tanks.cs#L167) · [`scripts/Mill/DrownedMill.Lines.cs` L164](../scripts/Mill/DrownedMill.Lines.cs#L164)
 
-- [ ] **[CM05](geometry-audit.html#CM05) · Cliff Monastery · The oven lane walls have no end faces** · *second pass*<br>
+- [x] **[CM05](geometry-audit.html#CM05) · Cliff Monastery · The oven lane walls have no end faces** · *second pass*<br>
   Bread Ovens · X 1 at Z 19.05 to 19.65 and Z 22.35 to 22.95<br>
   Both walls of the lane are drawn without their east side. Once the oven door is open, one sees from the Last Place that the 60 cm walls are hollow. A slit beside the door frame shows the room behind.<br>
   **Fix and verify** — Add E to both walls. Open the oven and look through the door from both corners of the Last Place.<br>
-  [`scripts/Monastery/Monastery.Wings.cs` L47](../scripts/Monastery/Monastery.Wings.cs#L47)
+  [`scripts/Monastery/Monastery.Wings.cs` L47](../scripts/Monastery/Monastery.Wings.cs#L47)<br>
+  **Repaired** — Both walls of the lane have their end faces, and the slit beside the door frame is closed with them.
 
 - [x] **[CM06](geometry-audit.html#CM06) · Cliff Monastery · Door lintels flicker in all six dungeons** · *second pass*<br>
   85 doorways, for example Refectory (−9, 4, −11.1) · also in Lighthouse, Drowned Mill, Overgrown Crypt, Forge in the Snow and Beneath the Land<br>
@@ -311,11 +317,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Monastery/Mason.cs` L164, 346–354](../scripts/Monastery/Mason.cs#L164)<br>
   **Repaired** — The lintel stones of Mason.Frame begin 1 cm higher. The two passages of the Monastery court have their own code and got the same repair.
 
-- [ ] **[GM03](geometry-audit.html#GM03) · Grey Moor · The hero walks through the faces of the peat cut** · *second pass*<br>
+- [x] **[GM03](geometry-audit.html#GM03) · Grey Moor · The hero walks through the faces of the peat cut** · *second pass*<br>
   Peat cut · Z 331.6 to 357 · faces near X 302.8, 305.8 and 308.8<br>
   The dark steps look like walls 2 m high, but their blocks have no body. The ground behind them is a slope. In the engine test the hero walked into the second face at Z 349.3 and came out on the terrace above, 2 m higher. On the way only the head shows above the peat.<br>
   **Fix and verify** — Give the faces a body and leave a ramp or a ladder where the terraces should be reached. Check the cut stacks, the cart and the way to the hut afterwards.<br>
-  [`scripts/World/Island/GreyMoor.cs` L198–217](../scripts/World/Island/GreyMoor.cs#L198)
+  [`scripts/World/Island/GreyMoor.cs` L198–217](../scripts/World/Island/GreyMoor.cs#L198)<br>
+  **Repaired** — All faces of the cut are solid now, and the hero can climb them: each step takes about 2 seconds, and nothing passes through the peat any more. At both ends of the cut the slope still leads up beside the steps. The bank at the bog is easier to get out on than before. Drying stacks that stood half inside a face moved clear of it.
 
 - [ ] **[MW05](geometry-audit.html#MW05) · Mill Water · The lake ends in straight edges on the grass** · *second pass*<br>
   East bank (991, 12, 556) and (980, 12, 530) · northern river mouth (851, 12, 506)<br>
@@ -329,11 +336,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Let the last points of the river follow the tide, or hide them and start the outfall further up. Look from both banks at 6:45 and at noon.<br>
   [`scripts/World/Island/Waters.cs` L58–68, 93–106](../scripts/World/Island/Waters.cs#L58)
 
-- [ ] **[AR01](geometry-audit.html#AR01) · Fight Arena · The sand floor of the arena has holes** · *second pass*<br>
+- [x] **[AR01](geometry-audit.html#AR01) · Fight Arena · The sand floor of the arena has holes** · *second pass*<br>
   Around the middle at 8, 12 and 16 m, then ever narrower out to 48 m<br>
   The floor is built from rings with 8, 16, 24 and more corners. The outer edge of each ring cuts the corners of the next one. The gaps are up to 59 cm wide at 8 m and about 13 cm at 12 m, and the sky shows through them. The body below is one flat box, so nobody falls.<br>
   **Fix and verify** — Give both sides of a seam the same corners or lay a plain disc 1 cm below the rings. Look from the middle and from the gong.<br>
-  [`scripts/Foes/Arena.cs` L309–321](../scripts/Foes/Arena.cs#L309)
+  [`scripts/Foes/Arena.cs` L309–321](../scripts/Foes/Arena.cs#L309)<br>
+  **Repaired** — A plain floor of sand now lies 1 cm below the rings and fills every crack. The rings no longer overlap by 2 cm at their corners. From above, from the middle and from the gong the floor is closed.
 
 ## P3 · Local polish
 

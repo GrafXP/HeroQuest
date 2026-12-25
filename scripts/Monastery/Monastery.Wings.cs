@@ -44,7 +44,7 @@ public partial class Monastery
         _m.Frame(V(-9.5f, 0, 12), 0);
         _m.Frame(V(-16, 0, 16), Pi / 2f);
         // The lane to the oven door is just wide enough for the block.
-        foreach (int s in new[] { -1, 1 }) _m.Box(-5, 1, 0, 3.7f, 21 + s * 1.35f + (s < 0 ? -.6f : 0), 21 + s * 1.35f + (s > 0 ? .6f : 0), Surface.Stone, Grey, "Walls", s < 0 ? "NSWT" : "NSWT");
+        foreach (int s in new[] { -1, 1 }) _m.Box(-5, 1, 0, 3.7f, 21 + s * 1.35f + (s < 0 ? -.6f : 0), 21 + s * 1.35f + (s > 0 ? .6f : 0), Surface.Stone, Grey);
         for (int i = 0; i < 5; i++) Paint.Beam(V(-4.8f + i * 1.3f, 3.85f, 18.9f), V(-4.8f + i * 1.3f, 3.85f, 23.1f), .3f, .3f, Tar);
         Paint.Block(V(-5.02f, 3.7f, 21), V(.3f, .5f, 3.9f), Copper, rough: .01f);
         var door = Door("OvenDoor", V(1.5f, 0, 21), true, Did("oven"));

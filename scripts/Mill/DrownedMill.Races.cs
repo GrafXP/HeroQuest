@@ -305,8 +305,8 @@ public partial class DrownedMill
         // The gate between the berths. At low water the hull fits under it.
         _m.Box(-48.4f, -47.6f, -1.15f, 1.6f, -16, -8, Surface.PlanksZ, Mason.Oak * .8f, "Walls", "EWTB");
         foreach (float z in new[] { -15.6f, -8.4f }) Paint.Block(V(-48, bed, z), V(1.1f, 16f, .8f), Dressed * .8f, rough: .02f);
-        _m.Box(-66, -44.4f, bed, 2.6f, -8.4f, -7.6f, Surface.Stone, Dressed * .7f, "Walls", "NS");
-        _m.Box(-66, -44.4f, 7.4f, 15, -8.4f, -7.6f, Surface.Plaster, Lime, "Walls", "NSB");
+        _m.Box(-66, -44.4f, bed, 2.6f, -8.4f, -7.6f, Surface.Stone, Dressed * .7f, "Walls", "NSET");
+        _m.Box(-66, -44.4f, 7.4f, 15, -8.4f, -7.6f, Surface.Plaster, Lime, "Walls", "NSEB");
         foreach (float x in new[] { -66f, -45.2f }) _m.Box(x, x + .8f, 2.6f, 7.4f, -8.4f, -7.6f, Surface.Stone, Dressed * .7f, "Walls", "NSEW");
         Bars(V(-55.2f, 2.6f, -8), 20f, 4.8f, false);
 
