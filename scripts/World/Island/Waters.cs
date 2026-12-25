@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using HeroQuest.Audio;
 
@@ -18,7 +19,9 @@ public partial class Waters : Node3D, IWaterBody
 
     private Land _land;
     private ImageTexture _heights, _shore;
-    private MeshInstance3D _lake, _inflow, _sea, _lagoon, _outfall;
+    private MeshInstance3D _lake, _inflow, _sea, _lagoon, _mouth, _outfall;
+    /// <summary>The way of the southern river when the sea is out: x, height, z and half the width.</summary>
+    private Vector4[] _spill;
     private ShaderMaterial _seaPaint;
     private SoundLoop _run;
     private float _ebb = -1f;
@@ -44,9 +47,16 @@ public partial class Waters : Node3D, IWaterBody
         _lagoon = Add("Lagoon", Lagoon(Paint(1)));
         _lake = Add("Lake", Lake(Paint(1)));
         var river = Paint(2);
-        for (int i = 0; i < land.Rivers.Length; i++) Add($"River{i}", Ribbon(land.Rivers[i], river));
+        // The northern river ends at the sill of the lake, or its last metres would hang in the air once the lake has gone. The
+        // last stretch of the southern one lies in the sea, and rises and falls with it.
+        var south = land.Rivers[1];
+        int last = System.Array.FindLastIndex(south, p => p.Y > .01f);
+        for (int i = 0; i < land.Rivers.Length; i++)
+            Add($"River{i}", i == 0 ? Ribbon(Until(land.Rivers[0], land.Mill.Inflow[0].Z), river) : i == 1 ? Ribbon(south, river, to: last) : Ribbon(land.Rivers[i], river));
+        _mouth = Add("Mouth", Ribbon(south, river, from: last));
         _inflow = Add("Inflow", Ribbon(land.Mill.Inflow, river));
-        _outfall = Add("Outfall", Ribbon(Outfall(land.Rivers[1]), river));
+        _spill = Spill(south, last);
+        _outfall = Add("Outfall", Film(_spill, river));
         var mouth = land.Mill.Inflow[land.Mill.Inflow.Length / 2];
         _run = SoundLoop.On(this, "brook", 0f, new Vector3(mouth.X, mouth.Y, mouth.Z), 2f);
         Settle();
@@ -63,7 +73,10 @@ public partial class Waters : Node3D, IWaterBody
         _lagoon.Visible = alone;
         _lagoon.Position = Vector3.Up * _land.Lagoon;
         _seaPaint.SetShaderParameter("basin_on", alone);
-        _outfall.Visible = _land.Sea < -.25f;
+        // Below this the bar of sand in front of the river lies dry.
+        _mouth.Visible = _land.Sea > -.25f;
+        _mouth.Position = Vector3.Up * _land.Sea;
+        _outfall.Visible = _land.Sea < -.02f;
     }
 
     /// <summary>Every square metre of the lagoon, and a picture of it that keeps the sea out.</summary>
@@ -89,18 +102,74 @@ public partial class Waters : Node3D, IWaterBody
         return tool.Commit();
     }
 
-    /// <summary>Where the southern river runs on over the sand when the sea is out.</summary>
-    private Vector4[] Outfall(Vector4[] river)
+    /// <summary>
+    /// When the sea is out the southern river fills its pool up to the bar of sand, and from there it runs down the beach, a
+    /// hand deep. from: its last point above the sea.
+    /// </summary>
+    private Vector4[] Spill(Vector4[] river, int from)
     {
+        const float film = .12f;
         var line = new List<Vector4>();
-        var (last, before) = (river[^1], river[Mathf.Max(0, river.Length - 5)]);
-        var way = new Vector2(last.X - before.X, last.Z - before.Z).Normalized();
-        for (int i = 0; i <= 8; i++)
+        for (int i = from; i < river.Length - 1; i++)
+            for (int k = 0; k < 4; k++)
+            {
+                var p = river[i].Lerp(river[i + 1], k / 4f);
+                p.W *= Mathf.Lerp(1f, .6f, Mathf.SmoothStep(0f, 3.4f, p.Z - river[from].Z));
+                line.Add(p);
+            }
+        line.RemoveAll(p => _land.HeightAt(p.X, p.Z) < _land.Salt.Ebb - .4f);
+        // From the sea upwards: nowhere does it stand lower than further down.
+        float level = _land.Salt.Ebb - 1f;
+        for (int i = line.Count - 1; i >= 0; i--)
         {
-            var at = new Vector2(last.X, last.Z) + way * (i - 1) * 1.7f;
-            line.Add(new Vector4(at.X, Mathf.Lerp(last.Y, _land.Salt.Ebb - .2f, Mathf.SmoothStep(0f, 1f, i / 8f)), at.Y, last.W * (1f + i * .015f)));
+            level = Mathf.Max(level, _land.HeightAt(line[i].X, line[i].Z) + film);
+            line[i] = line[i] with { Y = i < 4 ? Mathf.Lerp(river[from].Y + .03f, level, i / 4f) : level };
         }
         return line.ToArray();
+    }
+
+    /// <summary>Water that lies on the ground: level where it is deep, and everywhere else as high above the sand as it is deep.</summary>
+    private Mesh Film(Vector4[] line, Material paint)
+    {
+        const int across = 8;
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetNormal(Vector3.Up);
+        tool.SetMaterial(paint);
+        var side = new Vector3(line[^1].X - line[0].X, 0, line[^1].Z - line[0].Z).Normalized().Cross(Vector3.Up);
+        float along = 0f;
+        for (int i = 0; i < line.Length; i++)
+        {
+            var here = new Vector3(line[i].X, line[i].Y, line[i].Z);
+            var before = line[Mathf.Max(0, i - 1)];
+            float way = new Vector2(here.X - before.X, here.Z - before.Z).Length(), deep = here.Y - _land.HeightAt(here.X, here.Z);
+            along += way;
+            tool.SetColor(new Color(Mathf.Clamp((before.Y - here.Y) / Mathf.Max(.1f, way) * 2.2f - .12f, 0f, 1f), 0, 0));
+            for (int k = 0; k <= across; k++)
+            {
+                float u = k * 2f / across - 1f;
+                var p = here + side * line[i].W * u;
+                float ground = _land.HeightAt(p.X, p.Z);
+                p.Y = k is 0 or across ? Mathf.Min(here.Y, ground - .03f) : deep > .3f ? here.Y : ground + deep * (1f - u * u);
+                tool.SetUV(new Vector2(along, k / (float)across));
+                tool.AddVertex(p);
+                if (i == 0 || k == 0) continue;
+                int d = i * (across + 1) + k, c = d - 1, b = d - across - 1, a = b - 1;
+                foreach (int v in new[] { a, b, c, b, d, c }) tool.AddIndex(v);
+            }
+        }
+        return tool.Commit();
+    }
+
+    /// <summary>The beginning of a line, up to this far south.</summary>
+    private static Vector4[] Until(Vector4[] line, float z)
+    {
+        int n = line.Length;
+        while (n > 1 && line[n - 1].Z > z) n--;
+        if (n == line.Length) return line;
+        var part = line[..(n + 1)];
+        part[n] = line[n - 1].Lerp(line[n], (z - line[n - 1].Z) / (line[n].Z - line[n - 1].Z));
+        return part;
     }
 
     /// <summary>The dam is open: the lake sinks to the level of the old river. atOnce: it did so long ago.</summary>
@@ -158,7 +227,10 @@ public partial class Waters : Node3D, IWaterBody
         return paint;
     }
 
-    /// <summary>Every square of 4 m that has lake water in it. Next to a river of another height, every square metre.</summary>
+    /// <summary>
+    /// Every square of 4 m that has lake water in it. Next to a river of another height, every square metre. The same where the
+    /// ground behind the shore lies a little lower than the lake: there the edge of the water dips into the ground.
+    /// </summary>
     private Mesh Lake(Material paint)
     {
         const int cell = 4;
@@ -169,28 +241,41 @@ public partial class Waters : Node3D, IWaterBody
             for (int x = 660; x < 1040; x += cell)
             {
                 bool any = false, river = false;
+                float open = 0f;
                 for (int k = 0; k < 25; k++)
                 {
                     float level = _land.Water[(z + k / 5) * _land.Width + x + k % 5];
-                    if (_land.InLake(x + k % 5, z + k / 5)) any = true;
-                    else river |= !float.IsNaN(level);
+                    if (_land.InLake(x + k % 5, z + k / 5)) { any = true; continue; }
+                    river |= !float.IsNaN(level);
+                    open = Mathf.Max(open, Land.LakeFull - _land.HeightAt(x + k % 5, z + k / 5));
                 }
                 if (!any) continue;
+                // Deeper than that it is a wall that holds the water, and the sheet ends inside of it.
+                if (!river && open is > 0f and < .6f)
+                {
+                    for (int k = 0; k < 16; k++)
+                        if (Enumerable.Range(0, 4).Any(c => _land.InLake(x + k % 4 + c % 2, z + k / 4 + c / 2))) Square(x + k % 4, z + k / 4, 1, true);
+                    continue;
+                }
                 if (!river) { Square(x, z, cell); continue; }
                 for (int k = 0; k < 16; k++)
                     if (_land.InLake(x + k % 4, z + k / 4) || _land.InLake(x + k % 4 + 1, z + k / 4 + 1)) Square(x + k % 4, z + k / 4, 1);
             }
-        void Square(int x, int z, int size)
+        void Square(int x, int z, int size, bool dips = false)
         {
-            Vector3 a = new(x, 12, z), b = new(x + size, 12, z), c = new(x, 12, z + size), d = new(x + size, 12, z + size);
+            Vector3 At(int x, int z) => new(x, dips && !_land.InLake(x, z) ? Mathf.Min(Land.LakeFull, _land.HeightAt(x, z) - .04f) : Land.LakeFull, z);
+            Vector3 a = At(x, z), b = At(x + size, z), c = At(x, z + size), d = At(x + size, z + size);
             foreach (var p in new[] { a, b, c, b, d, c }) tool.AddVertex(p);
         }
         tool.SetMaterial(paint);
         return tool.Commit();
     }
 
-    /// <summary>Running water along a line of points: x, height, z and half the width. rush: at least so white, 0 to 1.</summary>
-    public static Mesh Ribbon(Vector4[] line, Material paint, float rush = 0f)
+    /// <summary>
+    /// Running water along a line of points: x, height, z and half the width. rush: at least so white, 0 to 1. from, to: only this
+    /// part of the line.
+    /// </summary>
+    public static Mesh Ribbon(Vector4[] line, Material paint, float rush = 0f, int from = 0, int to = int.MaxValue)
     {
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.TriangleStrip);
@@ -205,6 +290,7 @@ public partial class Waters : Node3D, IWaterBody
             var side = flat.Normalized().Cross(Vector3.Up) * line[i].W;
             float fall = Mathf.Clamp(-step.Y / Mathf.Max(.1f, flat.Length()) * 2.2f - .12f, rush, 1f);
             if (i > 0) along += new Vector3(here.X - before.X, here.Y - before.Y, here.Z - before.Z).Length();
+            if (i < from || i > to) continue;
             tool.SetNormal(step.Cross(side).Normalized() * (step.Cross(side).Y < 0 ? -1 : 1));
             tool.SetColor(new Color(fall, 0, 0));
             tool.SetUV(new Vector2(along, 0));
@@ -225,25 +311,26 @@ public partial class Waters : Node3D, IWaterBody
         wet = default;
         if (_land == null) return false;
         float level = _land.WaterAt(at.X, at.Z);
-        if (Ebbing && Rill(at, level, out wet)) return true;
+        if (Ebbing && Rill(_land.Mill.Inflow, at, level, out wet) || _outfall.Visible && Rill(_spill, at, level, out wet)) return true;
         if (level < -900f) return false;
         wet = new Wet(level, level - _land.HeightAt(at.X, at.Z), _land.IsSea(at.X, at.Z) ? Tide(at) : _land.InLake(at.X, at.Z) || _land.InBog(at.X, at.Z) || _land.InLagoon(at.X, at.Z) ? Vector3.Zero : Stream(at)) { Mire = _land.InBog(at.X, at.Z) };
         return true;
     }
 
-    /// <summary>The northern river on its way down over the bed of the lake.</summary>
-    private bool Rill(Vector3 at, float level, out Wet wet)
+    /// <summary>The northern river on its way down over the bed of the lake, or the southern one on its way over the sand.</summary>
+    private bool Rill(Vector4[] line, Vector3 at, float level, out Wet wet)
     {
         wet = default;
-        var line = _land.Mill.Inflow;
-        if (at.Z < line[0].Z - 1f || at.Z > line[^1].Z + 1f || Mathf.Abs(at.X - line[0].X) > 9f) return false;
+        if (at.Z < line[0].Z - 1f || at.Z > line[^1].Z + 1f) return false;
         for (int i = 1; i < line.Length; i++)
         {
             if (at.Z > line[i].Z && i < line.Length - 1) continue;
             var (a, b) = (line[i - 1], line[i]);
             float t = Mathf.Clamp((at.Z - a.Z) / Mathf.Max(.01f, b.Z - a.Z), 0f, 1f), high = Mathf.Lerp(a.Y, b.Y, t);
             if (high <= level || Mathf.Abs(at.X - Mathf.Lerp(a.X, b.X, t)) > Mathf.Lerp(a.W, b.W, t)) return false;
-            wet = new Wet(high, high - _land.HeightAt(at.X, at.Z), new Vector3(b.X - a.X, 0, b.Z - a.Z).Normalized() * 2.6f);
+            float deep = high - _land.HeightAt(at.X, at.Z);
+            if (deep <= 0f) return false;
+            wet = new Wet(high, deep, new Vector3(b.X - a.X, 0, b.Z - a.Z).Normalized() * 2.6f);
             return true;
         }
         return false;

@@ -1324,9 +1324,9 @@ instance_shader_parameters/level = 0.000
 instance_shader_parameters/tall = 7.000
 
 [node name="DriftCeiling" type="CSGBox3D" parent="Masonry"]
-position = Vector3(-25, 8.5, 0)
+position = Vector3(-25, 8.25, 0)
 use_collision = true
-size = Vector3(20, 1, 20)
+size = Vector3(20, 0.5, 20)
 material = SubResource("Mat_west2")
 instance_shader_parameters/level = 0.000
 instance_shader_parameters/tall = 7.000
@@ -1751,9 +1751,9 @@ instance_shader_parameters/level = 9.000
 instance_shader_parameters/tall = 7.000
 
 [node name="WestHallFloor" type="CSGBox3D" parent="Floors"]
-position = Vector3(-25, 8.5, 0)
+position = Vector3(-25, 8.75, 0)
 use_collision = true
-size = Vector3(20, 1, 20)
+size = Vector3(20, 0.5, 20)
 material = SubResource("Mat_west1")
 instance_shader_parameters/level = 9.000
 instance_shader_parameters/tall = 7.000
@@ -1967,9 +1967,9 @@ instance_shader_parameters/level = 0.000
 instance_shader_parameters/tall = 7.000
 
 [node name="LatticeCeiling" type="CSGBox3D" parent="Masonry"]
-position = Vector3(25, 8.5, 0)
+position = Vector3(25, 8.25, 0)
 use_collision = true
-size = Vector3(20, 1, 20)
+size = Vector3(20, 0.5, 20)
 material = SubResource("Mat_east2")
 instance_shader_parameters/level = 0.000
 instance_shader_parameters/tall = 7.000
@@ -2460,9 +2460,9 @@ instance_shader_parameters/level = 9.000
 instance_shader_parameters/tall = 7.000
 
 [node name="EastHallFloor" type="CSGBox3D" parent="Floors"]
-position = Vector3(25, 8.5, 0)
+position = Vector3(25, 8.75, 0)
 use_collision = true
-size = Vector3(20, 1, 20)
+size = Vector3(20, 0.5, 20)
 material = SubResource("Mat_east1")
 instance_shader_parameters/level = 9.000
 instance_shader_parameters/tall = 7.000

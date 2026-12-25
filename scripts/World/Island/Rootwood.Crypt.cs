@@ -286,11 +286,16 @@ public partial class Rootwood
     private void Court()
     {
         Paint.At = Threshold;
+        var laid = new System.Collections.Generic.HashSet<Vector2I>();
         for (int i = 0; i < 70; i++)
         {
             float x = Paint.Range(-7.6f, 7.6f), z = Paint.Range(1.8f, 11.4f);
             if (Paint.Range(0, 1) < Abs(x) / 13f) continue;
-            var p = Threshold * new Vector3(Round(x / 1.2f) * 1.2f, 0, Round(z / 1.2f) * 1.2f + 1f);
+            // Where a slab lies already, this one goes beside it.
+            var cell = new Vector2I(RoundToInt(x / 1.2f), RoundToInt(z / 1.2f));
+            foreach (var step in new[] { Vector2I.Zero, Vector2I.Right, Vector2I.Left, Vector2I.Down, Vector2I.Up, Vector2I.One, -Vector2I.One })
+                if (Abs(cell.X + step.X) <= 6 && cell.Y + step.Y is >= 2 and <= 9 && laid.Add(cell + step)) { cell += step; break; }
+            var p = Threshold * new Vector3(cell.X * 1.2f, 0, cell.Y * 1.2f + 1f);
             Paint.At = new Transform3D(Basis.FromEuler(new Vector3(Paint.Range(-.05f, .05f), Paint.Range(-.08f, .08f), Paint.Range(-.05f, .05f))), On(p.X, p.Z));
             Paint.Block(Up(-.2f), new Vector3(1.14f, Paint.Range(.22f, .27f), 1.14f), Pale * Paint.Range(.55f, .85f), rough: .025f);
         }

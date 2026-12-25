@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 20 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09, CM06, AR01, GM03, BT08, OC05, LH07, FS05, DM03 and CM05.
+**Repaired so far:** 26 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09, CM06, AR01, GM03, BT08, OC05, LH07, FS05, DM03, CM05, BT02, BV01, RW01, DM04, MW05 and HM03.
 
-Go on with the hoist wheels (BT02), the floors and decks that lie twice (BV01, RW01 and DM04) and the edges of the water (MW05 and HM03), then with the other P2 entries. The repaired objects were tried out in the engine by the hero, and the play-tests of all places touched passed.
+Go on with the other P2 entries. Most of them are things that hang or stand in the air (OC03, FS02, FS03, CM01, LH04, LH05, HB03, HM01, SC01 and FP01) or cut into something else (BT03, LH02, HB02, MW03, HC01, HC02, SK01, SK02, SK03, FP02 and RW03). The repaired objects were tried out in the engine by the hero, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -92,11 +92,12 @@ Controls, supplies or rewards share space with other geometry or sit on the wron
 
 Clear placement, support or duplication errors. Fix the shared builders before adjusting individual props.
 
-- [ ] **[BT02](geometry-audit.html#BT02) · Beneath the Land · Two hoist wheels collapse and diagonal ropes miss the wheel**<br>
+- [x] **[BT02](geometry-audit.html#BT02) · Beneath the Land · Two hoist wheels collapse and diagonal ropes miss the wheel**<br>
   ServiceLift (18.7, −15.4, 0.98) · SeatHoist (−26, 5, 35.9) · Cage (−1.6, 11, −1.3) · Lighthouse HomeHoist (−21.3, 6, 9.4)<br>
   The shared cog scales both face axes by abs(Weight.X) / 3.4. Two offsets along Z collapse the mesh to 0 × 0 × 0.4 m, leaving two bare rope ends. The cage and lighthouse wheels stay in the XY plane while their ropes have different Z coordinates.<br>
   **Fix and verify** — Size the pulley from horizontal XZ distance. Align a parent pivot with the ropes and spin the wheel locally. Add an axle and check rope contact at both travel limits, including an X-only lift such as TankLift.<br>
-  [`scripts/World/Island/Hoist.cs` L68–73, 136–147](../scripts/World/Island/Hoist.cs#L68) · [`scripts/Beneath/BeneathTheLand.Shaft.cs` L394](../scripts/Beneath/BeneathTheLand.Shaft.cs#L394) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L401](../scripts/Beneath/BeneathTheLand.Palm.cs#L401) · [`scripts/Beneath/BeneathTheLand.Rim.cs` L182](../scripts/Beneath/BeneathTheLand.Rim.cs#L182) · [`scripts/Lighthouse/Lighthouse.Chart.cs` L226](../scripts/Lighthouse/Lighthouse.Chart.cs#L226)
+  [`scripts/World/Island/Hoist.cs` L68–73, 136–147](../scripts/World/Island/Hoist.cs#L68) · [`scripts/Beneath/BeneathTheLand.Shaft.cs` L394](../scripts/Beneath/BeneathTheLand.Shaft.cs#L394) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L401](../scripts/Beneath/BeneathTheLand.Palm.cs#L401) · [`scripts/Beneath/BeneathTheLand.Rim.cs` L182](../scripts/Beneath/BeneathTheLand.Rim.cs#L182) · [`scripts/Lighthouse/Lighthouse.Chart.cs` L226](../scripts/Lighthouse/Lighthouse.Chart.cs#L226)<br>
+  **Repaired** — Every wheel now stands in the plane of its two ropes and is as wide as they hang apart. It turns as fast as the rope runs and has an axle. Measured on all lifts with a visible wheel: both ropes meet the rim. The wheel of the RiggerLift became larger that way and hangs 1 m lower, clear of the roof beams.
 
 - [ ] **[BT03](geometry-audit.html#BT03) · Beneath the Land · The Palm refill barrel intersects a marked panel**<br>
   The Palm · (−27.55, −36, −11.63)<br>
@@ -158,11 +159,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Suspend a shared support from the ceiling and fit bearings at the current pivots. Preserve the length, phase and hit volumes. Watch a full swing in both directions.<br>
   [`tools/gen_belfry.py` L269, 276–277](../tools/gen_belfry.py#L269) · [`scripts/Belfry/Pendulum.cs` L29–32](../scripts/Belfry/Pendulum.cs#L29)
 
-- [ ] **[BV01](geometry-audit.html#BV01) · Breathless Vault · Two storeys share duplicate solid slabs**<br>
+- [x] **[BV01](geometry-audit.html#BV01) · Breathless Vault · Two storeys share duplicate solid slabs**<br>
   West and east halls · (−25, 8.5, 0) and (25, 8.5, 0)<br>
   DriftCeiling coincides with WestHallFloor. LatticeCeiling coincides with EastHallFloor. Each pair contains two 20 × 1 × 20 m CSG boxes with collision enabled and different materials. This creates redundant surfaces and a risk of flicker. Flicker was not independently reproduced.<br>
   **Fix and verify** — Generate one structural slab per pair. Keep the correct floor and ceiling finishes on their respective faces. Regenerate and inspect both sides while moving. Verify collision at Y 9 and clearance beneath at Y 8.<br>
-  [`tools/gen_vault.py` L145, 187, 206, 251](../tools/gen_vault.py#L145) · [`scenes/BreathlessVault.tscn` L1326, 1753, 1969, 2462](../scenes/BreathlessVault.tscn#L1326)
+  [`tools/gen_vault.py` L145, 187, 206, 251](../tools/gen_vault.py#L145) · [`scenes/BreathlessVault.tscn` L1326, 1753, 1969, 2462](../scenes/BreathlessVault.tscn#L1326)<br>
+  **Repaired** — Each pair shares the metre between the storeys now: 50 cm of ceiling below, 50 cm of floor above. The floors still lie at Y 9 and the ceilings at Y 8. The generator takes the thickness as a number.
 
 - [ ] **[MW02](geometry-audit.html#MW02) · Mill Water · The village well still has a bucket after lowering it**<br>
   Last Boat Across · drained well at (804, 7.80, 600)<br>
@@ -230,11 +232,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Move the rack towards the flat shelter apron or add a level support. Inspect from the ravine and verify refill access beside the checkpoint.<br>
   [`scripts/World/Island/ForgePeaks.Heights.cs` L109–111](../scripts/World/Island/ForgePeaks.Heights.cs#L109)
 
-- [ ] **[RW01](geometry-audit.html#RW01) · Rootwood · Seven paving positions are occupied twice**<br>
+- [x] **[RW01](geometry-audit.html#RW01) · Rootwood · Seven paving positions are occupied twice**<br>
   Crypt Court · XZ (989.2, 271.4), (991.6, 272.6), (991.6, 266.6), (986.8, 270.2), (990.4, 273.8), (991.6, 269.0), (989.2, 265.4)<br>
   The 70 placement attempts yielded 43 pavers on 36 distinct grid cells. Seven pairs have almost identical centres but different tilt and tint. Intersecting top faces and doubled edges are visible in front of the crypt.<br>
   **Fix and verify** — Track occupied grid coordinates and emit one slab per cell. Preserve surface variation and the random sequence used by the surrounding scenery. Recheck the seven cells from ground level.<br>
-  [`scripts/World/Island/Rootwood.Crypt.cs` L285–296](../scripts/World/Island/Rootwood.Crypt.cs#L285)
+  [`scripts/World/Island/Rootwood.Crypt.cs` L285–296](../scripts/World/Island/Rootwood.Crypt.cs#L285)<br>
+  **Repaired** — Where a slab lies already, the next one goes beside it. No place is paved twice, and the random sequence of the surroundings is unchanged.
 
 - [ ] **[RW03](geometry-audit.html#RW03) · Rootwood · Three silk strands overshoot the web canopy**<br>
   Hanging Wood · strand tips (901.81, 39.37, 241.84), (903.48, 39.37, 238.18) and (908.85, 39.37, 237.52)<br>
@@ -297,11 +300,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Mill/DrownedMill.Races.cs` L308–310](../scripts/Mill/DrownedMill.Races.cs#L308)<br>
   **Repaired** — The lower wall has its end and its top, the upper wall its end.
 
-- [ ] **[DM04](geometry-audit.html#DM04) · Drowned Mill · Two resting lift decks flicker against the floor** · *second pass*<br>
+- [x] **[DM04](geometry-audit.html#DM04) · Drowned Mill · Two resting lift decks flicker against the floor** · *second pass*<br>
   Eight Measures · TankLift (−8.7, 1.2, 47.1) · Rigger’s Blind · RiggerLift (−44.5, 1.2, 29.7)<br>
   At the lower stop the top of each deck is exactly level with the floor at Y 1.2. Planks and floor compete for 8.6 m². On TankLift most of the deck is lost in the tiles and brown splinters flash up as the camera moves.<br>
   **Fix and verify** — Let both decks rest 2 to 3 cm above the floor or cut a pit for them. Check that stepping on stays smooth and that the lift still notices the hero.<br>
-  [`scripts/Mill/DrownedMill.Tanks.cs` L167](../scripts/Mill/DrownedMill.Tanks.cs#L167) · [`scripts/Mill/DrownedMill.Lines.cs` L164](../scripts/Mill/DrownedMill.Lines.cs#L164)
+  [`scripts/Mill/DrownedMill.Tanks.cs` L167](../scripts/Mill/DrownedMill.Tanks.cs#L167) · [`scripts/Mill/DrownedMill.Lines.cs` L164](../scripts/Mill/DrownedMill.Lines.cs#L164)<br>
+  **Repaired** — Both decks rest 3 cm above the floor and still end level with the upper one. The upper call stone of the RiggerLift stood half over the edge of the gallery, seen on the way. It stands behind the rail now.
 
 - [x] **[CM05](geometry-audit.html#CM05) · Cliff Monastery · The oven lane walls have no end faces** · *second pass*<br>
   Bread Ovens · X 1 at Z 19.05 to 19.65 and Z 22.35 to 22.95<br>
@@ -324,17 +328,19 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/World/Island/GreyMoor.cs` L198–217](../scripts/World/Island/GreyMoor.cs#L198)<br>
   **Repaired** — All faces of the cut are solid now, and the hero can climb them: each step takes about 2 seconds, and nothing passes through the peat any more. At both ends of the cut the slope still leads up beside the steps. The bank at the bog is easier to get out on than before. Drying stacks that stood half inside a face moved clear of it.
 
-- [ ] **[MW05](geometry-audit.html#MW05) · Mill Water · The lake ends in straight edges on the grass** · *second pass*<br>
+- [x] **[MW05](geometry-audit.html#MW05) · Mill Water · The lake ends in straight edges on the grass** · *second pass*<br>
   East bank (991, 12, 556) and (980, 12, 530) · northern river mouth (851, 12, 506)<br>
   The water is laid in squares of 4 m. Where the ground behind the shore is lower than Y 12, the last squares end in the open. On the east bank a straight edge crosses the meadow, up to 0.5 m above the grass. At the mouth of the river it stands up to 1.05 m above the ground.<br>
   **Fix and verify** — Raise the ground behind the shore above Y 12 or end the sheet at the shoreline in steps of 1 m, as it already does beside the rivers. Walk around the full lake once.<br>
-  [`scripts/World/Island/Waters.cs` L162–190](../scripts/World/Island/Waters.cs#L162)
+  [`scripts/World/Island/Waters.cs` L162–190](../scripts/World/Island/Waters.cs#L162)<br>
+  **Repaired** — On the east bank the edge of the lake goes in steps of 1 m and dips into the ground, and no edge is left in the open. The northern river ends at the sill of the lake, so nothing hangs in the air there after the lake has gone. At the dam and the mill the sheet still ends inside the walls.
 
-- [ ] **[HM03](geometry-audit.html#HM03) · Home Meadows · At low tide the river mouth keeps its high water** · *second pass*<br>
+- [x] **[HM03](geometry-audit.html#HM03) · Home Meadows · At low tide the river mouth keeps its high water** · *second pass*<br>
   Southern river · X 819 to 839, Z 915 to 936 · surface Y 0.03, sea at Y −2.6<br>
   Once the sea wall is broken the sea falls by 2.6 m. The outfall over the sand appears, but the last 20 m of the river stay where they were. The sheet ends in a straight edge high above the sea.<br>
   **Fix and verify** — Let the last points of the river follow the tide, or hide them and start the outfall further up. Look from both banks at 6:45 and at noon.<br>
-  [`scripts/World/Island/Waters.cs` L58–68, 93–106](../scripts/World/Island/Waters.cs#L58)
+  [`scripts/World/Island/Waters.cs` L58–68, 93–106](../scripts/World/Island/Waters.cs#L58)<br>
+  **Repaired** — The last stretch of the river rises and falls with the sea. When the sea is out the river fills its pool, runs over the bar and down the beach as a film 12 cm deep. The hero can swim in the pool and wade over the bar, and gets out of the pool in 2 to 4 seconds.
 
 - [x] **[AR01](geometry-audit.html#AR01) · Fight Arena · The sand floor of the arena has holes** · *second pass*<br>
   Around the middle at 8, 12 and 16 m, then ever narrower out to 48 m<br>

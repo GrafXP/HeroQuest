@@ -43,7 +43,7 @@ public partial class Hoist : Node3D
     private MeshInstance3D _rope, _back;
     private MeshInstance3D _wheel;
     private SoundLoop _creak;
-    private float _time, _wait, _from;
+    private float _time, _wait, _from, _apart;
     private bool _up, _left = true;
 
     public override void _Ready()
@@ -69,8 +69,13 @@ public partial class Hoist : Node3D
         {
             _rope = Rope(Vector3.Zero);
             _back = Rope(Weight);
-            _wheel = VaultKit.Make("Cog", this, new Vector3(Weight.X / 2f, Rise + Wheel, Weight.Z / 2f));
-            _wheel.Scale = new Vector3(Mathf.Abs(Weight.X) / 3.4f, Mathf.Abs(Weight.X) / 3.4f, 1f);
+            // It stands in the plane of its two ropes, and is as wide as they hang apart.
+            _apart = new Vector2(Weight.X, Weight.Z).Length();
+            var axle = new Node3D { Name = "Axle", Position = new Vector3(Weight.X / 2f, Rise + Wheel, Weight.Z / 2f), Rotation = new Vector3(0, Mathf.Atan2(Weight.Z, -Weight.X), 0) };
+            AddChild(axle);
+            axle.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = .08f, BottomRadius = .08f, Height = .9f, RadialSegments = 10, Rings = 1, Material = VaultKit.Pigment(new Color("4a4550")) }, Rotation = new Vector3(Mathf.Pi / 2f, 0, 0) });
+            _wheel = VaultKit.Make("Cog", axle);
+            _wheel.Scale = new Vector3(_apart / 3.4f, _apart / 3.4f, 1f);
         }
         _creak = SoundLoop.On(this, "clockwork", 0f, Vector3.Up, .5f);
         foreach (var (at, top) in new[] { (LowerStone, false), (UpperStone, true) })
@@ -134,7 +139,7 @@ public partial class Hoist : Node3D
         _deck.Position = way * Place;
         _weight.Position = Weight + way * (1f - Place);
         if (_wheel == null) return;
-        _wheel.Rotation = new Vector3(0, 0, Rise * Place / 1.7f);
+        _wheel.Rotation = new Vector3(0, 0, Rise * Place / (_apart / 2f));
         Hang(_rope, Vector3.Zero, _deck.Position.Y + 2.9f);
         Hang(_back, Weight, _weight.Position.Y + 2f);
     }

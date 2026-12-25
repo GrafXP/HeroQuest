@@ -142,7 +142,7 @@ urns(H, ((-3, 21.6), (3, 21.6)), 12, heart=True)
 
 # ---------------------------------------------------------------------------- west wing
 W = node('WestWing', 'Node3D')
-room('Drift', 'west', (-34, -16), (0, 8), (-9, 9), [('E', 0, 3, 0, 4), ('W', 0, 3, 0, 4)])
+room('Drift', 'west', (-34, -16), (0, 8), (-9, 9), [('E', 0, 3, 0, 4), ('W', 0, 3, 0, 4)], roof=.5)
 place('DriftFloor', 'DriftFloor', W, (-25, 0, 0), Stumps=cells([(0, 1), (1, 1), (2, 4), (6, 6)]), Stones=cells([(1, 4), (4, 5)]),
       Plates=cells([(1, 2), (2, 5)]), ResetAt=vec3(8.1, 0, -4.2), Gate='NodePath("../DriftGate")')
 gate(W, 'DriftGate', (-35, 0, 0), 90)
@@ -184,7 +184,7 @@ urns(W, ((-42.2, 7.2), ), 4.5, heart=True)
 key_light(W, (-46, 16.7, 0), 20, 4.0, 50, fog=1.8)
 
 # Hall above the drift floor.
-room('WestHall', 'west', (-34, -16), (9, 16), (-9, 9), [('E', 0, 3, 9, 4), ('W', 0, 3, 9, 4)])
+room('WestHall', 'west', (-34, -16), (9, 16), (-9, 9), [('E', 0, 3, 9, 4), ('W', 0, 3, 9, 4)], ground=.5)
 gate(W, 'HallIn', (-35, 9, 0), 90, is_open=True)
 doorway(W, (-35, 9, 0), 90)
 gate(W, 'HallOut', (-15, 9, 0), 90)
@@ -203,7 +203,7 @@ key_light(W, (-25, 15.7, 0), 12, 2.6, 66)
 
 # ---------------------------------------------------------------------------- east wing
 E = node('EastWing', 'Node3D')
-room('Lattice', 'east', (16, 34), (0, 8), (-9, 9), [('W', 0, 3, 0, 4), ('E', 0, 3, 0, 4)])
+room('Lattice', 'east', (16, 34), (0, 8), (-9, 9), [('W', 0, 3, 0, 4), ('E', 0, 3, 0, 4)], roof=.5)
 place('WindLattice', 'WindLattice', E, (25, 0, 0), SourceRow=4, Vanes=cells([(4, 2), (4, 4), (4, 0), (2, 0), (2, 2)]),
       Start='PackedInt32Array(1, 0, 0, 1, 0)', Wheels=cells([(4, 1), (2, 4), (3, 0)]), Blocks=cells([(1, 1)]), Gate='NodePath("../LatticeGate")')
 gate(E, 'LatticeGate', (35, 0, 0), 90)
@@ -248,7 +248,7 @@ for x, z in ((46, 11.2), (58, -10.6), (58.6, 10.4)):
 key_light(E, (49, 18.7, 0), 38, 6.0, 42, fog=2.2)
 
 # Hall above the lattice.
-room('EastHall', 'east', (16, 34), (9, 16), (-9, 9), [('W', 0, 3, 9, 4), ('E', -6.5, 3, 9, 4)])
+room('EastHall', 'east', (16, 34), (9, 16), (-9, 9), [('W', 0, 3, 9, 4), ('E', -6.5, 3, 9, 4)], ground=.5)
 gate(E, 'HallIn', (35, 9, -6.5), 90, is_open=True)
 doorway(E, (35, 9, -6.5), 90)
 gate(E, 'HallOut', (15, 9, 0), 90)

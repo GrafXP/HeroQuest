@@ -126,6 +126,8 @@ public partial class DrownedMill
     private Pump _pump;
     private readonly OmniLight3D[] _pointer = new OmniLight3D[3];
     private Hoist _tankLift;
+    /// <summary>So much higher than the floor lies a deck at its lower stop. At the same height the two would flicker.</summary>
+    private const float Lip = .03f;
 
     /// <summary>For the tests: what is in the three tanks, and from which the pump draws.</summary>
     public string Measured => $"{_pump.Now[0]}{_pump.Now[1]}{_pump.Now[2]} from {_pump.Tanks[_pump.Source].Holds}";
@@ -164,7 +166,7 @@ public partial class DrownedMill
             foreach (int s in new[] { -1, 1 }) { Paint.Beam(V(s * 1.4f, -.2f, -1.5f), V(s * 1.4f, -.2f, 1.5f), .2f, .2f, Tar_); foreach (int e in new[] { -1, 1 }) Paint.Shaft(V(s * 1.42f, -.1f, e * 1.42f), Up(2.95f), .035f, .035f, Mason.Rope, 4); }
         });
         var stone = _m.Loose(() => { Paint.Shaft(Vector3.Zero, Up(1.2f), .5f, .5f, Slate, 12); Paint.Shaft(Up(1.2f), Up(2.05f), .06f, .06f, Mason.Iron, 6); });
-        _tankLift = _m.Put(new Hoist { Name = "TankLift", Rise = Cross - Quay, Seconds = 4f, Wheel = 5f, Weight = V(-2.6f, .1f, 0), LowerStone = V(2.3f, 0, -3.7f), UpperStone = V(2.4f, Cross - Quay, -2f), Deck = deck, Stone = stone, Held = !Did("float") }, V(-8.6f, Quay, 47));
+        _tankLift = _m.Put(new Hoist { Name = "TankLift", Rise = Cross - Quay - Lip, Seconds = 4f, Wheel = 5f, Weight = V(-2.6f, .1f, 0), LowerStone = V(2.3f, -Lip, -3.7f), UpperStone = V(2.4f, Cross - Quay - Lip, -2f), Deck = deck, Stone = stone, Held = !Did("float") }, V(-8.6f, Quay + Lip, 47));
 
         // The pump: a wheel says where it draws from, three vanes where it goes to.
         for (int i = 0; i < 3; i++) _pointer[i] = VaultKit.Light(_m.Room, V(i == 2 ? 13 : 0, i == 0 ? 10.6f : i == 1 ? 7.8f : 5.6f, i == 0 ? 54 : i == 1 ? 62.5f : 57), new Color("6fc3d8"), 6f, 0f);

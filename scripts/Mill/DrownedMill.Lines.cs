@@ -161,7 +161,7 @@ public partial class DrownedMill
             foreach (int s in new[] { -1, 1 }) { Paint.Beam(V(s * 1.4f, -.2f, -1.5f), V(s * 1.4f, -.2f, 1.5f), .2f, .2f, Tar_); foreach (int e in new[] { -1, 1 }) Paint.Shaft(V(s * 1.42f, -.1f, e * 1.42f), Up(2.95f), .035f, .035f, Mason.Rope, 4); }
         });
         var stone = _m.Loose(() => { for (int i = 0; i < 3; i++) Paint.Boulder(V(0, .4f + i * .55f, 0), .55f - .08f * i, Paint("cdbb93"), .8f, 0f, 3, 8, true); Paint.Shaft(Up(1.6f), Up(2.1f), .06f, .06f, Mason.Rope, 5); });
-        _riggerLift = _m.Put(new Hoist { Name = "RiggerLift", Rise = Loft - Quay, Seconds = 5f, Wheel = 4.6f, Weight = V(1.5f, .1f, 2.3f), LowerStone = V(-2.4f, 0, 1.6f), UpperStone = V(-2.4f, Loft - Quay, -1.4f), Deck = deck, Stone = stone, Held = !Did("rigger") }, V(-44.5f, Quay, 29.7f));
+        _riggerLift = _m.Put(new Hoist { Name = "RiggerLift", Rise = Loft - Quay - Lip, Seconds = 5f, Wheel = 3.6f, Weight = V(1.5f, .1f, 2.3f), LowerStone = V(-2.4f, -Lip, 1.6f), UpperStone = V(-2.4f, Loft - Quay - Lip, -2.2f), Deck = deck, Stone = stone, Held = !Did("rigger") }, V(-44.5f, Quay + Lip, 29.7f));
         _m.Gallery(-48, -42, 26, 28.1f, Loft, Surface.PlanksX, "SW");
         _m.Rail(V(-47.8f, Loft, 28f), V(-46.2f, Loft, 28f));
         Line("RiggerLine", V(x0 + 4f, Quay, z0 + 6.3f), Pi, "rigger", () => { _riggerLift.Held = false; Music.Sting("solved"); Overlay.Whisper("Behind the boards a line has parted. In the corner a sack drops, and the lift hangs free."); }, true, 9f);

@@ -48,9 +48,10 @@ def block(name, parent, x, y, z, mat, level=0.0, tall=7.0, rot=None):
                 **SPAN(level, tall))
 
 
-def room(name, tint, x, y, z, openings=(), level=None, ground=True, roof=True):
+def room(name, tint, x, y, z, openings=(), level=None, ground=1, roof=1):
     """Interior box with 1 m walls. openings: (side, centre along the wall, width, sill height, height).
-    level: walking height, when it is not the bottom of the box (pits). ground, roof: leave out for a slab() with a hole."""
+    level: walking height, when it is not the bottom of the box (pits). ground, roof: how thick, .5 each where one room lies
+    on another, 0 for a slab() with a hole."""
     (x0, x1), (y0, y1), (z0, z1) = x, y, z
     wall, paving, vault = (MATS[tint, k] for k in range(3))
     level = y0 if level is None else level
@@ -65,8 +66,8 @@ def room(name, tint, x, y, z, openings=(), level=None, ground=True, roof=True):
                     span = {'N': ((a, b), (z0 - 1, z0)), 'S': ((a, b), (z1, z1 + 1)), 'W': ((x0 - 1, x0), (a, b)), 'E': ((x1, x1 + 1), (a, b))}[side]
                     block(f'{name}Wall{side}', MASONRY, span[0], (y_at, s), span[1], wall, level, y1 - level)
                 y_at = t
-    if ground: block(f'{name}Floor', FLOORS, (x0 - 1, x1 + 1), (y0 - 1, y0), (z0 - 1, z1 + 1), paving, level)
-    if roof: block(f'{name}Ceiling', MASONRY, (x0 - 1, x1 + 1), (y1, y1 + 1), (z0 - 1, z1 + 1), vault, level)
+    if ground: block(f'{name}Floor', FLOORS, (x0 - 1, x1 + 1), (y0 - ground, y0), (z0 - 1, z1 + 1), paving, level)
+    if roof: block(f'{name}Ceiling', MASONRY, (x0 - 1, x1 + 1), (y1, y1 + roof), (z0 - 1, z1 + 1), vault, level)
 
 
 def slab(name, parent, x, y, z, hole_x, hole_z, mat, level=0.0):
