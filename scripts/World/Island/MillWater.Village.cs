@@ -78,15 +78,19 @@ public partial class MillWater
         Paint.Block(new Vector3(cx, .3f, -hd + 1.02f), new Vector3(.8f, .7f, .16f), Night, rough: 0f);
         Paint.Block(new Vector3(0, 2.02f, hd), new Vector3(1.8f, .22f, .56f), Wet(Tar * 1.3f, 9f));
         // Rafters that have come down, and what the lake has washed in.
+        Paint.Firm = true;
         for (int i = 0; i < 4; i++)
         {
             float a = Paint.Range(-hw * .7f, hw * .7f);
             Paint.Beam(new Vector3(a, .1f, hd * Paint.Range(-.7f, .2f)), new Vector3(a + Paint.Range(-1.2f, 1.2f), Paint.Range(1.2f, 2.5f), -hd * .9f), .17f, .2f, Wet(Tar * 1.4f, 8f));
         }
+        Paint.Firm = false;
         for (int i = 0; i < 5; i++) Paint.Boulder(new Vector3(Paint.Range(-hw, hw) * .8f, .02f, Paint.Range(-hd, hd) * .7f), Paint.Range(.4f, .9f), Silt, .26f, .3f, 2, 7);
         var bed = new Vector3(-cx * .8f, .06f, -hd + .95f);
+        Paint.Firm = true;
         Paint.Block(bed, new Vector3(1.9f, .34f, .95f), Wet(Pine * .8f, 8f), .05f);
         Paint.Block(bed + new Vector3(-Sign(cx) * .9f, 0, 0), new Vector3(.1f, .9f, 1f), Wet(Pine * .7f, 8f), .05f);
+        Paint.Firm = false;
         for (int i = 0; i < 4; i++) Strands(new Vector3(Paint.Range(-hw, hw), 1.9f, hd + .27f), 4, .4f, 1.1f);
         // It hangs on nothing: the frame of the door, with the number of the house.
         Paint.At *= new Transform3D(new Basis(Vector3.Right, Pi / 2f), new Vector3(.98f, 1.5f, hd + .25f));

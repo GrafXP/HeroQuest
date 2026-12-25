@@ -148,6 +148,7 @@ public partial class Monastery
             {
                 // Half columns that carry the ribs of the dome.
                 Paint.Shaft(Middle + out_ * (Ring - .05f), Middle + out_ * (Ring - .05f) + Up(11f), .5f, .42f, Pale, 10);
+                _m.Solid(Middle + out_ * (Ring - .05f), .48f, 11f);
                 Paint.Shaft(Middle + out_ * (Ring - .05f) + Up(11f), Middle + out_ * (Ring - .05f) + Up(11.6f), .44f, .8f, Copper, 10);
                 Paint.Beam(Middle + out_ * (Ring - .2f) + Up(11.4f), Middle + out_ * 3.6f + Up(roof - Loft - .8f), .5f, .6f, Tar);
             }

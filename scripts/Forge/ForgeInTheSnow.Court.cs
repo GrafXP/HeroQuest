@@ -210,6 +210,7 @@ public partial class ForgeInTheSnow
         foreach (int s in new[] { -1, 1 }) Paint.Block(table + V(s * .95f, 0, 0), V(.16f, .74f, 1.1f), Tar, rough: .006f);
         _m.Solid(table, V(2.4f, .84f, 1.3f));
         Paint.Block(V(-94f, Walk, 1.5f), V(.8f, .5f, .8f), Mason.Oak * .8f, rough: .01f);
+        _m.Solid(V(-94f, Walk, 1.5f), V(.8f, .5f, .8f));
         Paint.Shaft(table + V(.5f, .84f, -.2f), table + V(.5f, 1.02f, -.2f), .075f, .1f, Dressed, 10);
         Paint.Shaft(table + V(.5f, 1.015f, -.2f), table + V(.5f, 1.02f, -.2f), .085f, .085f, Leather * .6f, 10);
         Mist_(table + V(.5f, 1.1f, -.2f), .04f, 6, .34f);

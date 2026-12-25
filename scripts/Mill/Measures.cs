@@ -100,7 +100,8 @@ public partial class Tank : Node3D
         for (int i = 0; i < 13; i++) paint.Beam(new Vector3(-2.5f, -.06f, -run + .3f + i * (run * 2f - .6f) / 12f), new Vector3(2.5f, -.06f, -run + .3f + i * (run * 2f - .6f) / 12f), .58f, .12f, Mason.Pine * paint.Range(.74f, 1.02f));
         foreach (int s in new[] { -1, 1 })
         {
-            paint.Beam(new Vector3(s * 2.4f, -.5f, -run), new Vector3(s * 2.4f, -.5f, run), .24f, 1f, Mason.Tar);
+            // A finger below the deck, which lies on it.
+            paint.Beam(new Vector3(s * 2.4f, -.51f, -run), new Vector3(s * 2.4f, -.51f, run), .24f, .98f, Mason.Tar);
             paint.Beam(new Vector3(s * 2.45f, .7f, -run), new Vector3(s * 2.45f, .7f, run), .1f, .1f, Mason.Oak);
             for (int i = 0; i < 5; i++) paint.Shaft(new Vector3(s * 2.45f, 0, -run + .2f + i * (run * 2f - .4f) / 4f), new Vector3(s * 2.45f, .7f, -run + .2f + i * (run * 2f - .4f) / 4f), .05f, .05f, Mason.Oak, 6);
         }

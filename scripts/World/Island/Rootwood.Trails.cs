@@ -113,6 +113,7 @@ public partial class Rootwood
         var side = Vector3.Up.Cross(way);
         var at = On(road.X + side.X * 4.6f, road.Z + side.Z * 4.6f);
         Paint.At = new Transform3D(new Basis(Vector3.Up, Atan2(way.X, way.Z)), at);
+        Paint.Firm = true;
         foreach (int s in new[] { -1, 1 })
         {
             Paint.Block(new Vector3(s * 1.15f, -.3f, 0), new Vector3(.36f, .56f, 2.6f), Grey * Paint.Range(.8f, 1f), rough: .03f);
@@ -128,6 +129,7 @@ public partial class Rootwood
         else
         {
             Paint.Block(new Vector3(0, .1f, 0), new Vector3(2.2f, .26f, 2.3f), Pale * .62f, .03f, rough: .03f);
+            Paint.Firm = false;
             for (int i = 0; i < 7; i++) Paint.Clump(new Vector3(Paint.Range(-1f, 1f), .36f, Paint.Range(-1f, 1f)), Paint.Range(.3f, .55f), Moss_ * Paint.Range(.7f, 1.2f), 6, .2f);
         }
         Flush("RoadHatch", 180f);

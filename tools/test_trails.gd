@@ -708,6 +708,11 @@ func garden() -> bool:
     var tie: Node3D = part("BedTie")
     await stand(part("Roll1"))
     check(player.get("OfferedNode") != part("Roll1"), "under the lid nothing turns")
+    var lid: AnimatableBody3D = part("BedLid")
+    var over: Transform3D = lid.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.))
+    player.call("Teleport", over.origin + Vector3.UP * .6, 0.)
+    await tick(40)
+    check(player.is_on_floor() and player.global_position.y > over.origin.y, "one can stand on the lid")
     await equip(AXE)
     for i in 6:
         if tie.get("Cut"): break
@@ -719,6 +724,7 @@ func garden() -> bool:
         await tick(50, [])
     check(tie.get("Cut"), "the tie is cut")
     await tick(90)
+    check(lid.collision_layer == 1 and lid.global_basis.y.y < 0., "the lid stands open, and is a board there too")
     await pull("LidLever", Vector3(0, 0, .85))
     check(await wait_until(func(): return not trail.get("_pressingBed"), 300) and not done("trail_c4"), "a wrong print")
     var want := [0, 1, 3]

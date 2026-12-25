@@ -154,7 +154,8 @@ public partial class DrownedMill
         _pump.Shut[2] = !outlet;
         if (split) eight.Part();
         // The line of brass at the fourth stripe goes on over the sills.
-        foreach (float z in new[] { 49.9f, 58.25f, 66.6f }) _m.Box(-1.6f, 1.6f, Cross - .3f, Cross, z - .28f, z + .28f, Surface.Stone, Brass, "Floors", "NSEWTB");
+        // Each ends where the gallery and the decks begin: two boards in the same place would flicker.
+        foreach (var (z0, z1, sides) in new[] { (49.7f, 50.15f, "SEWTB"), (57.97f, 58.53f, "NSEWTB"), (66.35f, 66.8f, "NEWTB") }) _m.Box(-1.6f, 1.6f, Cross - .3f, Cross, z0, z1, Surface.Stone, Brass, "Floors", sides);
 
         // The upper gallery, 14, and the landing before the far door.
         _m.Gallery(-7, 7, 44, 49.7f, Cross, Surface.PlanksX, "NSEW");

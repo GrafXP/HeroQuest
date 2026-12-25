@@ -613,10 +613,14 @@ public partial class TheSink : Section
                 Paint.Firm = false;
             }
         // A table is still laid.
+        Paint.Firm = true;
         Paint.Block(new Vector3(1.1f, .15f, -2.3f), new Vector3(.16f, .72f, .16f), Pine);
         Paint.Block(new Vector3(1.1f, .85f, -2.3f), new Vector3(1.7f, .1f, .95f), Pine * 1.1f, .12f);
+        Paint.Firm = false;
         foreach (float x in new[] { .7f, 1.5f }) Paint.Shaft(new Vector3(x, .95f, -2.2f), new Vector3(x, 1.02f, -2.2f), .12f, .16f, Chalk, 8);
+        Paint.Firm = true;
         Paint.Block(new Vector3(.2f, .15f, -2.9f), new Vector3(.5f, .48f, .5f), Pine * .8f, .5f);
+        Paint.Firm = false;
         Detail("BrokenGable", 220f, () =>
         {
             // Lime plaster between the timbers and a shutter hanging from one hinge.

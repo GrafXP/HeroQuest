@@ -44,9 +44,11 @@ public partial class ForgeInTheSnow
         void Oven(Vector3 at, float yaw)
         {
             Paint.At = new Transform3D(new Basis(Vector3.Up, yaw), at);
+            Paint.Firm = true;
             for (int i = 0; i < 9; i++) { float a = Pi * (i + .5f) / 9f; Paint.Beam(V(Cos(a) * .8f, 1f + Sin(a) * .8f, .1f), V(Cos(a) * 1.3f, 1f + Sin(a) * 1.3f, .1f), .46f, .5f, Brick * Paint.Range(.8f, 1.05f), Vector3.Back); }
             foreach (int s in new[] { -1, 1 }) Paint.Block(V(s * 1.05f, 0, .1f), V(.5f, 1.05f, .5f), Brick * .9f, rough: .012f);
             Paint.Block(V(0, 0, .16f), V(2.6f, .3f, .7f), Basalt, rough: .012f);
+            Paint.Firm = false;
             Paint.At = Transform3D.Identity;
             var look = VaultKit.Pigment(new Color("ff8a3a"), lit ? 1.9f : .06f);
             var turn = new Basis(Vector3.Up, yaw);
@@ -84,7 +86,7 @@ public partial class ForgeInTheSnow
         Paint.Block(V(17.4f, Coke, 32.9f), V(.5f, .5f, .8f), Leather, .3f, .2f, .02f);
         if (!lit) _m.Put(new Sight { Name = "PilotSight", Words = PilotWords, Near = 1.7f }, V(17.6f, Coke + .3f, 31f));
         // Heaps of coke, a shovel, carts of iron.
-        foreach (var (x, z, r) in new[] { (19.4f, 16.4f, 1.3f), (3.6f, 16f, 1.4f), (19.6f, 21.6f, .9f) }) { for (int i = 0; i < 12; i++) Paint.Boulder(V(x, Coke, z) + Radial(i * 2.4f) * r * Sqrt(i / 12f) + Up(.5f * (1f - i / 12f)), Paint.Range(.2f, .42f), Coal * Paint.Range(.9f, 1.6f), .8f, 0f, 2, 6, true); _m.Solid(V(x, Coke, z), r * .8f, .8f); }
+        foreach (var (x, z, r) in new[] { (19.4f, 16.4f, 1.3f), (3.6f, 16f, 1.4f), (19.6f, 21.6f, .9f) }) { for (int i = 0; i < 12; i++) Paint.Boulder(V(x, Coke, z) + Radial(i * 2.4f) * r * Sqrt(i / 12f) + Up(.5f * (1f - i / 12f)), Paint.Range(.2f, .42f), Coal * Paint.Range(.9f, 1.6f), .8f, 0f, 2, 6, true); _m.Solid(V(x, Coke, z), r * .95f, .28f); _m.Solid(V(x, Coke, z), r * .55f, .56f); }
         for (int i = 0; i < 3; i++) Paint.Beam(V(2, 8.6f, 18f + i * 6f), V(21, 8.6f, 18f + i * 6f), .5f, .6f, Tar);
         Pipe(Mason.Copper, .26f, V(3, 7.6f, 33), V(20, 7.6f, 33), V(20, 7.6f, 28));
         // It comes out of the wall and leaves through the ceiling, and hangs from iron straps in between.

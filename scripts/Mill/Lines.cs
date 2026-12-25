@@ -25,7 +25,9 @@ public partial class Lashing : StaticBody3D, IHittable, ILockable, INamed
     public string Label => "Tarred Line";
     public bool CanLock => !Cut;
     public Vector3 LockPoint => GlobalPosition + Up(1.35f);
-    private Node3D _upper, _lower;
+    private Node3D _upper, _lower, _sleeve;
+    /// <summary>How far the sleeve slides down when nothing holds it any more: until it stands on the bollard.</summary>
+    private const float Slip = .51f - .75f;
     private float _shiver;
     private static bool _told, _toldSleeve;
     private static readonly Color Hemp = Paint("8a6a42"), Pitch = Paint("33271f");
@@ -78,7 +80,7 @@ public partial class Lashing : StaticBody3D, IHittable, ILockable, INamed
             foreach (float y in new[] { .8f, 1.4f, 2.1f }) for (int i = 0; i < 5; i++) paint.Shaft(Radial(Pi * (i + .5f) / 5f) * .24f + Up(y), Radial(Pi * (i + .5f) / 5f) * .29f + Up(y), .04f, .025f, Gold, 6);
             // Its hooked arrow: out, and back from the other side.
             for (int i = 0; i < 6; i++) { float a = -1.2f + i * .5f, b = a + .5f; paint.Shaft(new Vector3(Cos(a) * .13f, 1.12f + Sin(a) * .13f, .255f), new Vector3(Cos(b) * .13f, 1.12f + Sin(b) * .13f, .255f), .018f, .018f, Gold, 4); }
-            AddChild(new MeshInstance3D { Name = "Sleeve", Mesh = paint.Bake(House.Look) });
+            AddChild(_sleeve = new MeshInstance3D { Name = "Sleeve", Mesh = paint.Bake(House.Look) });
         }
         VaultKit.Box(this, new Vector3(.75f, 2.6f, .75f), Up(1.35f));
         if (Cut) Gone();
@@ -87,6 +89,7 @@ public partial class Lashing : StaticBody3D, IHittable, ILockable, INamed
     private void Gone()
     {
         (_upper.Visible, _lower.Visible, CollisionLayer) = (false, false, 0);
+        if (_sleeve != null) _sleeve.Position = Up(Slip);
         RemoveFromGroup("lockable");
     }
 
@@ -120,6 +123,7 @@ public partial class Lashing : StaticBody3D, IHittable, ILockable, INamed
         tween.TweenProperty(_upper, "scale", new Vector3(1f, .03f, 1f), .45f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         tween.TweenProperty(_lower, "scale", new Vector3(1f, .35f, 1f), .3f);
         tween.Chain().TweenCallback(Callable.From(_upper.Hide));
+        if (_sleeve != null) CreateTween().TweenProperty(_sleeve, "position", Up(Slip), .5f).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
         Parted?.Invoke();
         return true;
     }

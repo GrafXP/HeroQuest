@@ -27,6 +27,14 @@ public partial class VaultHud : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
     }
 
+    /// <summary>A title card can be read. Under a menu, or beside the list of the keys, it waits until they are closed.</summary>
+    public bool Announcing => _card > .01f && !GetTree().Paused && !UI.Hud.Helping;
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationPaused) QueueRedraw();
+    }
+
     // Everything that is said here is translated here: write plain English where it is called.
     /// <summary>Show a title card. A new card cuts the current one short instead of covering it.</summary>
     public void Announce(string title, string subtitle)
@@ -62,7 +70,7 @@ public partial class VaultHud : Control
     {
         float dt = (float)(delta / Mathf.Max(Engine.TimeScale, .01));
         Clock += dt;
-        _card = Mathf.Max(0f, _card - dt);
+        if (!UI.Hud.Helping) _card = Mathf.Max(0f, _card - dt);
         if (_card <= 0f && _cards.Count > 0)
         {
             (_title, _subtitle) = _cards.Dequeue();
@@ -84,7 +92,7 @@ public partial class VaultHud : Control
         DrawEmblems(new Vector2(48, 100));
         if (_bossShown > .01f) DrawBoss(font, size);
         if (_panel > .01f) DrawText(font, size);
-        if (_card > .01f) DrawCard(font, size);
+        if (Announcing) DrawCard(font, size);
         if (_blink > .001f) DrawRect(new Rect2(Vector2.Zero, size), new Color(.01f, .03f, .05f, Mathf.Min(1f, _blink * 1.6f)));
     }
 

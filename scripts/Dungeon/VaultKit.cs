@@ -115,6 +115,17 @@ public static class VaultKit
         return shape;
     }
 
+    /// <summary>Something that moves away and comes back: air on its way, and solid where it rests, but not before the hero has left its place.</summary>
+    public static void Harden(CollisionObject3D body, bool solid)
+    {
+        if (!solid) body.CollisionLayer = 0;
+        if (!solid || body.CollisionLayer != 0 || !body.IsInsideTree()) return;
+        var space = body.GetWorld3D().DirectSpaceState;
+        foreach (var part in body.GetChildren())
+            if (part is CollisionShape3D shape && space.IntersectShape(new PhysicsShapeQueryParameters3D { Shape = shape.Shape, Transform = shape.GlobalTransform, CollisionMask = Layers.Player }, 1).Count > 0) return;
+        body.CollisionLayer = Layers.World;
+    }
+
     /// <summary>A trigger volume that only sees the hero.</summary>
     public static Area3D Trigger(Node parent, Shape3D shape, Vector3 center)
     {

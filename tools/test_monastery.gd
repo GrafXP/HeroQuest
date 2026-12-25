@@ -6,7 +6,7 @@ extends "res://tools/test_belfry.gd"
 
 const HOUSE := "res://scenes/CliffMonastery.tscn"
 const ROOMS := ["stair", "feet", "ovens", "table", "proofing", "wash", "linen", "hall", "loft", "straw", "attic", "bells", "bellows", "freight", "tread", "cell", "practice", "bearer", "end",
-    "wrong", "pits", "catch_", "climbs", "bears", "hands", "tricks", "defeat", "again", "owner", "travel", "winds", "resume", "journey"]
+    "wrong", "pits", "catch_", "climbs", "bears", "bowl", "pillars", "hands", "tricks", "defeat", "again", "owner", "travel", "winds", "resume", "journey"]
 const CARRY := 22
 const PUSH := 23
 const FIND := 18
@@ -762,6 +762,54 @@ func bears():
         check(y > -4.3, "one stands on a bale at %.1v: %.2f" % [b.global_position, y])
     var y: float = await drop_on(Vector3(-6.4, 16.4, -25.35))
     return check(y > 16.6, "and on the pipe: %.2f" % y)
+
+## Walks straight at something for a second and a half. Returns how near the hero gets to its middle.
+func against(from: Vector3, middle: Vector3) -> float:
+    await put(from + Vector3.UP * .05, middle)
+    var near := INF
+    for i in 90:
+        look(middle)
+        await tick(1, ["move_forward"])
+        near = minf(near, flat(player.global_position, middle))
+    keys([])
+    return near
+
+## The feet of all round bodies of this size.
+func posts(radius: float, high: float) -> Array:
+    return tower.find_children("*", "CollisionShape3D", true, false) \
+        .filter(func(s): return s.shape is CylinderShape3D and absf(s.shape.radius - radius) < .001 and absf(s.shape.height - high) < .001) \
+        .map(func(s): return s.global_position - Vector3.UP * high / 2.)
+
+## The bowl full of stones is felt while it lies. It stays as long as somebody stands on it, and buries nobody.
+func bowl():
+    var pan := thing("Bowl")
+    var at := pan.global_position
+    await put(at + Vector3(4, .05, 2.4), at)
+    check(await wait_until(func(): return pan.get("Lies"), 900), "it comes down")
+    var near: float = await against(at + Vector3(2.4, 0, 1.6), at)
+    check(near > 1.4, "one walks against it: %.2f" % near)
+    var y: float = await drop_on(at)
+    check(y > at.y + .9, "and stands on it: %.2f" % (y - at.y))
+    await tick(480)
+    check(pan.get("Lies") and absf(player.global_position.y - y) < .05, "with the hero on it, it is too heavy to go up")
+    await put(at + Vector3(4, .05, 2.4), at)
+    check(await wait_until(func(): return not pan.get("Lies"), 60), "without him it goes up")
+    await put(at + Vector3(.3, .05, 0), at + Vector3(0, 0, 5))
+    check(await wait_until(func(): return pan.get("Lies"), 900), "and comes down on him")
+    await tick(80)
+    var off := player.global_position - at
+    check(off.y > -.2 and (flat(player.global_position, at) > 1.4 or off.y > .8), "who ends beside it: %.2v" % off)
+    return check(pan.get_node("Body").collision_layer == 1, "and then it is solid again")
+
+## The half columns round the court of the founders.
+func pillars():
+    await open_house("end")
+    var feet_ := posts(.48, 11.)
+    check(feet_.size() > 4, "half columns: %d" % feet_.size())
+    for foot in feet_:
+        var near: float = await against(foot + ((Vector3(34, 28, 27) - foot) * Vector3(1, 0, 1)).normalized() * 1.7, foot)
+        check(near > .7, "at %.1v he stops before it: %.2f" % [foot, near])
+    return true
 
 ## Whether a thing is offered to a hero who stands at this place.
 func at_hand(name: String, place: Vector3) -> bool:

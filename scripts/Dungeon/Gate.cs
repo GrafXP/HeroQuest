@@ -153,8 +153,9 @@ public partial class Gate : Node3D, IMechanism
     {
         var paint = new World.Painter(92);
         Color stone = World.Painter.Paint("c4b999"), red = World.Painter.Paint("a93a2d"), bronze = World.Painter.Bronze, bark = World.Painter.Paint("6d5140"), leaf = World.Painter.Paint("6f9145");
-        for (int i = 0; i < 4; i++) paint.Block(new Vector3(0, i, 0), new Vector3(2.96f, .985f, .3f), stone * paint.Range(.8f, .96f), rough: .012f);
-        foreach (int s in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.38f, 0, 0), new Vector3(.2f, 4f, .38f), bronze * .8f, rough: .004f);
+        // The stones end a finger above the bronze, and the rails above the sill: seen from below, a raised door would flicker.
+        for (int i = 0; i < 4; i++) paint.Block(new Vector3(0, i == 0 ? .03f : i, 0), new Vector3(2.96f, i == 0 ? .955f : .985f, .3f), stone * paint.Range(.8f, .96f), rough: .012f);
+        foreach (int s in new[] { -1, 1 }) paint.Block(new Vector3(s * 1.38f, .015f, 0), new Vector3(.2f, 3.97f, .37f), bronze * .8f, rough: .004f);
         foreach (float y in new[] { 0f, 3.8f }) paint.Block(new Vector3(0, y, 0), new Vector3(2.9f, .2f, .38f), bronze * .8f, rough: .004f);
         foreach (int face in new[] { -1, 1 })
         {

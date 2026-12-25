@@ -3,7 +3,7 @@
 # Scenarios are independent, so run several processes side by side. Without --only all run in turn.
 extends SceneTree
 
-const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "holds", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "chains", "seals", "breath", "detail", "menu", "pause"]
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "holds", "small", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "chains", "seals", "breath", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
 const SWIM := 19
@@ -491,6 +491,27 @@ func holds() -> bool:
     for i in 5: check(world.get_node("TheSink/ChainHold%d" % (i + 1)).collision_layer == 0, "and nothing is left of chain %d once it has fallen" % (i + 1))
     return true
 
+## Small things that were only paint once: how high the hero stands who drops onto them.
+func small() -> bool:
+    for one in [["the hatch beside the road", Vector3(938.6, 30.2, 302.6)], ["the lid of the bed", Vector3(299.6, 24.36, 300.6)], ["the pipe in the ditch", Vector3(726, 15.57, 380.6)],
+        ["the hearth in the great chimney", Vector3(641, 143.62, 116)], ["the pyre", Vector3(786, 43.92, 194)], ["the plinth in the barrow", Vector3(475.35, 14.26, 704.85)], ["the one in the cellar", Vector3(522, 11., 441.1)],
+        ["the fallen cart", Vector3(560, -43.79, 495)], ["the laid table", Vector3(629.6, 30.27, 447.6)], ["the flywheel", Vector3(550, 22.11, 283.6)],
+        ["the pan of the scales", Vector3(248, 56.96, 638.5)],
+        ["chimney 1", Vector3(242, 87.84, 644)], ["chimney 2", Vector3(243.6, 74.22, 649)], ["chimney 3", Vector3(238.6, 100.84, 643)]]:
+        player.call("Teleport", one[1] + Vector3.UP * .9, 0.)
+        await tick(60)
+        check(player.is_on_floor() and absf(player.global_position.y - one[1].y) < .2, "%s carries: %.2f, not %.2f" % [one[0], one[1].y, player.global_position.y])
+    for beam in [Vector3(771.6, 7.8, 571.6), Vector3(813.6, 7.8, 575.6)]:
+        var high := []
+        for i in 25: high.append(under(beam + Vector3((i % 5 - 2) * .1, 0, (i / 5 - 2) * .1), 3.).get("position", Vector3.ZERO).y - beam.y)
+        check(high.max() > .5, "beams in a drowned house at %.1v: %.2f" % [beam, high.max()])
+    check(under(Vector3(277.15, 13.77, 342.6), .4).get("position", Vector3.ZERO).y > 13.6, "the bunks in the hut on the moor")
+    check(under(Vector3(246.1, 66.48, 625), .5).get("position", Vector3.ZERO).y > 66.3, "a flower box on a balcony")
+    # The hopper of the mill is full, and between it and the great gear there is no room for anybody.
+    var hopper := Vector3(869, 15.35, 595.6)
+    check(absf(under(hopper, .8).get("position", Vector3.ZERO).y - hopper.y) < .1 and under(hopper, 3.).get("position", Vector3.ZERO).y > hopper.y + 1., "the hopper and the gear over it")
+    return true
+
 func ridge() -> bool:
     await put(228, 621, Vector3(226, 0, 610))
     await route([[226, 616], [214, 607], [209, 600], [203.4, 591], [210, 580], [214.6, 568], [209, 552], [204, 541]], "down the ridge", 1.1)
@@ -958,14 +979,25 @@ func pause() -> bool:
     world = current_scene
     bind()
     await tick(20)
+    var card := get_first_node_in_group("overlay")
+    card.call("Announce", "One", "two")
+    await tick(4)
+    check(card.get("Announcing"), "a title card is shown")
+    await press("debug_help")
+    check(not card.get("Announcing"), "not beside the list of the keys")
+    await tick(400)
+    await press("debug_help")
+    check(card.get("Announcing"), "but when that is closed")
     await press("pause")
     check(paused, "Esc stops the game")
+    check(not card.get("Announcing"), "and hides the card")
     var at_ := player.global_position
     await tick(20, ["move_forward"])
     keys([])
     check(player.global_position.distance_to(at_) < .01, "the hero stands still")
     await press("pause")
     check(not paused, "Esc again goes on")
+    check(card.get("Announcing"), "and the card is back")
     await tick(20, ["move_forward"])
     keys([])
     check(player.global_position.distance_to(at_) > .5, "and walks")

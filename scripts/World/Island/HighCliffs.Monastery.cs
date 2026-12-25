@@ -230,7 +230,9 @@ public partial class HighCliffs
             Paint.Shaft(pan - Up(.12f), pan + Up(.06f), .7f, .95f, Bronze, 14);
             Paint.Firm = false;
         }
+        Paint.Firm = true;
         Paint.Block(left - Up(2.55f), new Vector3(.95f, .85f, .95f), Slate, .3f, .14f);
+        Paint.Firm = false;
         Detail("WeighingHall", 70f, () =>
         {
             Balance(foot, left, right);
@@ -421,10 +423,12 @@ public partial class HighCliffs
         if (house is House.Refectory or House.Lookout or House.Dyers)
         {
             var chimney = new Vector3(edge * (house == House.Lookout ? 1 : -.81f), height + .1f, -depth * .24f);
+            Paint.Firm = true;
             Paint.Block(chimney, new Vector3(.77f, 2.53f, .81f), Slate, taper: .13f);
             Paint.Block(chimney + Up(2.51f), new Vector3(.95f, .21f, .95f), Pale, rough: .01f);
             Paint.Shaft(chimney + Up(2.68f), chimney + Up(3.25f), .34f, .25f, Tile);
             Paint.Shaft(chimney + Up(3.24f), chimney + Up(3.34f), .32f, .32f, Tar);
+            Paint.Firm = false;
         }
         if (house is House.Gallery or House.Refectory)
         {
@@ -525,8 +529,10 @@ public partial class HighCliffs
 
     private void FlowerBox(Vector3 foot, Color petals)
     {
+        Paint.Firm = true;
         Paint.Block(foot, new Vector3(1.45f, .36f, .53f), Tile, taper: -.09f, rough: .008f);
         Paint.Block(foot + Up(.31f), new Vector3(1.68f, .09f, .63f), Pine, rough: .006f);
+        Paint.Firm = false;
         for (int i = -2; i <= 2; i++)
         {
             var p = foot + new Vector3(i * .28f, .48f, Paint.Range(-.14f, .14f));

@@ -167,6 +167,7 @@ public partial class GreyMoor : Section
         for (int i = 0; i < 26; i++) { float x = Paint.Range(-w, w), z = Paint.Range(-d, d); Paint.Boulder(new Vector3(x, 2.94f - Abs(x) * (x < 0 ? .37f : .3f), z), Paint.Range(.14f, .32f), Turf * Paint.Range(.8f, 1.3f), .4f, 0f, 2, 6); }
         Paint.Shaft(new Vector3(1.5f, 2.2f, -1.2f), new Vector3(1.5f, 3.5f, -1.2f), .17f, .15f, Flint, 8);
         // Inside: a bunk for three, a shelf, a table with a book.
+        Paint.Firm = true;
         for (int k = 0; k < 2; k++)
         {
             Paint.Block(new Vector3(-1.75f, .32f + k * .95f, -.75f), new Vector3(1.25f, .1f, 2.1f), Board * .85f, rough: .006f);
@@ -176,6 +177,7 @@ public partial class GreyMoor : Section
         foreach (float z in new[] { .28f, -1.78f }) Paint.Beam(new Vector3(-1.12f, .1f, z), new Vector3(-1.12f, 1.9f, z), .09f, .09f, Old * .8f);
         Paint.Block(new Vector3(1.35f, .82f, -1.35f), new Vector3(1.5f, .08f, .8f), Board, rough: .005f);
         foreach (float x in new[] { .7f, 2f }) Paint.Block(new Vector3(x, .1f, -1.35f), new Vector3(.1f, .73f, .66f), Old * .8f, rough: .005f);
+        Paint.Firm = false;
         Paint.Block(new Vector3(1.2f, .9f, -1.32f), new Vector3(.5f, .07f, .38f), Pale, .2f, rough: .004f);
         Paint.Block(new Vector3(1.2f, .97f, -1.32f), new Vector3(.03f, .012f, .37f), Iron, .2f, rough: 0f);
         Paint.Shaft(new Vector3(1.85f, .9f, -1.45f), new Vector3(1.85f, 1.12f, -1.45f), .07f, .06f, Pale * .9f, 8);

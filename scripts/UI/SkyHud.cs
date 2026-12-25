@@ -26,7 +26,7 @@ public partial class SkyHud : Control
     public override void _Notification(int what)
     {
         if (what != NotificationPaused) return;
-        _offer = 0f;
+        (_offer, _remark) = (0f, 0f);
         QueueRedraw();
     }
 
@@ -37,7 +37,7 @@ public partial class SkyHud : Control
         float dt = (float)(delta / Mathf.Max(Engine.TimeScale, .01));
         if (_player.Offered != null) _prompt = Lang.T(_player.Offered.Prompt);
         _offer = Mathf.MoveToward(_offer, _player.Offered != null ? 1f : 0f, dt * 6f);
-        _remark = Mathf.MoveToward(_remark, _player.RemarkTime > .35f ? 1f : 0f, dt * 3.5f);
+        _remark = Hud.Helping ? 0f : Mathf.MoveToward(_remark, _player.RemarkTime > .35f ? 1f : 0f, dt * 3.5f);
         QueueRedraw();
     }
 

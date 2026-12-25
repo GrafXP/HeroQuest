@@ -13,7 +13,8 @@ namespace HeroQuest.UI;
 public partial class Hud : Control
 {
     private PlayerController _player;
-    private bool _showHelp;
+    /// <summary>The list of the keys lies over the picture.</summary>
+    public static bool Helping { get; private set; }
     private float _staminaAlpha;
     private float _fps;
     private float _prompt = 7f;
@@ -59,6 +60,7 @@ public partial class Hud : Control
 
     public override void _Ready()
     {
+        Helping = false;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(new ArmsHud { Name = "ArmsHud" });
@@ -73,9 +75,9 @@ public partial class Hud : Control
         _player ??= GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController;
         if (Input.IsActionJustPressed(GameInput.ToggleHelp))
         {
-            _showHelp = !_showHelp;
+            Helping = !Helping;
             foreach (Node3D sign in GetTree().GetNodesInGroup("course_sign"))
-                sign.Visible = _showHelp;
+                sign.Visible = Helping;
             foreach (Node node in GetTree().CurrentScene.FindChildren("*", "CSGPrimitive3D", true, false))
             {
                 var material = node switch
@@ -85,7 +87,7 @@ public partial class Hud : Control
                     CsgSphere3D s => s.Material,
                     _ => null
                 };
-                if (material is ShaderMaterial m) m.SetShaderParameter("survey", _showHelp);
+                if (material is ShaderMaterial m) m.SetShaderParameter("survey", Helping);
             }
         }
         if (Input.IsActionJustPressed(GameInput.SlowMo))
@@ -111,7 +113,7 @@ public partial class Hud : Control
         var size = GetViewportRect().Size;
         var camera = GetViewport().GetCamera3D();
 
-        if (_prompt > 0 && !_showHelp && _player.Current == PlayerController.State.Move)
+        if (_prompt > 0 && !Helping && _player.Current == PlayerController.State.Move)
         {
             float alpha = Mathf.Min(1, _prompt);
             var pos = new Vector2(size.X - 190, size.Y - 58);
@@ -146,7 +148,7 @@ public partial class Hud : Control
         }
 
         // debug readout
-        if (_showHelp)
+        if (Helping)
         {
             var p = _player;
             string[] lines =
@@ -175,7 +177,7 @@ public partial class Hud : Control
                     new Color(1f, 0.9f, 0.8f, _fade));
         }
 
-        if (_showHelp)
+        if (Helping)
         {
             // The columns are as wide as the longest texts in them, whatever the language.
             float Wide(string text) => font.GetStringSize(Lang.T(text), HorizontalAlignment.Left, -1, 14).X;

@@ -3,6 +3,7 @@ using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Dungeon;
+using HeroQuest.Player;
 using HeroQuest.Weights;
 using HeroQuest.World;
 using static Godot.Mathf;
@@ -24,6 +25,7 @@ public partial class FallingBowl : Node3D
     public bool Lies { get; private set; }
     private Node3D _bowl;
     private MeshInstance3D _line, _shade;
+    private StaticBody3D _body;
     private float _time, _height, _fall;
     private enum Phase { Rise, Hang, Fall, Lie }
     private Phase _phase = Phase.Rise;
@@ -33,6 +35,11 @@ public partial class FallingBowl : Node3D
         AddChild(_bowl = Model(1f));
         AddChild(_line = Line());
         AddChild(_shade = Shade(1.35f));
+        // It can be felt only while it lies: above that nobody reaches it, and on its way it pushes nobody into the floor.
+        AddChild(_body = new StaticBody3D { Name = "Body", CollisionLayer = 0, CollisionMask = 0, Position = Up(.05f) });
+        _body.AddToGroup("noclimb");
+        VaultKit.Cylinder(_body, 1.22f, .8f);
+        VaultKit.Cylinder(_body, .9f, 1f);
         _height = .1f;
         Settle();
     }
@@ -115,7 +122,7 @@ public partial class FallingBowl : Node3D
                     hero.ReceiveHit(new HitInfo { Source = this, Origin = GlobalPosition, Direction = to.Normalized(), Damage = 1, Knockback = 8f, Heavy = true });
                 break;
             case Phase.Lie:
-                if (_time < Stay) break;
+                if (_time < Stay || Bears(hero)) break;
                 Lies = false;
                 Plate.Bears = 0;
                 Enter(Phase.Rise);
@@ -123,6 +130,14 @@ public partial class FallingBowl : Node3D
                 break;
         }
         Settle();
+        VaultKit.Harden(_body, Lies);
+    }
+
+    /// <summary>With somebody on top it is too heavy to go up.</summary>
+    private bool Bears(PlayerController hero)
+    {
+        var way = hero.GlobalPosition - GlobalPosition;
+        return _body.CollisionLayer != 0 && way.Y is > .5f and < 1.5f && (way with { Y = 0f }).Length() < 1.6f;
     }
 
     private void Settle()

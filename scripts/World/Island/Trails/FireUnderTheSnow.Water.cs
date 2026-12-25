@@ -345,6 +345,10 @@ public partial class FireUnderTheSnow
             for (int i = 0; i < 6; i++) Paint.Beam(Vector3.Zero, new Vector3(Cos(i * Tau / 6f) * .6f, Sin(i * Tau / 6f) * .6f, 0), .06f, .05f, Iron);
             Paint.Shaft(new Vector3(0, 0, -.12f), new Vector3(0, 0, .1f), .11f, .11f, Bronze, 12);
         }, 160f));
+        // It is round: its body need not turn with it.
+        var rim = Put(new StaticBody3D { Name = "FlywheelBody", CollisionLayer = Layers.World, CollisionMask = 0 }, at * new Transform3D(new Basis(Vector3.Right, Pi / 2f), new Vector3(.65f, .95f, -.35f)));
+        rim.AddToGroup("noclimb");
+        VaultKit.Cylinder(rim, .66f, .2f, -.1f);
         for (int i = 0; i < 3; i++)
         {
             int k = i;

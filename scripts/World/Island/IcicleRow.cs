@@ -39,7 +39,7 @@ public partial class IcicleRow : Node3D
         AddChild(_bell = new StaticBody3D { Name = "Bell", CollisionLayer = Layers.World, CollisionMask = 0, Position = Hollow });
         _bell.AddToGroup("noclimb");
         _bell.AddChild(new MeshInstance3D { Mesh = Bell, MaterialOverride = Ice, VisibilityRangeEnd = 420f });
-        VaultKit.Cylinder(_bell, 1.95f, 2.4f);
+        _bell.AddChild(new CollisionShape3D { Shape = Bell.CreateConvexShape() });
     }
 
     private void Offer() => AddChild(new Pickup { Name = "IceTreasure", Kind = Pickup.Treasure.BreathVessel, Id = Id + "_gift", Position = Hollow + Vector3.Up * .36f });

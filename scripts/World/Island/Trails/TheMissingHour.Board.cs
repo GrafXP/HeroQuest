@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using HeroQuest.Audio;
+using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Dungeon;
 using HeroQuest.Forge;
@@ -36,7 +37,8 @@ public partial class TheMissingHour
     // ---- C4: the garden under the floor ---------------------------------------------------------------------------
     private Transform3D _bedAt;
     private Lashing _tie;
-    private Node3D _lid, _tile;
+    private Node3D _tile;
+    private AnimatableBody3D _lid;
     private readonly Node3D[] _rollers = new Node3D[3];
     private readonly int[] _faces = { 2, 3, 0 };
     private static readonly int[] RightFaces = { 0, 1, 3 };
@@ -90,7 +92,10 @@ public partial class TheMissingHour
             Paint.Shaft(new Vector3(1.36f, .55f, RollerAt(r)), new Vector3(1.52f, .55f, RollerAt(r)), .035f, .035f, Wood, 7);
         }
         Flush("RollerCranks", 70f);
-        _lid = Put(new Node3D { Name = "BedLid" }, at * Shift(0, .62f, -1.08f));
+        _lid = Put(new AnimatableBody3D { Name = "BedLid", CollisionLayer = Layers.World, CollisionMask = 0, SyncToPhysics = false }, at * Shift(0, .62f, -1.08f));
+        _lid.AddToGroup("noclimb");
+        _lid.AddToGroup("wood");
+        VaultKit.Box(_lid, new Vector3(2.42f, .11f, 2.12f), new Vector3(0, .055f, 1.06f));
         _lid.AddChild(Thing("Lid", () =>
         {
             for (int i = 0; i < 6; i++) Paint.Block(new Vector3(-1.01f + i * .404f, 0, 1.06f), new Vector3(.4f, .07f, 2.12f), Paint("6b5a46") * Paint.Range(.85f, 1.1f), rough: .006f);
@@ -155,6 +160,7 @@ public partial class TheMissingHour
     private void PoseBed(float ease, float dt)
     {
         if (_tie.Cut && !_pressingBed) _lidTurn = MoveToward(_lidTurn, LidOpen, dt * 2.6f);
+        VaultKit.Harden(_lid, !_pressingBed && (!_tie.Cut || _lidTurn <= LidOpen));
         _lid.Basis = _bedAt.Basis * new Basis(Vector3.Right, _lidTurn);
         for (int r = 0; r < 3; r++)
         {

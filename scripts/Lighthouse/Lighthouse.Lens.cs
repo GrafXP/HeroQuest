@@ -136,7 +136,7 @@ public partial class Lighthouse
             post.Struck += () => { if (GetNodeOrNull<BossRoom>("LensChamber/Lair")?.Boss is Lamplighter { Asleep: false, Fallen: false }) Arm(Fed(me), true); };
             // Half columns that carry the ribs of the roof.
             var foot = Lens + Radial(a + Pi / 6f) * (Ring - .05f);
-            if (i is not (1 or 4)) { Paint.Shaft(foot, foot + Up(10.6f), .42f, .34f, Deck, 10); Paint.Shaft(foot + Up(10.6f), foot + Up(11.2f), .36f, .7f, Brass, 10); }
+            if (i is not (1 or 4)) { _m.Solid(foot, .4f, 10.6f); Paint.Shaft(foot, foot + Up(10.6f), .42f, .34f, Deck, 10); Paint.Shaft(foot + Up(10.6f), foot + Up(11.2f), .36f, .7f, Brass, 10); }
             Paint.Beam(foot + Up(11f), Lens + Radial(a + Pi / 6f) * 2f + Up(14.4f), .4f, .5f, Mason.Iron);
         }
         // The pipes from post to post. They lie dark until the warden opens them.
@@ -255,6 +255,11 @@ public partial class Beacon : Node3D
         paint.Shaft(Up(7.2f), Up(8f), .75f, .3f, Mason.Iron, 16);
         paint.Shaft(Up(7.08f), Up(7.24f), .84f, .84f, Gold, 18);
         AddChild(new MeshInstance3D { Mesh = paint.Bake(Light.Paint) });
+        var post = new StaticBody3D { Name = "Post", CollisionLayer = Layers.World, CollisionMask = 0, Position = wall };
+        post.AddToGroup("noclimb");
+        VaultKit.Cylinder(post, .4f, .4f);
+        VaultKit.Cylinder(post, .2f, 7.4f);
+        AddChild(post);
         AddChild(_feather = new Feather { Name = "Feather", Position = wall + new Vector3(0, 2.7f, .32f), Size = 1.35f });
         _feather.When = () => !Armed;
         _feather.Struck += () => { _feather.Rest(false); Struck?.Invoke(); };

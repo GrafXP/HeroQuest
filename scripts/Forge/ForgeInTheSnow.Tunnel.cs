@@ -50,6 +50,7 @@ public partial class ForgeInTheSnow
         var bag = _m.Put(new Node3D { Name = "Bellows" }, V(51.8f, .5f, -3.6f));
         bag.AddChild(new MeshInstance3D { Mesh = _m.Loose(() => { Paint.Block(V(0, .34f, 0), V(1.3f, .09f, .8f), Mason.Oak, rough: .006f); for (int i = 0; i < 4; i++) Paint.Block(V(0, .03f + i * .08f, 0), V(1.24f - .1f * (i % 2), .07f, .76f - .1f * (i % 2)), Leather * (i % 2 == 0 ? 1f : .7f), rough: .01f); }) });
         Paint.Block(V(51.8f, 0, -3.6f), V(1.4f, .5f, .9f), Mason.Oak * .8f, rough: .01f);
+        _m.Solid(V(51.8f, 0, -3.6f), V(1.4f, .9f, .9f));
         Pipe(Mason.Copper, .16f, V(51, 3.4f, -5.2f), V(48.6f, 3.4f, -5.2f), V(48.6f, 5.4f, -5.2f), V(48.6f, 5.4f, 0));
         _m.Put(new Blast { Name = "DoorVent", On = () => tread.Down, Aims = new[] { V(-2.4f, -2.8f, 0) }, Wide = 2.2f, Size = .9f }, V(48.6f, 4.7f, 0));
         _watch += () =>

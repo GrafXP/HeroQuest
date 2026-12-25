@@ -305,6 +305,12 @@ func chimney() -> bool:
 func icicles() -> bool:
     var row: Node3D = peaks.get_node("IcicleRow")
     var first: Vector3 = row.get_node("Icicle1").global_position
+    # Its bell is round: nobody hovers beside its top.
+    var hollow: Vector3 = row.get("Hollow")
+    for a in 8:
+        var over := hollow + Vector3(cos(a * TAU / 8), 0, sin(a * TAU / 8)) * 1.75
+        var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(over + Vector3.UP * 6., over + Vector3.DOWN * 3., 1))
+        check(hit and hit.position.y < hollow.y + 1.8, "the bell of ice at %d degrees: %.2f" % [a * 45, hit.position.y - hollow.y])
     await put(727.4, 121.2, first)
     await shoot(first)
     check(not row.get("Broken") and row.get("Struck") == 0, "an arrow only makes it ring")

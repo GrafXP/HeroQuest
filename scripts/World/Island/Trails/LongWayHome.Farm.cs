@@ -63,7 +63,9 @@ public partial class LongWayHome
         }
         Paint.Firm = false;
         // The pipe through the second ditch, where only something small gets through.
+        Paint.Firm = true;
         for (int i = 0; i < 10; i++) { float a = i * Tau / 10f, b = a + Tau / 10f; Paint.Quad(new Vector3(1.2f + Cos(a) * .42f, .34f + Sin(a) * .42f, -.9f), new Vector3(1.2f + Cos(b) * .42f, .34f + Sin(b) * .42f, -.9f), new Vector3(1.2f + Cos(b) * .42f, .34f + Sin(b) * .42f, -2.75f), new Vector3(1.2f + Cos(a) * .42f, .34f + Sin(a) * .42f, -2.75f), Grey * Paint.Range(.7f, .95f)); }
+        Paint.Firm = false;
         // Three fords, marked on the banks, and three sockets for a staff on the middle one.
         foreach (float x in Fords)
         {

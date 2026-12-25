@@ -208,6 +208,14 @@ public partial class Landmarks : Section
             var d = Radial(j * 2.4f);
             Paint.Shaft(Up(14.72f) + d * 1.67f, Up(Paint.Range(16.29f, 17.58f)) - d * .52f, .26f, .21f, Wood);
         }
+        // Nobody gets in between the logs of the pyre: one lands on its tip, or slides down to the rim.
+        for (int j = 0; j < 11; j++)
+        {
+            Vector3 a = Radial(j * Tau / 11f), b = Radial((j + 1) * Tau / 11f), low = Up(14.6f), high = Up(16.6f);
+            Paint.Barrier(low + a * 1.75f, low + b * 1.75f, high + b * .45f);
+            Paint.Barrier(low + a * 1.75f, high + b * .45f, high + a * .45f);
+            Paint.Barrier(high + a * .45f, high + b * .45f, Up(17.1f));
+        }
         Paint.Standard(new Vector3(0, 0, 4.7f), 6f, true);
         Flush("Beacon", 830f);
     }

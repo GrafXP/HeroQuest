@@ -167,6 +167,8 @@ public partial class Screen : Optic
     /// <summary>The direction of the ray it stands in.</summary>
     public Vector3 Across = Vector3.Down;
     public bool Away;
+    /// <summary>From its middle to the rail on which it runs aside. Zero: none.</summary>
+    public Vector3 Rail;
     public bool Open => Away || Period > 0f && _time % Period < Period * Share;
     private float _time, _gone;
     private Node3D _disc;
@@ -192,6 +194,13 @@ public partial class Screen : Optic
         }
         paint.Shaft(new Vector3(0, 0, -.16f), new Vector3(0, 0, .16f), .14f, .14f, Painter.Gold, 10);
         var stand = new Node3D { Basis = Light.Toward(Across) };
+        if (Rail != Vector3.Zero)
+        {
+            // An arm from the rim, and the sleeve that slides along.
+            var on = stand.Basis.Inverse() * Rail;
+            paint.Shaft(on.Normalized() * (Wide - .3f), on, .07f, .07f, Painter.Bronze, 7);
+            paint.Shaft(on - Vector3.Right * .2f, on + Vector3.Right * .2f, .12f, .12f, Painter.Gold, 10);
+        }
         AddChild(stand);
         // Its axle stands beside the ray.
         if (Period > 0f) stand.Position = stand.Basis.X * .68f;

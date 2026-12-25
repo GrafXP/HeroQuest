@@ -312,7 +312,9 @@ public partial class TheSink
         Paint.At = room;
         foreach (int side in new[] { -1, 1 })
         {
+            Paint.Firm = true;
             Paint.Block(new Vector3(side * 1.7f, .03f, -10f), new Vector3(1.1f, .5f, .9f), Grey * .8f);
+            Paint.Firm = false;
             for (int k = 0; k < 5; k++) Paint.Boulder(new Vector3(side * Paint.Range(1.5f, 2.3f), .06f, Paint.Range(-9f, -2.4f)), Paint.Range(.1f, .26f), Basalt, .7f, 0, 2, 6);
             Put(new VaultProp { Prop = "Candles", Size = .85f, LightRange = 5f, LightEnergy = 1.2f }, room * new Transform3D(new Basis(Vector3.Up, side), new Vector3(side * 1.7f, .53f, -10f)));
         }
@@ -458,7 +460,6 @@ public partial class TheSink
         Paint.At = Settled(cart, Basis.FromEuler(new Vector3(.16f, 1.1f, .42f)));
         Paint.Firm = true;
         Paint.Block(Up(.55f), new Vector3(1.5f, .14f, 2.6f), Pine * .8f);
-        Paint.Firm = false;
         foreach (int side in new[] { -1, 1 })
         {
             Paint.Beam(new Vector3(side * .74f, .95f, -1.3f), new Vector3(side * .74f, .95f, 1.3f), .08f, .4f, Pine * .75f, Vector3.Right);

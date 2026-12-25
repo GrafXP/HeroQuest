@@ -27,6 +27,7 @@ public partial class HangingHall : AnimatableBody3D
     public event System.Action Arrived;
 
     private Node3D _lamps;
+    private const float LampRope = 4.85f;
     private readonly MeshInstance3D[] _cups = new MeshInstance3D[14];
     private MeshInstance3D _rope;
     private SoundLoop _creak;
@@ -65,6 +66,13 @@ public partial class HangingHall : AnimatableBody3D
                 paint.Shaft(foot + Up(3.15f), hook, .05f, .05f, Mason.Rope, 6);
                 paint.Shaft(foot + Up(3.1f), foot + Up(3.5f), .14f, .05f, copper, 8);
             }
+        // On both sides a rope from stay to stay, for a lantern.
+        foreach (int s in new[] { -1, 1 })
+            foreach (int b in new[] { -1, 1 })
+            {
+                var stay = new Vector3(s * (Long / 2f - .2f), 3.15f, b * (Wide / 2f - .2f)).Lerp(hook, 1f - 3.4f / (Long / 2f - .2f));
+                paint.Shaft(stay, new Vector3(s * 3.4f, LampRope, 0), .035f, .035f, Mason.Rope, 5);
+            }
         foreach (int s in new[] { -1, 1 })
         {
             paint.Beam(new Vector3(-Long / 2f + .2f, 2.95f, s * (Wide / 2f - .2f)), new Vector3(Long / 2f - .2f, 2.95f, s * (Wide / 2f - .2f)), .2f, .24f, tar);
@@ -99,12 +107,16 @@ public partial class HangingHall : AnimatableBody3D
             }
         }
         AddChild(new MeshInstance3D { Name = "Hall", Mesh = paint.Bake(Coat), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided });
-        AddChild(_lamps = new Node3D { Name = "Lamps" });
-        foreach (var at in new[] { new Vector3(-3.4f, 2.3f, 0), new Vector3(3.4f, 2.3f, 0) })
+        AddChild(_lamps = new Node3D { Name = "Lamps", Position = Up(LampRope) });
+        foreach (int s in new[] { -1, 1 })
         {
+            // From the rope between the stays, on which it hangs plumb.
+            var at = new Vector3(s * 3.4f, 2.3f - LampRope, 0);
+            paint.Shaft(at - Up(.03f), at with { Y = 0f }, .025f, .025f, Mason.Rope, 5);
             VaultKit.Make("Lantern", _lamps, at);
             VaultKit.Light(_lamps, at - Up(.4f), new Color("ffc27a"), 9f, 1.9f);
         }
+        _lamps.AddChild(new MeshInstance3D { Name = "Cords", Mesh = paint.Bake(Coat) });
         // Cups on hooks under the floor. They hang level, however crooked the hall is.
         paint.Shaft(Up(.16f), Up(.02f), .02f, .02f, Mason.Iron, 5);
         paint.Shaft(Vector3.Zero, Up(-.16f), .06f, .085f, copper, 10);

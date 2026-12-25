@@ -2,7 +2,7 @@
 
 25 December 2026 · `2ab575c` · [Open the illustrated list](game-check.html)
 
-**26 findings and 2 questions.** This is a new pass over the whole game that does not follow the first audit's list. Besides measuring all shapes again it asked what no pass had asked before: can the hero get stuck, fall out of the world, reach every handle, and use things he should not reach yet? Sounds, texts, menus and the camera were checked as well. So far 17 of them are repaired.
+**26 findings and 2 questions.** This is a new pass over the whole game that does not follow the first audit's list. Besides measuring all shapes again it asked what no pass had asked before: can the hero get stuck, fall out of the world, reach every handle, and use things he should not reach yet? Sounds, texts, menus and the camera were checked as well. So far 26 of them are repaired.
 
 Coordinates are X, Y, Z in metres within the scene.
 
@@ -145,61 +145,70 @@ Coordinates are X, Y, Z in metres within the scene.
 
 ## P3 · Small
 
-- [ ] **[GC18](game-check.html#GC18) · Monastery, Lighthouse, Drowned Mill · Half columns and lamp posts in three round arenas do not hold the hero off**<br>
+- [x] **[GC18](game-check.html#GC18) · Monastery, Lighthouse, Drowned Mill · Half columns and lamp posts in three round arenas do not hold the hero off**<br>
   Monastery, founders' court: half columns along the wall · Lighthouse, lens chamber: four half columns and six lamp posts · Drowned Mill, flood court: half columns<br>
   In a fight along the wall the hero disappears halfway into the pillars.<br>
   **Fix** — A box or a cylinder for each.<br>
-  [`scripts/Monastery/Monastery.Court.cs` L150](../scripts/Monastery/Monastery.Court.cs#L150) · [`scripts/Lighthouse/Lighthouse.Lens.cs` L130–140](../scripts/Lighthouse/Lighthouse.Lens.cs#L130) · [`scripts/Mill/DrownedMill.Court.cs` L141–142](../scripts/Mill/DrownedMill.Court.cs#L141)
+  [`scripts/Monastery/Monastery.Court.cs` L150](../scripts/Monastery/Monastery.Court.cs#L150) · [`scripts/Lighthouse/Lighthouse.Lens.cs` L130–140](../scripts/Lighthouse/Lighthouse.Lens.cs#L130) · [`scripts/Mill/DrownedMill.Court.cs` L141–142](../scripts/Mill/DrownedMill.Court.cs#L141)<br>
+  **Repaired** — Every half column has a cylinder, and so has each of the six lamp posts. The hero stops in front of them, in all three arenas.
 
-- [ ] **[GC19](game-check.html#GC19) · Monastery, High Cliffs · Scale pans full of stone let the hero through**<br>
+- [x] **[GC19](game-check.html#GC19) · Monastery, High Cliffs · Scale pans full of stone let the hero through**<br>
   Practice cloister (23.4, 28.2, 2.2) · gatehouse (248, 56.5, 638.5)<br>
   The great bowl over the pressure plate and the block on the scales in the gatehouse are only seen, not felt.<br>
   **Fix** — A body that moves with them. It must not push the hero into the floor.<br>
-  [`scripts/Monastery/Monastery.Court.cs` L52](../scripts/Monastery/Monastery.Court.cs#L52)
+  [`scripts/Monastery/Monastery.Court.cs` L52](../scripts/Monastery/Monastery.Court.cs#L52)<br>
+  **Repaired** — The bowl can be felt while it lies. Whoever stands on it keeps it down, because it is then too heavy to go up. On its way up or down it is still air, and it turns solid again only when nobody stands in its place, so it presses nobody into the floor. The block on the scales in the gatehouse has a body too.
 
-- [ ] **[GC20](game-check.html#GC20) · Forge in the Snow · Hearth furniture and coke ovens**<br>
+- [x] **[GC20](game-check.html#GC20) · Forge in the Snow · Hearth furniture and coke ovens**<br>
   Banked Fire: bellows (51.8, 0, −3.8) · Second Cup: stool (−94.2, −11.2, 1.2) · Coke Ovens: sills (2.3, −1.6, 23 and 28; 6 to 14, −1.6, 33.7) · three heaps of coke (3.6, −1.6, 16) · (19.4, −1.6, 16.4) · (19.6, −1.6, 21.6)<br>
   Bellows, stool and the sills of the ovens are not solid. With the heaps it is the other way round: a flat cylinder 80 cm high stands over them, and at the edge the hero hovers half a metre above the coke.<br>
   **Fix** — Bodies for the first three, and for the heaps a lower and narrower one, or none.<br>
-  [`scripts/Forge/ForgeInTheSnow.Tunnel.cs` L50](../scripts/Forge/ForgeInTheSnow.Tunnel.cs#L50) · [`scripts/Forge/ForgeInTheSnow.Hearth.cs` L86–88](../scripts/Forge/ForgeInTheSnow.Hearth.cs#L86)
+  [`scripts/Forge/ForgeInTheSnow.Tunnel.cs` L50](../scripts/Forge/ForgeInTheSnow.Tunnel.cs#L50) · [`scripts/Forge/ForgeInTheSnow.Hearth.cs` L86–88](../scripts/Forge/ForgeInTheSnow.Hearth.cs#L86)<br>
+  **Repaired** — Bellows and stool are solid, and so are the sills, jambs and arches of all five ovens. The coke heaps have two low steps, 28 and 56 cm, instead of one of 80, and the hero stands on the coke.
 
-- [ ] **[GC21](game-check.html#GC21) · Forge Peaks · Beside the ice bell one stands on air**<br>
+- [x] **[GC21](game-check.html#GC21) · Forge Peaks · Beside the ice bell one stands on air**<br>
   Icicle row (722, 157.8, 95.6)<br>
   The bell is round on top, its body a flat cylinder. At the edge the hero hovers up to 90 cm above the ice.<br>
   **Fix** — A sphere or a hull in the shape of the bell.<br>
-  [`scripts/World/Island/ForgePeaks.Secrets.cs` L142](../scripts/World/Island/ForgePeaks.Secrets.cs#L142)
+  [`scripts/World/Island/ForgePeaks.Secrets.cs` L142](../scripts/World/Island/ForgePeaks.Secrets.cs#L142)<br>
+  **Repaired** — The body has the shape of the bell, so nobody hovers beside its top any more.
 
-- [ ] **[GC22](game-check.html#GC22) · Island · Small stone and wooden things one stands in**<br>
+- [x] **[GC22](game-check.html#GC22) · Island · Small stone and wooden things one stands in**<br>
   Road hatch (938.6, 29.8, 302.6) · lid of the onion bed (299.6, 23.8, 300.6) · drain stone in the wet field (726, 14.9, 380.6) · hearth in the great chimney (641, 143, 116) · beacon pyre (786, 41.6, 194) · candle plinths in the barrow (474.6, 14, 705) and in the veil cellar (521, 10.5, 442)<br>
   All between 40 and 70 cm high and without a body.<br>
   **Fix** — Bodies as simple boxes. The lid must keep opening.<br>
-  [`scripts/World/Island/Rootwood.Trails.cs` L133](../scripts/World/Island/Rootwood.Trails.cs#L133) · [`scripts/World/Island/Trails/TheMissingHour.Board.cs` L93](../scripts/World/Island/Trails/TheMissingHour.Board.cs#L93) · [`scripts/World/Island/ForgePeaks.Secrets.cs` L48](../scripts/World/Island/ForgePeaks.Secrets.cs#L48) · [`scripts/World/Island/Landmarks.cs` L187–212](../scripts/World/Island/Landmarks.cs#L187)
+  [`scripts/World/Island/Rootwood.Trails.cs` L133](../scripts/World/Island/Rootwood.Trails.cs#L133) · [`scripts/World/Island/Trails/TheMissingHour.Board.cs` L93](../scripts/World/Island/Trails/TheMissingHour.Board.cs#L93) · [`scripts/World/Island/ForgePeaks.Secrets.cs` L48](../scripts/World/Island/ForgePeaks.Secrets.cs#L48) · [`scripts/World/Island/Landmarks.cs` L187–212](../scripts/World/Island/Landmarks.cs#L187)<br>
+  **Repaired** — All of them are solid. The lid can be stood on while it is shut, and it also stands in the way once it is open; only while it swings is it air. On the pyre one lands on the logs, and nobody gets in between them. The “drain stone” is the pipe in the second ditch.
 
-- [ ] **[GC23](game-check.html#GC23) · Island · Furniture, wreckage and chimneys without a body**<br>
+- [x] **[GC23](game-check.html#GC23) · Island · Furniture, wreckage and chimneys without a body**<br>
   Fallen cart (560, −44.4, 495) · fallen beams in the drowned houses (771.6, 7.8, 571.6) and (813.6, 7.8, 575.6) · table in the house at the edge (629.6, 29.9, 447.6) · hopper in the mill (869, 14.6, 595.6) · flywheel (550, 21, 283.6) · bunks in the road hut (277, 12.3, 342.6) · flower boxes (244.6, 65.5, 625) · four chimneys on the hanging houses (242, 86, 644) · (243.6, 72.5, 649) · (237, 98.8, 643) · (238.6, 98.7, 643)<br>
   Seen only from close by, and nothing depends on it.<br>
   **Fix** — Only where it is cheap: cart, beams, chimneys and bunks first.<br>
-  [`scripts/World/Island/TheSink.Depths.cs` L470](../scripts/World/Island/TheSink.Depths.cs#L470)
+  [`scripts/World/Island/TheSink.Depths.cs` L470](../scripts/World/Island/TheSink.Depths.cs#L470)<br>
+  **Repaired** — All of them are solid, not only the cheap ones: cart with shafts and wheel, beams and beds in all four drowned houses, table and stool, hopper, flywheel, bunks and table in the hut, flower boxes, chimneys. The great gear over the hopper got a body as well, or one would stand in it now. There are three chimneys, not four: at (237, 98.8, 643) only the thin spike at the end of a ridge can be walked through, and it stays that way.
 
-- [ ] **[GC24](game-check.html#GC24) · Monastery, Lighthouse, Drowned Mill, Forge in the Snow · Lanterns, a hood and iron sleeves hang from nothing**<br>
+- [x] **[GC24](game-check.html#GC24) · Monastery, Lighthouse, Drowned Mill, Forge in the Snow · Lanterns, a hood and iron sleeves hang from nothing**<br>
   Monastery: two lanterns of the hanging hall, 3.4 m left and right of its middle · Lighthouse: hood of the pilot lamp, swung open (54.4, −19, 48.4)<br>
   Sleeves after the rope has been cut: Mill (−77.3, 2.7, 33.7) · (−54, 2.7, 34.6) · (−48, 10.5, 14.6) · (−44, 10.5, 20.4) · (−20.5, 7.6, 79.3) · (15.5, 2.7, 47.5), Forge (38.6, −0.1, 32)<br>
   The lanterns have a hook on top, but nothing above it. The hood leaves its holder behind when it opens. With the cut line the rope goes, and its iron sleeve stays in the air over the bollard.<br>
   **Fix** — Two cords up to the hall's ropes, an arm that moves with the hood, and sleeves that slide down onto the bollard when the line goes.<br>
-  [`scripts/Monastery/HangingHall.cs` L102–107](../scripts/Monastery/HangingHall.cs#L102) · [`scripts/Lighthouse/Lighthouse.Stores.cs` L234](../scripts/Lighthouse/Lighthouse.Stores.cs#L234) · [`scripts/Mill/Lines.cs` L66–118](../scripts/Mill/Lines.cs#L66)
+  [`scripts/Monastery/HangingHall.cs` L102–107](../scripts/Monastery/HangingHall.cs#L102) · [`scripts/Lighthouse/Lighthouse.Stores.cs` L234](../scripts/Lighthouse/Lighthouse.Stores.cs#L234) · [`scripts/Mill/Lines.cs` L66–118](../scripts/Mill/Lines.cs#L66)<br>
+  **Repaired** — Two ropes run across between the stays of the hall, and each lantern hangs from one of them on a cord. The hood runs on a rail along the wall and holds on to it with an arm. The sleeves slide down onto their bollards when the line is cut, and stand there on every later visit.
 
-- [ ] **[GC25](game-check.html#GC25) · Drowned Mill, Overgrown Crypt · Thin strips that flicker once things have moved**<br>
+- [x] **[GC25](game-check.html#GC25) · Drowned Mill, Overgrown Crypt · Thin strips that flicker once things have moved**<br>
   Eight Measures: rims of the two rafts at the upper floor (0, 6.2, 49.7) and (0, 6.2, 66.8), 1 to 1.5 m² each<br>
   Crypt: copper strip under the raised doors GraveDoor (34.5, −3.1, 18.5), RestDoor (−30.5, −17.1, −2.5) and CrownGate (−50, −15.7, −11), 1 m² each<br>
   Two faces share the same height. One sees it only from below the door or right beside the tank.<br>
   **Fix** — Pull one of the two faces back by a centimetre.<br>
-  [`scripts/Mill/DrownedMill.Tanks.cs` L169–171](../scripts/Mill/DrownedMill.Tanks.cs#L169)
+  [`scripts/Mill/DrownedMill.Tanks.cs` L169–171](../scripts/Mill/DrownedMill.Tanks.cs#L169)<br>
+  **Repaired** — The brass sills end where the gallery and the decks begin, the beams of the rafts lie a finger below the deck, and the stone of the Crypt's doors ends a finger above the bronze. In the new scans all of these strips are gone, and no new ones have come.
 
-- [ ] **[GC26](game-check.html#GC26) · Menus · The region's name shines through the title of the pause**<br>
+- [x] **[GC26](game-check.html#GC26) · Menus · The region's name shines through the title of the pause**<br>
   Pause menu, rest menu, help page<br>
   Pausing in the first seconds after entering a region puts “Pause” or “Rest at the fire” right on top of the region's name and its motto, and neither can be read. In the help page a remark of the hero runs across the list.<br>
   **Fix** — Hide the announcement and the remark while a menu or the help is open.<br>
-  [`scripts/UI/PauseMenu.cs` L26–33](../scripts/UI/PauseMenu.cs#L26) · [`scripts/UI/RestMenu.cs` L30–36](../scripts/UI/RestMenu.cs#L30) · [`scripts/UI/Hud.cs` L149–178](../scripts/UI/Hud.cs#L149)
+  [`scripts/UI/PauseMenu.cs` L26–33](../scripts/UI/PauseMenu.cs#L26) · [`scripts/UI/RestMenu.cs` L30–36](../scripts/UI/RestMenu.cs#L30) · [`scripts/UI/Hud.cs` L149–178](../scripts/UI/Hud.cs#L149)<br>
+  **Repaired** — The region's name waits while a menu or the list of the keys is open, and comes back afterwards for the rest of its time. The hero's remark is hidden as well.
 
 
 ## Review · Your decision

@@ -42,8 +42,10 @@ public partial class ForgePeaks
         if (Thawed) Put(new HeroQuest.World.Updraft { Name = "ChimneyWind", Radius = 2.3f, Height = StackHigh + 14f, Speed = 8.5f, Gather = 3f }, new Transform3D(Basis.Identity, c + Up(.3f)));
         // What lies on its floor: the last bit of warmth.
         Paint.At = new Transform3D(Basis.Identity, c + new Vector3(1.3f, 0, 0));
+        Paint.Firm = true;
         Paint.Shaft(Up(-.2f), Up(.5f), .8f, .62f, Basalt, 10);
         Paint.Shaft(Up(.5f), Up(.62f), .74f, .7f, Pale * .8f, 10);
+        Paint.Firm = false;
         for (int i = 0; i < 9; i++) Paint.Boulder(Radial(i * .7f) * .95f + Up(.02f), .15f, i % 2 == 0 ? Ember : Soot * 1.4f, .7f, 0f, 2, 5, true);
         Flush("ChimneyHearth", 60f, climbable: false);
         VaultKit.Light(this, c + new Vector3(1.3f, 1.7f, 0), VaultKit.Flame, 7f, 1.6f);

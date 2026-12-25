@@ -228,7 +228,9 @@ public partial class HomeMeadows : Section
             }
             // Lamps stay lit when the vessel and its light have gone.
             var candle = middle + new Vector3(side * 1.46f, .31f, -1.36f);
+            Paint.Firm = true;
             Slab(side * 1.46f, .04f, -1.36f, .76f, .27f, .76f, basalt);
+            Paint.Firm = false;
             VaultKit.Make("Candles", this, candle, side * .82f);
             VaultKit.Light(this, candle + Up(.59f), VaultKit.Flame, 3.15f, 1.8f);
             var hook = middle + new Vector3(side * 2.23f, 2.58f, 1.61f);

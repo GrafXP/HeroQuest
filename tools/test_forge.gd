@@ -6,7 +6,7 @@ extends "res://tools/test_crypt.gd"
 
 const FORGE := "res://scenes/ForgeInTheSnow.tscn"
 const HEATS := ["banked", "casting", "quarry", "engine", "coke", "split", "anvil", "wool", "ranks", "stack", "flue", "shop", "bed", "bridge", "temper", "line", "cup",
-    "blue", "quiver", "rejects", "burnt", "early", "stuck", "loan", "gifted", "banks", "mercy", "again_", "rooms", "downed", "kept", "thaw", "tied", "house"]
+    "blue", "quiver", "rejects", "burnt", "early", "stuck", "loan", "gifted", "banks", "mercy", "again_", "rooms", "downed", "kept", "thaw", "tied", "hearths", "house"]
 const YARD := Vector3(-68, -11.2, -2)
 const SOLUTION := ["EW", "DN", "DN", "FS", "FS", "BW", "FS", "GS", "EW", "CS", "AE", "AE", "EW", "HE"]
 
@@ -55,6 +55,24 @@ func pierce(row: String, mark: Vector3, at_: Vector3, done: Callable, what: Stri
     return check(done.call(), "%s: %d with one throw" % [what, thing(row).get("Struck")])
 
 # ---- 01 to 03 -----------------------------------------------------------------------------------------------------
+## Bellows, a stool and the ovens stand in the way, and on a heap of coke one stands on the coke.
+func hearths():
+    var near: float = await against(Vector3(51.8, 0, -1.4), Vector3(51.8, 0, -3.6))
+    check(near > .7, "one walks against the bellows: %.2f" % near)
+    var y: float = await drop_on(Vector3(-94, -11.2, 1.5))
+    check(absf(y + 10.7) < .05, "stands on the stool: %.2f" % y)
+    for oven in [Vector3(2.06, -1.6, 23), Vector3(2.06, -1.6, 28)]:
+        near = await against(oven + Vector3(2.4, 0, 1.05), oven + Vector3(0, 0, 1.05))
+        check(near > .6, "walks against the jamb of an oven: %.2f" % near)
+        y = await drop_on(oven + Vector3(.36, 0, 0), 1.)
+        check(absf(y + 1.3) < .05, "and stands on its sill: %.2f" % y)
+    for heap in [[Vector3(19.4, -1.6, 16.4), 1.3], [Vector3(3.6, -1.6, 16), 1.4], [Vector3(19.6, -1.6, 21.6), .9]]:
+        y = await drop_on(heap[0])
+        check(absf(y + 1.04) < .05, "on a heap of coke: %.2f" % y)
+        y = await drop_on(heap[0] + Vector3(-signf(heap[0].x - 11.) * heap[1] * .8, 0, 0))
+        check(y < -1.25, "at its edge lower: %.2f" % y)
+    return true
+
 func leg_banked() -> bool:
     check(frozen("LatchIce") and not is_open("LatchGate"), "ice before the door")
     await route([Vector3(54, 0, 0), Vector3(50.2, 0, -.6), Vector3(50.2, .1, -2.6)], "onto the bellows", .25)

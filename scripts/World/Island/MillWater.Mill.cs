@@ -308,12 +308,15 @@ public partial class MillWater
         foreach (float a in new[] { -1.55f, 1.55f }) Paint.Beam(new Vector3(WheelX - 2.7f, Floor + .4f, a * .7f), new Vector3(WheelX + 2.7f, Floor + .4f, a * .7f), .24f, .3f, Tar);
         Paint.Firm = false;
         Paint.Shaft(new Vector3(WheelX, AxleY, 1f), new Vector3(WheelX, AxleY, 10.3f), .27f, .27f, Wet(Tar * 1.4f, 9f), 9);
-        // The hopper.
+        // The hopper. It is full to the brim for whoever falls into it: its slopes would hold him fast.
+        Paint.Firm = true;
         for (int i = 0; i < 4; i++)
         {
             Vector3 a = Radial((i + .5f) * Pi / 2f), b = Radial((i + 1.5f) * Pi / 2f), at = new(WheelX, 0, 0);
             Paint.Quad(at + a * .28f + Up(Floor + 1.4f), at + b * .28f + Up(Floor + 1.4f), at + b * .9f + Up(Floor + 2.3f), at + a * .9f + Up(Floor + 2.3f), Pine * Paint.Range(.75f, .95f));
+            Paint.Barrier(at + a * .8f + Up(Floor + 2.15f), at + b * .8f + Up(Floor + 2.15f), at + Up(Floor + 2.15f));
         }
+        Paint.Firm = false;
         Flush("MillWorks", 120f, climbable: false);
         // The gears are meshes of their own, so that they can turn once the house below lets the wheel go.
         void Own(string name, Vector3 at, Basis lie, float r, int teeth, float thick, Color col, Vector3 axis, float speed)
@@ -326,6 +329,10 @@ public partial class MillWater
         Own("MillGear1", new Vector3(WheelX, AxleY, 1.35f), new Basis(Vector3.Right, Pi / 2f), 1.75f, 20, .24f, Wet(Pine * .8f, 9f), Vector3.Back, Spin);
         Own("MillGear2", new Vector3(WheelX, 3.55f, 0), Basis.Identity, .95f, 12, .24f, Wet(Pine * .8f, 9f), Vector3.Up, Spin * 1.75f / .95f);
         Own("MillGear3", new Vector3(WheelX, Floor + 3.4f, 0), Basis.Identity, 1.5f, 18, .22f, Pine * .8f, Vector3.Up, Spin * 1.75f / .95f);
+        // Whoever jumps up from the stones hits his head on the great one. It is round: its body need not turn with it.
+        var gear = Put(new StaticBody3D { Name = "MillGearBody", CollisionLayer = Combat.Layers.World, CollisionMask = 0 }, MillAt * new Transform3D(Basis.Identity, new Vector3(WheelX, Floor + 3.4f, 0)));
+        gear.AddToGroup("noclimb");
+        VaultKit.Cylinder(gear, 1.58f, .24f, -.12f);
     }
 
     /// <summary>Radians per second at which the wheel turns, once the third dungeon has let it go.</summary>

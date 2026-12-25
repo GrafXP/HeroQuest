@@ -149,6 +149,7 @@ public partial class DrownedMill
             if (Abs(AngleDifference(a, 0f)) < .3f || Abs(AngleDifference(a, Pi)) < .3f) continue;
             var foot = Court + Radial(a) * (Ring - .05f);
             Paint.Shaft(foot, foot + Up(10.6f), .44f, .36f, Dressed, 10);
+            _m.Solid(foot, .42f, 10.6f);
             Paint.Shaft(foot + Up(10.6f), foot + Up(11.3f), .38f, .75f, Tar_, 10);
             Paint.Beam(foot + Up(11f), Court + Radial(a) * 3f + Up(14.4f), .5f, .6f, Tar_);
         }

@@ -6,7 +6,7 @@ extends "res://tools/test_lighthouse.gd"
 
 const MILL := "res://scenes/DrownedMill.tscn"
 const FLOORS := ["plug", "stream", "strainer", "wharf", "coat", "ropes", "blind", "double", "home", "winding", "demo", "tanks", "runners", "winch", "tow", "court", "ferry", "eel", "cubby", "ghost",
-    "hands", "pipes_", "moat", "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
+    "hands", "pipes_", "moat", "pillars", "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
 const SWIM := 20
 
 func run():
@@ -238,6 +238,7 @@ func leg_double() -> bool:
     await homewards(Vector3(-50, 10.8, 11.6), Vector3(-50, 9, 23.2), Vector3(-42, 9, 23.2))
     check(cut("Lashing1") and cut("Lashing2") and did("lashing"), "two lines on one way: %s %s" % [cut("Lashing1"), cut("Lashing2")])
     check(await wait_until(func(): return thing("LoftBridge").get("Place") == 0., 400), "the bridge comes down")
+    for i in 2: check(absf(thing("Lashing%d" % (i + 1)).get_node("Sleeve").position.y + .24) < .01, "the sleeve has slid down onto the bollard")
     await route([Vector3(-38, 9, 22.4), Vector3(-38, 9, 10.4), Vector3(-46, 9, 9.6), Vector3(-46, 9, 6), Vector3(-46, 9, .6)], "over it, back to the wharf")
     return true
 func double():
@@ -561,6 +562,18 @@ func pipes_():
     for p in [Vector3(-80.8, 2.8, -41), Vector3(-80.2, 2.8, -39.4), Vector3(-62.4, 1.1, -42)]:
         var y: float = await drop_on(p, 1.)
         check(absf(y - p.y) < .1, "on a basket: %.2f" % y)
+    return true
+
+## The half columns of the flooded court. And where a line was cut long ago, its sleeve stands on the bollard.
+func pillars():
+    await open_house("end")
+    var feet_ := posts(.42, 10.6)
+    check(feet_.size() == 8, "half columns: %d" % feet_.size())
+    for foot in feet_:
+        var near: float = await against(foot + ((COURT - foot) * Vector3(1, 0, 1)).normalized() * 1.7, foot)
+        check(near > .65, "at %.1v he stops before it: %.2f" % [foot, near])
+    var cut_ := tower.find_children("Sleeve", "MeshInstance3D", true, false).filter(func(s): return s.get_parent().get("Cut"))
+    check(cut_.size() > 4 and cut_.all(func(s): return s.position.y < -.2), "sleeves of cut lines: %d" % cut_.size())
     return true
 
 ## The moat under the warden's floor has a wall all the way round, and one climbs out of it.

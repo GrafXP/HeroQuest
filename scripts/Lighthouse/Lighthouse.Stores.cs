@@ -231,7 +231,7 @@ public partial class Lighthouse
         var feather = Quill("PilotFeather", V(52, y - 1.7f, 48.5f), Pi, size: 1.25f);
         feather.When = () => !Did("pilot");
         feather.Struck += glass.Turn;
-        var hood = _m.Put(new Screen { Name = "PilotHood", Period = 0f, Across = Vector3.Up, Away = Did("landing") }, V(52, y + 6f, 48.4f));
+        var hood = _m.Put(new Screen { Name = "PilotHood", Period = 0f, Across = Vector3.Up, Away = Did("landing"), Rail = V(0, 0, 1.3f) }, V(52, y + 6f, 48.4f));
         var bridge = _m.Put(new LeafWay { Name = "HelmLanding", Glass = false, From = V(49f, helm, 36), To = V(45.3f, helm, 36), StartOn = Did("landing") }, Vector3.Zero);
         var first = Shell("LandingShell", V(52, y, 21.25f), Vector3.Back, true, Did("landing"), 1.4f);
         first.Changed += _ =>
@@ -243,7 +243,8 @@ public partial class Lighthouse
             Overlay.Whisper("The landing folds out and holds. High on the far wall the same rod has pulled a hood aside.");
         };
         // A rod runs from the landing up to the hood.
-        _m.Line(Gold, .06f, 0f, V(42.2f, helm + .4f, 36), V(42.2f, helm + .4f, 49.7f), V(42.2f, y + 6f, 49.7f), V(52, y + 6f, 49.7f));
+        _m.Line(Gold, .06f, 0f, V(42.2f, helm + .4f, 36), V(42.2f, helm + .4f, 49.7f), V(42.2f, y + 6f, 49.7f), V(54.9f, y + 6f, 49.7f));
+        foreach (float x in new[] { 51f, 54.9f }) Paint.Shaft(V(x, y + 6f, 49.62f), V(x, y + 6f, 50), .09f, .13f, Mason.Iron, 8);
         var way = _m.Put(new LeafWay { Name = "PilotStair", From = V(43.7f, helm, 33.5f), To = V(43.7f, Chart, 26.3f), StartOn = Did("pilot") }, Vector3.Zero);
         var door = Door("PilotDoor", V(41.5f, Chart, 24), true, Did("pilot"));
         var second = Shell("StairLight", V(52, -13.1f, 48.4f), Vector3.Down, true, Did("pilot"), 1.4f);

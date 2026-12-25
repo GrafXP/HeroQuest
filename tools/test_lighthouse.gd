@@ -6,7 +6,7 @@ extends "res://tools/test_monastery.gd"
 
 const TOWER := "res://scenes/Lighthouse.tscn"
 const DECKS := ["stair", "shop", "horn", "walk_", "stores", "butts", "corner", "pilot", "loft_", "chart", "wick", "warden", "boat", "choir", "bunk", "horizon", "bell",
-    "hands", "nook", "level", "states", "break_chart", "shortcuts", "falls", "apart", "slip", "defeat_", "again_", "gift", "pipes", "doors", "beam_", "whole"]
+    "hands", "nook", "level", "pillars", "states", "break_chart", "shortcuts", "falls", "apart", "slip", "defeat_", "again_", "gift", "pipes", "doors", "beam_", "whole"]
 
 func run():
     var only := []
@@ -139,7 +139,8 @@ func leg_walk_() -> bool:
     check(foes().is_empty(), "the guard is gone")
     await tick(60)
     immortal = false
-    await route([Vector3(19, 0, 18), Vector3(33.4, 0, 18), Vector3(36.6, 0, 19), Vector3(36.6, 0, 22)], "back and to the rod")
+    # Whoever was blown off the bridge at the last moment stands on the near side already.
+    await route(([Vector3(19, 0, 18), Vector3(33.4, 0, 18)] if player.global_position.x < 30. else []) + [Vector3(36.6, 0, 19), Vector3(36.6, 0, 22)], "back and to the rod")
     if not await turn("WalkCrank"): return false
     check(await wait_until(func(): return did("lift"), 260), "below the bridge the ray reaches the catch")
     check(not way.get("On"), "and the bridge has gone")
@@ -560,6 +561,17 @@ func level():
     for s in [-1, 1]:
         var y: float = await drop_on(Vector3(-22, -43.6, 66 + s * 3.1), 1.4)
         check(absf(y + 43.42) < .06, "the kerb is higher than the water: %.2f" % y)
+    return true
+
+## The half columns of the lens chamber, and the six posts of its lamps.
+func pillars():
+    await open_house("end")
+    var feet_ := posts(.4, 10.6)
+    check(feet_.size() == 4, "half columns: %d" % feet_.size())
+    for i in 6: feet_.append(thing("Post%d" % (i + 1)).global_transform * Vector3(0, 0, -2.35))
+    for foot in feet_:
+        var near: float = await against(foot + ((Vector3(-23, foot.y, 42) - foot) * Vector3(1, 0, 1)).normalized() * 1.7, foot)
+        check(near > .6, "at %.1v he stops before it: %.2f" % [foot, near])
     return true
 
 ## Whoever jumps in behind the jar in the corner gets down to the floor and out again. Closer to the corner nothing there would
