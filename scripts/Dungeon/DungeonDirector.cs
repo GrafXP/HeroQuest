@@ -1,5 +1,6 @@
 using Godot;
 using HeroQuest.Audio;
+using HeroQuest.Core;
 using HeroQuest.Player;
 
 namespace HeroQuest.Dungeon;
@@ -25,6 +26,17 @@ public abstract partial class DungeonDirector : Node3D
     /// <summary>The overlay of whatever place this is, dungeon or island. Null in the test meadow.</summary>
     public static VaultHud Hud(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup(VaultHud.Group) as VaultHud : null;
     public static PlayerController Hero(Node node) => node.IsInsideTree() ? node.GetTree().GetFirstNodeInGroup(Core.Groups.Player) as PlayerController : null;
+
+    /// <summary>
+    /// Where the hero begins, when all rooms are built. Whoever comes through a door is placed by its ArrivalPoint. A
+    /// journey goes on where it stopped. Everybody else stands at the entrance.
+    /// </summary>
+    protected void Welcome(Vector3 entrance, float yaw)
+    {
+        if (GameState.Arrival != null || Hero(this) is not { } hero || hero.GoOn(SceneFilePath)) return;
+        hero.SetCheckpoint(entrance, yaw);
+        hero.Teleport(entrance, yaw);
+    }
 
     /// <summary>Camera shake that fades with distance.</summary>
     public static void Rumble(Node3D source, float amount, float range)

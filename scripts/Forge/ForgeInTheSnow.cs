@@ -28,7 +28,7 @@ namespace HeroQuest.Forge;
 public partial class ForgeInTheSnow : House
 {
     public const string Story = "dungeon_5_forge", Scene = "res://scenes/ForgeInTheSnow.tscn", Outside = "res://scenes/World.tscn", Prefix = "forge_lower_";
-    /// <summary>Before the iron door in the tunnel. Whoever stops playing inside goes on from here.</summary>
+    /// <summary>Before the iron door in the tunnel. The way back for entries that do not know where the hero stood.</summary>
     public static readonly Vector3 Threshold = new(527.6f, 76.05f, 186f);
     /// <summary>Heights: the hall and the trial, both banks of the snow engine, the ovens, the pattern shop, the foundry, and the way to the warden.</summary>
     private const float Hall = 1.4f, Bank = 6.4f, Far = 7.8f, Coke = -1.6f, Shop = -8f, Pour = -12.6f, Walk = -11.2f;
@@ -102,7 +102,7 @@ public partial class ForgeInTheSnow : House
         WakeTarget = .5f;
         if (GameState.Journey)
         {
-            (GameState.Resume, GameState.Place) = ((Threshold, Pi / 2f), World.Island.Island.NameOf(Land.Region.ForgePeaks));
+            (GameState.Resume, GameState.Place) = ((Threshold, Pi / 2f), Title);
             Journal.Soon();
             // Whoever brings a spear of his own keeps it, whatever is lent to him here.
             if (!Did("spear") && Satchel.Has("spear")) Mark("own");
@@ -128,12 +128,7 @@ public partial class ForgeInTheSnow : House
         TemperWalk();
         WhiteLine();
         SecondCup();
-        // Whoever starts the scene without a door stands at the entrance.
-        if (GameState.Arrival == null && Hero(this) is { } hero)
-        {
-            hero.SetCheckpoint(Door01, Pi / 2f);
-            hero.Teleport(Door01, Pi / 2f);
-        }
+        Welcome(Door01, Pi / 2f);
     }
 
     private float _burnt;

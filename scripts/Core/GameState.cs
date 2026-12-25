@@ -1,6 +1,13 @@
 using System.Collections.Generic;
+using Godot;
 
 namespace HeroQuest.Core;
+
+/// <summary>
+/// Where the hero stands: the scene, the spot and the view, the last ground that does not move, and the place to return
+/// to after a fall.
+/// </summary>
+public readonly record struct Whereabouts(string Scene, Vector3 At, float Yaw, Vector3 Firm, Vector3 Back, float BackYaw);
 
 /// <summary>What the hero carries from one scene to the next. Journal keeps it on the disk during a journey.</summary>
 public static class GameState
@@ -32,11 +39,13 @@ public static class GameState
     public static int Beaten;
     /// <summary>Things that grow again: when they were taken, in days since the beginning.</summary>
     public static readonly Dictionary<string, float> Taken = new();
-    /// <summary>Where the hero last rested on the island, to go on from there after a visit to the menu.</summary>
-    public static (Godot.Vector3 At, float Yaw)? Resume;
-    /// <summary>The region in which that is.</summary>
+    /// <summary>Where the hero last rested on the island. A journey without Here goes on from there.</summary>
+    public static (Vector3 At, float Yaw)? Resume;
+    /// <summary>Where the hero stands right now. The journey goes on at this place.</summary>
+    public static Whereabouts? Here;
+    /// <summary>The region or the dungeon in which that is.</summary>
     public static string Place = "";
-    /// <summary>The next visit to the island begins there.</summary>
+    /// <summary>The next scene goes on where the journey stopped.</summary>
     public static bool Return;
     /// <summary>A journey from the beginning is on its way. Only journeys are saved.</summary>
     public static bool Journey;
@@ -47,6 +56,9 @@ public static class GameState
 
     /// <summary>A day and an hour in words, down to ten minutes.</summary>
     public static string Date(int day, float hour) => Lang.T("Day {0},  {1}:{2:00}", day + 1, (int)hour, (int)(hour % 1f * 6f) * 10);
+
+    /// <summary>When and where, for the menus.</summary>
+    public static string Line(int day, float hour, string place) => $"{Date(day, hour)}.   {Lang.T(place)}";
 
     /// <summary>
     /// A one-time event has happened. What it gives has to be handed over in the same call: the journey is saved at the
@@ -62,7 +74,7 @@ public static class GameState
     public static void Begin(bool full)
     {
         (BonusHearts, BonusStamina, Weapon, Arrows, Arrival, Hour, Day) = (0, 0f, 0, full ? 30 : 0, null, 9f, 0);
-        (Resume, Place, Return, Journey, Beaten) = (null, "", false, !full, 0);
+        (Resume, Here, Place, Return, Journey, Beaten) = (null, null, "", false, !full, 0);
         Done.Clear();
         Taken.Clear();
         Met.Clear();

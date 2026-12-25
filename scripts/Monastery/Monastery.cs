@@ -18,7 +18,7 @@ namespace HeroQuest.Monastery;
 public partial class Monastery : DungeonDirector
 {
     public const string Story = "dungeon_1_monastery", Scene = "res://scenes/CliffMonastery.tscn", Outside = "res://scenes/World.tscn";
-    /// <summary>In the hall of the gatehouse on the island, looking out. Whoever stops playing inside goes on from here.</summary>
+    /// <summary>In the hall of the gatehouse on the island, looking out. The way back for entries that do not know where the hero stood.</summary>
     public static readonly Vector3 Threshold = new(246.1f, 55.1f, 634.3f);
     private const float Sill = 8f, Rafters = 20f, Loft = 28f;
     private const float HallHigh = 8.6f, HallLow = 3.4f, HallEnd = .8f;
@@ -67,7 +67,7 @@ public partial class Monastery : DungeonDirector
         WakeTarget = .55f;
         if (GameState.Journey)
         {
-            (GameState.Resume, GameState.Place) = ((Threshold, -Pi / 2f), World.Island.Island.NameOf(World.Island.Land.Region.HighCliffs));
+            (GameState.Resume, GameState.Place) = ((Threshold, -Pi / 2f), Title);
             Journal.Soon();
         }
         _m = new Mason(this);
@@ -89,12 +89,7 @@ public partial class Monastery : DungeonDirector
         PracticeCloister();
         Court();
         LastTable();
-        // Whoever starts the scene without a door stands at the entrance.
-        if (GameState.Arrival == null && Hero(this) is { } hero)
-        {
-            hero.SetCheckpoint(new Vector3(49.6f, 12.05f, 0), Pi / 2f);
-            hero.Teleport(new Vector3(49.6f, 12.05f, 0), Pi / 2f);
-        }
+        Welcome(new Vector3(49.6f, 12.05f, 0), Pi / 2f);
     }
 
     public override void _PhysicsProcess(double delta)

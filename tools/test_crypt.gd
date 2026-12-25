@@ -839,5 +839,6 @@ func knot_():
 func whole():
     for leg in ["cut_", "taper", "well", "nest", "train", "listen", "grave", "bench", "ash", "scribes", "leaf1", "leaf2", "leaf3", "carving", "rest_", "crown", "side"]:
         if not check(await call("leg_" + leg) == true, "leg " + leg): return true
+        await come_back(leg)
         if talk: print("  after %s: %d minutes of play" % [leg, Engine.get_physics_frames() / 3600])
     return true

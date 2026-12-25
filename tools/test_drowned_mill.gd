@@ -812,5 +812,6 @@ func cord_():
 func whole():
     for leg in ["plug", "stream", "strainer", "wharf", "coat", "ropes", "blind", "double", "home", "winding", "demo", "tanks", "runners", "tow", "court", "ferry"]:
         if not check(await call("leg_" + leg) == true, "leg " + leg): return true
+        await come_back(leg)
         if talk: print("  after %s: %d minutes of play" % [leg, Engine.get_physics_frames() / 3600])
     return true

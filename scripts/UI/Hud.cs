@@ -51,6 +51,7 @@ public partial class Hud : Control
         ("H", "Simulate getting hit"),
         ("F2", "Animation viewer (Z / X: switch clip)"),
         ("F3 / F4", "Slow motion / respawn"),
+        ("F5", "Save the journey"),
         ("F1", "Close this guide"),
         ("Esc / Start", "Pause, main menu"),
     };

@@ -87,7 +87,7 @@ public partial class MainMenu : Node3D
         }
         MenuCard first = null;
         var saved = _saved = Journal.Read();
-        if (saved != null) first = _goOn = Card("GoOn", "Go on", saved.Line, () => { Journal.Open(saved); Open(WorldScene); });
+        if (saved != null) first = _goOn = Card("GoOn", "Go on", saved.Line, () => Open(Journal.Open(saved) ?? WorldScene));
         string fresh = Lang.Key("Sword and shield. Everything else has to be found");
         MenuCard anew = null;
         anew = Card("Journey", "A new journey", fresh, () =>

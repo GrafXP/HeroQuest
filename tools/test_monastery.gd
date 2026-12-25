@@ -926,10 +926,12 @@ func winds():
         check(top > wind.global_position.y + float(wind.get("Height")) * .7, "%s carries a glider %.0f of %.0f m up" % [name, top - wind.global_position.y, wind.get("Height")])
     return true
 
-## Whoever stops playing inside goes on in front of the gap, with everything opened inside.
+## Whoever stops playing inside goes on inside, at the same place, with everything opened.
 func resume():
     await open_house("hall")
-    await tick(10)
+    player.call("Teleport", Vector3(30, 9, 0), 0.)
+    await tick(60)
+    var stopped := player.global_position
     root.get_node("GameInput").call("Settle")
     var bag := current_scene.get_node("UI/Hud/Satchel")
     check(bag.call("Keep"), "the journey is on the disk")
@@ -941,16 +943,45 @@ func resume():
     var card: Button = menu.find_child("GoOn", true, false)
     if not check(card != null, "the menu offers to go on"): return true
     card.pressed.emit()
-    await wait_until(func(): return is_instance_valid(current_scene) and current_scene.name == "World", 900)
+    await wait_until(func(): return is_instance_valid(current_scene) and current_scene.scene_file_path == HOUSE, 900)
     tower = current_scene
     bind()
     await tick(30)
-    check(flat(player.global_position, Vector3(246.1, 55, 634.3)) < .6 and player.is_on_floor(), "in the hall of the gatehouse: %.1v" % player.global_position)
+    check(player.global_position.distance_to(stopped) < .1 and player.is_on_floor() and did("hall"), "at the same place: %.1v" % player.global_position)
     return true
+
+## With "--saving" the long ways through the houses are played like this: after every leg the player saves, leaves for
+## the menu and goes on. The hero has to stand at the same place, and everything that follows has to work from there.
+var saving := OS.get_cmdline_user_args().has("--saving")
+
+func come_back(leg: String) -> bool:
+    if not saving: return true
+    keys([])
+    await wait_until(func(): return state() == MOVE and player.is_on_floor(), 400)
+    await tick(20)
+    var scene := current_scene.scene_file_path
+    var before := player.global_position
+    var facing: Vector3 = player.get("Facing")
+    if not check(current_scene.get_node("UI/Hud/Satchel").call("Keep"), "after %s: saved" % leg): return false
+    current_scene.free()
+    root.get_node("GameInput").call("Settle")
+    var menu: Node = load("res://scenes/MainMenu.tscn").instantiate()
+    root.add_child(menu)
+    current_scene = menu
+    await tick(5)
+    (menu.find_child("GoOn", true, false) as Button).pressed.emit()
+    if not check(await wait_until(func(): return is_instance_valid(current_scene) and current_scene.scene_file_path == scene, 900), "after %s: back in %s" % [leg, scene]): return false
+    tower = current_scene
+    bind()
+    await tick(40)
+    var off := player.global_position.distance_to(before)
+    if talk: print("  after %s: %.2f m off, at %.1v" % [leg, off, player.global_position])
+    return check(off < .3 and player.get("Facing").dot(facing) > .98 and state() == MOVE, "after %s the hero stands where the player stopped: %.1v, was %.1v" % [leg, player.global_position, before])
 
 ## The whole house in one go, without the side rooms.
 func journey():
     for leg in ["stair", "feet", "ovens", "table", "wash", "linen", "hall", "loft", "straw", "bells", "bellows", "freight", "tread", "practice", "bearer", "end"]:
         if not check(await call("leg_" + leg) == true, "leg " + leg): return true
+        await come_back(leg)
         if talk: print("  after %s: %d minutes of play" % [leg, Engine.get_physics_frames() / 3600])
     return true

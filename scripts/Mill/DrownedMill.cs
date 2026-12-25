@@ -22,7 +22,7 @@ namespace HeroQuest.Mill;
 public partial class DrownedMill : House
 {
     public const string Story = "dungeon_3_mill", Scene = "res://scenes/DrownedMill.tscn", Outside = "res://scenes/World.tscn", Prefix = "mill_lower_";
-    /// <summary>In the hall of the mill on the island, beside the hole. Whoever stops playing inside goes on from here.</summary>
+    /// <summary>In the hall of the mill on the island, beside the hole. The way back for entries that do not know where the hero stood.</summary>
     public static readonly Vector3 Threshold = new(871.2f, 7.9f, 599.2f);
     /// <summary>Heights: the quays in the south, the lofts, and the way over the tanks.</summary>
     private const float Quay = 1.2f, Loft = 9f, Cross = 6.2f;
@@ -81,7 +81,7 @@ public partial class DrownedMill : House
         WakeTarget = .55f;
         if (GameState.Journey)
         {
-            (GameState.Resume, GameState.Place) = ((Threshold, Pi / 2f), World.Island.Island.NameOf(World.Island.Land.Region.MillWater));
+            (GameState.Resume, GameState.Place) = ((Threshold, Pi / 2f), Title);
             Journal.Soon();
         }
         _m = new Mason(this, "drownedmill");
@@ -104,12 +104,7 @@ public partial class DrownedMill : House
         Towpath();
         FloodCourt();
         LastFerry();
-        // Whoever starts the scene without a door stands at the entrance.
-        if (GameState.Arrival == null && Hero(this) is { } hero)
-        {
-            hero.SetCheckpoint(Door01, Pi);
-            hero.Teleport(Door01, Pi);
-        }
+        Welcome(Door01, Pi);
     }
 
     public override void _PhysicsProcess(double delta)

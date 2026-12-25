@@ -814,5 +814,6 @@ func house():
     await put(Vector3(58.2, .05, 0), Vector3(50, 0, 0))
     for leg in ["banked", "casting", "quarry", "engine", "coke", "split", "anvil", "wool", "ranks", "stack", "flue", "shop", "bed", "bridge", "temper", "line", "cup"]:
         if not check(await call("leg_" + leg) == true, "leg " + leg): return true
+        await come_back(leg)
         if talk: print("  after %s: %d minutes of play" % [leg, Engine.get_physics_frames() / 3600])
     return true

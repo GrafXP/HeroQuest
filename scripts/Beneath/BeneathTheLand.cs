@@ -26,7 +26,7 @@ namespace HeroQuest.Beneath;
 public partial class BeneathTheLand : House
 {
     public const string Story = "dungeon_6_land", Scene = "res://scenes/BeneathTheLand.tscn", Outside = "res://scenes/World.tscn", Prefix = "beneath_";
-    /// <summary>In the recess behind the door at the bottom of the shaft. Whoever stops playing inside goes on from here.</summary>
+    /// <summary>In the recess behind the door at the bottom of the shaft. The way back for entries that do not know where the hero stood.</summary>
     public static Vector3 Threshold => TheSink.Landing;
     /// <summary>Heights: the wheel's gallery, the balcony of the organ, the way between the arms of fire, the ladles, the shaft, and the palm.</summary>
     private const float Loft = 6.5f, Balcony = -2f, Sunk = -3f, Ladle = -20f, Gantry = -10f, Pit = -32f, Palm = -36f;
@@ -58,7 +58,7 @@ public partial class BeneathTheLand : House
     /// <summary>In the order in which the story passes through the house. The last three belong to side rooms.</summary>
     private static readonly string[] Steps =
     {
-        "bath", "wheel", "organ", "cold", "hounds", "orchard", "bellroot", "bell", "bellows", "hot", "link", "shell", "mirror", "ladder", "trough", "hand", "tipped", "five", "polish", "borrower", "end",
+        "bath", "wheel", "organ", "cold", "hounds", "orchard", "sun", "bellroot", "bell", "bellows", "hot", "link", "shell", "mirror", "ladder", "trough", "hand", "tipped", "five", "polish", "borrower", "end",
         "note", "root", "unheld",
     };
 
@@ -90,7 +90,7 @@ public partial class BeneathTheLand : House
         Soles.Clear();
         if (GameState.Journey)
         {
-            (GameState.Resume, GameState.Place) = ((Threshold, 0f), World.Island.Island.NameOf(Land.Region.Sink));
+            (GameState.Resume, GameState.Place) = ((Threshold, 0f), Title);
             Journal.Soon();
         }
         _m = new Mason(this, "beneath");
@@ -120,10 +120,7 @@ public partial class BeneathTheLand : House
         if (Hero(this) is not { } hero) return;
         // Whoever falls has not left a step behind.
         hero.Respawned += Soles.Forget;
-        // Whoever starts the scene without a door stands at the entrance.
-        if (GameState.Arrival != null) return;
-        hero.SetCheckpoint(Door01, 0f);
-        hero.Teleport(Door01, 0f);
+        Welcome(Door01, 0f);
     }
 
     public override void _ExitTree()

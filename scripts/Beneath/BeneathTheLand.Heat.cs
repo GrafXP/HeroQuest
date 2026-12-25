@@ -114,6 +114,9 @@ public partial class BeneathTheLand
         _m.Ledge(far, x1, -9, 9, deep, up, tint: Flag, rim: false);
         Deep(V((near + far) / 2f, deep + 1.4f, 0), V(far - near, 2.4f, 18));
         var mirror = _m.Put(new Mirror { Name = "SunMirror", Faces = new[] { Light.Between(Vector3.Right, V(0, 1, 0)), Light.Between(Vector3.Right, V(0, .1f, 11f)) }, Size = .9f }, V(50, 2.3f, -6));
+        // Whoever has been behind the curtain finds the mirror as he has left it. Otherwise he would be locked in there.
+        if (Did("sun")) mirror.Go(1, true);
+        else _watch += () => { if (!Did("sun") && Hero(this) is { } hero && hero.GlobalPosition is { X: > 54f and < 62f, Y: > 0f and < 12f, Z: < -9.6f and > -14f }) Mark("sun"); };
         Paint.Shaft(V(50, deep, -6), V(50, 1.2f, -6), .4f, .22f, Dressed * .7f, 10);
         Paint.Shaft(V(50, deep, 5), V(50, 1.7f, 5), .4f, .22f, Dressed * .7f, 10);
         var fork = _m.Put(new Fork { Name = "SunPrism", Ways = new[] { (CurtainBud - Prism).Normalized(), (SpanBud - Prism).Normalized() } }, Prism);

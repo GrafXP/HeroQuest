@@ -27,7 +27,7 @@ namespace HeroQuest.Crypt;
 public partial class OvergrownCrypt : House
 {
     public const string Story = "dungeon_4_crypt", Scene = "res://scenes/OvergrownCrypt.tscn", Outside = "res://scenes/World.tscn", Prefix = "crypt_lower_";
-    /// <summary>In the round room under the Elder Root, before the pale roots. Whoever stops playing inside goes on from here.</summary>
+    /// <summary>In the round room under the Elder Root, before the pale roots. The way back for entries that do not know where the hero stood.</summary>
     public static readonly Vector3 Threshold = new(988f, 30.68f, 252.7f);
     /// <summary>Heights: before the trunk well, the graves, the scribes, the theatre, the burial, and the ring of the warden.</summary>
     private const float Low = -1.5f, Grave = -7f, Scribe = -14f, Stage = -17.5f, Bed = -21f, Crown = -19.6f;
@@ -93,7 +93,7 @@ public partial class OvergrownCrypt : House
         WakeTarget = .5f;
         if (GameState.Journey)
         {
-            (GameState.Resume, GameState.Place) = ((Threshold, Pi), World.Island.Island.NameOf(Land.Region.Rootwood));
+            (GameState.Resume, GameState.Place) = ((Threshold, Pi), Title);
             Journal.Soon();
         }
         _m = new Mason(this, "overgrowncrypt");
@@ -120,12 +120,7 @@ public partial class OvergrownCrypt : House
         MasonsName();
         UnmarkedNiche();
         AddChild(new Beams { Name = "Beams" });
-        // Whoever starts the scene without a door stands at the entrance.
-        if (GameState.Arrival == null && Hero(this) is { } hero)
-        {
-            hero.SetCheckpoint(Door01, Pi);
-            hero.Teleport(Door01, Pi);
-        }
+        Welcome(Door01, Pi);
     }
 
     public override void _PhysicsProcess(double delta)

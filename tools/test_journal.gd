@@ -4,9 +4,10 @@
 # "first" and "second" belong together and need two processes, one after the other, with the same -- --saves=<empty folder>.
 extends "res://tools/test_mechanics.gd"
 
-const PAGES := ["keep", "parting", "anew", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
+const PAGES := ["keep", "parting", "anywhere", "inside", "gone", "fights", "button", "entrance", "older", "anew", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
 const MENU := "res://scenes/MainMenu.tscn"
 const ISLAND := "res://scenes/World.tscn"
+const HOUSE := "res://scenes/CliffMonastery.tscn"
 var saves := ""
 
 func run():
@@ -43,6 +44,11 @@ func scrawl(file: String, text: String):
     out.store_string(text)
     out.close()
 
+## Another journey on the disk, and nothing to fall back on. Godot writes 1.0 for a 1, which is no whole number for the game.
+func alter(entry: Dictionary):
+    scrawl("journey.json", RegEx.create_from_string("\\.0(?=[,}\\]])").sub(JSON.stringify(entry), "", true))
+    scrawl("journey.old.json", "")
+
 func card(name: String) -> Button: return current_scene.find_child(name, true, false)
 
 ## Forget everything that is not on the disk, as if the game had been closed, and open the menu.
@@ -51,11 +57,11 @@ func again():
     player = null
     await open(MENU)
 
-func enter(name: String) -> bool:
+func enter(name: String, where := ISLAND) -> bool:
     card(name).pressed.emit()
-    if not check(await arrive(ISLAND, 900), "%s leads to the island" % name): return false
+    if not check(await arrive(where, 900), "%s leads to %s" % [name, where]): return false
     world = current_scene
-    clock_ = world.get_node("DayNight")
+    clock_ = world.get_node_or_null("DayNight")
     bind()
     await tick(20)
     return true
@@ -141,10 +147,233 @@ func parting() -> bool:
     bag().call("Put", "bread", 1)
     root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
     check(page()["Food"].size() == 2, "closing the window saves too")
-    # Whatever is found on the way is kept within a minute.
+    # Whatever is found on the way is kept within ten seconds.
     bag().call("Put", "jerky", 1)
-    await tick(60 * 61)
-    check(page()["Food"].size() == 3, "and so does a minute of play")
+    await tick(60 * 11)
+    check(page()["Food"].size() == 3, "and so do ten seconds of play")
+    return true
+
+## Into a dungeon on a journey, as if its rooms had been opened up to this step.
+func open_house(step := "", scene := HOUSE):
+    leave()
+    player = null
+    var house: Node = load(scene).instantiate()
+    house.call("Prepare", step, false)
+    root.add_child(house)
+    current_scene = house
+    world = house
+    bind()
+    await tick(30)
+
+## Saves, closes the game, starts it again and goes on. Returns how far the hero is from where he stood.
+func round_trip(where: String) -> float:
+    var before := player.global_position
+    check(bag().call("Keep"), "saved")
+    await again()
+    if not await enter("GoOn", where): return 99.
+    await tick(20)
+    return player.global_position.distance_to(before)
+
+## On the island it goes on at the very place, not at the last fire: in a field, on a bridge, in the water, in mid-air.
+func anywhere() -> bool:
+    await again()
+    if not await enter("Journey"): return true
+    var fire := player.global_position
+    await put(640., 700., Vector3(700, 0, 700))
+    await tick(100)
+    var facing: Vector3 = player.get("Facing")
+    var off := await round_trip(ISLAND)
+    check(off < .1 and player.get("Facing").dot(facing) > .99 and player.is_on_floor(), "in a field: %.2f m off" % off)
+    check(page()["Place"] == world.get("RegionName").capitalize() or page()["Place"] != "", "the menu knows the region: %s" % page()["Place"])
+    check(Vector3(page()["X"], page()["Y"], page()["Z"]).distance_to(fire) < 1., "and the last fire is still known")
+    # A fall leads to the fire, as before.
+    player.call("Respawn")
+    await tick(5)
+    check(flat(player.global_position, fire) < 1., "a defeat leads to the fire: %.1v" % player.global_position)
+    # On a bridge: nothing but the bridge is under the feet.
+    var ends: Array = world.call("BridgeEnds", 0)
+    var middle: Vector3 = (ends[0] + ends[1]) / 2.
+    player.call("Teleport", middle + Vector3.UP * 1.2, 0.)
+    await tick(60)
+    off = await round_trip(ISLAND)
+    check(off < .1 and player.is_on_floor() and player.global_position.y > ends[2].y, "on a bridge: %.2f m off" % off)
+    # High above the ground: where the feet last stood.
+    var stood := player.global_position
+    player.call("Teleport", stood + Vector3.UP * 14., 0.)
+    await tick(12)
+    check(state() == AIR, "in the air")
+    await round_trip(ISLAND)
+    check(player.global_position.distance_to(stood) < .1, "a fall goes on where it began: %.1v, was %.1v" % [player.global_position, stood])
+    # In the sea, far enough from the beach.
+    var sea := Vector3.INF
+    for i in 400:
+        var at_ := Vector3(540. + i, 0, 790. + i * .6)
+        if world.call("WaterAt", at_.x, at_.z) > -900. and world.call("WaterAt", at_.x, at_.z) - world.call("HeightAt", at_.x, at_.z) > 3.:
+            sea = at_
+            break
+    if not check(sea != Vector3.INF, "there is deep water"): return true
+    player.call("Teleport", Vector3(sea.x, world.call("WaterAt", sea.x, sea.z) - 1.2, sea.z), 0.)
+    await tick(90)
+    check(state() == SWIM, "swimming at %.1v" % player.global_position)
+    off = await round_trip(ISLAND)
+    check(state() == SWIM and off < .4, "it goes on swimming: %.2f m off" % off)
+    return true
+
+## In a dungeon: the same house, the same place, everything opened, and the menu says which house it is.
+func inside() -> bool:
+    await open_house("hall")
+    for spot in [Vector3(0, 0, 0), Vector3(4, 0, 2.4), Vector3(30, 8, 0)]:
+        player.call("Teleport", spot + Vector3.UP * 4., PI / 2.)
+        await tick(90)
+        check(player.is_on_floor(), "somewhere in the house: %.1v" % player.global_position)
+        var off := await round_trip(HOUSE)
+        check(off < .1 and player.is_on_floor(), "%.1v: %.2f m off" % [player.global_position, off])
+    check(world.call("Knows", "hall") and page()["Place"] == "The Cliff Monastery", "nothing is forgotten: %s" % page()["Place"])
+    await again()
+    check(card("GoOn").get("Line").contains("The Cliff Monastery"), "the menu says where: %s" % card("GoOn").get("Line"))
+    if not await enter("GoOn", HOUSE): return true
+    # Without a word: ten seconds later the disk knows the new place.
+    player.call("Teleport", Vector3(49.6, 12.05, 0), 0.)
+    await tick(60 * 11)
+    check(absf(page()["At"][0] - 49.6) < .2 and page()["Scene"] == HOUSE, "and it saves itself in here too: %s" % [page()["At"]])
+    # Through the door onto the island: the journey follows at once.
+    var door: Node = world.find_child("WayOut", true, false)
+    door.call("Leave")
+    check(await arrive(ISLAND, 900), "out onto the island")
+    world = current_scene
+    bind()
+    await tick(30)
+    check(page()["Scene"] == ISLAND and page()["Place"] == "High Cliffs", "the disk knows: %s, %s" % [page()["Scene"], page()["Place"]])
+    return true
+
+## The place is no more: a lift has gone back, a gate has shut. Then the last firm ground, then the last resting place.
+func gone() -> bool:
+    await open_house("hall")
+    player.call("Teleport", Vector3(30, 9, 0), PI / 2.)
+    await tick(60)
+    var firm := player.global_position
+    bag().call("Keep")
+    var whole := page()
+    for what in [["nothing under the feet", [firm.x, firm.y + 9., firm.z, 0.], null], ["inside a wall", [firm.x, firm.y - .8, firm.z, 0.], null], ["neither of them", [0., 60., 0., 0.], [0., 61., 0., 0.]]]:
+        var changed := whole.duplicate(true)
+        changed["At"] = what[1]
+        if what[2]: changed["Firm"] = what[2]
+        await again()
+        alter(changed)
+        await again()
+        if not await enter("GoOn", HOUSE): return true
+        var goal: Vector3 = firm if what[2] == null else Vector3(whole["Back"][0], whole["Back"][1], whole["Back"][2])
+        await tick(20)
+        check(player.global_position.distance_to(goal) < .3 and player.is_on_floor() and player.get("Hearts") == player.get("MaxHearts"), "%s: %.1v, should be %.1v" % [what[0], player.global_position, goal])
+    # A scene that is no longer in the game leads to the last fire on the island.
+    var lost := whole.duplicate(true)
+    lost["Scene"] = "res://scenes/Nowhere.tscn"
+    await again()
+    alter(lost)
+    await again()
+    if not await enter("GoOn"): return true
+    check(flat(player.global_position, Vector3(whole["X"], 0, whole["Z"])) < 1. and player.is_on_floor(), "a house that is no more: %.1v" % player.global_position)
+    return true
+
+## Whoever stops in the middle of a fight with a warden is there again, and so is the warden, with all its strength. A
+## defeat leads out of the room as always, and its door is open.
+func fights() -> bool:
+    for lair in [["CliffMonastery", "pad"], ["Lighthouse", "wick"], ["DrownedMill", "arm"], ["OvergrownCrypt", "fist"], ["ForgeInTheSnow", "sleeves"], ["BeneathTheLand", "polish"]]:
+        var scene: String = "res://scenes/%s.tscn" % lair[0]
+        await open_house(lair[1], scene)
+        var room: Node3D = world.find_child("Lair", true, false)
+        var gate: Node3D = room.get_node(room.get("Entrance"))
+        var way := (gate.global_position - room.global_position).slide(Vector3.UP)
+        # First the last resting place before the door, then in.
+        var before := gate.global_position + way.normalized() * 2.5
+        player.call("SetCheckpoint", before + Vector3.UP * .1, 0.)
+        player.call("Teleport", (room.global_position + way.normalized() * (room.get("Size").x / 2. - 1.4)) * Vector3(1, 0, 1) + Vector3.UP * (gate.global_position.y + .3), atan2(way.x, way.z))
+        await tick(60)
+        check(room.get("_running") and not gate.get("IsOpen"), "%s: the fight has begun" % lair[0])
+        if not check(player.is_on_floor(), "%s: on the floor" % lair[0]): continue
+        var stood := player.global_position
+        bag().call("Keep")
+        await again()
+        if not await enter("GoOn", scene): return true
+        check(player.global_position.distance_to(stood) < .5, "%s: in the room again: %.1v, was %.1v" % [lair[0], player.global_position, stood])
+        room = world.find_child("Lair", true, false)
+        gate = room.get_node(room.get("Entrance"))
+        await tick(40)
+        var boss: Node = room.get("Boss")
+        check(room.get("_running") and not gate.get("IsOpen") and boss.get("Health") == boss.get("MaxHealth"), "%s: it begins anew, %s of %s" % [lair[0], boss.get("Health"), boss.get("MaxHealth")])
+        player.call("Respawn")
+        await tick(90)
+        check(flat(player.global_position, before) < 1. and not room.get("_running") and gate.get("IsOpen"), "%s: a defeat leads out, and the door is open: %.1v" % [lair[0], player.global_position])
+    return true
+
+## The card in the pause, and F5 without it.
+func button() -> bool:
+    await again()
+    if not await enter("Journey"): return true
+    await tick(30)
+    bag().call("Put", "apple", 1)
+    await put(560., 800.)
+    await tick(30)
+    await press("save_journey")
+    check(page()["Food"].size() == 1 and absf(page()["At"][0] - 560.) < .2, "F5 saves on the spot: %s" % [page()["At"]])
+    check(player.get("Remarked").begins_with("Saved:") and player.get("Remarked").contains("Day 1") and not paused, "and says so: %s" % player.get("Remarked"))
+    bag().call("Put", "bread", 1)
+    await press("pause")
+    var before: String = card("Save").get("Line")
+    await press("ui_down")
+    check(root.gui_get_focus_owner() == card("Save"), "the card comes right after the first one")
+    await press("ui_accept")
+    check(page()["Food"].size() == 2 and card("Save").get("Line").begins_with("Saved:") and paused, "the card saves too: %s" % card("Save").get("Line"))
+    check(card("Entrance") == null, "outside there is no entrance to go back to")
+    await press("pause")
+    await press("pause")
+    check(card("Save").get("Line") == before, "the next time it can be pressed again")
+    await press("pause")
+    # Whoever only looks around has nothing to save.
+    await again()
+    if not await enter("World"): return true
+    var text := FileAccess.get_file_as_string(saves.path_join("journey.json"))
+    await press("save_journey")
+    check(player.get("Remarked") == "Only a journey can be saved." and card("Save") == null, "not here: %s" % player.get("Remarked"))
+    OS.delay_msec(120)
+    check(FileAccess.get_file_as_string(saves.path_join("journey.json")) == text, "and the journey is untouched")
+    return true
+
+## Whoever is stuck gets out: to the door of the house, with everything that has been solved.
+func entrance() -> bool:
+    await open_house("hall")
+    player.call("Teleport", Vector3(0, 4, 0), 0.)
+    await tick(90)
+    await press("pause")
+    for i in 2: await press("ui_down")
+    check(root.gui_get_focus_owner() == card("Entrance"), "the pause offers it")
+    var old := current_scene
+    player = null
+    await press("ui_accept")
+    await tick(60)
+    world = current_scene
+    bind()
+    await tick(20)
+    check(world != old and not paused and flat(player.global_position, Vector3(49.6, 0, 0)) < .5 and player.is_on_floor(), "at the door: %.1v" % player.global_position)
+    check(world.call("Knows", "hall"), "and the hall still lies below")
+    var off := await round_trip(HOUSE)
+    check(off < .1, "from there the journey goes on as well: %.2f m off" % off)
+    return true
+
+## A file from before the place was kept: it goes on at the last fire.
+func older() -> bool:
+    await again()
+    if not await enter("Journey"): return true
+    await put(640., 700.)
+    await tick(30)
+    bag().call("Keep")
+    var old := page()
+    for key in ["Scene", "At", "Firm", "Back"]: old.erase(key)
+    await again()
+    alter(old)
+    await again()
+    if not await enter("GoOn"): return true
+    check(flat(player.global_position, Vector3(old["X"], 0, old["Z"])) < 1. and player.is_on_floor(), "at the fire: %.1v" % player.global_position)
     return true
 
 ## A new journey takes the place of the old one only when it is chosen twice.
@@ -386,7 +615,7 @@ func first() -> bool:
     await press("use")
     await tick(50)
     await press("pause")
-    await press("ui_down")
+    for i in 2: await press("ui_down")
     await press("ui_accept")
     await tick(3)
     await press("ui_left")

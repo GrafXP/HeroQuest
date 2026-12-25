@@ -943,8 +943,22 @@ func depths():
     for leg in ["lashes", "bath", "back_west", "dive", "passenger", "organ", "brake", "to_east", "orchard", "sun", "bell_", "feed", "cage", "ladles", "gantry", "trough", "cast", "six", "to_west", "mirror_", "to_palm", "act1", "act2", "act3", "to_seats", "seats"]:
         var ok: bool = await call("leg_" + leg)
         if not check(ok == true, "leg %s, at %.1v" % [leg, player.global_position]): return false
+        # Between the acts of the last fight nobody stops: it would begin anew.
+        if leg not in ["to_palm", "act1", "act2"]: await come_back(leg)
+        if saving and leg == "dive" and not check(await once_more(), "the stone can be fetched again"): return false
         if talk: print("  ", leg)
     return check(tower.get("Finished"), "the story is told")
+## Whoever goes on behind the water has empty hands: the stone lies where it was. The second drain is on that side.
+func once_more() -> bool:
+    var pool := thing("StairWater")
+    check(state() == MOVE and pool.get("Level") > -.6, "empty hands, and the water is back: %.1f" % pool.get("Level"))
+    await route([Vector3(-37, 0, 0)], "back to the water", .5)
+    if not await leave_step("DrainFar", Vector3(-35.4, 0, 1)): return false
+    if not check(await wait_until(func(): return pool.get("Level") < -4.9, 300), "it drains from here as well"): return false
+    await route([Vector3(-34.6, 0, -6), Vector3(-31.7, 0, -5.8), Vector3(-31.7, -5, 3)], "down", .5)
+    if not await fetch("PassengerStone", Vector3(-31.2, -5, 2)): return false
+    await route([Vector3(-31.7, -5, 3.6), Vector3(-31.7, 0, -5.8), Vector3(-34.6, 0, -6), Vector3(-35.4, 0, -1.6), Vector3(-40, 0, 0)], "and up again with the stone", .5)
+    return state() == CARRY
 func leg_back_west() -> bool: return await route([Vector3(-9, 0, 10), Vector3(-12.6, 0, 0), Vector3(-19, 0, 0), Vector3(-22.4, 0, 0)], "west")
 func leg_to_east() -> bool: return await route([Vector3(-4, 0, -24), Vector3(0, 0, -23), Vector3(0, 0, -13), Vector3(10, 0, -8), Vector3(13, 0, 0), Vector3(19, 0, 0), Vector3(21.6, 0, 0)], "east")
 func leg_to_west() -> bool: return await route([Vector3(8, -28.6, -34), Vector3(4, -32, -34), Vector3(-4, -32, -36.4), Vector3(-13, -32, -34)], "through the gate", 1.)

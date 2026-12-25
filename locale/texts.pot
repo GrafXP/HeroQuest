@@ -324,43 +324,43 @@ msgstr ""
 msgid "It is quiet. The wall behind the lamp has a mark on it: a sword, and a crack."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:121 scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15
+#: scripts/Beneath/BeneathTheLand.Heat.cs:124 scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15
 msgid "Turn the mirror"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:204
+#: scripts/Beneath/BeneathTheLand.Heat.cs:207
 msgid "It stands. Its chain has pulled the mirror down with it, and the light lies on dull glass."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:213
+#: scripts/Beneath/BeneathTheLand.Heat.cs:216
 msgid "The lining of the bell is polished silver. The ray jumps over to the wall, and on the other side a fire goes up."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:263
+#: scripts/Beneath/BeneathTheLand.Heat.cs:266
 msgid "Shut the hood"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:296
+#: scripts/Beneath/BeneathTheLand.Heat.cs:299
 msgid "The bellows open with a groan, as far as the ceiling lets them."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:328
+#: scripts/Beneath/BeneathTheLand.Heat.cs:331
 msgid "Pull the lever"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:331
+#: scripts/Beneath/BeneathTheLand.Heat.cs:334
 msgid "The lever moves, and nothing comes. The bellows are still tied down, and the fire has no breath."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:332
+#: scripts/Beneath/BeneathTheLand.Heat.cs:335
 msgid "The fire takes one breath and falls together. Somebody has to stand on the tread while you are here."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:339
+#: scripts/Beneath/BeneathTheLand.Heat.cs:342
 msgid "Bright iron runs through the wall. A gate of clay goes up and is baked fast in its frame."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:368 scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17
+#: scripts/Beneath/BeneathTheLand.Heat.cs:371 scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17
 msgid "Take   {0}"
 msgstr ""
 
@@ -680,7 +680,7 @@ msgstr ""
 msgid "Rinse your soles"
 msgstr ""
 
-#: scripts/Core/GameState.cs:49
+#: scripts/Core/GameState.cs:58
 msgid "Day {0},  {1}:{2:00}"
 msgstr ""
 
@@ -2472,7 +2472,7 @@ msgstr ""
 msgid "In this house everything hangs on something else."
 msgstr ""
 
-#: scripts/Monastery/Monastery.cs:115
+#: scripts/Monastery/Monastery.cs:110
 msgid "Nothing holds the hall any more. What goes down here pulls something up there."
 msgstr ""
 
@@ -2809,30 +2809,34 @@ msgid "Slow motion / respawn"
 msgstr ""
 
 #: scripts/UI/Hud.cs:54
+msgid "Save the journey"
+msgstr ""
+
+#: scripts/UI/Hud.cs:55
 msgid "Close this guide"
 msgstr ""
 
-#: scripts/UI/Hud.cs:55
+#: scripts/UI/Hud.cs:56
 msgid "Esc / Start"
 msgstr ""
 
-#: scripts/UI/Hud.cs:55
+#: scripts/UI/Hud.cs:56
 msgid "Pause, main menu"
 msgstr ""
 
-#: scripts/UI/Hud.cs:118
+#: scripts/UI/Hud.cs:119
 msgid "F1    Field guide"
 msgstr ""
 
-#: scripts/UI/Hud.cs:142
+#: scripts/UI/Hud.cs:143
 msgid "ANIMATION VIEWER   {0}   ({1}/{2})   {3:0.00}s / {4:0.00}s     Z / X switch   F2 exit"
 msgstr ""
 
-#: scripts/UI/Hud.cs:173
+#: scripts/UI/Hud.cs:174
 msgid "You fell..."
 msgstr ""
 
-#: scripts/UI/Hud.cs:184
+#: scripts/UI/Hud.cs:185
 msgid "CONTROLS"
 msgstr ""
 
@@ -2880,11 +2884,11 @@ msgstr ""
 msgid "Call any enemies, as many as you like"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:112 scripts/UI/PauseMenu.cs:38 scripts/UI/SettingsPage.cs:29
+#: scripts/UI/MainMenu.cs:112 scripts/UI/PauseMenu.cs:49 scripts/UI/SettingsPage.cs:29
 msgid "Settings"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:113 scripts/UI/PauseMenu.cs:41
+#: scripts/UI/MainMenu.cs:113 scripts/UI/PauseMenu.cs:52
 msgid "Quit"
 msgstr ""
 
@@ -2934,20 +2938,48 @@ msgstr ""
 msgid "Click   one more          Right click   one less          0 to 9   as many as that"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:25
+#: scripts/UI/PauseMenu.cs:16
+msgid "It also saves itself as you play"
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:30
 msgid "Pause"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:36
+#: scripts/UI/PauseMenu.cs:41
 msgid "Continue"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:39
+#: scripts/UI/PauseMenu.cs:44
+msgid "Save"
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:46
+msgid "Back to the entrance"
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:46
+msgid "What you have solved stays solved"
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:50
 msgid "Your journey is saved"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:40
+#: scripts/UI/PauseMenu.cs:51
 msgid "Back to the main menu"
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:59
+msgid "Only a journey can be saved."
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:72
+msgid "Saved:   {0}"
+msgstr ""
+
+#: scripts/UI/PauseMenu.cs:73
+msgid "That did not work. Is the disk full?"
 msgstr ""
 
 #: scripts/UI/PouchHud.cs:150
@@ -3882,7 +3914,7 @@ msgstr ""
 msgid "Raise the window"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:453
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:454
 msgid "Look up to the rim"
 msgstr ""
 

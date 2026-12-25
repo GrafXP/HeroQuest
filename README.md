@@ -46,6 +46,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Simulate getting hit | H | |
 | Animation viewer (Z / X switch clips) | F2 | |
 | Slow motion ×0.25 / respawn / help | F3 / F4 / F1 | |
+| Save the journey | F5 | |
 
 Esc (Start on a gamepad) pauses the game, frees the mouse and leads back to the main menu. Bindings are registered in `scripts/Core/GameInput.cs`. Any action you define in Project Settings takes precedence.
 
@@ -470,7 +471,13 @@ In the weighing yard the plate needs 5 and the scales hold 6 on the left. The bl
 
 ## Saving
 
-There is one journey, and it saves itself: at every camp fire, with every find, once a minute on the way, and when the hero leaves through the pause or the window is closed. **Go on** starts at the last fire with everything that was in the satchel, at the hour of the last entry. Hearts are full again. Visits to the test area and to the fully equipped island are not saved and leave the journey alone. **A new journey** replaces the saved one, so it has to be chosen twice.
+There is one journey, and it saves itself: at every camp fire, with every find, every ten seconds on the way, and when the hero leaves through the pause or the window is closed. **F5** or **Save** in the pause menu saves at once.
+
+**Go on** starts exactly where the hero stood, on the island and in the dungeons, with everything that was in the satchel, at the hour of the last entry. Whoever was climbing, flying or falling stands where the feet last had ground. Hearts are full again. Machines, loads and half-solved puzzles are back where they begin, and a fight starts anew. If the place no longer exists after that, because a lift has gone back or a gate has shut, the last ground that does not move takes its place, then the last checkpoint. A fall or a defeat still leads to the last checkpoint or fire.
+
+In a dungeon the pause also offers **Back to the entrance**, for whoever is stuck. What has been solved stays solved.
+
+Visits to the test area and to the fully equipped island are not saved and leave the journey alone. **A new journey** replaces the saved one, so it has to be chosen twice.
 
 The files lie in `%APPDATA%/Godot/app_userdata/HeroQuest`:
 
@@ -482,13 +489,14 @@ The files lie in `%APPDATA%/Godot/app_userdata/HeroQuest`:
 
 A new entry is written beside the old one and put in its place only when it is completely on the disk, so a crash cannot leave half a file. The disk work happens on another thread and costs no frame.
 
-**For new things on the island:** a one-time event calls `GameState.Finish("name")` and hands over what it gives in the same call. If an animation comes first, call it after the animation. Otherwise somebody who stops playing in between loses the gift for good. Fields can be added to `Journal.Page` at any time; older files get the default value. Raise `Journal.Current` only when old files must no longer be used.
+**For new things on the island:** a one-time event calls `GameState.Finish("name")` and hands over what it gives in the same call. If an animation comes first, call it after the animation. Otherwise somebody who stops playing in between loses the gift for good. In a dungeon, whatever opens the way behind the hero has to be kept in `GameState.Done` as well. Otherwise somebody who goes on behind it is locked in; `--saving` finds such places. Fields can be added to `Journal.Page` at any time; older files get the default value. Raise `Journal.Current` only when old files must no longer be used.
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anew,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
+`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anywhere,inside,gone,fights,button,entrance,older,anew,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. With `-- --only=journey --saving`, `test_monastery.gd` saves, leaves and goes on after every room of the whole house; so do `whole` in `test_lighthouse.gd`, `test_drowned_mill.gd` and `test_crypt.gd`, `house` in `test_forge.gd` and `depths` in `test_beneath.gd`. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
 
 | File | Role |
 |---|---|
 | `scripts/Core/Journal.cs` | Writes and reads the journey |
+| `scripts/Player/PlayerController.Whereabouts.cs` | Remembers where the hero stands, goes on there, and finds another place if that one is gone |
 | `scripts/Core/Settings.cs` | `settings.cfg`, and the switches of the command line |
 | `scripts/Audio/Loudness.cs` | The volume, on top of the mix in `default_bus_layout.tres` |
 | `scripts/UI/SettingsPage.cs`, `MenuDial.cs` | The page with the dials and the language |
@@ -541,7 +549,7 @@ The solutions, for debugging. *Freight:* iron and stone on the bridge plate (6),
 
 **The Bearer** carries two bowls on a yoke. No blow from below reaches the three clasps on it. It sweeps both bowls around (roll through, or stay close or far away), draws a loud breath, and plants a bowl where the hero stood at that moment. If that was one of the three plates, the bowl weighs it down for eight seconds: the vent behind it blows, and a plunge out of the glide breaks a clasp. After the first clasp it sweeps twice, and for the last one the wind comes up one vent further, clockwise. Whoever stays too close gets a stomp. The scripted hero wins in three rounds and loses about two hearts.
 
-Falls cost nothing here. The red stones put loads back. Everything that has been opened stays open: names that begin with `monastery_` in `GameState.Done`, and `dungeon_1_monastery` for the story. Whoever stops playing inside goes on in the hall of the gatehouse, a few steps from the gap.
+Falls cost nothing here. The red stones put loads back. Everything that has been opened stays open: names that begin with `monastery_` in `GameState.Done`, and `dungeon_1_monastery` for the story.
 
 | File | |
 |---|---|

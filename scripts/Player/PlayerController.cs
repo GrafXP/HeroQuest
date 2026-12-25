@@ -275,6 +275,7 @@ public partial class PlayerController : CharacterBody3D
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        if (_landing is { } here) Arrive(here);
         _breathBefore = Stamina;
         ReadInput(dt);
         TickArms(dt);
@@ -352,6 +353,7 @@ public partial class PlayerController : CharacterBody3D
 
         if (GlobalPosition.Y < KillHeight)
             Respawn();
+        RememberPlace(dt);
     }
 
     private void ReadInput(float dt)
@@ -1796,6 +1798,7 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Where the hero returns after a fall or a defeat.</summary>
     public void SetCheckpoint(Vector3 position, float yaw)
     {
+        if (_settling > 0) return;
         _spawnPosition = position;
         _spawnYaw = yaw;
         if (World.Island.Land.Current is not { } land) return;

@@ -9,8 +9,8 @@ using Godot;
 namespace HeroQuest.Core;
 
 /// <summary>
-/// The saved journey. There is one, and it is kept without being asked: at every fire, with every find, now and then
-/// on the way, and when the hero leaves. It holds GameState and the satchel. Visits to the test area and to the fully
+/// The saved journey. There is one, and it is kept without being asked: at every fire, with every find, every few
+/// seconds on the way, and when the hero leaves. It holds GameState and the satchel. Visits to the test area and to the fully
 /// equipped island are never written down.
 /// </summary>
 public static class Journal
@@ -21,9 +21,13 @@ public static class Journal
         public int Version = Current;
         public int Day;
         public float Hour = 9f;
-        /// <summary>The last fire: the region it lies in, the spot in metres, and the view.</summary>
+        /// <summary>The region or the dungeon where the hero is.</summary>
         public string Place = "";
+        /// <summary>The last fire on the island, in metres, and the view. Used when Scene does not help.</summary>
         public float X, Y, Z, Yaw;
+        /// <summary>Where the hero stands (see Whereabouts): the scene, and x, y, z in metres. At and Back also have the view.</summary>
+        public string Scene = "";
+        public float[] At = { }, Firm = { }, Back = { };
         public int BonusHearts, Weapon, Arrows, Beaten;
         public float BonusStamina;
         public string[] Gear = { "sword" }, Known = { }, Done = { }, Met = { };
@@ -32,7 +36,7 @@ public static class Journal
         public Dictionary<string, float> Taken = new();
 
         /// <summary>For the menu.</summary>
-        public string Line => $"{GameState.Date(Day, Hour)}.   {Lang.T(Place)}";
+        public string Line => GameState.Line(Day, Hour, Place);
     }
 
     /// <summary>Raise it when old files can no longer be read.</summary>
@@ -92,12 +96,17 @@ public static class Journal
             BonusHearts = GameState.BonusHearts, BonusStamina = GameState.BonusStamina, Weapon = GameState.Weapon, Arrows = GameState.Arrows, Beaten = GameState.Beaten,
             Done = GameState.Done.ToArray(), Met = GameState.Met.ToArray(), Taken = GameState.Taken,
         };
+        if (GameState.Here is { } here)
+            (page.Scene, page.At, page.Firm, page.Back) = (here.Scene, Row(here.At, here.Yaw), Row(here.Firm), Row(here.Back, here.BackYaw));
         Satchel.Pack(page);
         // Everything the game goes on changing is read here, before the other thread takes over.
         byte[] text = JsonSerializer.SerializeToUtf8Bytes(page, Form);
         string folder = Folder;
         _last = _last.ContinueWith(_ => Store(text, folder), TaskScheduler.Default);
     }
+
+    private static float[] Row(Vector3 at, float yaw = 0f) => new[] { at.X, at.Y, at.Z, yaw };
+    private static Vector3 Spot(float[] row) => new(row[0], row[1], row[2]);
 
     private static bool Store(byte[] text, string folder)
     {
@@ -142,8 +151,8 @@ public static class Journal
         return null;
     }
 
-    /// <summary>The next visit to the island goes on from this page.</summary>
-    public static void Open(Page page)
+    /// <summary>Goes on from this page. Returns the scene to open, or null: the last fire on the island.</summary>
+    public static string Open(Page page)
     {
         GameState.Begin(false);
         (GameState.Day, GameState.Hour, GameState.Place) = (page.Day, page.Hour, page.Place);
@@ -154,5 +163,9 @@ public static class Journal
         GameState.Met.UnionWith(page.Met);
         foreach (var (key, when) in page.Taken) GameState.Taken[key] = when;
         Satchel.Unpack(page);
+        // Entries from before this was kept, and scenes that no longer exist, lead to the fire.
+        bool known = page is { At.Length: 4, Firm.Length: 4, Back.Length: 4 } && page.Scene != "" && ResourceLoader.Exists(page.Scene);
+        GameState.Here = known ? new Whereabouts(page.Scene, Spot(page.At), page.At[3], Spot(page.Firm), Spot(page.Back), page.Back[3]) : null;
+        return GameState.Here?.Scene;
     }
 }

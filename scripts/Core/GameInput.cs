@@ -42,6 +42,8 @@ public partial class GameInput : Node
     public static readonly StringName PrevAnim = "debug_prev_anim";
     public static readonly StringName NextAnim = "debug_next_anim";
     public static readonly StringName Pause = "pause";
+    /// <summary>Save the journey at once. The pause has a card for it as well.</summary>
+    public static readonly StringName Save = "save_journey";
     public static readonly StringName Torch = "torch";
     /// <summary>Rest at a fire, and later: take, read, talk.</summary>
     public static readonly StringName Use = "use";
@@ -89,6 +91,7 @@ public partial class GameInput : Node
         Keys(AnimViewer, Key.F2);
         Keys(SlowMo, Key.F3);
         Keys(Respawn, Key.F4);
+        Keys(Save, Key.F5);
         // Holding it puts the weapon on the back or draws it.
         Keys(Torch, Key.B); Button(Torch, JoyButton.DpadDown);
         Keys(Use, Key.R); Button(Use, JoyButton.Y);

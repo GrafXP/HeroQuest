@@ -22,7 +22,7 @@ namespace HeroQuest.Lighthouse;
 public partial class Lighthouse : House
 {
     public const string Story = "dungeon_2_lighthouse", Scene = "res://scenes/Lighthouse.tscn", Outside = "res://scenes/World.tscn";
-    /// <summary>In the tower on the island, beside the open lid. Whoever stops playing inside goes on from here.</summary>
+    /// <summary>In the tower on the island, beside the open lid. The way back for entries that do not know where the hero stood.</summary>
     public static readonly Vector3 Threshold = new(75.3f, 22.7f, 506.4f);
     private const float Stores = -22f, Chart = -32f, Low = -44f;
 
@@ -68,7 +68,7 @@ public partial class Lighthouse : House
         WakeTarget = .55f;
         if (GameState.Journey)
         {
-            (GameState.Resume, GameState.Place) = ((Threshold, -Pi / 2f), World.Island.Island.NameOf(World.Island.Land.Region.HighCliffs));
+            (GameState.Resume, GameState.Place) = ((Threshold, -Pi / 2f), Title);
             Journal.Soon();
         }
         _m = new Mason(this, "lighthouse");
@@ -92,12 +92,7 @@ public partial class Lighthouse : House
         LensChamber();
         UpwardBoat();
         AddChild(_beams = new Beams { Name = "Beams" });
-        // Whoever starts the scene without a door stands at the entrance.
-        if (GameState.Arrival == null && Hero(this) is { } hero)
-        {
-            hero.SetCheckpoint(Door01, Pi);
-            hero.Teleport(Door01, Pi);
-        }
+        Welcome(Door01, Pi);
     }
 
     // ---- small things that many rooms use --------------------------------------------------------------------

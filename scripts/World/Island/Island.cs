@@ -47,9 +47,7 @@ public partial class Island : Node3D
 
     private readonly HashSet<Land.Region> _visited = new();
     private Land.Region _entering;
-    private float _stay, _listen, _keep = KeepEvery;
-    /// <summary>Seconds of play between two entries in the journal, besides those for fires and finds.</summary>
-    private const float KeepEvery = 60f;
+    private float _stay, _listen;
     private SoundLoop _surf, _brook;
     private VaultHud _overlay;
 
@@ -84,6 +82,10 @@ public partial class Island : Node3D
                 start = Land.On(float.Parse(p[0], CultureInfo.InvariantCulture), float.Parse(p[1], CultureInfo.InvariantCulture));
                 if (p.Length > 2) yaw = Mathf.DegToRad(float.Parse(p[2], CultureInfo.InvariantCulture));
             }
+
+        // A journey goes on where it stopped, or where the hero last rested. The land is built around that place.
+        if (Core.GameState.Return && Core.GameState.Resume is { } fire) (start, yaw) = (fire.At, fire.Yaw);
+        if (Core.GameState.Return && Core.GameState.Here is { } last && last.Scene == SceneFilePath) start = last.At;
 
         AddChild(Ground = new Ground { Name = "Ground" });
         Ground.Build(Land, start);
@@ -121,13 +123,11 @@ public partial class Island : Node3D
         _surf = SoundLoop.On(this, "surf", 0f, default, 1.5f);
         _brook = SoundLoop.On(this, "brook", 0f, default, 1.2f);
 
-        // A journey goes on at the place where the hero last rested.
-        if (Core.GameState.Return && Core.GameState.Resume is { } place) (start, yaw) = (place.At, place.Yaw);
-        Core.GameState.Return = false;
         if (DungeonDirector.Hero(this) is not { } hero) return;
         // The floor of the Sink lies far below the depth at which falling ends elsewhere.
         hero.KillHeight = -90f;
         hero.GetNode<CameraRig>("CameraRig").Camera.Far = 2400f;
+        if (hero.GoOn(SceneFilePath)) return;
         hero.SetCheckpoint(start + Vector3.Up * .05f, yaw);
         hero.Teleport(start + Vector3.Up * .05f, yaw);
     }
@@ -144,12 +144,11 @@ public partial class Island : Node3D
         if (_stay > 1.2f && here != Region)
         {
             Region = here;
-            if (here != Land.Region.None && _visited.Add(here)) _overlay.Announce(Names[here].Name, Names[here].Line);
-        }
-        if ((_keep -= dt) <= 0f)
-        {
-            _keep = KeepEvery;
-            Core.Journal.Soon();
+            if (here != Land.Region.None)
+            {
+                Core.GameState.Place = NameOf(here);
+                if (_visited.Add(here)) _overlay.Announce(Names[here].Name, Names[here].Line);
+            }
         }
         if ((_listen -= dt) <= 0f)
         {
