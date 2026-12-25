@@ -312,7 +312,7 @@ public partial class Lighthouse
         _m.Lantern(V(28.4f, 5f, 3.6f), 3f, 9f, 1.7f);
         for (int i = 0; i < 4; i++) Paint.Beam(V(17.6f + i * 4.3f, 7.75f, -8), V(17.6f + i * 4.3f, 7.75f, 8), .3f, .4f, Tar);
         Jug(V(30.8f, 0, -7.2f));
-        Jug(V(17, 0, 7));
+        Jug(V(16.6f, 0, 5.4f));
         _m.Close();
     }
 

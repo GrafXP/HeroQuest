@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 36 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09, CM06, AR01, GM03, BT08, OC05, LH07, FS05, DM03, CM05, BT02, BV01, RW01, DM04, MW05, HM03, OC03, FS02, FS03, CM01, LH04, LH05, HB03, HM01, SC01 and FP01.
+**Repaired so far:** 49 of 83 repairs are done on the branch geometry-fixes: all nine of P1 and all forty of P2.
 
-Go on with the last P2 entries: things that cut into something else (BT03, LH02, HB02, MW03, HC01, HC02, SK01, SK02, SK03, FP02 and RW03), the bucket that is there twice (MW02) and the chest on an invisible block (LH08). The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
+Go on with P3, the 34 small things. First those one can feel, because a body is missing or has the wrong size: BT10, CM07, OC06, HM04, SK05 and AR02. The four items to check wait for a decision. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -99,11 +99,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/World/Island/Hoist.cs` L68–73, 136–147](../scripts/World/Island/Hoist.cs#L68) · [`scripts/Beneath/BeneathTheLand.Shaft.cs` L394](../scripts/Beneath/BeneathTheLand.Shaft.cs#L394) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L401](../scripts/Beneath/BeneathTheLand.Palm.cs#L401) · [`scripts/Beneath/BeneathTheLand.Rim.cs` L182](../scripts/Beneath/BeneathTheLand.Rim.cs#L182) · [`scripts/Lighthouse/Lighthouse.Chart.cs` L226](../scripts/Lighthouse/Lighthouse.Chart.cs#L226)<br>
   **Repaired** — Every wheel now stands in the plane of its two ropes and is as wide as they hang apart. It turns as fast as the rope runs and has an axle. Measured on all lifts with a visible wheel: both ropes meet the rim. The wheel of the RiggerLift became larger that way and hangs 1 m lower, clear of the roof beams.
 
-- [ ] **[BT03](geometry-audit.html#BT03) · Beneath the Land · The Palm refill barrel intersects a marked panel**<br>
+- [x] **[BT03](geometry-audit.html#BT03) · Beneath the Land · The Palm refill barrel intersects a marked panel**<br>
   The Palm · (−27.55, −36, −11.63)<br>
   The back of the rack enters the upright board with the red ring. Physics reports a hit against WallsBody. The arrows overlap the target from the front.<br>
   **Fix and verify** — Move the rack along the room perimeter to a clear gap between panels. Verify the ring is unobstructed when aiming and the rack is usable from the floor.<br>
-  [`scripts/Beneath/BeneathTheLand.Palm.cs` L303](../scripts/Beneath/BeneathTheLand.Palm.cs#L303)
+  [`scripts/Beneath/BeneathTheLand.Palm.cs` L303](../scripts/Beneath/BeneathTheLand.Palm.cs#L303)<br>
+  **Repaired** — The rack moved 3.4 m along the wall, into the gap between the board and the next jug. The red ring is in full view.
 
 - [x] **[OC03](geometry-audit.html#OC03) · Overgrown Crypt · The grilles hang beside all three crossing pits**<br>
   Paper Theatre near (−38, −15.8, 34.1) · Walk of Names near (−62.1, −15.8, 21.5) · Last Procession near (−37, −15.8, 10.9)<br>
@@ -133,11 +134,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Monastery/Monastery.Wings.cs` L202, 229–242](../scripts/Monastery/Monastery.Wings.cs#L202)<br>
   **Repaired** — Both lines run on to iron hooks in the two walls. Cloths and sag stay as they were.
 
-- [ ] **[LH02](geometry-audit.html#LH02) · Lighthouse · A jug intersects the prism workbench**<br>
+- [x] **[LH02](geometry-audit.html#LH02) · Lighthouse · A jug intersects the prism workbench**<br>
   Prism Shop · (17, 0, 7)<br>
   The jug sits against the leg at (17.4, 0, 6.8) and inside the end of the full 3.4 × 0.94 × 1.1 m bench collider. The rim passes beneath the tabletop.<br>
   **Fix and verify** — Move it beyond the end of the bench with enough clearance for the widest band. Check that the player can reach and break it without hitting the bench.<br>
-  [`scripts/Lighthouse/Lighthouse.Upper.cs` L297–301, 315](../scripts/Lighthouse/Lighthouse.Upper.cs#L297)
+  [`scripts/Lighthouse/Lighthouse.Upper.cs` L297–301, 315](../scripts/Lighthouse/Lighthouse.Upper.cs#L297)<br>
+  **Repaired** — The jug stands at (16.6, 0, 5.4), in front of the end of the bench and clear of it.
 
 - [x] **[LH04](geometry-audit.html#LH04) · Lighthouse · The foghorn sails hang below their yard**<br>
   Foghorn · X 45, Y 9.1, Z ±1.5 to ±7.1<br>
@@ -153,11 +155,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Lighthouse/Lighthouse.Stores.cs` L314, 340–351](../scripts/Lighthouse/Lighthouse.Stores.cs#L314)<br>
   **Repaired** — A rope runs along the ceiling above each row of nets, slung around every beam it passes, and each top knot hangs from it by a short end.
 
-- [ ] **[HB02](geometry-audit.html#HB02) · Hourless Belfry · A column intrudes into the cracked wall**<br>
+- [x] **[HB02](geometry-audit.html#HB02) · Hourless Belfry · A column intrudes into the cracked wall**<br>
   Casting floor · CrackedWall (−41, 0, −8.7) · Pier4 (−40, 0, −8.1)<br>
   The foot of the pier overlaps the right edge of the 2.4 m breakable panel. Physics confirms contact. The stonework obscures part of the low cell opening.<br>
   **Fix and verify** — Reposition the pier outside the panel and crawl opening in the generator. Break the wall, enter the cell and verify the exit from inside.<br>
-  [`tools/gen_belfry.py` L269, 278–280, 288–289](../tools/gen_belfry.py#L269)
+  [`tools/gen_belfry.py` L269, 278–280, 288–289](../tools/gen_belfry.py#L269)<br>
+  **Repaired** — The generator sets this pier at (−43.1, 0, −8.1), left of the cracked wall. Panel and opening are free, and the scene differs in that one line.
 
 - [x] **[HB03](geometry-audit.html#HB03) · Hourless Belfry · Two pendulums pivot in open air**<br>
   Casting floor · BobA (−56, 7.6, 0) · BobB (−54, 7.6, 0)<br>
@@ -173,17 +176,19 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`tools/gen_vault.py` L145, 187, 206, 251](../tools/gen_vault.py#L145) · [`scenes/BreathlessVault.tscn` L1326, 1753, 1969, 2462](../scenes/BreathlessVault.tscn#L1326)<br>
   **Repaired** — Each pair shares the metre between the storeys now: 50 cm of ceiling below, 50 cm of floor above. The floors still lie at Y 9 and the ceilings at Y 8. The generator takes the thickness as a number.
 
-- [ ] **[MW02](geometry-audit.html#MW02) · Mill Water · The village well still has a bucket after lowering it**<br>
+- [x] **[MW02](geometry-audit.html#MW02) · Mill Water · The village well still has a bucket after lowering it**<br>
   Last Boat Across · drained well at (804, 7.80, 600)<br>
   The village mesh includes a wooden bucket and rope underneath the working trail bucket. Using LowerBucket moved the animated bucket from Y 9.20 to 8.03 in the captured frames. The plain bucket and straight rope remain overhead.<br>
   **Fix and verify** — Let the trail own the visible assembly when active. Hide or remove the static version in that state. Test all three depths, turn the head, haul the flour and reload the completed well.<br>
-  [`scripts/World/Island/MillWater.Village.cs` L193–195](../scripts/World/Island/MillWater.Village.cs#L193) · [`scripts/World/Island/Trails/LastBoatAcross.cs` L312–320, 361–369](../scripts/World/Island/Trails/LastBoatAcross.cs#L312)
+  [`scripts/World/Island/MillWater.Village.cs` L193–195](../scripts/World/Island/MillWater.Village.cs#L193) · [`scripts/World/Island/Trails/LastBoatAcross.cs` L312–320, 361–369](../scripts/World/Island/Trails/LastBoatAcross.cs#L312)<br>
+  **Repaired** — The village well no longer has a bucket of its own. The one that the trail lowers and hauls is the only one.
 
-- [ ] **[MW03](geometry-audit.html#MW03) · Mill Water · Two chapel urns merge at the waist**<br>
+- [x] **[MW03](geometry-audit.html#MW03) · Mill Water · Two chapel urns merge at the waist**<br>
   Drained chapel · (796.6, 7.86, 618.9) and (796.1, 7.86, 619.2)<br>
   The centres are 0.583 m apart. Two 0.36 m collider radii overlap by about 14 cm. The gold bands and bodies visibly run together.<br>
   **Fix and verify** — Spread the pair along the wall to clear both visible bands and colliders. Break each independently after draining the lake.<br>
-  [`scripts/World/Island/MillWater.Village.cs` L179](../scripts/World/Island/MillWater.Village.cs#L179) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39)
+  [`scripts/World/Island/MillWater.Village.cs` L179](../scripts/World/Island/MillWater.Village.cs#L179) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39)<br>
+  **Repaired** — The front urn moved 80 cm along the wall. The two stand 1.2 m apart.
 
 - [x] **[HM01](geometry-audit.html#HM01) · Home Meadows · The wreck jetty has unsupported planks**<br>
   Wreck approach · XZ (634, 824) towards (622, 846) · zero-based plank indices 6–8, 11–14, 16, 19 and 21–24<br>
@@ -192,35 +197,40 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/World/Island/HomeMeadows.cs` L489–504](../scripts/World/Island/HomeMeadows.cs#L489)<br>
   **Repaired** — Two poles run along under each stretch of planks, and new posts stand where the planks break off. The gaps at 9, 17 and 18 stay open.
 
-- [ ] **[HC01](geometry-audit.html#HC01) · High Cliffs · A Whistler Ring urn sinks into the hillside**<br>
+- [x] **[HC01](geometry-audit.html#HC01) · High Cliffs · A Whistler Ring urn sinks into the hillside**<br>
   Whistler Ring · (294.02, 21.35, 472.03)<br>
   The urn inherits a group offset. The deepest sampled vertex is 27 cm below the uphill surface. Its collider also hits the terrain.<br>
   **Fix and verify** — Choose a level spot beside the ring and sample the ground under the full pot. Check from the downhill approach and keep the Whistler spawn area clear.<br>
-  [`scripts/World/Island/HighCliffs.cs` L419–421](../scripts/World/Island/HighCliffs.cs#L419)
+  [`scripts/World/Island/HighCliffs.cs` L419–421](../scripts/World/Island/HighCliffs.cs#L419)<br>
+  **Repaired** — The urn stands at (291.2, 21.5, 473) on level ground beside the ring, away from the places where the Whistlers appear.
 
-- [ ] **[HC02](geometry-audit.html#HC02) · High Cliffs · The ridge chest rolls into the bank**<br>
+- [x] **[HC02](geometry-audit.html#HC02) · High Cliffs · The ridge chest rolls into the bank**<br>
   RidgeCoffer · (200.9, 93.78, 603)<br>
   The shared chest helper aligns to the local slope. At this point the chest leans sharply and a corner enters the terrain by about 21 cm. The body also intersects the slope.<br>
   **Fix and verify** — Place this chest on a nearby shelf or a small stone pad. Limit its tilt locally. Check the downhill edge, lid and keyhole, then open it from the ridge path.<br>
-  [`scripts/World/Island/Finds.cs` L51, 112–118](../scripts/World/Island/Finds.cs#L51)
+  [`scripts/World/Island/Finds.cs` L51, 112–118](../scripts/World/Island/Finds.cs#L51)<br>
+  **Repaired** — The chest lies at (198.8, 93.4, 601.8) on the shelf beside the path, tilted only as much as the ground there. It is far enough from the picture frame of the letter trail that both offer themselves. The hero opened it.
 
-- [ ] **[SK01](geometry-audit.html#SK01) · The Sink · An urn is half buried in the edge house**<br>
+- [x] **[SK01](geometry-audit.html#SK01) · The Sink · An urn is half buried in the edge house**<br>
   By the edge fence and first shard · (630.85, 29.48, 448.24)<br>
   The offset from the house anchor leaves the pot about 51 cm below the terrain at its deepest sampled point. Only the upper body and lid rise clearly above the ground.<br>
   **Fix and verify** — Place the pot using the final XZ position and the actual floor surface. Check its base against both the interior floor and ground. Keep the shard accessible.<br>
-  [`scripts/World/Island/TheSink.cs` L677–679](../scripts/World/Island/TheSink.cs#L677)
+  [`scripts/World/Island/TheSink.cs` L677–679](../scripts/World/Island/TheSink.cs#L677)<br>
+  **Repaired** — The pot takes the height of the ground under it and stands whole in the corner of the edge house. The hero breaks it from the room.
 
-- [ ] **[SK02](geometry-audit.html#SK02) · The Sink · A ledge pot straddles a near-vertical face**<br>
+- [x] **[SK02](geometry-audit.html#SK02) · The Sink · A ledge pot straddles a near-vertical face**<br>
   Upper descent near LedgeRest · (590.32, −12.57, 442.97)<br>
   The 1.7 m offset towards the wall puts the centre at a cliff break. Across a 0.36 m radius the height varies from 0.87 m below the origin to 1.38 m above. One side hangs out while the opposite side disappears.<br>
   **Fix and verify** — Move inward onto the walkable ledge and check a full circle around the foot before settling it. Leave passage past the pot and verify a strike from the path.<br>
-  [`scripts/World/Island/TheSink.Depths.cs` L94–97](../scripts/World/Island/TheSink.Depths.cs#L94)
+  [`scripts/World/Island/TheSink.Depths.cs` L94–97](../scripts/World/Island/TheSink.Depths.cs#L94)<br>
+  **Repaired** — The pot stands at (589.1, −13.4, 443.5), where the ledge is widest, and leaves a metre to walk past. The hero walked past it and broke it from the path.
 
-- [ ] **[SK03](geometry-audit.html#SK03) · The Sink · Fallen cart shafts pass through two jars**<br>
+- [x] **[SK03](geometry-audit.html#SK03) · The Sink · Fallen cart shafts pass through two jars**<br>
   Fallen Cart · (561.86, −45.71, 495.59) and (560.96, −45.38, 496.69)<br>
   The jars are placed from fixed offsets beside the wreck. A shaft visibly crosses the right jar and the other reaches into the left jar. The second also slightly clips the ground.<br>
   **Fix and verify** — Adjust both offsets around the final cart orientation, then settle on the slope again. Inspect the silhouettes from above and along the shafts.<br>
-  [`scripts/World/Island/TheSink.Depths.cs` L465–471](../scripts/World/Island/TheSink.Depths.cs#L465)
+  [`scripts/World/Island/TheSink.Depths.cs` L465–471](../scripts/World/Island/TheSink.Depths.cs#L465)<br>
+  **Repaired** — Both jars stand 1 to 1.5 m clear of the cart and its shafts, on the ground beside it.
 
 - [x] **[SC01](geometry-audit.html#SC01) · Salt Coast · Both cliff sign ropes end above the ridge**<br>
   A Coast on Two Charts · rope ends (1127.8, 34, 520.9) and (1127.8, 34, 523.5)<br>
@@ -236,11 +246,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/World/Island/Trails/FireUnderTheSnow.Water.cs` L183–199, 222–226](../scripts/World/Island/Trails/FireUnderTheSnow.Water.cs#L183)<br>
   **Repaired** — All legs reach the rock now, and struts lean the long ones against it. Every shutter slides between two pairs of rails, clear of the rings.
 
-- [ ] **[FP02](geometry-audit.html#FP02) · Forge Peaks · The shelter rack is half on the bank**<br>
+- [x] **[FP02](geometry-audit.html#FP02) · Forge Peaks · The shelter rack is half on the bank**<br>
   ShelterRest approach · (626, 63.67, 212.8)<br>
   The uphill side cuts about 22 cm into the slope while the downhill rim hangs above the edge. The rack collider hits the ground.<br>
   **Fix and verify** — Move the rack towards the flat shelter apron or add a level support. Inspect from the ravine and verify refill access beside the checkpoint.<br>
-  [`scripts/World/Island/ForgePeaks.Heights.cs` L109–111](../scripts/World/Island/ForgePeaks.Heights.cs#L109)
+  [`scripts/World/Island/ForgePeaks.Heights.cs` L109–111](../scripts/World/Island/ForgePeaks.Heights.cs#L109)<br>
+  **Repaired** — The rack stands on the flat apron at (625.1, 64, 212.4), beside the way into the shelter, and fills the quiver there.
 
 - [x] **[RW01](geometry-audit.html#RW01) · Rootwood · Seven paving positions are occupied twice**<br>
   Crypt Court · XZ (989.2, 271.4), (991.6, 272.6), (991.6, 266.6), (986.8, 270.2), (990.4, 273.8), (991.6, 269.0), (989.2, 265.4)<br>
@@ -249,11 +260,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/World/Island/Rootwood.Crypt.cs` L285–296](../scripts/World/Island/Rootwood.Crypt.cs#L285)<br>
   **Repaired** — Where a slab lies already, the next one goes beside it. No place is paved twice, and the random sequence of the surroundings is unchanged.
 
-- [ ] **[RW03](geometry-audit.html#RW03) · Rootwood · Three silk strands overshoot the web canopy**<br>
+- [x] **[RW03](geometry-audit.html#RW03) · Rootwood · Three silk strands overshoot the web canopy**<br>
   Hanging Wood · strand tips (901.81, 39.37, 241.84), (903.48, 39.37, 238.18) and (908.85, 39.37, 237.52)<br>
   All three suspended cocoons have straight threads ending 12.4 m above the clearing. The trees carrying the perimeter webs are only 6.6 to 7.6 m tall before the branch tips. From the side the threads continue far above the web into empty sky.<br>
   **Fix and verify** — Connect each thread to a web junction or stretch an overhead span between trees. Keep the cocoons at their current heights. Check the shared Cocoon helper in Weft Lair too, especially near (1025.71, 20.60, 118.01).<br>
-  [`scripts/Foes/Strongholds.cs` L350–361, 390–420, 597–606, 619–620](../scripts/Foes/Strongholds.cs#L350)
+  [`scripts/Foes/Strongholds.cs` L350–361, 390–420, 597–606, 619–620](../scripts/Foes/Strongholds.cs#L350)<br>
+  **Repaired** — Each thread ends in a knot a little above its cocoon, and three strands hold the knot from the tops of three trees. The same helper hangs those in the Weft Lair.
 
 - [x] **[BT07](geometry-audit.html#BT07) · Beneath the Land · Hanging platforms have no underside** · *second pass*<br>
   Gantry (−13, −10, −28.4) · loft (−48.8, 6.5, −6) · root step (48.6, 4.6, −26.9) · rim bridge (0, 0, 5.2) · lift ledge (16.6, −20, −0.1)<br>
@@ -290,11 +302,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   [`scripts/Lighthouse/Lighthouse.Stores.cs` L113](../scripts/Lighthouse/Lighthouse.Stores.cs#L113)<br>
   **Repaired** — The cork wall is drawn on all sides.
 
-- [ ] **[LH08](geometry-audit.html#LH08) · Lighthouse · The horizon chest stands on an invisible block** · *second pass*<br>
+- [x] **[LH08](geometry-audit.html#LH08) · Lighthouse · The horizon chest stands on an invisible block** · *second pass*<br>
   False Horizon, once the canvas is open · HorizonCoffer (−41, −42, −5.3) · front of the block Z −3.6<br>
   The 2 m high ledge is drawn only on its east side, where the stair covers it. Its 2.6 m wide front is missing. The chest seems to hang on the wall, and whoever walks towards it runs into nothing. The hero stopped at Z −3.0.<br>
   **Fix and verify** — Add S to the sides of the ledge. Open the canvas and look from the entrance and from the foot of the stair.<br>
-  [`scripts/Lighthouse/Lighthouse.Chart.cs` L332–334](../scripts/Lighthouse/Lighthouse.Chart.cs#L332)
+  [`scripts/Lighthouse/Lighthouse.Chart.cs` L332–334](../scripts/Lighthouse/Lighthouse.Chart.cs#L332)<br>
+  **Repaired** — The ledge has its front.
 
 - [x] **[FS05](geometry-audit.html#FS05) · Forge in the Snow · The front wall of the Old Quiver cannot be seen from the passage** · *second pass*<br>
   Old Quiver · wall at Z −39 on both sides of the door (−48.8, 14, −39)<br>

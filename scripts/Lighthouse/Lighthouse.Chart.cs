@@ -329,7 +329,7 @@ public partial class Lighthouse
             roll.TweenProperty(canvas, "scale:y", .04f, 1.3f).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
             roll.Parallel().TweenProperty(canvas, "position:y", -36.4f, 1.3f).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
         };
-        _m.Ledge(-42, -39.4f, -7, -3.6f, Low, Low + 2f, Surface.PlanksX, Mason.Oak, sides: "E");
+        _m.Ledge(-42, -39.4f, -7, -3.6f, Low, Low + 2f, Surface.PlanksX, Mason.Oak, sides: "ES");
         _m.Stair(V(-35.4f, Low, -5.4f), V(-39.4f, Low + 2f, -5.4f), 2.4f);
         _m.Put(new Coffer { Name = "HorizonCoffer", Id = "coffer_lighthouse_horizon", Holds = new[] { "sunwort:2" }, Arrows = 10 }, V(-41f, Low + 2f, -5.3f), Pi / 2f);
         _m.Put(new Sight { Name = "ReflectSight", Words = ReflectWords, Near = 2.2f }, V(-34.6f, Low + .3f, -2f));

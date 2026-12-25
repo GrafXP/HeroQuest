@@ -92,9 +92,8 @@ public partial class TheSink
         });
         var rest = lower[lower.Length / 3];
         Put(new Checkpoint { Name = "LedgeRest", Size = new Vector3(5, 4, 5) }, Facing(rest, rest * 2f - lower[lower.Length / 3 + 2]) with { Origin = rest });
-        var jar = upper[^4];
-        var wall = ((jar - Middle) with { Y = 0 }).Normalized() * 1.7f;
-        Put(new Urn(), new Transform3D(Basis.Identity, On(jar.X + wall.X, jar.Z + wall.Z)));
+        // Where the ledge is at its widest. Beside it stays a metre to walk.
+        Put(new Urn(), new Transform3D(Basis.Identity, On(589.1f, 443.5f) - Up(.05f)));
     }
 
     // ---- the river ------------------------------------------------------------------------------
@@ -467,8 +466,8 @@ public partial class TheSink
             for (int k = 0; k < 4; k++) Paint.Beam(new Vector3(.95f, .55f - Sin(k * Pi / 4) * .6f, -Cos(k * Pi / 4) * .6f), new Vector3(.95f, .55f + Sin(k * Pi / 4) * .6f, Cos(k * Pi / 4) * .6f), .07f, .06f, Pine);
         }
         Flush("FallenCart", 200f);
-        Put(new Urn(), Settled(cart + new Vector3(2.2f, 0, .6f), Basis.Identity));
-        Put(new Urn(), Settled(cart + new Vector3(1.3f, 0, 1.7f), Basis.Identity));
+        // Two jars have rolled clear of the shafts.
+        foreach (var off in new[] { new Vector3(2.44f, 0, -.79f), new Vector3(3.24f, 0, .11f) }) Put(new Urn(), Settled(cart + off, Basis.Identity));
         Put(new Checkpoint { Name = "DepthRest", Size = new Vector3(9, 4, 9) }, Facing(On(577f, 497f), Middle * 2f - On(577f, 497f)) with { Origin = On(577f, 497f) });
     }
 

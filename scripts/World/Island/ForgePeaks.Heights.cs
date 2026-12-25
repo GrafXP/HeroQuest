@@ -108,7 +108,7 @@ public partial class ForgePeaks
         Hearth(Stand(621.4f, 212.4f), .74f);
         Flush("ShelterHearth", 160f);
         Put(new Checkpoint { Name = "ShelterRest", Size = new Vector3(6, 4, 6) }, Stand(622f, 211.6f, 0f, .1f));
-        Put(new ArrowRack { Fills = 20 }, Stand(626f, 212.8f, -60f));
+        Put(new ArrowRack { Fills = 20 }, Stand(625.1f, 212.4f, -60f));
         var hook = at * new Vector3(-1.2f, 2.05f, 1.36f);
         VaultKit.Make("Lantern", this, hook).Scale = Vector3.One * .7f;
         VaultKit.Light(this, hook - Up(.4f), VaultKit.Flame, 5f, 1.2f);

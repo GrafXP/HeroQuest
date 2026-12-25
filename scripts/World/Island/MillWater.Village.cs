@@ -176,7 +176,7 @@ public partial class MillWater
         Put(new Chime { Name = "ChapelBell", Rope = .85f, Size = 1.05f, Voice = "bell_dusk" }, at * new Transform3D(Basis.Identity, Up(sill + 2.4f)));
         Put(new Sight { Name = "Altar", Words = Altar }, at * new Transform3D(Basis.Identity, new Vector3(0, .1f, -8.7f)));
         Put(new Coffer { Name = "ChapelCoffer", Id = "coffer_ChapelCoffer", Holds = new[] { "pocket" } }, at * new Transform3D(new Basis(Vector3.Up, -.5f), new Vector3(2.2f, .06f, -9.4f)));
-        foreach (var (x, z) in new[] { (-2.6f, -9.9f), (-2.1f, -10.2f) }) Put(new Urn(), at * new Transform3D(Basis.Identity, new Vector3(x, .06f, z)));
+        foreach (var (x, z) in new[] { (-2.6f, -9.1f), (-2.1f, -10.2f) }) Put(new Urn(), at * new Transform3D(Basis.Identity, new Vector3(x, .06f, z)));
     }
 
     private void Well()
@@ -192,8 +192,7 @@ public partial class MillWater
         Paint.Firm = false;
         Paint.Beam(new Vector3(-1.4f, 2.2f, 0), new Vector3(1.4f, 2.2f, 0), .15f, .15f, Wet(Tar * 1.4f, 8f));
         Paint.Ring(Up(.62f), .92f, .92f, Night, 16);
-        Paint.Shaft(Up(1.1f), Up(1.42f), .2f, .26f, Wet(Pine, 8f), 9);
-        Paint.Shaft(Up(1.42f), Up(2.2f), .02f, .02f, Rope * .6f, 4);
+        // Its rope and its bucket belong to the trail that uses them, see LastBoatAcross.
         Strands(Up(2.15f), 7, 1.1f, 1f);
         Flush("Well", 200f);
     }

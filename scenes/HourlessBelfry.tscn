@@ -2323,7 +2323,7 @@ Prop = "Pier"
 Height = 14.0
 
 [node name="Pier4" type="Node3D" parent="WestWing"]
-position = Vector3(-40, 0, -8.1)
+position = Vector3(-43.1, 0, -8.1)
 script = ExtResource("9_vaultprop")
 Prop = "Pier"
 Height = 14.0

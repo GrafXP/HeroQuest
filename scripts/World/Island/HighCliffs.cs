@@ -417,7 +417,7 @@ public partial class HighCliffs : Section
             Paint.Tri(Up(.08f) + ray * .36f, Up(.08f) + ray * .75f + cross * .36f, Up(.08f) + ray * .5f + cross * .36f, Chalk);
         }
         Flush("WhistlerRing", 260f);
-        Put(new Urn(), at * new Transform3D(Basis.Identity, new Vector3(1.2f, 0, 2.6f)));
+        Put(new Urn(), Stand(291.2f, 473f));
         Put(new Den { Name = "WhistlerFoes", Foe = GD.Load<PackedScene>("res://scenes/Whistler.tscn"), Spots = new[] { On(289.5f, 468.5f), On(294.6f, 471.8f) } }, new Transform3D(Basis.Identity, at.Origin));
     }
 }

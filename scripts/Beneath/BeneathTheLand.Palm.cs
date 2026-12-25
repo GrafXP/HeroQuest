@@ -300,7 +300,7 @@ public partial class BeneathTheLand
         for (int i = 0; i < 10; i++) { float a = (i + .5f) * Tau / 10f; Glimmer(Yard + Radial(a) * YardR + Up(3.8f), -Radial(a), null, 13f, 1.8f); }
         VaultKit.Light(_m.Room, Yard + Up(8.5f), new Color("cfc4f6"), 24f, 1.5f);
         Stalactites(Yard.X - 11, Yard.X + 11, Yard.Z - 11, Yard.Z + 11, Palm + YardTall, 44, 3.6f);
-        foreach (float a in new[] { .5f, 2.7f, -2.6f, -.55f }) { _m.Put(new ArrowRack { Fills = 30 }, Yard + Radial(a) * 14.6f, -a + Pi / 2f); }
+        foreach (float a in new[] { .5f, 2.7f, -2.6f, -.32f }) { _m.Put(new ArrowRack { Fills = 30 }, Yard + Radial(a) * 14.6f, -a + Pi / 2f); }
         foreach (float a in new[] { .75f, 2.4f, -2.2f, -.9f, 0f, Pi }) Jug(Yard + Radial(a) * 14.4f, true);
         Rest("PalmRest", Yard + V(0, 0, -18.6f), Pi, V(3, 3, 3));
         _m.Close();

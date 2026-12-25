@@ -282,7 +282,7 @@ checkpoint(W, 'CastMidPoint', (-55, 0, 0), 90, size=(5.6, 4, 3.6))
 checkpoint(W, 'CastFarPoint', (-64.4, 4, 0), 0, size=(16, 4, 4.4))
 enemy(W, 'Whistler', (-64, 4, 5), 'CastWhistler', yaw=-90, Leash=1.4)
 place('Abyss', 'CastPit', W, (-53.5, -10.8, 0), Size=vec3(16.8, 2.2, 18))
-for x, y, z in ((-40, 0, 8.1), (-40, 0, -8.1), (-66.1, 4, 8.1)):
+for x, y, z in ((-40, 0, 8.1), (-43.1, 0, -8.1), (-66.1, 4, 8.1)):  # the second one beside the cracked wall
     pier(W, (x, y, z), 14 - y)
 for x, y, z, yaw, size, turn in ((-49, 8, -8.7, 0, 1.9, 7.0), (-54.6, 9.7, -8.7, 0, 1.3, -10.2), (-52, 7.4, 8.7, 180, 1.5, -9.0), (-56.9, 8.6, 8.7, 180, 1.2, 11.3)):
     prop(W, 'Cog', (x, y, z), yaw, Solid='false', Size=size, Turn=turn)

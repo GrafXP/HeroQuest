@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using HeroQuest.Core;
 using HeroQuest.Dungeon;
@@ -357,7 +358,7 @@ public partial class Strongholds : Section
             tops[i] = Dead(6.6f + i % 2, at);
         }
         Webs(tops);
-        for (int i = 0; i < 7; i++) { var p = Radial(i * 2.4f) * (3.4f + i * .55f); Cocoon(Local(p.X, p.Z, i * 50f), Paint.Range(.8f, 1.25f), i % 3 != 0 ? 0f : 3.4f); }
+        for (int i = 0; i < 7; i++) { var p = Radial(i * 2.4f) * (3.4f + i * .55f); Cocoon(Local(p.X, p.Z, i * 50f), Paint.Range(.8f, 1.25f), i % 3 != 0 ? 0f : 3.4f, tops); }
         Flush("HangingWood", 280f);
         Camp("wood", Local(0f, 5.4f, 180f), new[] { "berries:3", "hide:1" }, 20,
             ("weaver", -2.6f, 1.6f, 0f, true), ("weaver", 3f, 2.2f, 0f, true),
@@ -405,8 +406,11 @@ public partial class Strongholds : Section
         }
     }
 
-    /// <summary>Somebody or something, wrapped up. hang: metres above the ground, on a thread.</summary>
-    private void Cocoon(Transform3D at, float size, float hang)
+    /// <summary>
+    /// Somebody or something, wrapped up. hang: metres above the ground, on a thread whose knot is held by strands from three
+    /// of the treetops.
+    /// </summary>
+    private void Cocoon(Transform3D at, float size, float hang, Vector3[] tops)
     {
         Paint.At = at;
         var foot = Up(hang);
@@ -417,7 +421,16 @@ public partial class Strongholds : Section
         Paint.Shaft(foot + (Up(1.35f) + tilt) * size, foot + (Up(1.85f) + tilt * 1.3f) * size, .3f * size, .06f, Silk * .95f, 8);
         Paint.Firm = false;
         for (int i = 0; i < 5; i++) Paint.Ring(foot + (Up(.35f + i * .27f) + tilt * (.25f + i * .2f)) * size, (.36f - Abs(i - 2) * .05f) * size, .04f, Paint("f3f0e6"), 9);
-        if (hang > 0f) Paint.Shaft(foot + Up(1.8f * size), foot + Up(9f), .02f, .02f, Silk, 4);
+        if (hang <= 0f) return;
+        // The two nearest trees, and the one that pulls the other way.
+        var end = at * (foot + Up(1.8f * size));
+        Vector3 To(Vector3 top) => (top - end) with { Y = 0 };
+        var near = tops.OrderBy(t => To(t).Length()).Take(2).ToArray();
+        var held = near.Append(tops.MinBy(t => To(t).Normalized().Dot((To(near[0]) + To(near[1])).Normalized()))).ToArray();
+        var knot = end with { Y = Min(end.Y + 1.6f, held.Min(t => t.Y) - .4f) };
+        Paint.At = Transform3D.Identity;
+        Paint.Shaft(end, knot, .02f, .02f, Silk, 4);
+        foreach (var top in held) Paint.Shaft(knot, top, .024f, .024f, Silk, 4);
     }
 
     private void Boats(float x, float z, float yaw)
@@ -617,7 +630,7 @@ public partial class Strongholds : Section
             Paint.At = Local(0, 0);
         }
         Webs(tops);
-        for (int i = 0; i < 9; i++) { var p = Radial(i * Tau / 9f + .35f) * (14.6f + i % 2); Cocoon(Local(p.X, p.Z, i * 50f), Paint.Range(.9f, 1.5f), i % 4 == 0 ? 4.4f : 0f); }
+        for (int i = 0; i < 9; i++) { var p = Radial(i * Tau / 9f + .35f) * (14.6f + i % 2); Cocoon(Local(p.X, p.Z, i * 50f), Paint.Range(.9f, 1.5f), i % 4 == 0 ? 4.4f : 0f, tops); }
         Bones(0f, 0f, 9f, 12);
         Flush("WeftLair", 320f);
         Threats.Giant("weft", _at.Origin, 90f, _at.Origin);

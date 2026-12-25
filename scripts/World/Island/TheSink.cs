@@ -675,7 +675,8 @@ public partial class TheSink : Section
             last = p;
         }
         Flush("EdgeFence", 160f);
-        Put(new Urn(), Facing(edge - Up(.1f), Middle) * new Transform3D(Basis.Identity, new Vector3(2.5f, .16f, -3.4f)));
+        var jar = Facing(edge, Middle) * new Vector3(2.5f, 0, -3.4f);
+        Put(new Urn(), new Transform3D(Basis.Identity, On(jar.X, jar.Z)));
         Put(new Keepsake { Name = "Shard1", Id = "shard_1", Lift = .97f, Floats = false }, Facing(edge - Up(.1f), Middle) * new Transform3D(new Basis(Vector3.Up, .4f), new Vector3(1.1f, 0, -2.42f)));
     }
 
