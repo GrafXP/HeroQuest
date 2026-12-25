@@ -220,6 +220,8 @@ public partial class ForgeInTheSnow : House
     {
         Paint.At = new Transform3D(new Basis(Vector3.Up, yaw), top);
         Paint.Shaft(V(-wide * .62f, 0, .1f), V(wide * .62f, 0, .1f), .045f, .045f, Mason.Iron, 6);
+        // Two pins hold the rod to the wall behind it.
+        foreach (int s in new[] { -1, 1 }) Paint.Shaft(V(s * wide * .5f, 0, .1f), V(s * wide * .5f, 0, -.1f), .03f, .03f, Mason.Iron, 5);
         Vector3 P(float x, float t) => V(x * wide, -length * t + .2f * t * Abs(x) * 2f, .12f + .04f * Sin(x * 7f + t * 4f));
         for (int i = 0; i < 8; i++)
         {

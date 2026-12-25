@@ -87,6 +87,15 @@ public partial class ForgeInTheSnow
         foreach (var (x, z, r) in new[] { (19.4f, 16.4f, 1.3f), (3.6f, 16f, 1.4f), (19.6f, 21.6f, .9f) }) { for (int i = 0; i < 12; i++) Paint.Boulder(V(x, Coke, z) + Radial(i * 2.4f) * r * Sqrt(i / 12f) + Up(.5f * (1f - i / 12f)), Paint.Range(.2f, .42f), Coal * Paint.Range(.9f, 1.6f), .8f, 0f, 2, 6, true); _m.Solid(V(x, Coke, z), r * .8f, .8f); }
         for (int i = 0; i < 3; i++) Paint.Beam(V(2, 8.6f, 18f + i * 6f), V(21, 8.6f, 18f + i * 6f), .5f, .6f, Tar);
         Pipe(Mason.Copper, .26f, V(3, 7.6f, 33), V(20, 7.6f, 33), V(20, 7.6f, 28));
+        // It comes out of the wall and leaves through the ceiling, and hangs from iron straps in between.
+        Paint.Shaft(V(2, 7.6f, 33), V(3, 7.6f, 33), .26f, .26f, Mason.Copper * .95f, 10);
+        Paint.Shaft(V(20, 7.32f, 28), V(20, 9, 28), .27f, .27f, Mason.Copper * .95f, 10);
+        foreach (var (p, q) in new[] { (V(2, 7.6f, 33), V(2.12f, 7.6f, 33)), (V(20, 8.88f, 28), V(20, 9, 28)), (V(20, 7.9f, 28), V(20, 8.05f, 28)) }) Paint.Shaft(p, q, .36f, .36f, Mason.Iron, 10);
+        foreach (var (at, roof, along) in new[] { (V(5.6f, 7.6f, 33), 9f, Vector3.Right), (V(10, 7.6f, 33), 9f, Vector3.Right), (V(14.4f, 7.6f, 33), 9f, Vector3.Right), (V(18.4f, 7.6f, 33), 9f, Vector3.Right), (V(20, 7.6f, 30), 8.3f, Vector3.Back) })
+        {
+            Paint.Ring3(at, along, .3f, .035f, Mason.Iron, 12);
+            Paint.Shaft(at + Up(.3f), at with { Y = roof }, .03f, .03f, Mason.Iron, 5);
+        }
         Lamps((V(2, 2.6f, 18), Vector3.Right), (V(21, 2.8f, 18), Vector3.Left), (V(21, 2.6f, 24.4f), Vector3.Left));
         Pall(V(16.6f, 6.6f, 14.06f), 0, 1.6f, 3.4f, Paint("8a3d24"));
         _m.Put(new ArrowRack { Fills = 30 }, V(9.8f, Hall, 14.8f));

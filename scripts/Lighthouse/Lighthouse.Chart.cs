@@ -279,7 +279,7 @@ public partial class Lighthouse
         _m.Put(new ArrowRack { Fills = 30 }, V(-17.2f, Low, 5.6f));
         foreach (var (at, out_) in new[] { (V(-23, Low + 3.4f, -9), Vector3.Back), (V(-30, Low + 3.4f, 6), Vector3.Right), (V(-20, Low + 3.4f, 13), Vector3.Forward), (V(-16, Low + 3.4f, 5), Vector3.Left) }) _m.Sconce(at, out_, 8f, 1.3f);
         Pennant(V(-26, -37.6f, -8.95f), 0, 1.5f, 4.4f, Sea);
-        Coil(V(-28.4f, Low, 11.6f), .7f);
+        Coil(V(-27.4f, Low, 11.8f), .7f);
         Barrel(V(-29.2f, Low, -8.1f));
         Barrel(V(-28.2f, Low, -8.3f), .85f);
         Jug(V(-29.2f, Low, 12), true);

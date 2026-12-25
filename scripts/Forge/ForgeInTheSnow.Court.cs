@@ -236,7 +236,7 @@ public partial class ForgeInTheSnow
         Paint.Block(V(-87.4f, Walk, 3.8f), V(1f, .9f, 1f), Mason.Iron, rough: .01f);
         _m.Solid(V(-87.4f, Walk, 3.8f), V(1f, .9f, 1f));
         // Water drips from the frame of the door, and the snow before it is grey.
-        Drops(V(-99.6f, Walk + 4.4f, -3.4f), V(-99.6f, Walk + 4.4f, -.6f), 12, .7f);
+        Drops(V(-99.88f, Walk + 4.06f, -3.4f), V(-99.88f, Walk + 4.06f, -.6f), 12, .7f);
         for (int i = 0; i < 5; i++) Drift(V(-99f, Walk, -7.6f + i * 2.8f), Paint.Range(.3f, .7f));
         Picture(V(-93f, Walk + 3f, -8.94f), 0, 2.2f, 1.2f, p =>
         {

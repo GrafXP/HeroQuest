@@ -4046,19 +4046,19 @@ script = ExtResource("13_urn")
 Heart = true
 
 [node name="Chimes" type="Node3D" parent="EastWing"]
-position = Vector3(45, 31.9, 13)
+position = Vector3(45, 32, 13)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false
 
 [node name="Chimes2" type="Node3D" parent="EastWing"]
-position = Vector3(58, 31.9, 12.4)
+position = Vector3(58, 32, 12.4)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false
 
 [node name="Chimes3" type="Node3D" parent="EastWing"]
-position = Vector3(44, 31.9, -13)
+position = Vector3(44, 32, -13)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false

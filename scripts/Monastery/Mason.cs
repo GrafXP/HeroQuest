@@ -404,6 +404,8 @@ public sealed class Mason
     {
         Paint.At = new Transform3D(new Basis(Vector3.Up, yaw), top);
         Paint.Shaft(new Vector3(-wide * .62f, 0, .1f), new Vector3(wide * .62f, 0, .1f), .045f, .045f, Copper, 6);
+        // Two pins hold the rod to the wall behind it.
+        foreach (int s in new[] { -1, 1 }) Paint.Shaft(new Vector3(s * wide * .5f, 0, .1f), new Vector3(s * wide * .5f, 0, -.1f), .03f, .03f, Iron, 5);
         Vector3 P(float x, float t) => new(x * wide, -length * t - .3f * t * Abs(x), .12f + .04f * Sin(x * 9f + t * 5f));
         void Strip(float x0, float x1, float a, float b, Color col) => Paint.Quad(P(x0, a), P(x1, a), P(x1, b), P(x0, b), col, .12f * b);
         for (int i = 0; i < 8; i++)

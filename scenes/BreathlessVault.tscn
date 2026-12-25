@@ -973,13 +973,13 @@ script = ExtResource("9_vaultprop")
 Prop = "Brazier"
 
 [node name="Chimes" type="Node3D" parent="Well"]
-position = Vector3(-7.5, 23.9, 5.5)
+position = Vector3(-7.5, 24, 5.5)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false
 
 [node name="Chimes2" type="Node3D" parent="Well"]
-position = Vector3(-9.5, 23.9, -3.5)
+position = Vector3(-9.5, 24, -3.5)
 rotation_degrees = Vector3(0, 30, 0)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
@@ -1055,13 +1055,13 @@ script = ExtResource("9_vaultprop")
 Prop = "Brazier"
 
 [node name="Chimes3" type="Node3D" parent="Well"]
-position = Vector3(7.5, 23.9, 5.5)
+position = Vector3(7.5, 24, 5.5)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false
 
 [node name="Chimes4" type="Node3D" parent="Well"]
-position = Vector3(9.5, 23.9, -3.5)
+position = Vector3(9.5, 24, -3.5)
 rotation_degrees = Vector3(0, 30, 0)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
@@ -2363,19 +2363,19 @@ script = ExtResource("13_urn")
 Heart = true
 
 [node name="Chimes" type="Node3D" parent="EastWing"]
-position = Vector3(46, 18.9, 11.2)
+position = Vector3(46, 19, 11.2)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false
 
 [node name="Chimes2" type="Node3D" parent="EastWing"]
-position = Vector3(58, 18.9, -10.6)
+position = Vector3(58, 19, -10.6)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false
 
 [node name="Chimes3" type="Node3D" parent="EastWing"]
-position = Vector3(58.6, 18.9, 10.4)
+position = Vector3(58.6, 19, 10.4)
 script = ExtResource("9_vaultprop")
 Prop = "Chimes"
 Solid = false

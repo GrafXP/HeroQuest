@@ -52,7 +52,7 @@ public partial class Lighthouse
         Coil(V(-4, 7, -51.6f));
         Barrel(V(-3.9f, 7, -45.4f), .9f);
         Jug(V(4.1f, 7, -51.8f));
-        Jug(V(3.4f, 7, -52.2f));
+        Jug(V(2.95f, 7, -52.25f));
         _m.Close();
     }
 

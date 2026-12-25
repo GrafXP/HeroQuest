@@ -245,6 +245,8 @@ public partial class Monastery
         _m.Solid(V(42.4f, y, -20f), .8f, 1.2f);
         for (int i = 0; i < 6; i++) VaultKit.Make("Bell", _m.Room, V(43f + i * 1.5f, y + 5.2f, -9.6f)).Scale = Vector3.One * (.3f + .07f * i);
         Paint.Beam(V(41.4f, y + 5.4f, -9.6f), V(51.8f, y + 5.4f, -9.6f), .14f, .14f, Oak);
+        // Its ends sit in iron sockets in the walls.
+        foreach (var (end, wall) in new[] { (41.5f, 41f), (51.7f, 52f) }) Paint.Shaft(V(end, y + 5.4f, -9.6f), V(wall, y + 5.4f, -9.6f), .12f, .12f, Mason.Iron, 8);
         _m.Window(V(51.98f, y + 2.6f, -17f), -Pi / 2f, 1.5f, 3f);
         _m.Shine(V(51.4f, y + 5.4f, -17f), V(44, y, -15), 42f, 4f);
         _m.Lantern(V(46.4f, y + 5.2f, -12.4f), 1.6f, 9f, 1.6f);

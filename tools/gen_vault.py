@@ -120,8 +120,8 @@ for sx in (-1, 1):
     prop(H, 'Brazier', (8.4 * sx, 0, 8.4), LightRange=11.0, LightEnergy=2.2)
     prop(H, 'Brazier', (8.8 * sx, 0, -7.4), LightRange=10.0)
     prop(H, 'Brazier', (4.2 * sx, 12, -10.2))
-    prop(H, 'Chimes', (7.5 * sx, 23.9, 5.5), Solid='false')
-    prop(H, 'Chimes', (9.5 * sx, 23.9, -3.5), 30, Solid='false')
+    prop(H, 'Chimes', (7.5 * sx, 24, 5.5), Solid='false')
+    prop(H, 'Chimes', (9.5 * sx, 24, -3.5), 30, Solid='false')
     doorway(H, (15 * sx, 0, 0), 90)
     doorway(H, (15 * sx, 9, 0), 90)
 prop(H, 'Rubble', (11.6, 0, 9.2), 75)
@@ -244,7 +244,7 @@ urns(E, ((37, 9.4), (37.1, 8.2)), 0)
 urns(E, ((51.2, 8.9), ), 2, heart=True)
 urns(E, ((37, -4.3), (39.8, -11.3)), 9, heart=True)
 for x, z in ((46, 11.2), (58, -10.6), (58.6, 10.4)):
-    prop(E, 'Chimes', (x, 18.9, z), Solid='false')
+    prop(E, 'Chimes', (x, 19, z), Solid='false')
 key_light(E, (49, 18.7, 0), 38, 6.0, 42, fog=2.2)
 
 # Hall above the lattice.

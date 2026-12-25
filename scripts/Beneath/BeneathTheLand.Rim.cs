@@ -268,7 +268,9 @@ public partial class BeneathTheLand
         {
             float x = -14.4f + i * 7.2f;
             Pall(i, V(x, 5.6f, -26.94f), 0, 1.9f, 3.6f);
-            Glimmer(V(x + 3.6f - (i == 4 ? 7.2f : 0f), 3.6f, -27), Vector3.Back, i % 2 == 0 ? null : Sign(i).Lerp(new Color("a99cf4"), .6f));
+            // One light in each gap. The fifth cloth only takes the numbers of a light, so that nothing after it changes.
+            if (i < 4) Glimmer(V(x + 3.6f, 3.6f, -27), Vector3.Back, i % 2 == 0 ? null : Sign(i).Lerp(new Color("a99cf4"), .6f));
+            else for (int k = 0; k < 28; k++) Paint.Range(0, 1);
         }
         for (int i = 0; i < 6; i++) Paint.Beam(V(-17.5f + i * 7f, 5.6f, -27), V(-17.5f + i * 7f, 5.6f, -21), .5f, .6f, Rough);
         foreach (var (x, tint) in new[] { (-1, Cold), (1, Hot) }) { var col = tint.SrgbToLinear(); Paint.Beam(V(x * 20f, 5f, -21.3f), V(x * 1.6f, 5f, -21.3f), .4f, .4f, x < 0 ? Dressed * .7f : Brickish); for (int i = 0; i < 6; i++) Paint.Ring3(V(x * (19f - i * 3.2f), 5f, -21.3f), Vector3.Right, .3f, .05f, col * .8f, 14); }

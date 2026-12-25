@@ -53,6 +53,9 @@ public partial class DrownedMill
         {
             var at = V(s * 9.6f, Quay + 1.9f, 23.6f);
             for (int i = 0; i < 9; i++) Paint.Shaft(at + V(0, 0, -1.3f + i * .29f), at + V(0, 0, -1.05f + i * .29f), 1.25f, 1.25f, Mason.Iron * (i % 2 == 0 ? 1.2f : .85f), 16);
+            // A dark core below the chain, and the axle it turns on, from one support to the other.
+            Paint.Shaft(at + V(0, 0, -1.45f), at + V(0, 0, 1.45f), 1.16f, 1.16f, Mason.Iron * .45f, 16);
+            Paint.Shaft(at + V(0, 0, -1.98f), at + V(0, 0, 1.98f), .2f, .2f, Mason.Iron, 10);
             foreach (int e in new[] { -1, 1 }) { Paint.Shaft(at + V(0, 0, e * 1.4f), at + V(0, 0, e * 1.6f), 1.7f, 1.7f, Mason.Oak, 18); Paint.Block(at + V(0, -1.9f, e * 1.75f), V(1.6f, 2.2f, .24f), Tar_, taper: .3f, rough: .006f); }
             _m.Solid(at - Up(1.9f), V(3.4f, 3.6f, 3.8f));
         }

@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 55 of 83 repairs are done on the branch geometry-fixes: all nine of P1, all forty of P2, and from P3 BT10, CM07, OC06, HM04, SK05 and AR02.
+**Repaired so far:** 68 of 83 repairs are done on the branch geometry-fixes: all nine of P1, all forty of P2, and nineteen of P3. In the dungeons nothing is left to repair.
 
-Go on with the other 28 entries of P3. They only concern the look. The four items to check wait for a decision. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
+Go on with the last fifteen entries of P3, all on the island: MW04, HM02, HC03, SK04, SK06, SC02, SC03, SC05, SC06, FP03, FP04, GM01, GM02, RW04 and RW05. The four items to check wait for a decision. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -376,59 +376,68 @@ Clear placement, support or duplication errors. Fix the shared builders before a
 
 Small gaps, trim clashes and uneven contact. Check the result from a low angle.
 
-- [ ] **[BT04](geometry-audit.html#BT04) · Beneath the Land · Two glimmers occupy the last banner gap**<br>
+- [x] **[BT04](geometry-audit.html#BT04) · Beneath the Land · Two glimmers occupy the last banner gap**<br>
   Lid Gallery · (10.8, 3.6, −27)<br>
   The fourth and fifth iterations of the banner loop both place a glimmer at X 10.8. Their differently tinted meshes present as one light. The duplicate is identifiable from the coordinates.<br>
   **Fix and verify** — Place one glimmer in each of the four gaps. Keep the five banners and check the final tint and brightness beside the hot door.<br>
-  [`scripts/Beneath/BeneathTheLand.Rim.cs` L267–271](../scripts/Beneath/BeneathTheLand.Rim.cs#L267)
+  [`scripts/Beneath/BeneathTheLand.Rim.cs` L267–271](../scripts/Beneath/BeneathTheLand.Rim.cs#L267)<br>
+  **Repaired** — Four gaps, four lights. The doubled one is gone, so the last gap is as bright as the others.
 
-- [ ] **[BT05](geometry-audit.html#BT05) · Beneath the Land · Four ladle stays end in the shaft**<br>
+- [x] **[BT05](geometry-audit.html#BT05) · Beneath the Land · Four ladle stays end in the shaft**<br>
   Two Ladles · X ±1.55, Y −5, Z −5.5 and −5.1<br>
   Each iron pair runs from a ladle axle towards the overhead grate and stops in open space. The gap is easiest to see looking up the rods.<br>
   **Fix and verify** — Run the stays to a supported crossbar or extend them to a solid part of the grate. Check both ladles through a pour.<br>
-  [`scripts/Beneath/BeneathTheLand.Shaft.cs` L55, 73–82](../scripts/Beneath/BeneathTheLand.Shaft.cs#L55)
+  [`scripts/Beneath/BeneathTheLand.Shaft.cs` L55, 73–82](../scripts/Beneath/BeneathTheLand.Shaft.cs#L55)<br>
+  **Repaired** — A bar runs across the shaft from wall to wall, and all four stays end at it.
 
-- [ ] **[BT06](geometry-audit.html#BT06) · Beneath the Land · Black rubble cuts through a jug**<br>
+- [x] **[BT06](geometry-audit.html#BT06) · Beneath the Land · Black rubble cuts through a jug**<br>
   Hot Spout · (42, −3, −22.4)<br>
   The jug stands 0.28 m from the centre of the rubble patch at (41.8, −3, −22.6). Dark facets protrude through the lower pottery and gold band.<br>
   **Fix and verify** — Move the jug just beyond the rubble footprint or clear the stones beneath it. Check the outline from the doorway and verify that the jug breaks cleanly.<br>
-  [`scripts/Beneath/BeneathTheLand.Heat.cs` L355–358](../scripts/Beneath/BeneathTheLand.Heat.cs#L355)
+  [`scripts/Beneath/BeneathTheLand.Heat.cs` L355–358](../scripts/Beneath/BeneathTheLand.Heat.cs#L355)<br>
+  **Repaired** — The jug stands at (39.8, −3, −21.9), 2 m from the rubble.
 
-- [ ] **[FS04](geometry-audit.html#FS04) · Forge in the Snow · The copper pipe ends in midair below the rafters**<br>
+- [x] **[FS04](geometry-audit.html#FS04) · Forge in the Snow · The copper pipe ends in midair below the rafters**<br>
   Coke Ovens · (3, 7.6, 33) via (20, 7.6, 33) to (20, 7.6, 28)<br>
   The long elbow is isolated from the walls and overhead beams. Both capped ends stop in the room and there is no hanger along the run.<br>
   **Fix and verify** — Add straps to the rafters and connect the ends to the wall or oven fittings. Check the silhouette from the oven floor.<br>
-  [`scripts/Forge/ForgeInTheSnow.Hearth.cs` L88–89](../scripts/Forge/ForgeInTheSnow.Hearth.cs#L88)
+  [`scripts/Forge/ForgeInTheSnow.Hearth.cs` L88–89](../scripts/Forge/ForgeInTheSnow.Hearth.cs#L88)<br>
+  **Repaired** — The pipe comes out of the west wall and leaves through the ceiling. Five iron straps hold it in between.
 
-- [ ] **[CM02](geometry-audit.html#CM02) · Cliff Monastery · Six bread shelves stand away from the walls**<br>
+- [x] **[CM02](geometry-audit.html#CM02) · Cliff Monastery · Six bread shelves stand away from the walls**<br>
   Proofing Room · X −26.5 at Z 19 and X −17.4 at Z 20.2 · Y 0.9, 1.9 and 2.9<br>
   The boards leave 10 cm and 5 cm gaps behind their back edges. No brackets connect the boards to the walls. The bread makes the unsupported edges particularly visible.<br>
   **Fix and verify** — Add a pair of shelf uprights or rear brackets per stack. Keep the shelf faces and bread aligned with the existing solid volumes. Check along both back edges.<br>
-  [`scripts/Monastery/Monastery.Wings.cs` L157, 182–191](../scripts/Monastery/Monastery.Wings.cs#L157)
+  [`scripts/Monastery/Monastery.Wings.cs` L157, 182–191](../scripts/Monastery/Monastery.Wings.cs#L157)<br>
+  **Repaired** — Three uprights stand against the wall behind each stack, with an arm under every board.
 
-- [ ] **[CM03](geometry-audit.html#CM03) · Cliff Monastery · Banner rails have no wall fittings**<br>
+- [x] **[CM03](geometry-audit.html#CM03) · Cliff Monastery · Banner rails have no wall fittings**<br>
   Entrance hall · examples (−4.4, 18.6, ±10.95) and (12.95, 18.6, ±7.2)<br>
   The cloth meets its rod but the rod itself stands off the wall. The reusable Banner helper adds a 10 cm forward offset to the placed point. A gap is visible looking along the wall. Second pass: Pennant in the Lighthouse and the Drowned Mill copies this offset, and the hanging cloths in the Crypt, the Forge and Beneath the Land also stand 10 to 20 cm off their walls.<br>
   **Fix and verify** — Add two short wall pins to the helper or fit them at each mount. Check both banner widths and the rotated side walls for contact.<br>
-  [`scripts/Monastery/Mason.cs` L399–405](../scripts/Monastery/Mason.cs#L399) · [`scripts/Monastery/Monastery.Entrance.cs` L274–275](../scripts/Monastery/Monastery.Entrance.cs#L274)
+  [`scripts/Monastery/Mason.cs` L399–405](../scripts/Monastery/Mason.cs#L399) · [`scripts/Monastery/Monastery.Entrance.cs` L274–275](../scripts/Monastery/Monastery.Entrance.cs#L274)<br>
+  **Repaired** — All six helpers for banners and hanging cloths got two iron pins from the rod into the wall, in the Monastery, the Lighthouse, the Drowned Mill, the Crypt, the Forge and Beneath the Land.
 
-- [ ] **[LH03](geometry-audit.html#LH03) · Lighthouse · The rope coil cuts into a return room jug**<br>
+- [x] **[LH03](geometry-audit.html#LH03) · Lighthouse · The rope coil cuts into a return room jug**<br>
   Return Beam · jug (−29.2, −44, 12) · coil (−28.4, −44, 11.6)<br>
   The 0.7 m coil and jug are about 0.89 m apart. The back turn passes into the visible lower part of the jug.<br>
   **Fix and verify** — Slide the coil away from the pot and keep the walking lane clear. Inspect from beside the coil and from the corner.<br>
-  [`scripts/Lighthouse/Lighthouse.Chart.cs` L282–285](../scripts/Lighthouse/Lighthouse.Chart.cs#L282)
+  [`scripts/Lighthouse/Lighthouse.Chart.cs` L282–285](../scripts/Lighthouse/Lighthouse.Chart.cs#L282)<br>
+  **Repaired** — The coil moved 1 m along the wall and is clear of the jug.
 
-- [ ] **[DM02](geometry-audit.html#DM02) · Drowned Mill · Two chain drums lack a continuous axle**<br>
+- [x] **[DM02](geometry-audit.html#DM02) · Drowned Mill · Two chain drums lack a continuous axle**<br>
   Winding House · (±9.6, 3.1, 23.6)<br>
   Nine 25 cm sections are spaced 29 cm apart on each drum, leaving 4 cm intervals. The outer sections stop short of the wooden cheeks. A single solid box fills the assembly.<br>
   **Fix and verify** — Run a dark core and axle through each drum to the side supports. Check along the shaft from either end and retain the current collision envelope.<br>
-  [`scripts/Mill/DrownedMill.Tanks.cs` L51–58](../scripts/Mill/DrownedMill.Tanks.cs#L51)
+  [`scripts/Mill/DrownedMill.Tanks.cs` L51–58](../scripts/Mill/DrownedMill.Tanks.cs#L51)<br>
+  **Repaired** — Each drum has a dark core below its chain and an axle from one support to the other. The solid box is unchanged.
 
-- [ ] **[BV02](geometry-audit.html#BV02) · Breathless Vault · Ten chime cords stop 10 cm below the ceiling**<br>
+- [x] **[BV02](geometry-audit.html#BV02) · Breathless Vault · Ten chime cords stop 10 cm below the ceiling**<br>
   Vault Well (±7.5, 23.9, 5.5) and (±9.5, 23.9, −3.5) · Vault east wing Y 18.9 · Hourless Belfry east wing Y 31.9<br>
   The four Well sets, three in Exhale and three in the Belfry all end 10 cm below their respective ceilings at Y 24, 19 and 32. The top of the cord is visibly detached when viewed edge-on.<br>
   **Fix and verify** — Add a short fixing at the top of the shared chime or place the cord endpoints on the ceilings. Validate one instance at each of the three heights after regeneration.<br>
-  [`tools/gen_vault.py` L123–124, 247](../tools/gen_vault.py#L123) · [`tools/gen_belfry.py` L413](../tools/gen_belfry.py#L413)
+  [`tools/gen_vault.py` L123–124, 247](../tools/gen_vault.py#L123) · [`tools/gen_belfry.py` L413](../tools/gen_belfry.py#L413)<br>
+  **Repaired** — All ten chimes hang from the ceiling itself. Both generators set them there, at Y 24, 19 and 32.
 
 - [ ] **[MW04](geometry-audit.html#MW04) · Mill Water · The chapel bell chain has no overhead fixing**<br>
   ChapelBell · (794, 15.6, 609)<br>
@@ -484,11 +493,12 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   **Fix and verify** — Move the urn off the stone onto the adjacent grass. Verify clearance around the base and the approach to the spoils.<br>
   [`scripts/Foes/Strongholds.cs` L309–311](../scripts/Foes/Strongholds.cs#L309)
 
-- [ ] **[CM04](geometry-audit.html#CM04) · Cliff Monastery · Gold bands intersect on two closely spaced pairs of pots**<br>
+- [x] **[CM04](geometry-audit.html#CM04) · Cliff Monastery · Gold bands intersect on two closely spaced pairs of pots**<br>
   Bread Ovens · (−15.3, 0, 13) and (−14.6, 0, 12.7) · Lighthouse Split Lid · (4.1, 7, −51.8) and (3.4, 7, −52.2)<br>
   The centres are 0.762 m apart in the ovens and 0.806 m apart in Split Lid. The 0.36 m collision radii clear each other, but the visible gold studs and belts intersect. The triangle check found contact around Y 0.44 and 7.44.<br>
   **Fix and verify** — Spread the two pairs a little further apart. Allow for the studs when rotating pots. Check the widest band from the side and from the entrance.<br>
-  [`scripts/Monastery/Monastery.Wings.cs` L73](../scripts/Monastery/Monastery.Wings.cs#L73) · [`scripts/Lighthouse/Lighthouse.Upper.cs` L54–55](../scripts/Lighthouse/Lighthouse.Upper.cs#L54) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39)
+  [`scripts/Monastery/Monastery.Wings.cs` L73](../scripts/Monastery/Monastery.Wings.cs#L73) · [`scripts/Lighthouse/Lighthouse.Upper.cs` L54–55](../scripts/Lighthouse/Lighthouse.Upper.cs#L54) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39)<br>
+  **Repaired** — Both pairs stand 1.2 m apart now.
 
 - [x] **[BT10](geometry-audit.html#BT10) · Beneath the Land · Counterweights of lifts have no body** · *second pass*<br>
   Cage (−3.2, −19, −2.6) · Lighthouse HomeHoist (−22.5, −31.2, 9.9) · Ropeway (593.6, 19, 268.1) · also in Lighthouse and Forge Peaks<br>
@@ -504,11 +514,12 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   [`scripts/Monastery/Monastery.Freight.cs` L233](../scripts/Monastery/Monastery.Freight.cs#L233) · [`scripts/Lighthouse/Lighthouse.Upper.cs` L380–385](../scripts/Lighthouse/Lighthouse.Upper.cs#L380) · [`scripts/Mill/DrownedMill.Races.cs` L56, 81](../scripts/Mill/DrownedMill.Races.cs#L56) · [`scripts/Crypt/OvergrownCrypt.Graves.cs` L103–104](../scripts/Crypt/OvergrownCrypt.Graves.cs#L103) · [`scripts/Forge/ForgeInTheSnow.Intake.cs` L128–131](../scripts/Forge/ForgeInTheSnow.Intake.cs#L128)<br>
   **Repaired** — All of them stop the hero now: the clay mould, the mouth of the horn, both mill wheels, the stone of the grave slab, which keeps its body when it slides in, and the ring of the snow engine.
 
-- [ ] **[CM08](geometry-audit.html#CM08) · Cliff Monastery · Sail rods and the bell rail touch no wall** · *second pass*<br>
+- [x] **[CM08](geometry-audit.html#CM08) · Cliff Monastery · Sail rods and the bell rail touch no wall** · *second pass*<br>
   Sail Loft · X −31.5, −27.5 and −23.5, Y 10.6, Z −4.9 to 1.6 · Founder · X 41.4 to 51.8, Y 33.4, Z −9.6<br>
   Three rods with unfinished sails end 8 cm from the north wall and 3.4 m from the south wall, without ropes. The rail with six small bells stops 38 and 18 cm short of its walls.<br>
   **Fix and verify** — Hang the rods from the ceiling with two ropes each and run the bell rail into both walls. Look up from the loft and from the clay mould.<br>
-  [`scripts/Monastery/Monastery.Flight.cs` L60–66](../scripts/Monastery/Monastery.Flight.cs#L60) · [`scripts/Monastery/Monastery.Freight.cs` L245–246](../scripts/Monastery/Monastery.Freight.cs#L245)
+  [`scripts/Monastery/Monastery.Flight.cs` L60–66](../scripts/Monastery/Monastery.Flight.cs#L60) · [`scripts/Monastery/Monastery.Freight.cs` L245–246](../scripts/Monastery/Monastery.Freight.cs#L245)<br>
+  **Repaired** — Two ropes from the ceiling hold each of the three rods, and the bell rail sits in both walls with iron sockets.
 
 - [x] **[OC06](geometry-audit.html#OC06) · Overgrown Crypt · Bodies stand higher than the things they belong to** · *second pass*<br>
   Nest Aisle, eight benches · Five Empty Seats, tops at Y −34.9 · ship frame in Last Ferry (−79.2, 7.2, 90.3) · rubble such as Vault Well (−10.8, 0.7, −11.8) · also in Beneath the Land, Drowned Mill, Breathless Vault and Hourless Belfry<br>
@@ -517,17 +528,19 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   [`scripts/Crypt/OvergrownCrypt.Cloister.cs` L196](../scripts/Crypt/OvergrownCrypt.Cloister.cs#L196) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L339](../scripts/Beneath/BeneathTheLand.Palm.cs#L339) · [`scripts/Mill/DrownedMill.Court.cs` L205](../scripts/Mill/DrownedMill.Court.cs#L205) · [`scripts/Dungeon/VaultProp.cs` L63](../scripts/Dungeon/VaultProp.cs#L63)<br>
   **Repaired** — Benches and seats have a low body for the seat and a thin one for the back. The boat frame and the rubble carry the shape one sees. The hero stands on each kind with the feet on the wood or stone, at most 7 cm above it.
 
-- [ ] **[OC07](geometry-audit.html#OC07) · Overgrown Crypt · Black slits beside the road door** · *second pass*<br>
+- [x] **[OC07](geometry-audit.html#OC07) · Overgrown Crypt · Black slits beside the road door** · *second pass*<br>
   The Other Side · (−75, −8.7, −34) and (−75, −8.6, −30)<br>
   Between the round wall and the frame of the upper door a gap opens on both sides. It shows the empty space outside the house.<br>
   **Fix and verify** — Put a pier on each side, as Neck does at the lower door. Look from the landing with the carving open and shut.<br>
-  [`scripts/Crypt/OvergrownCrypt.Burial.cs` L361–364, 455](../scripts/Crypt/OvergrownCrypt.Burial.cs#L361)
+  [`scripts/Crypt/OvergrownCrypt.Burial.cs` L361–364, 455](../scripts/Crypt/OvergrownCrypt.Burial.cs#L361)<br>
+  **Repaired** — Two solid sides reach behind the round wall, a ceiling closes the top, and the wall of the way out can be seen from the landing.
 
-- [ ] **[FS06](geometry-audit.html#FS06) · Forge in the Snow · Icicles start below the ceiling** · *second pass*<br>
+- [x] **[FS06](geometry-audit.html#FS06) · Forge in the Snow · Icicles start below the ceiling** · *second pass*<br>
   Ice Quarry Y 13.3 · Snow Engine Y 14.9 · Blue Room Y 19.3<br>
   The flat tops of 110 icicles hang 19, 9 and 19 cm below the ceilings. From below one sees the gap along the whole row.<br>
   **Fix and verify** — Start each row at the ceiling or let the icicles begin 5 cm inside it. Check the shorter rows in the tunnel and the court as well.<br>
-  [`scripts/Forge/ForgeInTheSnow.Intake.cs` L65–66, 145, 186](../scripts/Forge/ForgeInTheSnow.Intake.cs#L65) · [`scripts/Forge/ForgeInTheSnow.cs` L171–180](../scripts/Forge/ForgeInTheSnow.cs#L171)
+  [`scripts/Forge/ForgeInTheSnow.Intake.cs` L65–66, 145, 186](../scripts/Forge/ForgeInTheSnow.Intake.cs#L65) · [`scripts/Forge/ForgeInTheSnow.cs` L171–180](../scripts/Forge/ForgeInTheSnow.cs#L171)<br>
+  **Repaired** — All four long rows begin 4 cm inside the ceiling. In the court the icicles now hang from the lintel instead of floating in front of it. The two rows in the tunnel already touched the chute and the pipe they hang from.
 
 - [x] **[HM04](geometry-audit.html#HM04) · Home Meadows · The field fence has no body** · *second pass*<br>
   Western path · from (523, 775) to (435, 743)<br>

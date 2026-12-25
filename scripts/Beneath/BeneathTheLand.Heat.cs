@@ -355,7 +355,7 @@ public partial class BeneathTheLand
         foreach (var (x, z, r) in new[] { (24f, -36.6f, 1.1f), (41.8f, -22.6f, .9f), (33.4f, -22.4f, 1f) }) for (int i = 0; i < 10; i++) Paint.Boulder(V(x, Sunk, z) + Radial(i * 2.4f) * r * Sqrt(i / 10f) + Up(.4f * (1f - i / 10f)), Paint.Range(.2f, .42f), Paint("2c2830") * Paint.Range(.9f, 1.4f), .6f, 0f, 2, 7);
         Stalactites(23, 42, -30, -22, 8.4f, 14, 1.2f);
         Glimmers((V(43, .8f, -28), Vector3.Left), (V(36, 1f, -21), Vector3.Forward), (V(21, .8f, -33), Vector3.Right), (V(30, 1.4f, -21), Vector3.Forward));
-        Jug(V(42, Sunk, -22.4f), true);
+        Jug(V(39.8f, Sunk, -21.9f), true);
         Jug(V(22, Sunk, -37));
         Rest("FeedRest", V(41.4f, Sunk, -24), Pi / 2f, V(2.6f, 3, 5));
         _m.Close();

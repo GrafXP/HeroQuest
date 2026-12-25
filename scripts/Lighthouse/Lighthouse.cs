@@ -166,6 +166,8 @@ public partial class Lighthouse : House
     {
         Paint.At = new Transform3D(new Basis(Vector3.Up, yaw), top);
         Paint.Shaft(V(-wide * .62f, 0, .1f), V(wide * .62f, 0, .1f), .045f, .045f, Brass, 6);
+        // Two pins hold the rod to the wall behind it.
+        foreach (int s in new[] { -1, 1 }) Paint.Shaft(V(s * wide * .5f, 0, .1f), V(s * wide * .5f, 0, -.1f), .03f, .03f, Mason.Iron, 5);
         Vector3 P(float x, float t) => new(x * wide * (1f - .35f * t * t), -length * t, .12f + .05f * Sin(x * 7f + t * 6f));
         for (int i = 0; i < 9; i++)
         {

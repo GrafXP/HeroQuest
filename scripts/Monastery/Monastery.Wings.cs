@@ -70,7 +70,7 @@ public partial class Monastery
         foreach (var (x, z, k) in new[] { (-15.2f, 19f, 1f), (-15.3f, 20f, .9f), (-14.6f, 19.5f, .8f), (-.4f, 25.8f, 1f), (.1f, 25f, .8f), (-1.2f, 26.2f, .9f), (.2f, 13f, 1f) }) Sack(V(x, 0, z), k);
         Barrel(V(.2f, 0, 17.6f));
         Barrel(V(-.8f, 0, 17.8f), .8f);
-        foreach (var (x, z) in new[] { (-15.3f, 13f), (-14.6f, 12.7f), (-15.2f, 21.6f) }) _m.Put(new Urn(), V(x, 0, z));
+        foreach (var (x, z) in new[] { (-15.3f, 13f), (-14.1f, 12.7f), (-15.2f, 21.6f) }) _m.Put(new Urn(), V(x, 0, z));
         // Shovels for the bread.
         for (int i = 0; i < 3; i++) { var foot = V(-6.7f + i * .45f, .05f, 23.9f); Paint.Shaft(foot, foot + V(.1f, 2.4f, .7f), .03f, .03f, Pine, 6); Paint.Block(foot + V(.1f, 2.3f, .72f), V(.38f, .5f, .05f), Pine, rough: .004f); }
         _m.Lantern(V(-8, 4.9f, 17.4f), 2.1f, 10f, 1.8f);
@@ -187,6 +187,14 @@ public partial class Monastery
             for (int i = 0; i < 5; i++) Paint.Boulder(V(-26.5f, y + .14f, 16.8f + i * 1.05f), Paint.Range(.24f, .32f), y > 2f && i == 2 ? Slate : Paint("a8733f") * Paint.Range(.7f, 1f), .62f, 0f, 2, 8);
             for (int i = 0; i < 3; i++) Paint.Boulder(V(-17.4f, y + .14f, 19.2f + i), Paint.Range(.22f, .3f), Slate * Paint.Range(.8f, 1.2f), .62f, 0f, 2, 8);
         }
+        // Uprights against the wall, with an arm under every board.
+        foreach (var (wall, into, from, to) in new[] { (-27f, 1f, 16.6f, 21.4f), (-17f, -1f, 18.9f, 21.5f) })
+            for (int i = 0; i < 3; i++)
+            {
+                float z = Lerp(from, to, i / 2f), x = wall + into * .07f;
+                Paint.Shaft(V(x, 0, z), V(x, 3.2f, z), .075f, .075f, Oak * .8f, 4);
+                foreach (float y in new[] { .9f, 1.9f, 2.9f }) Paint.Shaft(V(x, y - .36f, z), V(x + into * .5f, y - .01f, z), .035f, .035f, Oak * .8f, 5);
+            }
         _m.Solid(V(-17.4f, 0, 20.2f), V(.7f, 3f, 3.2f));
         _m.Lantern(V(-21, 3.7f, 16.8f), 1.5f, 9f, 1.7f);
         _m.Sconce(V(-27, 2.6f, 14.1f), Vector3.Right, 5f, 1.2f);

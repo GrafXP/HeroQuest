@@ -62,8 +62,8 @@ public partial class ForgeInTheSnow
         for (int i = 0; i < 16; i++) Paint.Face(V(9.6f + i * .26f, Hall + 1.6f, -35.76f), V(9.86f + i * .26f, Hall + 1.6f, -35.76f), V(9.73f + i * .26f, Hall + 1.42f, -35.76f), V(9.7f, Hall + 1.6f, -36f), Mason.Iron * 1.5f);
         foreach (int s in new[] { -1, 1 }) Paint.Shaft(V(11.6f + s * 2.2f, Hall + 1.3f, -35.76f), V(11.6f + s * 2.2f, Hall + 2.2f, -35.76f), .06f, .06f, Mason.Pine, 7);
         for (int i = 0; i < 9; i++) Drift(V(Paint.Range(3f, 15f), Hall, Paint.Range(-35f, -16f)), Paint.Range(.3f, .8f));
-        Drops(V(2.2f, 13.3f, -35.6f), V(20.8f, 13.3f, -35.6f), 34, 2.4f);
-        Drops(V(2.2f, 13.3f, -14.4f), V(20.8f, 13.3f, -14.4f), 30, 1.8f);
+        Drops(V(2.2f, 13.54f, -35.6f), V(20.8f, 13.54f, -35.6f), 34, 2.4f);
+        Drops(V(2.2f, 13.54f, -14.4f), V(20.8f, 13.54f, -14.4f), 30, 1.8f);
         Frostlight(V(2, 5.4f, -24), Vector3.Right, 12f, 1.7f);
         Frostlight(V(12, 5.6f, -36), Vector3.Back, 12f, 1.6f);
         Frostlight(V(21, 5.4f, -20), Vector3.Left, 11f, 1.5f);
@@ -143,7 +143,7 @@ public partial class ForgeInTheSnow
         }).When = () => Did("brake") && !Did("cold");
         if (!free) _m.Put(new Sight { Name = "EngineSight", Words = EngineWords, Near = 2f }, V(40.4f, Far + .3f, -30.4f));
         _m.Put(new ArrowRack { Fills = 30 }, V(22.9f, Bank, -24.4f), Pi / 2f);
-        Drops(V(29, 14.9f, -37.6f), V(43.6f, 14.9f, -37.6f), 26, 2f);
+        Drops(V(29, 15.04f, -37.6f), V(43.6f, 15.04f, -37.6f), 26, 2f);
         Frostlight(V(22, 9.8f, -34.6f), Vector3.Right, 11f, 1.6f);
         Frostlight(V(36, 11, -23.3f), Vector3.Forward, 11f, 1.5f);
         Frostlight(V(44, 11.4f, -36.4f), Vector3.Left, 10f, 1.4f);
@@ -184,7 +184,7 @@ public partial class ForgeInTheSnow
         for (int i = 0; i < 5; i++) Paint.Block(V(56.9f, top + 1f, -35.2f + i * 1.1f), V(.1f, 3.6f, .09f), Icy, rough: .01f);
         VaultKit.Light(_m.Room, V(55, top + 2.6f, -33), new Color("8fc8f5"), 11f, 2.2f);
         Frostlight(V(48, 11.4f, -39), Vector3.Back, 10f, 1.4f);
-        Drops(V(45.4f, 19.3f, -38.6f), V(56.6f, 19.3f, -38.6f), 20, 1.8f);
+        Drops(V(45.4f, 19.54f, -38.6f), V(56.6f, 19.54f, -38.6f), 20, 1.8f);
         for (int i = 0; i < 4; i++) Drift(V(46f + i * 1.4f, Far, -38f), Paint.Range(.4f, .9f));
         Jug(V(46, Far, -28), true);
         _m.Close();

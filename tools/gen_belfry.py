@@ -407,7 +407,7 @@ urns(E, ((37.9, 3.4), (37.8, 4.4)), 9)
 urns(E, ((55.9, 10.9), ), 12, heart=True)
 urns(E, ((37.8, -12.8), (41.3, -8)), 18, heart=True)
 for x, z in ((45, 13), (58, 12.4), (44, -13)):
-    prop(E, 'Chimes', (x, 31.9, z), Solid='false')
+    prop(E, 'Chimes', (x, 32, z), Solid='false')
 key_light(E, (52, 31.6, 5), 44, 7.0, 44, (.8, .88, 1), fog=2.2)
 node('ThroatFill', 'OmniLight3D', E, groups=['hour_lights'], position=vec3(50, 14, -9), light_energy=1.0, omni_range=18.0)
 

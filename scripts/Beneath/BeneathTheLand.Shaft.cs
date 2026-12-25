@@ -68,6 +68,8 @@ public partial class BeneathTheLand
         Chain(bed + Up(1.6f), bed + Up(6.4f));
         _m.Wheel(bed + Up(6.6f), Vector3.Right, .5f);
         Chain(bed + V(0, 6.9f, -.2f), bed + V(0, 6.9f, -3f));
+        // Both ladles hang from a bar across the shaft.
+        Paint.Shaft(V(-7.7f, bed.Y + 14.98f, bed.Z + .1f), V(7.7f, bed.Y + 14.98f, bed.Z + .1f), .24f, .24f, Mason.Iron, 10);
         foreach (var (stone, s, tint) in new[] { (hot, 1, Hot), (cold, -1, Cold) })
         {
             var ladle = _m.Put(new Node3D { Name = s > 0 ? "HotLadle" : "ColdLadle" }, bed + V(s * 1.55f, 4.2f, .1f));

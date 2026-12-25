@@ -62,6 +62,7 @@ public partial class Monastery
         {
             float x = -31.5f + k * 4f;
             Paint.Beam(V(x, 10.6f, -4.9f), V(x, 10.6f, 1.6f), .12f, .12f, Oak);
+            foreach (float z in new[] { -4.2f, .9f }) { Paint.Shaft(V(x, 10.6f, z), V(x, 13, z), .025f, .025f, Rope, 5); Paint.Ring3(V(x, 10.6f, z), Vector3.Back, .1f, .025f, Rope, 8); }
             for (int i = 0; i < 4; i++) { float z = -4.4f + i * 1.45f, d = 3.4f - Abs(i - 1.5f) * .7f; Paint.Quad(V(x, 10.5f, z), V(x, 10.5f, z + 1.4f), V(x + .16f, 10.5f - d, z + 1.3f), V(x + .16f, 10.5f - d - .3f, z + .1f), k == 1 ? Chalk : Teal * (1f + .12f * i), .5f); }
         }
         Crate(V(-32.8f, 0, -4f), 1.2f, .2f);

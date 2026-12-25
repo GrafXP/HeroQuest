@@ -453,6 +453,17 @@ public partial class OvergrownCrypt
         float land = to + .42f;
         var gate = c + Radial(0f) * (r + .5f) + Up(high);
         _upDoor = Door("RoadDoor", gate + V(.6f, 0, 0), true, Over);
+        // Between the round wall and the frame of this door: two sides that reach behind the round wall, a ceiling a little below
+        // its stones, and the wall of the way out as one sees it from the landing.
+        const float over = 4.36f;
+        float back = c.X + r - .2f, face = c.X + r + .5f, sill = Crown + high;
+        foreach (int s in new[] { -1, 1 })
+        {
+            _m.Box(back, face, sill - .5f, sill + over, c.Z + (s < 0 ? -2.7f : 1.7f), c.Z + (s < 0 ? -1.7f : 2.7f), Surface.Stone, Rough, "Walls", s < 0 ? "WS" : "WN");
+            _m.Box(face, face + .5f, sill, sill + over, c.Z + (s < 0 ? -1.7f : 1.5f), c.Z + (s < 0 ? -1.5f : 1.7f), Surface.Stone, Rough, "", "W");
+        }
+        _m.Box(face, face + .5f, sill + 4f, sill + over, c.Z - 1.5f, c.Z + 1.5f, Surface.Stone, Rough, "", "W");
+        _m.Box(back + .22f, face, sill + over, sill + over + .3f, c.Z - 1.7f, c.Z + 1.7f, Surface.Stone, Rough, "Walls", "WB");
         _m.Put(new Portal { Name = "WayUp", Scene = Outside, Arrival = "CryptRoad", Size = V(1f, 3, 3) }, gate + V(2f, 0, 0));
         _m.Shell(c.X + r + 1f, c.X + r + 2.8f, Crown + high, Crown + high + 4.4f, c.Z - 1.8f, c.Z + 1.8f, Rough, new Hole[] { new('W', c.Z, 3, Crown + high, 4) }, Surface.Stone);
         _m.Put(new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(3.6f, 4.4f), Material = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(.86f, 1f, .78f) * 1.2f } }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }, gate + V(2.25f, 2.2f, 0), -Pi / 2f);

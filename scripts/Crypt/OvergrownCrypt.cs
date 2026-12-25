@@ -203,6 +203,8 @@ public partial class OvergrownCrypt : House
     {
         Paint.At = new Transform3D(new Basis(Vector3.Up, yaw), top);
         Paint.Shaft(V(-wide * .62f, 0, .1f), V(wide * .62f, 0, .1f), .045f, .045f, Brass, 6);
+        // Two pins hold the rod to the wall behind it.
+        foreach (int s in new[] { -1, 1 }) Paint.Shaft(V(s * wide * .5f, 0, .1f), V(s * wide * .5f, 0, -.1f), .03f, .03f, Mason.Iron, 5);
         Vector3 P(float x, float t) => V(x * wide, -length * t - .24f * t * (1f - Abs(x) * 2f), .12f + .05f * Sin(x * 8f + t * 5f));
         for (int i = 0; i < 9; i++)
         {
