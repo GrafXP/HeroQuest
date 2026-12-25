@@ -342,6 +342,14 @@ public partial class Lighthouse
         if (Did("horn")) glass.Go(1, true);
         Paint.Shaft(V(58, low, 0), V(58, low + .9f, 0), .34f, .14f, Slate, 12);
         _m.Solid(V(58, low, 0), .32f, .9f);
+        // A fork holds the two pins on which it turns, on either side of the light.
+        foreach (int s in new[] { -1, 1 })
+        {
+            Paint.Shaft(V(58, low + .82f, 0), V(58, low + 1.02f, s * .98f), .065f, .05f, Mason.Iron, 7);
+            Paint.Shaft(V(58, low + 1f, s * .98f), V(58, low + 1.8f, s * .98f), .05f, .045f, Mason.Iron, 7);
+            Paint.Ring3(V(58, low + 1.8f, s * .98f), Vector3.Back, .13f, .04f, Brass, 12);
+            _m.Solid(V(58, low + .95f, s * .98f), V(.12f, .98f, .12f));
+        }
         Crank("HornCrank", V(58, low, 1.7f), Lang.Key("Turn the mirror"), glass.Turn);
         Salt(V(63, low + 1.8f, 0), Vector3.Left);
         var shell = Shell("HornShell", V(37.2f, low + 1.8f, 0), Vector3.Right, true, Did("horn"), 1.3f);

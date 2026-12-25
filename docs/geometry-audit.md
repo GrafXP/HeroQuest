@@ -6,7 +6,7 @@
 
 **Repaired so far:** All 83 repairs are done on the branch geometry-fixes.
 
-Only the four items to check are left. They are questions of taste and wait for a decision: LH06, SC04, RW02 and RW06. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
+The four items to check are settled as well: the horn mirror (LH06) got a holder, and SC04, RW02 and RW06 stay as they are. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -618,29 +618,33 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
 
 Confirm during play or with the art direction before changing these placements.
 
-- [ ] **[LH06](geometry-audit.html#LH06) · Lighthouse · Check the intended mounting of the horn mirror**<br>
+- [x] **[LH06](geometry-audit.html#LH06) · Lighthouse · Check the intended mounting of the horn mirror**<br>
   Foghorn · HornMirror (58, −5.2, 0)<br>
   The pedestal ends 0.9 m below the optical centre. From the crank there is visible air between stone and glass. Other magical optics may use a similar hovering treatment.<br>
   **Fix and verify** — Confirm the visual convention. If the rotating mirror is mechanical, fit a side fork and pivot without moving the optical centre. Check both beam directions.<br>
-  [`scripts/Lighthouse/Lighthouse.Upper.cs` L339–345](../scripts/Lighthouse/Lighthouse.Upper.cs#L339)
+  [`scripts/Lighthouse/Lighthouse.Upper.cs` L339–345](../scripts/Lighthouse/Lighthouse.Upper.cs#L339)<br>
+  **Repaired** — An iron fork on the base holds the two pins on which the mirror turns, one on either side of the light. The optical centre has not moved. The ray was checked in both positions.
 
-- [ ] **[SC04](geometry-audit.html#SC04) · Salt Coast · Check the sand line at the stranded boats**<br>
+- [x] **[SC04](geometry-audit.html#SC04) · Salt Coast · Check the sand line at the stranded boats**<br>
   Stranded Boats · boatsSpoils (1052.83, 0.65, 711.65)<br>
   A corner of the reward chest is about 11 cm below the sand. The terrain probe registers contact. A partly buried chest could be intentional in this setting.<br>
   **Fix and verify** — Decide whether the sand should cover the lower trim. If the chest should stand free, shift onto flatter sand. Confirm the lock and reward remain accessible.<br>
-  [`scripts/Foes/Strongholds.cs` L82, 448](../scripts/Foes/Strongholds.cs#L82)
+  [`scripts/Foes/Strongholds.cs` L82, 448](../scripts/Foes/Strongholds.cs#L82)<br>
+  **Stays as it is** — Decided on 25 December 2026. A chest that lies a little in the sand suits the stranded boats.
 
-- [ ] **[RW02](geometry-audit.html#RW02) · Rootwood · Check the chest clearance inside the hollow giant**<br>
+- [x] **[RW02](geometry-audit.html#RW02) · Rootwood · Check the chest clearance inside the hollow giant**<br>
   Hollow Giant · GiantCoffer (1012.63, 37.11, 292.37)<br>
   The curved log and chest surfaces meet in the mesh scan. The inset physics probe found no deep overlap. From the tunnel the chest appears to sit naturally against the wood.<br>
   **Fix and verify** — Open the lid from both approaches and inspect its rear corners during the swing. Leave the chest in place if the wood only touches the bottom trim.<br>
-  [`scripts/World/Island/Rootwood.Trails.cs` L291–293](../scripts/World/Island/Rootwood.Trails.cs#L291)
+  [`scripts/World/Island/Rootwood.Trails.cs` L291–293](../scripts/World/Island/Rootwood.Trails.cs#L291)<br>
+  **Stays as it is** — Decided on 25 December 2026. The chest sits naturally against the wood.
 
-- [ ] **[RW06](geometry-audit.html#RW06) · Rootwood · Check the loose leaf clumps in the great trees** · *second pass*<br>
+- [x] **[RW06](geometry-audit.html#RW06) · Rootwood · Check the loose leaf clumps in the great trees** · *second pass*<br>
   Great trees and Elder Root, for example (925.8, 55, 287.5)<br>
   About 20 leaf clumps of the great crowns touch neither a branch nor another clump. From the platforms some of them stand alone against the sky. This may be part of the style.<br>
   **Fix and verify** — Decide by eye from the platforms. If they disturb, move them 30 cm towards the crown.<br>
-  [`scripts/World/Island/Rootwood.cs` L246–257](../scripts/World/Island/Rootwood.cs#L246)
+  [`scripts/World/Island/Rootwood.cs` L246–257](../scripts/World/Island/Rootwood.cs#L246)<br>
+  **Stays as it is** — Decided on 25 December 2026. The loose clumps belong to the style of the great trees.
 
 ## Acceptance checks
 
