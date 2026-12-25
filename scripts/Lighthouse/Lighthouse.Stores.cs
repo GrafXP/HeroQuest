@@ -226,6 +226,7 @@ public partial class Lighthouse
         Lamp("PilotLamp", V(42.8f, y, 48.4f), Vector3.Right);
         var glass = Glass("PilotMirror", V(52, y, 48.4f), Vector3.Right, Vector3.Up, Vector3.Forward);
         Paint.Beam(V(52, y, 50), V(52, y, 49.3f), .16f, .16f, Mason.Iron);
+        Cradle(glass, Vector3.Back);
         Paint.Beam(V(52, y - 1.9f, 50), V(52, y - 1.9f, 48.7f), .12f, .12f, Mason.Iron);
         var feather = Quill("PilotFeather", V(52, y - 1.7f, 48.5f), Pi, size: 1.25f);
         feather.When = () => !Did("pilot");

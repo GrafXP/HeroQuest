@@ -174,6 +174,24 @@ public abstract partial class House : DungeonDirector
         }
     }
 
+    /// <summary>
+    /// Holds a mirror by the two pins on which it turns. rod: the way from its middle to the rod or the foot that is there
+    /// already. Two arms leave the rod, go around outside of the rim and its pointers, and end in a ring at either pin.
+    /// </summary>
+    protected void Cradle(HeroQuest.Lighthouse.Mirror glass, Vector3 rod)
+    {
+        float wide = glass.Size + .45f;
+        var at = glass.Position;
+        foreach (int s in new[] { -1, 1 })
+        {
+            var pin = glass.Axle * s;
+            int n = CeilToInt(rod.AngleTo(pin) / .3f);
+            for (int i = 0; i < n; i++) Paint.Shaft(at + rod.Slerp(pin, i / (float)n) * wide, at + rod.Slerp(pin, (i + 1f) / n) * wide, .05f, .05f, Mason.Iron, 7);
+            Paint.Shaft(at + pin * wide, at + pin * (glass.Size + .14f), .05f, .05f, Mason.Iron, 7);
+            Paint.Ring3(at + pin * (glass.Size + .17f), pin, .13f, .04f, Brass, 12);
+        }
+    }
+
     /// <summary>A picture in a brass frame. draw paints on a plane of 2 w by 2 h.</summary>
     protected void Picture(Vector3 middle, float yaw, float w, float h, Action<Func<float, float, float, Vector3>> draw)
     {

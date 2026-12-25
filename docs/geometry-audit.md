@@ -623,7 +623,7 @@ Confirm during play or with the art direction before changing these placements.
   The pedestal ends 0.9 m below the optical centre. From the crank there is visible air between stone and glass. Other magical optics may use a similar hovering treatment.<br>
   **Fix and verify** — Confirm the visual convention. If the rotating mirror is mechanical, fit a side fork and pivot without moving the optical centre. Check both beam directions.<br>
   [`scripts/Lighthouse/Lighthouse.Upper.cs` L339–345](../scripts/Lighthouse/Lighthouse.Upper.cs#L339)<br>
-  **Repaired** — An iron fork on the base holds the two pins on which the mirror turns, one on either side of the light. The optical centre has not moved. The ray was checked in both positions.
+  **Repaired** — An iron fork on the base holds the two pins on which the mirror turns, one on either side of the light. The optical centre has not moved. The ray was checked in both positions. Seven more mirrors in the Lighthouse and two in Beneath the Land floated in the same way and have holders now: the horizon, pilot and choir mirrors, the elbow above the horn, the three of the keeper’s walk, the sun mirror and the leaf mirror.
 
 - [x] **[SC04](geometry-audit.html#SC04) · Salt Coast · Check the sand line at the stranded boats**<br>
   Stranded Boats · boatsSpoils (1052.83, 0.65, 711.65)<br>

@@ -338,6 +338,7 @@ public partial class Lighthouse
 
         Mirror elbow = Glass("HornElbow", V(58, 2.6f, 0), Vector3.Right, Vector3.Down);
         Paint.Beam(V(58, 11, 0), V(58, 3.6f, 0), .14f, .14f, Mason.Iron);
+        Cradle(elbow, Vector3.Up);
         var glass = Glass("HornMirror", V(58, low + 1.8f, 0), Vector3.Down, Vector3.Right, Vector3.Left);
         if (Did("horn")) glass.Go(1, true);
         Paint.Shaft(V(58, low, 0), V(58, low + .9f, 0), .34f, .14f, Slate, 12);
@@ -458,6 +459,7 @@ public partial class Lighthouse
         Lamp("ChoirReflectorLamp", V(62.4f, low + 5f, -17.4f), Vector3.Left);
         _swing = Glass("ChoirReflector", V(60.6f, low + 5f, -17.4f), Vector3.Left, Vector3.Up, Vector3.Forward);
         Paint.Beam(V(60.6f, 0, -17.4f), V(60.6f, low + 5.9f, -17.4f), .1f, .1f, Mason.Iron);
+        Cradle(_swing, Vector3.Up);
         _choir = new[] { Shell("ChoirShell1", V(50.2f, y, -13.4f), Vector3.Right, size: 1.4f), Shell("ChoirShell2", V(56, y, -20.8f), Vector3.Back, size: 1.4f), Shell("ChoirShell3", V(60.6f, low + 5f, -20.8f), Vector3.Back, size: 1.1f) };
         for (int i = 0; i < 3; i++)
         {
@@ -508,7 +510,10 @@ public partial class Lighthouse
         // One rod: through the first, down the wall, and across to the second.
         Paint.Beam(V(31, 9, z), V(31, y + .95f, z), .12f, .12f, Mason.Iron);
         Paint.Beam(V(33, deep, z), V(31.8f, deep, z), .12f, .12f, Mason.Iron);
-        Paint.Beam(V(20, deep, z + .9f), V(22.6f, deep, z + .9f), .12f, .12f, Mason.Iron);
+        Paint.Beam(V(20, deep, z), V(21.65f, deep, z), .12f, .12f, Mason.Iron);
+        Cradle(near, Vector3.Up);
+        Cradle(elbow, Vector3.Right);
+        Cradle(far, Vector3.Left);
         foreach (var (a, b) in new[] { (V(34.6f, .1f, z + 1.1f), V(31, .1f, z + 1.1f)), (V(31, .1f, z + 1.1f), V(31, deep + 1.3f, z + 1.1f)), (V(31, deep + 1.3f, z + 1.1f), V(22.6f, deep + 1.3f, z + 1.1f)) }) Paint.Shaft(a, b, .07f, .07f, Gold, 8);
         Crank("WalkCrank", V(35, 0, z + 1.1f), Lang.Key("Turn the rod"), () => { near.Turn(); far.Turn(); });
         var bridge = Shell("WalkShell", V(16.2f, y, z), Vector3.Right, size: 1.2f);

@@ -150,6 +150,7 @@ public partial class BeneathTheLand
         var mirror = _m.Put(new Mirror { Name = "LeafMirror", Faces = new[] { Light.Between(Vector3.Left, V(.3f, 1, .1f)), Light.Between(Vector3.Left, way) }, Size = .8f }, turner);
         if (mirrored) mirror.Go(1, true);
         Paint.Shaft(V(turner.X, HallTop, turner.Z), turner + Up(.9f), .07f, .07f, Mason.Iron, 6);
+        Cradle(mirror, Vector3.Up);
         Plume("LeafFeather", V(-4f, Gantry + 1.6f, z0 + .35f), 0, () =>
         {
             Mark("mirror");

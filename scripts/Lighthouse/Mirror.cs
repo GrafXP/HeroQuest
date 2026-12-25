@@ -63,13 +63,21 @@ public partial class Mirror : Optic
         return paint.Bake(Light.Paint);
     }
 
+    /// <summary>The line about which it turns from its first stop to the second. Its two dark pins lie on it.</summary>
+    public Vector3 Axle => Across(Faces[0].Normalized());
+
+    private Vector3 Across(Vector3 z)
+    {
+        var axis = Faces.Length > 1 ? Faces[0].Cross(Faces[1]).Normalized() : Vector3.Zero;
+        if (axis.LengthSquared() < .5f) axis = Abs(z.Z) < .5f ? Vector3.Back : Vector3.Up;
+        return (axis - z * axis.Dot(z)).Normalized();
+    }
+
     private void Pose(Vector3 face)
     {
         // The pointer stays in the plane in which the light turns.
         var z = face.Normalized();
-        var axis = Faces.Length > 1 ? Faces[0].Cross(Faces[1]).Normalized() : Vector3.Zero;
-        if (axis.LengthSquared() < .5f) axis = Abs(z.Z) < .5f ? Vector3.Back : Vector3.Up;
-        axis = (axis - z * axis.Dot(z)).Normalized();
+        var axis = Across(z);
         _disc.Basis = new Basis(axis, z.Cross(axis), z);
     }
 

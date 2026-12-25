@@ -300,6 +300,7 @@ public partial class Lighthouse
         if (Did("horizon")) glass.Go(1, true);
         Paint.Shaft(V(-37.4f, Low, 5.4f), V(-37.4f, y - .95f, 5.4f), .26f, .1f, Slate, 10);
         _m.Solid(V(-37.4f, Low, 5.4f), .28f, 1.5f);
+        Cradle(glass, Vector3.Down);
         Crank("HorizonCrank", V(-37.4f, Low, 3.8f), Lang.Key("Turn the mirror"), glass.Turn);
         Salt(V(-37.4f, -36.05f, 5.4f), Vector3.Down);
         var moon = Shell("Moon", V(-37.4f, y, -2.6f), Vector3.Back, true, Did("horizon"), 1.2f);
