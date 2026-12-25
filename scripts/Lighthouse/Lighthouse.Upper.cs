@@ -394,6 +394,7 @@ public partial class Lighthouse
         for (int i = 0; i < 18; i++) Paint.Shaft(throat + V(-2.95f, .35f + Sin(i * Tau / 18f) * 1.68f, Cos(i * Tau / 18f) * 1.68f), throat + V(-2.95f, .35f + Sin((i + 1) * Tau / 18f) * 1.68f, Cos((i + 1) * Tau / 18f) * 1.68f), .08f, .08f, Gold, 6);
         foreach (float x in new[] { 60.6f, 62.2f }) Paint.Block(V(x, low, -5.4f), V(.3f, 1.3f, 1f), Tar, rough: .006f);
         _m.Solid(V(61.4f, low, -5.4f), V(2.6f, 3f, 1.6f));
+        _m.Solid(V(60.05f, low, -5.4f), V(.8f, 3.5f, 2.9f));
         var air = _m.Put(new PulseVent { Name = "HornVent", Radius = 2.2f, Height = 14f, Speed = 8f, Gather = 4.5f, Asleep = true }, V(55.4f, low, -5.4f));
         Crank("HornValve", V(61, low, -2.8f), Lang.Key("Sound the horn"), () =>
         {

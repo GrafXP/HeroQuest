@@ -391,7 +391,9 @@ public partial class Arena : Node3D
             var way = Radial(a);
             var side = way.Cross(Vector3.Up);
             paint.Block(way * (Reach - .15f) - Up(.1f), new Vector3(6f, 5.6f, .3f), Paint("15171d"), Mathf.Pi / 2f - a, 0f, .004f);
+            paint.Firm = true;
             foreach (int s in new[] { -1, 1 }) paint.Shaft(way * (Reach - .4f) + side * s * 3.4f - Up(.2f), way * (Reach - .4f) + side * s * 3.4f + Up(6.4f), .6f, .5f, pale, 9);
+            paint.Firm = false;
             paint.Block(way * (Reach - .4f) + Up(5.5f), new Vector3(8.4f, 1.1f, 1.1f), pale, Mathf.Pi / 2f - a, 0f, .02f);
             for (int bar = -5; bar <= 5; bar++) paint.Shaft(way * (Reach - .4f) + side * bar * .56f, way * (Reach - .4f) + side * bar * .56f + Up(5.5f), .07f, .07f, Paint("4f545c"), 6);
             for (int bar = 1; bar < 5; bar++) paint.Beam(way * (Reach - .42f) - side * 2.9f + Up(bar * 1.1f), way * (Reach - .42f) + side * 2.9f + Up(bar * 1.1f), .1f, .1f, Paint("4f545c"));
@@ -414,6 +416,8 @@ public partial class Arena : Node3D
         var body = new StaticBody3D { Name = "Walls", CollisionLayer = Layers.World, CollisionMask = 0 };
         body.AddToGroup("noclimb");
         body.AddChild(new CollisionShape3D { Shape = paint.TakeBody() });
+        // The gates are shut: flat in front of their bars.
+        for (int gate = 0; gate < 4; gate++) VaultKit.Box(body, gate % 2 == 0 ? new Vector3(.7f, 5.6f, 6.2f) : new Vector3(6.2f, 5.6f, .7f), Radial(gate * Mathf.Pi / 2f) * (Reach - .15f) + Up(2.8f));
         AddChild(body);
         AddChild(new MeshInstance3D { Name = "Stone", Mesh = paint.Bake(material), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided });
         var floor = new StaticBody3D { Name = "Floor", CollisionLayer = Layers.World, CollisionMask = 0 };

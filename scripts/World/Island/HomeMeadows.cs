@@ -608,6 +608,7 @@ public partial class HomeMeadows : Section
                 var b = On(q.X, q.Y);
                 var lean = new Vector3(Paint.Range(-.12f, .12f), 0, Paint.Range(-.12f, .12f));
                 Paint.At = Transform3D.Identity;
+                Paint.Firm = true;
                 Paint.Shaft(a - Up(.3f), a + Up(1.1f) + lean, .08f, .065f, Wood, 5);
                 foreach (float h in new[] { .5f, .9f })
                     if (Paint.Range(0, 1) < .52f) Paint.Beam(a + Up(h), b + Up(h + Paint.Range(-.08f, .05f)), .05f, .1f, Weathered);

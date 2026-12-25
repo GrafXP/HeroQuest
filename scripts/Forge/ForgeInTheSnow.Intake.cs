@@ -129,6 +129,7 @@ public partial class ForgeInTheSnow
         var fan = _m.Put(new Node3D { Name = "Fan" }, V(43.2f, 11.4f, -28));
         fan.AddChild(new MeshInstance3D { Mesh = _m.Loose(() => { for (int i = 0; i < 7; i++) { float a = i * Tau / 7f; var d = V(0, Sin(a), Cos(a)); var e = V(0, Cos(a), -Sin(a)); Paint.Beam(d * .4f, d * 2.3f + V(.3f, 0, 0), .7f, .08f, Paint("9fb4c0") * (i % 2 == 0 ? 1f : .86f), e + V(.5f, 0, 0)); } Paint.Shaft(V(-.5f, 0, 0), V(.4f, 0, 0), .5f, .4f, Bronze, 14); }) });
         Paint.Ring3(V(43.4f, 11.4f, -28), Vector3.Right, 2.6f, .2f, Mason.Iron);
+        _m.Solid(V(43.3f, 8.8f, -28), V(.9f, 5.2f, 3.8f));
         var gust = _m.Put(new Blast { Name = "EngineBreath", Cold = true, On = () => Did("cold"), Aims = new[] { V(-13f, .6f, 7f) }, Wide = .1f, Size = 1.6f }, V(42.2f, 11.4f, -28));
         float spin = runs ? 9f : 0f;
         _watch += () => { float dt = 1f / Engine.PhysicsTicksPerSecond; spin = MoveToward(spin, Did("cold") ? 9f : 0f, dt * 3f); if (spin > 0f) fan.RotateX(spin * dt); };

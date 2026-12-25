@@ -60,7 +60,13 @@ public partial class VaultProp : Node3D, World.IFire, World.IBurns
                 else Burn();
                 break;
             case "Guardian": Body(.75f, 3.2f); break;
-            case "Rubble" or "Rubble2": Body(.8f, .7f); break;
+            case "Rubble" or "Rubble2":
+                // Stones to climb over, no two of the same height.
+                if (!Solid) break;
+                var heap = new StaticBody3D { CollisionLayer = Layers.World, CollisionMask = 0 };
+                heap.AddChild(new CollisionShape3D { Shape = mesh.Mesh.CreateTrimeshShape() });
+                AddChild(heap);
+                break;
             case "Ringer": Body(.6f, 2.6f); break;
             case "Candles":
                 SetProcess(true);

@@ -193,7 +193,8 @@ public partial class OvergrownCrypt
                 Paint.Block(V(x, .42f, z), V(.7f, .1f, 4.4f), Mason.Oak * Paint.Range(.8f, 1f), rough: .008f);
                 Paint.Block(V(x - .36f, .1f, z), V(.1f, 1.1f, 4.4f), Mason.Oak * Paint.Range(.7f, .9f), rough: .008f);
                 foreach (int s in new[] { -1, 1 }) Paint.Block(V(x - .05f, 0, z + s * 2f), V(.8f, .5f, .12f), Tar, rough: .006f);
-                _m.Solid(V(x - .1f, 0, z), V(.8f, .9f, 4.4f));
+                _m.Solid(V(x, 0, z), V(.7f, .52f, 4.4f));
+                _m.Solid(V(x - .36f, 0, z), V(.12f, 1.2f, 4.4f));
             }
         if (!Did("nest"))
         {

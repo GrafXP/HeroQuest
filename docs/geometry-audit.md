@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 49 of 83 repairs are done on the branch geometry-fixes: all nine of P1 and all forty of P2.
+**Repaired so far:** 55 of 83 repairs are done on the branch geometry-fixes: all nine of P1, all forty of P2, and from P3 BT10, CM07, OC06, HM04, SK05 and AR02.
 
-Go on with P3, the 34 small things. First those one can feel, because a body is missing or has the wrong size: BT10, CM07, OC06, HM04, SK05 and AR02. The four items to check wait for a decision. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
+Go on with the other 28 entries of P3. They only concern the look. The four items to check wait for a decision. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -490,17 +490,19 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   **Fix and verify** — Spread the two pairs a little further apart. Allow for the studs when rotating pots. Check the widest band from the side and from the entrance.<br>
   [`scripts/Monastery/Monastery.Wings.cs` L73](../scripts/Monastery/Monastery.Wings.cs#L73) · [`scripts/Lighthouse/Lighthouse.Upper.cs` L54–55](../scripts/Lighthouse/Lighthouse.Upper.cs#L54) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39)
 
-- [ ] **[BT10](geometry-audit.html#BT10) · Beneath the Land · Counterweights of lifts have no body** · *second pass*<br>
+- [x] **[BT10](geometry-audit.html#BT10) · Beneath the Land · Counterweights of lifts have no body** · *second pass*<br>
   Cage (−3.2, −19, −2.6) · Lighthouse HomeHoist (−22.5, −31.2, 9.9) · Ropeway (593.6, 19, 268.1) · also in Lighthouse and Forge Peaks<br>
   Hoist draws a stone, but only the deck has a body. The hero walked through all three in the engine. The other lifts built with Hoist share the code.<br>
   **Fix and verify** — Give the weight a simple moving body that waits for the hero just like the deck. Ride each lift and stand below the weight while it comes down.<br>
-  [`scripts/World/Island/Hoist.cs` L58–59, 135](../scripts/World/Island/Hoist.cs#L58)
+  [`scripts/World/Island/Hoist.cs` L58–59, 135](../scripts/World/Island/Hoist.cs#L58)<br>
+  **Repaired** — The weight of every lift has a body in the shape of its stone. It waits about 4 m above whoever stands below it, just like the deck, and goes on once they step aside. On the ropeway the tub also waits for somebody beside its way. While the hero rides, the weight lets them pass. Eight lifts were called with the hero below the weight, and seven were ridden.
 
-- [ ] **[CM07](geometry-audit.html#CM07) · Cliff Monastery · Five large props let the hero walk through** · *second pass*<br>
+- [x] **[CM07](geometry-audit.html#CM07) · Cliff Monastery · Five large props let the hero walk through** · *second pass*<br>
   Founder’s clay mould (51.5, 29, −12.4) · foghorn mouth (59.7, −6, −5.4) · DoorWheel (5.2, 0.5, −29.8) and DrainWheel (−5.1, 1.6, −50) · GraveProp (26.4, −6, 17.7) · snow engine ring (43.4, 8.8, −28) · also in Lighthouse, Drowned Mill, Overgrown Crypt and Forge in the Snow<br>
   The clay mould is 3.4 m wide and 0.5 m thick. The foghorn has a body only for its narrow end. The two mill wheels, the stone under the grave slab and the ring of the snow engine have none. The hero entered each of them in the engine test.<br>
   **Fix and verify** — Add one box or cylinder to each. Keep the crawl space of the grave and the water below the wheels free. Test the prop before and after the greatsword has been taken.<br>
-  [`scripts/Monastery/Monastery.Freight.cs` L233](../scripts/Monastery/Monastery.Freight.cs#L233) · [`scripts/Lighthouse/Lighthouse.Upper.cs` L380–385](../scripts/Lighthouse/Lighthouse.Upper.cs#L380) · [`scripts/Mill/DrownedMill.Races.cs` L56, 81](../scripts/Mill/DrownedMill.Races.cs#L56) · [`scripts/Crypt/OvergrownCrypt.Graves.cs` L103–104](../scripts/Crypt/OvergrownCrypt.Graves.cs#L103) · [`scripts/Forge/ForgeInTheSnow.Intake.cs` L128–131](../scripts/Forge/ForgeInTheSnow.Intake.cs#L128)
+  [`scripts/Monastery/Monastery.Freight.cs` L233](../scripts/Monastery/Monastery.Freight.cs#L233) · [`scripts/Lighthouse/Lighthouse.Upper.cs` L380–385](../scripts/Lighthouse/Lighthouse.Upper.cs#L380) · [`scripts/Mill/DrownedMill.Races.cs` L56, 81](../scripts/Mill/DrownedMill.Races.cs#L56) · [`scripts/Crypt/OvergrownCrypt.Graves.cs` L103–104](../scripts/Crypt/OvergrownCrypt.Graves.cs#L103) · [`scripts/Forge/ForgeInTheSnow.Intake.cs` L128–131](../scripts/Forge/ForgeInTheSnow.Intake.cs#L128)<br>
+  **Repaired** — All of them stop the hero now: the clay mould, the mouth of the horn, both mill wheels, the stone of the grave slab, which keeps its body when it slides in, and the ring of the snow engine.
 
 - [ ] **[CM08](geometry-audit.html#CM08) · Cliff Monastery · Sail rods and the bell rail touch no wall** · *second pass*<br>
   Sail Loft · X −31.5, −27.5 and −23.5, Y 10.6, Z −4.9 to 1.6 · Founder · X 41.4 to 51.8, Y 33.4, Z −9.6<br>
@@ -508,11 +510,12 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   **Fix and verify** — Hang the rods from the ceiling with two ropes each and run the bell rail into both walls. Look up from the loft and from the clay mould.<br>
   [`scripts/Monastery/Monastery.Flight.cs` L60–66](../scripts/Monastery/Monastery.Flight.cs#L60) · [`scripts/Monastery/Monastery.Freight.cs` L245–246](../scripts/Monastery/Monastery.Freight.cs#L245)
 
-- [ ] **[OC06](geometry-audit.html#OC06) · Overgrown Crypt · Bodies stand higher than the things they belong to** · *second pass*<br>
+- [x] **[OC06](geometry-audit.html#OC06) · Overgrown Crypt · Bodies stand higher than the things they belong to** · *second pass*<br>
   Nest Aisle, eight benches · Five Empty Seats, tops at Y −34.9 · ship frame in Last Ferry (−79.2, 7.2, 90.3) · rubble such as Vault Well (−10.8, 0.7, −11.8) · also in Beneath the Land, Drowned Mill, Breathless Vault and Hourless Belfry<br>
   One plain box or cylinder covers each prop. The hero stands 38 cm above the benches, 50 cm above the seats, 45 cm above the rubble and up to 1 m above the open ship frame.<br>
   **Fix and verify** — Lower the bodies to the seat or the stones and add a second one for backs and high ends. Climb onto each kind once.<br>
-  [`scripts/Crypt/OvergrownCrypt.Cloister.cs` L196](../scripts/Crypt/OvergrownCrypt.Cloister.cs#L196) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L339](../scripts/Beneath/BeneathTheLand.Palm.cs#L339) · [`scripts/Mill/DrownedMill.Court.cs` L205](../scripts/Mill/DrownedMill.Court.cs#L205) · [`scripts/Dungeon/VaultProp.cs` L63](../scripts/Dungeon/VaultProp.cs#L63)
+  [`scripts/Crypt/OvergrownCrypt.Cloister.cs` L196](../scripts/Crypt/OvergrownCrypt.Cloister.cs#L196) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L339](../scripts/Beneath/BeneathTheLand.Palm.cs#L339) · [`scripts/Mill/DrownedMill.Court.cs` L205](../scripts/Mill/DrownedMill.Court.cs#L205) · [`scripts/Dungeon/VaultProp.cs` L63](../scripts/Dungeon/VaultProp.cs#L63)<br>
+  **Repaired** — Benches and seats have a low body for the seat and a thin one for the back. The boat frame and the rubble carry the shape one sees. The hero stands on each kind with the feet on the wood or stone, at most 7 cm above it.
 
 - [ ] **[OC07](geometry-audit.html#OC07) · Overgrown Crypt · Black slits beside the road door** · *second pass*<br>
   The Other Side · (−75, −8.7, −34) and (−75, −8.6, −30)<br>
@@ -526,17 +529,19 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   **Fix and verify** — Start each row at the ceiling or let the icicles begin 5 cm inside it. Check the shorter rows in the tunnel and the court as well.<br>
   [`scripts/Forge/ForgeInTheSnow.Intake.cs` L65–66, 145, 186](../scripts/Forge/ForgeInTheSnow.Intake.cs#L65) · [`scripts/Forge/ForgeInTheSnow.cs` L171–180](../scripts/Forge/ForgeInTheSnow.cs#L171)
 
-- [ ] **[HM04](geometry-audit.html#HM04) · Home Meadows · The field fence has no body** · *second pass*<br>
+- [x] **[HM04](geometry-audit.html#HM04) · Home Meadows · The field fence has no body** · *second pass*<br>
   Western path · from (523, 775) to (435, 743)<br>
   Posts and rails run beside the path for almost 100 m. The hero walks through them without slowing down, while the dry stone walls nearby are solid.<br>
   **Fix and verify** — Give the posts and rails a body and leave the gaps where rails are missing. Check that animals and the bread cart still find their way.<br>
-  [`scripts/World/Island/HomeMeadows.cs` L588–603](../scripts/World/Island/HomeMeadows.cs#L588)
+  [`scripts/World/Island/HomeMeadows.cs` L588–603](../scripts/World/Island/HomeMeadows.cs#L588)<br>
+  **Repaired** — Posts and rails are solid. Where both rails are missing one walks through, and a jump goes over everywhere.
 
-- [ ] **[SK05](geometry-audit.html#SK05) · The Sink · Rocks at the pool of the Sink have no body** · *second pass*<br>
+- [x] **[SK05](geometry-audit.html#SK05) · The Sink · Rocks at the pool of the Sink have no body** · *second pass*<br>
   Around the pool, for example (547, −46.2, 457.5) · fallen window (590.9, −46.1, 468.6)<br>
   Up to 22 dark boulders with a width of up to 2.8 m stand around the pool. The hero walked through one and came out behind it. The shutter and roof pieces of the fallen window can be entered as well.<br>
   **Fix and verify** — Paint both groups as firm. Check the way to the great seal, the drain and the window puzzle.<br>
-  [`scripts/World/Island/TheSink.Depths.cs` L153–162, 434–448](../scripts/World/Island/TheSink.Depths.cs#L153)
+  [`scripts/World/Island/TheSink.Depths.cs` L153–162, 434–448](../scripts/World/Island/TheSink.Depths.cs#L153)<br>
+  **Repaired** — The rocks at the pool and the fallen window are solid and can be climbed. The hero walked at four of the rocks from three sides and never got inside.
 
 - [ ] **[SK06](geometry-audit.html#SK06) · The Sink · The cold water pipe ends in the air** · *second pass*<br>
   Long Way Home · wire bench north-west of the Sink (456.4, 23.9, 367.5)<br>
@@ -574,11 +579,12 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   **Fix and verify** — Hang them from the edge of the planks or from a rope. Look up from the ladder.<br>
   [`scripts/World/Island/SaltCoast.cs` L254](../scripts/World/Island/SaltCoast.cs#L254)
 
-- [ ] **[AR02](geometry-audit.html#AR02) · Fight Arena · The hero steps into the arena gates** · *second pass*<br>
+- [x] **[AR02](geometry-audit.html#AR02) · Fight Arena · The hero steps into the arena gates** · *second pass*<br>
   All four gates at 80 m<br>
   The wall stops the hero at 80 m, but the bars and pillars of the gates stand in front of it. The hero ends at 79.8 m between the bars. The pillars have no body either.<br>
   **Fix and verify** — Put a flat box in front of each gate or move the gates back by half a metre. Walk along the wall past a pillar.<br>
-  [`scripts/Foes/Arena.cs` L385–394](../scripts/Foes/Arena.cs#L385)
+  [`scripts/Foes/Arena.cs` L385–394](../scripts/Foes/Arena.cs#L385)<br>
+  **Repaired** — A flat body stands in front of the bars of each gate, and the pillars are solid.
 
 ## Review · Check intent
 

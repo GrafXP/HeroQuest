@@ -336,7 +336,11 @@ public partial class BeneathTheLand
             Paint.At *= new Transform3D(new Basis(Vector3.Right, Pi / 2f), V(0, 1.5f, -.34f));
             TheSink.Badge(Paint, i, Vector3.Zero, .34f, tint);
             Paint.At = Transform3D.Identity;
-            _m.Solid(at, .55f, 1.1f);
+            // The seat, and its back.
+            var chair = _m.Put(new StaticBody3D { Name = $"Chair{i + 1}", CollisionLayer = Combat.Layers.World, CollisionMask = 0 }, at, -a - Pi / 2f);
+            chair.AddToGroup("noclimb");
+            VaultKit.Box(chair, V(1.02f, .6f, .94f), Up(.3f));
+            VaultKit.Box(chair, V(1f, 1.5f, .18f), V(0, 1.25f, -.44f));
             // A bowl at every place, turned over.
             Paint.Shaft(c + Radial(a) * 1.9f + Up(.98f), c + Radial(a) * 1.9f + Up(1.12f), .24f, .1f, Bone, 12);
             var from = at + Up(y1 - Palm - .4f);

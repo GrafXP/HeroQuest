@@ -664,7 +664,7 @@ func leg_seats() -> bool:
         var a := -PI / 2 + (i - 2.) * TAU / 6. + PI
         await route([c + Vector3(cos(a), 0, sin(a)) * 5.], "to seat %d" % (i + 1), .4)
     if not check(await wait_until(func(): return tower.get("Finished"), 600), "five lights, and the story is told"): return false
-    await route([c + Vector3(0, 0, -5.4), c + Vector3(5.4, 0, 0), Vector3(-34, -36, 34), Vector3(-32, -36, 37), Vector3(-26, -36, 37)], "onto the lift", .5)
+    await route([c + Vector3(0, 0, -5.4), c + Vector3(4, 0, -4), c + Vector3(5.4, 0, 0), Vector3(-34, -36, 34), Vector3(-32, -36, 37), Vector3(-26, -36, 37)], "onto the lift", .5)
     if not check(await wait_until(func(): return player.global_position.y > -.3 and not thing("SeatHoist").get("Moving"), 1500), "up: %.1f" % player.global_position.y): return false
     await route([Vector3(-26, 0, 43), Vector3(-12, 0, 44)], "through the room above", .6)
     check(is_open("SeatDoor"), "the west door of the first room is open")

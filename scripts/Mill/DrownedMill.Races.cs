@@ -53,7 +53,7 @@ public partial class DrownedMill
             well.Settled += () => Mark("stair");
         }
         // The wheel that drinks it, behind bars in the wall.
-        var drain = _m.Put(new MillWheel { Name = "DrainWheel", R = 1.5f, Wide = 1f, Want = Did("stair") ? 0f : .4f }, V(-5.1f, 1.6f, -50f), Pi / 2f);
+        var drain = _m.Put(new MillWheel { Name = "DrainWheel", R = 1.5f, Wide = 1f, Firm = true, Want = Did("stair") ? 0f : .4f }, V(-5.1f, 1.6f, -50f), Pi / 2f);
         well.Settled += () => drain.Want = 0f;
         for (int i = 0; i < 9; i++) Silt(V(Paint.Range(-5.6f, 5.6f), 0, Paint.Range(-61.4f, -47f)), Paint.Range(.4f, 1f));
         _m.Sconce(V(-6, 11, -65), Vector3.Right, 8f, 1.4f);
@@ -78,7 +78,7 @@ public partial class DrownedMill
         _m.Frame(V(0, 0, -23), Pi, sign: Amber);
         var stream = Bay("Stream", -10, 10, -39, -29, -4, -.55f, V(Did("stream") ? -1.5f : 1.3f, 0, 0));
         var door = Door("RaceDoor", V(0, 0, -22.5f), false, Did("stream"));
-        var wheel = _m.Put(new MillWheel { Name = "DoorWheel", R = 1.9f, Wide = 1.1f, Want = Did("stream") ? .22f : 0f }, V(5.2f, .5f, -29.8f));
+        var wheel = _m.Put(new MillWheel { Name = "DoorWheel", R = 1.9f, Wide = 1.1f, Firm = true, Want = Did("stream") ? .22f : 0f }, V(5.2f, .5f, -29.8f));
         _m.Line(Mason.Iron, .05f, 0f, V(5.2f, .5f, -29.1f), V(5.2f, 5.6f, -28.6f), V(5.2f, 5.6f, -23.2f), V(1.2f, 5.6f, -23.2f), V(1.2f, 4.3f, -23.1f));
         Paddle("StreamVane", V(-9.1f, 2.5f, -31.4f), 1.05f, () =>
         {

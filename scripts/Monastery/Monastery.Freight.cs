@@ -231,6 +231,7 @@ public partial class Monastery
         };
         // Five small hands in the clay of a mould.
         Paint.Block(V(51.5f, y, -12.4f), V(.5f, 2.4f, 3.4f), Paint("a8734c"), rough: .03f);
+        _m.Solid(V(51.5f, y, -12.4f), V(.5f, 2.4f, 3.4f));
         for (int i = 0; i < 5; i++)
         {
             var palm = V(51.22f, y + 1.1f + (i % 2) * .5f, -13.6f + i * .6f);

@@ -100,7 +100,9 @@ public partial class OvergrownCrypt
         var slab = _m.Put(new Node3D { Name = "GraveSlab" }, middle + V(0, .5f, 2.1f));
         slab.Rotation = new Vector3(.42f, 0, 0);
         slab.AddChild(new MeshInstance3D { Mesh = _m.Loose(() => { Paint.Block(V(0, 0, -2.1f), V(2.7f, .3f, 4.2f), Dressed, rough: .02f); Paint.Beam(V(0, .31f, -3.6f), V(0, .31f, -.8f), .12f, .03f, Slate); Paint.Beam(V(-.5f, .31f, -3f), V(.5f, .31f, -3f), .12f, .03f, Slate); }) });
-        var prop = _m.Put(new Node3D { Name = "GraveProp" }, middle + V(taken ? .7f : 2.4f, 0, -.9f));
+        var prop = _m.Put(new AnimatableBody3D { Name = "GraveProp", CollisionLayer = Combat.Layers.World, CollisionMask = 0, SyncToPhysics = false }, middle + V(taken ? .7f : 2.4f, 0, -.9f));
+        prop.AddToGroup("noclimb");
+        VaultKit.Box(prop, V(.62f, 2.2f, .62f), Up(1.1f));
         prop.AddChild(new MeshInstance3D { Mesh = _m.Loose(() => { Paint.Block(Vector3.Zero, V(.6f, 2.1f, .6f), Slate, rough: .02f); Paint.Block(Up(2.1f), V(.8f, .16f, .8f), Dressed, rough: .01f); }) });
         // Five hollows in the floor, like the rays of a star.
         for (int i = 0; i < 5; i++)

@@ -196,13 +196,14 @@ public partial class DrownedMill
         lever.When = () => !Over;
         // The boat in its dry berth.
         var boat = V(-79f, Cross, 90.4f);
+        Paint.Firm = true;
         for (int i = 0; i < 9; i++)
         {
             float a = (i / 8f - .5f) * 2f, w = 1.15f * Sqrt(Max(0f, 1f - a * a * .8f));
             foreach (int s in new[] { -1, 1 }) Paint.Beam(boat + V(a * 3f, .1f, 0), boat + V(a * 3f, .95f + .25f * a * a, s * w), .7f, .08f, Mason.Pine * Paint.Range(.7f, .95f), Vector3.Right);
         }
         for (int i = 0; i < 3; i++) Paint.Block(boat + V(-1.6f + i * 1.6f, .55f, 0), V(.4f, .08f, 1.9f), Mason.Oak, rough: .005f);
-        _m.Solid(boat, V(6f, 1f, 2.2f));
+        Paint.Firm = false;
         VaultKit.Make("Lantern", _m.Room, boat + V(2.9f, 1.9f, 0)).Scale = Vector3.One * .7f;
         VaultKit.Light(_m.Room, boat + V(2.7f, 1.6f, 0), VaultKit.Flame, 6f, 1.6f);
         _m.Put(new Sight { Name = "BoatSight", Words = LastBoatWords, Near = 2.4f }, boat + V(0, .4f, -1.8f));

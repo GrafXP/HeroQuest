@@ -151,6 +151,7 @@ public partial class TheSink
 
         Detail("WetRocks", 170f, () =>
         {
+            Paint.Firm = true;
             for (int i = 0; i < 22; i++)
             {
                 var at = Hollow.Pool + Radial(i * 2.4f) * Paint.Range(4.9f, 8.4f);
@@ -432,6 +433,7 @@ public partial class TheSink
         }
         Detail("FallenWindow", 165f, () =>
         {
+            Paint.Firm = true;
             // The same shutter and tiles as the rim house, lying against the rubble.
             var at = Paint.At;
             Paint.At = at * new Transform3D(Basis.FromEuler(new(-.62f, -.13f, -.23f)), new(-.71f, -.12f, 2.12f));

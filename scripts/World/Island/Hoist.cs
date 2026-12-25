@@ -39,7 +39,8 @@ public partial class Hoist : Node3D
     public float Place { get; private set; }
     public bool Moving { get; private set; }
     private AnimatableBody3D _deck;
-    private Node3D _weight;
+    private AnimatableBody3D _weight;
+    private Aabb _bulk;
     private MeshInstance3D _rope, _back;
     private MeshInstance3D _wheel;
     private SoundLoop _creak;
@@ -55,8 +56,11 @@ public partial class Hoist : Node3D
             foreach (int s in new[] { -1, 1 }) VaultKit.Box(_deck, new Vector3(.12f, Walls, Half * 2f), new Vector3(s * (Half - .06f), Walls / 2f, 0));
         _deck.AddChild(new MeshInstance3D { Mesh = Deck });
         AddChild(_deck);
-        AddChild(_weight = new Node3D { Name = "Weight" });
+        AddChild(_weight = new AnimatableBody3D { Name = "Weight", CollisionLayer = Layers.World, CollisionMask = 0, SyncToPhysics = true });
+        _weight.AddToGroup("noclimb");
         _weight.AddChild(new MeshInstance3D { Mesh = Stone });
+        _bulk = Stone.GetAabb();
+        if (_bulk.Size.X > .3f) _weight.AddChild(new CollisionShape3D { Shape = Stone.CreateConvexShape() });
         var hemp = VaultKit.Pigment(new Color("c79a5b"));
         MeshInstance3D Rope(Vector3 at)
         {
@@ -104,6 +108,9 @@ public partial class Hoist : Node3D
         var at = _deck.ToLocal(hero.GlobalPosition);
         bool over = Mathf.Abs(at.X) < Half + .3f && Mathf.Abs(at.Z) < Half + .3f;
         bool aboard = over && at.Y is > -.2f and < 1.6f && hero.IsOnFloor() && hero.Current != PlayerController.State.Dead;
+        // Half way the weight goes past the deck, close enough to push somebody off it.
+        bool rides = Moving && over && at.Y is > -.3f and < 4f;
+        _weight.CollisionLayer = rides ? 0u : Layers.World;
         if (!Moving)
         {
             // Arriving does not send it straight back: the hero has to step off first.
@@ -116,7 +123,7 @@ public partial class Hoist : Node3D
             return;
         }
         // Nobody gets crushed.
-        if (!_up && over && at.Y < -.2f && at.Y > -4f) { _creak.Level = 0f; return; }
+        if (!_up && over && at.Y < -.2f && at.Y > -4f || !rides && BelowWeight(hero.GlobalPosition)) { _creak.Level = 0f; return; }
         _creak.Level = 1f;
         _time += dt;
         float t = Mathf.Min(1f, _time / Seconds);
@@ -131,6 +138,17 @@ public partial class Hoist : Node3D
         Sfx.Play("stone_stop", _deck.GlobalPosition);
         DungeonDirector.Rumble(this, .06f, 60f);
         Came?.Invoke(_up);
+    }
+
+    /// <summary>Whether the counterweight is about to come down on somebody. On a cable it also comes from the side.</summary>
+    private bool BelowWeight(Vector3 hero)
+    {
+        if (_bulk.Size.X <= .3f) return false;
+        var p = _weight.ToLocal(hero) - _bulk.GetCenter();
+        float room = Lean == Vector3.Zero ? .34f : .7f;
+        if (Mathf.Abs(p.X) > _bulk.Size.X / 2f + room || Mathf.Abs(p.Z) > _bulk.Size.Z / 2f + room) return false;
+        float foot = p.Y + _bulk.Size.Y / 2f;
+        return foot > -4f && (_up || Lean != Vector3.Zero) && foot < (Lean == Vector3.Zero ? -.2f : _bulk.Size.Y - .1f);
     }
 
     private void Settle()

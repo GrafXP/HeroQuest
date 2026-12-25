@@ -270,6 +270,8 @@ public partial class Winch : Node3D
 public partial class MillWheel : Node3D
 {
     public float R = 6f, Wide = 5f;
+    /// <summary>It stands in the way itself. The big ones have a body from their room, or nobody gets near them.</summary>
+    public bool Firm;
     /// <summary>Turns per second it tries to reach. The sign is its direction.</summary>
     public float Want;
     public float Speed { get; private set; }
@@ -279,6 +281,13 @@ public partial class MillWheel : Node3D
     public override void _Ready()
     {
         AddChild(_wheel = new Node3D());
+        if (Firm)
+        {
+            var body = new StaticBody3D { CollisionLayer = Layers.World, CollisionMask = 0 };
+            body.AddToGroup("noclimb");
+            body.AddChild(new CollisionShape3D { Shape = new CylinderShape3D { Radius = R, Height = Wide }, Rotation = new Vector3(Pi / 2f, 0, 0) });
+            AddChild(body);
+        }
         var paint = new Painter(578);
         const int parts = 24;
         for (int i = 0; i < parts; i++)
