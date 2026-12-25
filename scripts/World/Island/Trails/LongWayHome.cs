@@ -26,7 +26,7 @@ public partial class LongWayHome : Trail
     // [/texts]
 
     protected override string Name_ => Title;
-    protected override string[] Steps => new[] { "trail_j1", "trail_j2", "trail_j3" };
+    protected override string[] Steps => new[] { "trail_j1", "trail_j2", "trail_j3", "trail_j4", "trail_j5" };
     protected override string Emblem => "hands";
 
     protected override void Raise()
@@ -34,6 +34,8 @@ public partial class LongWayHome : Trail
         ParcelForTheOtherSide();
         LastToCross();
         MessageInTheSalt();
+        WarmEndOfTheWire();
+        ExtraPlace();
     }
 
     /// <summary>Where the wire from the toll house ends: on the ground below the drum.</summary>
@@ -215,6 +217,7 @@ public partial class LongWayHome : Trail
         Outfit();
         OutfitFarm();
         OutfitPans();
+        OutfitTable();
     }
 
     internal void DrumArrives()
@@ -305,6 +308,8 @@ public partial class LongWayHome : Trail
         float dt = (float)delta;
         TickFarm(dt);
         if (Close(_pans.Origin, 45f)) PosePans(1f - Exp(-6f * dt));
+        if (Close(_wireAt.Origin, 40f)) TickWire(dt);
+        if (Close(_tableAt.Origin, 45f)) PoseTable(1f - Exp(-8f * dt));
         if (!Close(_peg, 130f)) return;
         _time += dt;
         if (!Close(_peg, 60f) && !Did("trail_j1") && (_goal > 0f || _tight))

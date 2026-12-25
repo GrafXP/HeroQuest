@@ -13,6 +13,10 @@ const PUZZLES := {
     "uphill": ["trail_d4", "trail_d5", "dungeon_3_mill"], "inboat": ["trail_d4", "trail_d5", "dungeon_3_mill"], "nouphill": ["trail_d4", "trail_d5"], "ferryback": ["trail_d4", "trail_d5", "trail_d6", "dungeon_3_mill"],
     "mirror": [], "chart": ["trail_g1"], "nochart": [], "shells": [], "gulls": [], "slits": [], "pilot": ["trail_g2", "trail_g4", "trail_g5"], "nopilot": ["trail_g2", "trail_g4"],
     "pans": ["trail_d6", "trail_g6"], "nopans": ["trail_g6"], "kept": ["trail_d6"],
+    "breath": [], "novent": [], "vent": ["trail_f1"], "cups_": [], "siphon": ["trail_f3"], "nosiphon": [], "shutters": ["trail_f3"], "noshutters": [], "heat": ["trail_f2", "trail_f5"], "noheat": [],
+    "slabs": [], "flues": [], "pots": [], "window_": [], "echo_": ["trail_h2", "trail_h3", "trail_h4"], "noecho": ["trail_h1", "trail_h4"], "cry": ["trail_h5"], "nocry": [],
+    "wire": ["trail_f6", "trail_h6"], "nowire": [], "shrunk": ["trail_f6"], "supper": ["trail_j2", "trail_j3"], "lonely": ["trail_j2"], "lantern_": ["trail_j1", "trail_j2", "trail_j3", "trail_j4", "trail_j5", "trail_a6"],
+    "againf": ["trail_f1", "trail_f2", "trail_f3", "trail_f4", "trail_f5", "trail_f6"], "againh": ["trail_h1", "trail_h2", "trail_h3", "trail_h4", "trail_h5", "trail_h6"],
     "again": ["old_oak", "trail_a1", "trail_a2", "trail_a3", "trail_a4", "trail_a5", "trail_a6"],
     "againc": ["trail_c1", "trail_c2", "trail_c3", "trail_c4", "trail_c5", "trail_c6"], "againe": ["trail_e1", "trail_e2", "trail_e3", "trail_e4", "trail_e5", "trail_e6", "trail_c6", "trail_j2"],
     "againd": ["trail_d1", "trail_d2", "trail_d3", "trail_d4", "trail_d5", "trail_d6", "dungeon_3_mill"], "againg": ["trail_g1", "trail_g2", "trail_g3", "trail_g4", "trail_g5", "trail_g6", "trail_d6", "trail_j3"],
@@ -22,6 +26,9 @@ const PUZZLES := {
 const SECOND := ["finder", "vane", "shadow", "litlamps", "toy", "notoy", "crane", "hoist", "mail", "nomail", "againb"]
 const BOATS := ["tickets", "corkbell", "nocork", "well", "minnow", "nominnow", "gorge", "uphill", "inboat", "nouphill", "ferryback", "againd"]
 const COAST := ["mirror", "chart", "nochart", "shells", "gulls", "slits", "pilot", "nopilot", "againg"]
+const SNOW := ["breath", "novent", "vent", "cups_", "siphon", "nosiphon", "shutters", "noshutters", "heat", "noheat", "againf"]
+const RIM := ["slabs", "flues", "pots", "window_", "echo_", "noecho", "cry", "nocry", "againh"]
+const HOME := ["wire", "nowire", "shrunk", "supper", "lonely", "lantern_"]
 const MOOR := ["table", "circle_", "peat", "nopeat", "garden", "late", "board", "noboard", "againc"]
 const FOREST := ["casts", "trunk", "reply", "mute", "hunters", "rings", "norings", "fence", "nofence", "againe"]
 var trail: Node3D
@@ -47,7 +54,7 @@ func run():
 
 func load_world():
     await super()
-    trail = world.get_node("LettersOnTheWind" if scenario in SECOND else "TheMissingHour" if scenario in MOOR else "LastBoatAcross" if scenario in BOATS else "CoastOnTwoCharts" if scenario in COAST else "WhereTheDeerWent" if scenario in FOREST else "LongWayHome" if "parcel" in scenario or "farm" in scenario or "pans" in scenario or scenario == "kept" else "BreadForTheRoad")
+    trail = world.get_node("LettersOnTheWind" if scenario in SECOND else "TheMissingHour" if scenario in MOOR else "LastBoatAcross" if scenario in BOATS else "CoastOnTwoCharts" if scenario in COAST else "FireUnderTheSnow" if scenario in SNOW else "BothHalvesOfAHouse" if scenario in RIM else "LongWayHome" if scenario in HOME else "WhereTheDeerWent" if scenario in FOREST else "LongWayHome" if "parcel" in scenario or "farm" in scenario or "pans" in scenario or scenario == "kept" else "BreadForTheRoad")
     var wild := world.get_node("Wildlife")
     wild.set("Active", false)
     for animal in wild.get_children(): animal.queue_free()
@@ -1351,3 +1358,445 @@ func kept() -> bool:
     await tick(5)
     trail = world.get_node("LongWayHome")
     return check(trail.get("White") == now, "after coming back: %s" % String.num_int64(trail.get("White"), 2))
+
+# ---- trail F -------------------------------------------------------------------------------------------------------
+func breath() -> bool:
+    await pull("Bellows", Vector3(0, 0, .85))
+    check(trail.get("_puff") > .3, "two wheels turn")
+    await pull("Pipe1", Vector3.ZERO)
+    check(not done("trail_f1"), "the wrong pipe")
+    # Pushed over the one in the middle, the mitten stops the breath.
+    for i in 2: await pull("MittenRail", Vector3.ZERO)
+    check(trail.get("_cover") == 1, "over the middle: %d" % trail.get("_cover"))
+    var seen := false
+    for i in 340:
+        await tick(1)
+        seen = seen or i > 60 and part("BreathOnPlate").visible
+    check(not seen, "the plate stays clear")
+    await pull("Pipe2", Vector3.ZERO)
+    check(not done("trail_f1"), "the mitten is in the way")
+    await pull("MittenRail", Vector3.ZERO)
+    await pull("Bellows", Vector3(0, 0, .85))
+    check(trail.get("_puff") == 0., "covered, the bellows push back: %.2f" % trail.get("_puff"))
+    seen = false
+    for i in 340:
+        await tick(1)
+        seen = seen or part("BreathOnPlate").visible
+    check(seen, "now it goes blind again")
+    await pull("Pipe2", Vector3.ZERO)
+    return check(done("trail_f1") and part("TightHose").visible, "solved")
+
+func strike_plug(weapon: int):
+    await equip(weapon)
+    var plug := part("LowerPlug")
+    player.call("Teleport", plug.global_position + plug.global_basis * Vector3(0, -.55, 1.5), 0.)
+    look(plug.global_position)
+    await tick(6, ["move_forward"])
+    await tick(2, ["attack"])
+    await tick(80, [])
+
+func novent() -> bool:
+    await strike_plug(GREAT)
+    return check(not part("LowerPlug").get("Broken") and not trail.get("_burst"), "nothing breathes behind it")
+
+func vent() -> bool:
+    var at_: Transform3D = trail.get("_ventAt")
+    # Up from the road.
+    await put(395, 226.6, at_.origin)
+    for spot in [Vector3(395.6, 0, 229), Vector3(398.6, 0, 229), at_ * Vector3(-.4, 0, .4)]: await walk(spot, 400, .3)
+    check(absf(player.global_position.y - at_.origin.y) < .25, "up from the road: %.1v" % player.global_position)
+    await strike_plug(SWORD)
+    check(not trail.get("_burst"), "a sword only rattles it")
+    await strike_plug(GREAT)
+    await tick(60)
+    check(trail.get("_sagged") and not done("trail_f2"), "without a weight the lintel sinks")
+    await pull("PropCrank")
+    check(not trail.get("_sagged") and not part("LowerPlug").get("Broken"), "everything as before")
+    var stone := cargo(2, at_ * Vector3(-2, 0, .5))
+    var tread := part("FlapTread")
+    await carry(stone, tread.global_position + at_.basis * Vector3(-1.2, .1, .3), tread.global_position)
+    player.call("Teleport", at_ * Vector3(0, .1, 1), 0.)
+    await tick(30)
+    check(tread.get("Load") == 2, "a stone on the tread: %d" % tread.get("Load"))
+    await strike_plug(GREAT)
+    check(await wait_until(func(): return trail.get("_pushed") >= 1., 200), "the sleeve goes in")
+    await tick(90)
+    check(not done("trail_f2"), "and nothing else as long as the flap is held")
+    await stand(stone, at_.basis * Vector3(-.8, 0, .2))
+    await press("use")
+    await tick(80)
+    check(await wait_until(func(): return done("trail_f2"), 200), "the stone taken off: solved")
+    return check(part("VentPlume").get("emitting"), "a plume over the ridge")
+
+func cups_() -> bool:
+    await pull("LidLever", Vector3(0, 0, .85))
+    await wait_until(func(): return not trail.get("_trying"), 300)
+    check(not done("trail_f3"), "the lid rocks")
+    await pull("OverCups", Vector3.ZERO)
+    await tick(4)
+    check(root.get_camera_3d().name == "Spyglass", "one looks over them")
+    await tick(30, ["move_forward"])
+    await tick(5, [])
+    for i in 2: await pull("CupWheel1", Vector3.ZERO)
+    await pull("CupWheel2", Vector3.ZERO)
+    await pull("CupWheel3", Vector3.ZERO)
+    await tick(90)
+    # What one sees is level: the white line of every cup, wherever it stands.
+    for i in 3:
+        var cup := part("Cup%d" % (i + 1))
+        var lean: float = (trail.get("_benchAt").basis.inverse() * cup.global_basis).get_euler().z
+        check(absf(lean - ([1, 3, 2][i] - 2) * .24) < .02, "cup %d leans by %.2f" % [i + 1, lean])
+    await pull("LidLever", Vector3(0, 0, .85))
+    await wait_until(func(): return not trail.get("_trying"), 300)
+    check(done("trail_f3"), "solved")
+    return check(trail.get("_bob").get("Things")[0].visible if trail.get("_bob").get("Things") is Array else true, "a bob hangs on the ledge")
+
+func nosiphon() -> bool:
+    await stand(part("PlumbBob").get_node("Place1"))
+    return check(player.get("OfferedNode") != part("PlumbBob").get_node("Place1"), "no bob, nothing to take: '%s'" % player.get("OfferedPrompt"))
+
+func siphon() -> bool:
+    var bob := part("PlumbBob")
+    await pull("TubePump", Vector3.ZERO)
+    await tick(160)
+    check(trail.get("_wants") == 0., "with the tap open it runs out: %.1f" % trail.get("_wants"))
+    await pull("TubeTap", Vector3(0, 0, .85))
+    await pull("TubePump", Vector3.ZERO)
+    check(trail.get("_wants") == 1., "closed, it fills")
+    await pull("TubeTap", Vector3(0, 0, .85))
+    await tick(120)
+    check(not done("trail_f4") and trail.get("_wants") == 0., "the end hangs too high")
+    # Over the saddle the bob pinches it.
+    await use(bob.get_node("Place1"))
+    await use(bob.get_node("Place2"))
+    await pull("TubeTap", Vector3(0, 0, .85))
+    await pull("TubePump", Vector3.ZERO)
+    check(trail.get("_wants") == 0., "pinched")
+    await use(bob.get_node("Place2"))
+    await use(bob.get_node("Place3"))
+    await pull("TubePump", Vector3.ZERO)
+    await pull("TubeTap", Vector3(0, 0, .85))
+    check(done("trail_f4"), "solved")
+    # From the lake one gets here on foot, and back.
+    await put(628, 117.6, Vector3(634, 0, 114))
+    await walk(Vector3(633.6, 0, 113.6), 400, .5)
+    return check(player.global_position.y > 142.4 and flat(player.global_position, Vector3(633.6, 0, 113.6)) < 1., "on foot from the way: %.1v" % player.global_position)
+
+func noshutters() -> bool:
+    await stand(part("ShutterBob").get_node("Place5"))
+    return check(player.get("OfferedPrompt") in ["", "Look at it"], "no weight: '%s'" % player.get("OfferedPrompt"))
+
+func shutters() -> bool:
+    var bob := part("ShutterBob")
+    var last: Vector3 = part("Mouth3").global_position
+    var throw_ := func():
+        await put(716.8, 127.4, last)
+        await tick(20)
+        await hurl(SPEAR, last)
+    await use(bob.get_node("Place5"))
+    await use(bob.get_node("Place2"))
+    await tick(60)
+    var up := func() -> Array: return [part("Shutter1").global_position.y > part("Mouth1").global_position.y + 2., part("Shutter2").global_position.y > part("Mouth2").global_position.y + 2., part("Shutter3").global_position.y > part("Mouth3").global_position.y + 2.]
+    check(up.call() == [true, false, true], "the outer two go up: %s" % [up.call()])
+    await throw_.call()
+    check(not done("trail_f5"), "the middle one is in the way")
+    # Without the clip the outer ones fall when the bob is moved.
+    await use(bob.get_node("Place2"))
+    await use(bob.get_node("Place4"))
+    await tick(60)
+    check(up.call() == [false, true, false], "only the middle one: %s" % [up.call()])
+    await use(bob.get_node("Place4"))
+    await use(bob.get_node("Place2"))
+    await tick(60)
+    await pull("ClipCord", Vector3.ZERO)
+    await use(bob.get_node("Place2"))
+    await tick(30)
+    await use(bob.get_node("Place4"))
+    await tick(60)
+    check(up.call() == [true, true, true], "clipped, they stay: %s" % [up.call()])
+    for i in 3:
+        if done("trail_f5"): break
+        await throw_.call()
+    return check(done("trail_f5"), "one throw: %d struck" % trail.get("_mouths").get("Struck"))
+
+func noheat() -> bool:
+    await pull("SteamLever", Vector3(0, 0, .85))
+    check(trail.get("_notch") == 0, "no steam")
+    await pull("ColdLever", Vector3(0, 0, .85))
+    return check(trail.get("_notch") == 0, "no water")
+
+func heat() -> bool:
+    var steam := func(): await pull("SteamLever", Vector3(0, 0, .85))
+    var cold := func(): await pull("ColdLever", Vector3(0, 0, .85))
+    var tooth := func(): await pull("ToothLever", Vector3(0, 0, .85))
+    await steam.call()
+    await tooth.call()
+    check(trail.get("_seated") == 0 and trail.get("_notch") == 0, "two dots are not one")
+    await steam.call()
+    await steam.call()
+    check(trail.get("_notch") == 0, "it vents: %d" % trail.get("_notch"))
+    await steam.call()
+    await cold.call()
+    await tooth.call()
+    check(trail.get("_seated") == 1, "the first one")
+    await cold.call()
+    await tooth.call()
+    check(trail.get("_notch") == 1 and trail.get("_seated") == 1, "back to the last one that holds: %d" % trail.get("_notch"))
+    await steam.call()
+    await tooth.call()
+    await cold.call()
+    await tooth.call()
+    check(done("trail_f6"), "solved: %d" % trail.get("_seated"))
+    return check(part("HeldMittens").visible, "two mittens")
+
+func againf() -> bool:
+    check(trail.get("_seated") == 3 and trail.get("_pushed") == 1. and part("SiphonFall").visible and part("IceSpill").visible, "pump, sleeve, water")
+    for post in get_nodes_in_group("trail_post"): if post.get("Emblem") == "seams": check(post.get("Awake"), "%s shines" % post.name)
+    return true
+
+# ---- trail H -------------------------------------------------------------------------------------------------------
+func toll_slab(i: int) -> Vector3: return trail.get("_tollAt") * Vector3(-2.4 + i * 1.6, .1, 1.3)
+func slabs() -> bool:
+    var at_: Transform3D = trail.get("_tollAt")
+    var step_on := func(which: Array):
+        for i in which:
+            player.call("Teleport", toll_slab(i) + Vector3(0, .3, 1.6), 0.)
+            await tick(12)
+            await walk(toll_slab(i), 90, .2)
+            await tick(8)
+            await walk(toll_slab(i) + Vector3(0, 0, 1.6), 90, .2)
+    var lift := func():
+        await pull("BarLever", Vector3(0, 0, .85))
+        await wait_until(func(): return not trail.get("_barTries"), 200)
+    await pull("RoadCrank", Vector3(0, 0, .85))
+    check(await wait_until(func(): return trail.get("_cartRun") < 0., 400), "the little cart runs")
+    # As one sees it on the model, from left to right: that is the wrong end.
+    await step_on.call([0, 2, 3])
+    await lift.call()
+    check(not done("trail_h1") and trail.get("_barUp") < .01, "the wrong end")
+    await step_on.call([0, 1, 3])
+    await lift.call()
+    check(done("trail_h1"), "solved")
+    await tick(3)
+    return check(part("PunchedStrip").visible, "a strip of copper")
+
+func flues() -> bool:
+    await pull("FlueRight", Vector3.ZERO)
+    await pull("FlueLeft", Vector3.ZERO)
+    await pull("TipMirror", Vector3.ZERO)
+    for i in 4: await pull("SwingShutter", Vector3.ZERO)
+    await tick(100)
+    check(not done("trail_h2") and trail.get("_swing") == 4, "into the wrong one: %d" % trail.get("_swing"))
+    await pull("SwingShutter", Vector3.ZERO)
+    check(await wait_until(func(): return done("trail_h2"), 200), "solved: %d, %d" % [trail.get("_swing"), trail.get("_tip")])
+    await tick(5)
+    # The light meets nothing on its way.
+    var room: Transform3D = trail.get("_roomAt")
+    var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(room * Vector3(.75, 1.45, .9), room * Vector3(-2.55, 1.3, -2.9), 1))
+    check(hit.is_empty(), "the way of the light is free: %s" % [hit.get("position", "")])
+    return check(part("TautCord").visible, "a cord goes tight")
+
+func pots() -> bool:
+    var lids := part("PotLids")
+    # Both lids on the first two mouths: one drip is lost through the lower one.
+    await use(lids.get_node("Place5"))
+    await use(lids.get_node("Place1"))
+    await use(lids.get_node("Place6"))
+    await use(lids.get_node("Place2"))
+    await tick(200)
+    check(not done("trail_h3") and trail.get("_level") == null or not done("trail_h3"), "not full")
+    await use(lids.get_node("Place2"))
+    await use(lids.get_node("Place4"))
+    await tick(120)
+    check(not done("trail_h3"), "the crack looks away")
+    for i in 3: await pull("TurnPot", Vector3.ZERO)
+    check(trail.get("_crack") == 0, "the crack: %d" % trail.get("_crack"))
+    check(await wait_until(func(): return done("trail_h3"), 400), "solved")
+    await tick(3)
+    check(part("ClayRoll").visible, "a roll of clay")
+    # The way to the cellar stays free.
+    await put(523.3, 458.5, Vector3(525.9, 0, 453.1))
+    for spot in [Vector3(525.9, 0, 453.1), Vector3(529.2, 0, 448.1)]: await walk(spot, 400, .4)
+    return check(flat(player.global_position, Vector3(529.2, 0, 448.1)) < 1., "past the pots: %.1v" % player.global_position)
+
+func window_() -> bool:
+    await pull("LookUp", Vector3.ZERO)
+    await tick(4)
+    var eye := root.get_camera_3d()
+    if not check(eye.name == "Spyglass", "one looks up: %s" % eye.name): return false
+    var hanging: Transform3D = trail.get("HangingAt")
+    # Hinges on the left, seen from below, and the whole half in the picture, with nothing before it.
+    var a := eye.unproject_position(hanging * Vector3(-1.5, .9, 0))
+    var b := eye.unproject_position(hanging * Vector3(1.5, .9, 0))
+    check(a.x < b.x and (b.x - a.x) / root.size.x > .12 and a.x > 0. and b.x < root.size.x, "from %.0f to %.0f of %d" % [a.x, b.x, root.size.x])
+    for x in [-1., 0., 1.]:
+        var goal: Vector3 = hanging * Vector3(x, .9, .2)
+        var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye.global_position, goal, 1))
+        check(hit.is_empty(), "nothing in the way: %s" % [hit.get("position", "")])
+    await tick(30, ["move_forward"])
+    await tick(5, [])
+    var raise_ := func():
+        await pull("SashLever", Vector3(0, 0, .85))
+        await wait_until(func(): return not trail.get("_heaving"), 300)
+    await raise_.call()
+    check(not done("trail_h4"), "slat against slat")
+    # The missing ones, counted from the wrong side.
+    for i in [1, 3, 4]: await pull("Slat%d" % i, Vector3.ZERO)
+    await raise_.call()
+    check(not done("trail_h4"), "from the wrong side")
+    for i in [1, 4, 2, 5]: await pull("Slat%d" % i, Vector3.ZERO)
+    await raise_.call()
+    # Above, from the hinges: yes no yes yes no. Below, from the right: no yes no no yes.
+    if not done("trail_h4"):
+        for i in 5: print("slat ", i + 1, " ", part("Slat%d" % (i + 1)).get("Prompt"))
+    return check(done("trail_h4"), "solved")
+
+func noecho() -> bool:
+    await pull("BirdLever", Vector3(0, 0, .85))
+    return check(trail.get("_flight") < 0., "the cord hangs slack")
+
+func echo_() -> bool:
+    var go := func():
+        await pull("BirdLever", Vector3(0, 0, .85))
+        await wait_until(func(): return trail.get("_flight") < 0., 500)
+    await pull("Flap1", Vector3.ZERO)
+    await go.call()
+    check(not trail.get("_aloft"), "it falls at the second hoop: %d" % trail.get("_reached"))
+    await pull("Flap2", Vector3.ZERO)
+    await pull("Flap4", Vector3.ZERO)
+    await go.call()
+    check(trail.get("_aloft") and not done("trail_h5"), "through all four")
+    # Into the wind, and up to the bird.
+    var nest: Transform3D = trail.get("_nestAt")
+    var foot: Vector3 = nest * Vector3(0, 1.2, -1.1)
+    player.call("Teleport", nest * Vector3(0, .1, 1.6), 0.)
+    await tick(10)
+    # Round and round in the wind, up to where the bird waits, and over to the rim.
+    var rim := on(577, 408)
+    var there := await ride_up(foot, 43.5, rim)
+    check(done("trail_h5"), "solved on the way up")
+    return check(there and player.global_position.y > 25., "on the rim: %.1v" % player.global_position)
+
+func nocry() -> bool:
+    await pull("CryLever", Vector3(0, 0, .85))
+    return check(trail.get("_cry") < 0., "nothing cries yet")
+
+func cry() -> bool:
+    var call_ := func():
+        await pull("CryLever", Vector3(0, 0, .85))
+        await wait_until(func(): return trail.get("_cry") < 0., 300)
+    await call_.call()
+    check(not done("trail_h6"), "the plug is in")
+    await pull("InPlugKnob", Vector3.ZERO)
+    check(not trail.get("_inOpen"), "the water comes back")
+    await pull("OutPlugKnob", Vector3.ZERO)
+    await pull("InPlugKnob", Vector3.ZERO)
+    check(trail.get("_inOpen") and trail.get("_outOpen"), "both are open")
+    await pull("Bend1", Vector3.ZERO)
+    await call_.call()
+    check(trail.get("_heard") == 1 and not done("trail_h6"), "one reed: %d" % trail.get("_heard"))
+    await pull("InPlugKnob", Vector3.ZERO)
+    for i in 3: await pull("Bend2", Vector3.ZERO)
+    await pull("InPlugKnob", Vector3.ZERO)
+    await call_.call()
+    check(trail.get("_heard") == 2, "two reeds: %d" % trail.get("_heard"))
+    await pull("InPlugKnob", Vector3.ZERO)
+    for i in 2: await pull("Bend1", Vector3.ZERO)
+    await pull("InPlugKnob", Vector3.ZERO)
+    await call_.call()
+    return check(done("trail_h6") and part("LipRail").visible, "solved")
+
+func againh() -> bool:
+    check(trail.get("_stands") == 1. and trail.get("_aloft") and trail.get("_inOpen") and part("BirdWind").get("Active"), "window, bird, pipe")
+    for post in get_nodes_in_group("trail_post"): if post.get("Emblem") == "shutter": check(post.get("Awake"), "%s shines" % post.name)
+    return true
+
+# ---- the wire and the table --------------------------------------------------------------------------------------------
+func nowire() -> bool:
+    await pull("WireSteam", Vector3(0, 0, .85))
+    check(not trail.get("_steamOn"), "no steam")
+    await pull("KnockLever", Vector3(0, 0, .85))
+    return check(trail.get("_knocking") < 0., "nobody knocks")
+
+func wire() -> bool:
+    var knock := func():
+        await pull("KnockLever", Vector3(0, 0, .85))
+        await wait_until(func(): return trail.get("_knocking") < 0., 300)
+    await pull("PawlLever", Vector3(0, 0, .85))
+    check(not trail.get("_pawlIn"), "cold, it slips")
+    await knock.call()
+    check(not trail.get("_riveted"), "nothing guides it")
+    await pull("WireSteam", Vector3(0, 0, .85))
+    await tick(170)
+    await pull("PawlLever", Vector3(0, 0, .85))
+    check(trail.get("_pawlIn"), "hot, it holds: %.2f" % trail.get("_heat"))
+    for i in 4: await pull("Pin%d" % (i + 1), Vector3.ZERO)
+    await knock.call()
+    check(not trail.get("_riveted"), "a pin without a knock is caught")
+    await pull("Pin3", Vector3.ZERO)
+    await knock.call()
+    check(trail.get("_riveted"), "the rivet")
+    await pull("ColdTap", Vector3(0, 0, .85))
+    await tick(100)
+    check(not done("trail_j4"), "steam and water together")
+    await pull("WireSteam", Vector3(0, 0, .85))
+    await pull("ColdTap", Vector3(0, 0, .85))
+    check(await wait_until(func(): return done("trail_j4"), 300), "solved")
+    return check(part("TwoMugs").visible, "two mugs")
+
+## Cooled too early, everything begins anew.
+func shrunk() -> bool:
+    await pull("WireSteam", Vector3(0, 0, .85))
+    await tick(170)
+    await pull("PawlLever", Vector3(0, 0, .85))
+    await pull("WireSteam", Vector3(0, 0, .85))
+    await pull("ColdTap", Vector3(0, 0, .85))
+    return check(await wait_until(func(): return not trail.get("_pawlIn"), 300) and not done("trail_j4"), "the pawl jumps out")
+
+func lonely() -> bool:
+    await pull("SitDown", Vector3.ZERO)
+    await tick(60)
+    return check(not player.get("Seated") and not done("trail_j5"), "one picture is not enough")
+
+func seat_them(order: Array):
+    var bench := part("Guests")
+    for i in 4:
+        var now: Array = Array(bench.get("Holds"))
+        if now[i] == order[i]: continue
+        await use(bench.get_node("Place%d" % (now.find(order[i]) + 1)))
+        await use(bench.get_node("Place%d" % (i + 1)))
+    check(Array(bench.get("Holds")) == order, "they sit: %s" % [bench.get("Holds")])
+
+func supper() -> bool:
+    await pull("SitDown", Vector3.ZERO)
+    check(not player.get("Seated"), "the loaf is torn")
+    # The herder beside the pilot and the baker, but the miner on the wrong side.
+    await seat_them([3, 0, 1, 2])
+    await pull("SitDown", Vector3.ZERO)
+    check(not player.get("Seated"), "one of the pictures is wrong")
+    await seat_them([0, 1, 2, 3])
+    await pull("SitDown", Vector3.ZERO)
+    check(player.get("Seated"), "the stool holds: '%s'" % player.get("OfferedPrompt"))
+    check(await wait_until(func(): return done("trail_j5"), 300), "solved")
+    await tick(200)
+    check(trail.get("_unfolded") > .95, "a roof")
+    await tick(20, ["move_back"])
+    await tick(40, [])
+    check(state() == 0 and player.is_on_floor(), "up again: %.1v" % player.global_position)
+    return check(not part("LeavesLever").visible, "two roads are still missing")
+
+## Only with all four roads the leaves become a lantern, and it is still there after coming back.
+func lantern_() -> bool:
+    check(not part("HandLantern").visible, "dark")
+    await pull("LeavesLever", Vector3(0, 0, .85))
+    check(part("HandLantern").visible, "a lantern")
+    for i in 8: check(part("CampLantern%d" % i).visible, "at camp %d" % (i + 1))
+    leave()
+    world = load("res://scenes/World.tscn").instantiate()
+    root.add_child(world)
+    current_scene = world
+    world.get_node("Threats").set("Active", false)
+    bind()
+    await tick(5)
+    trail = world.get_node("LongWayHome")
+    return check(part("HandLantern").visible and part("CampLantern7").visible, "after coming back as well")

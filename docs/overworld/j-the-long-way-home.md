@@ -102,8 +102,10 @@ Wrong neighbours leave a gap in the loaf or an incomplete picture on a napkin. M
 
 ## What turned out differently
 
-**J1 was built on 24 December 2026** in `scripts/World/Island/Trails/LongWayHome.cs`. **J2** followed on the same day in `LongWayHome.Farm.cs`, and **J3** on 25 December in `LongWayHome.Salt.cs`. J4 and J5 are still a plan.
+**J1 was built on 24 December 2026** in `scripts/World/Island/Trails/LongWayHome.cs`. **J2** followed on the same day in `LongWayHome.Farm.cs`, and **J3** (`LongWayHome.Salt.cs`), **J4** (`LongWayHome.Wire.cs`) and **J5** (`LongWayHome.Table.cs`) on 25 December.
 
 - **J1.** The loop hangs above the grille and the bag comes over its top. The mail lift is a wind that climbs the cliff where the kite stands, up to the plateau at 51 m, past the Pilgrims' rest. The letter hangs on a board beside the track. The two empty seats between the loaf and the mitten are circles.
 - **J2.** The field with its two ditches lies in front of the farm gate. The doe steps over the first ditch, the calf vanishes in a pipe at the second, so one plank is enough for both if the calf goes first. The clue hangs on a board in front of the farm.
 - **J3.** The nine pans that were there already got nine buckets. The mask hangs on the beam over them, with an arrow that points north. Whoever turns buckets before the mask is there finds them as they were left. The rubbing hangs on a board beside the levers.
+- **J4.** Six steps in a row: steam, pawl, pins, knock, steam off, cold water. Whoever cools too early starts over with the pawl, but nobody has to hurry: the iron stays hot for a good while. The warm handhold at the river is left out. The mugs come out on a tray below the wire.
+- **J5.** The pictures hang in four frames behind the bench, one for each crossing, so nobody has to remember a clue from the other end of the island. The hero sits down with the four. The lantern has a lever of its own that appears once all four roads and the table are done, and it is kept as `trail_j5_lantern` in `GameState.Taken`. The iron wheel from A6 leans beside the table.

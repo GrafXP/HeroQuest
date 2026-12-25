@@ -61,6 +61,12 @@ public abstract partial class Trail : Section
 
     /// <summary>A frame on the ground whose +Z looks along yaw: 0 = south, 90 = east.</summary>
     protected Transform3D Facing(float x, float z, float yawDeg, float lift = 0f) => new(new Basis(Vector3.Up, DegToRad(yawDeg)), On(x, z) + Up(lift));
+    /// <summary>The same frame moved over the ground, however uneven it is.</summary>
+    protected Transform3D Along_(Transform3D at, float x, float z)
+    {
+        var p = at * new Vector3(x, 0, z);
+        return at with { Origin = On(p.X, p.Z) };
+    }
     protected static Transform3D Shift(float x, float y, float z) => new(Basis.Identity, new Vector3(x, y, z));
     protected static Transform3D Turn(float x, float y, float z, float yaw) => new(new Basis(Vector3.Up, yaw), new Vector3(x, y, z));
 

@@ -118,3 +118,14 @@ A low steam line wakes a piston at J4. The handrails at F1 and along the souther
 **Another try**
 
 A wrong stroke returns to the last seated notch. Pressure relief is loud and harmless. Once latched the fire survives every visit, including the thaw after the Forge.
+
+## What turned out differently
+
+**Built on 25 December 2026** in `scripts/World/Island/Trails/FireUnderTheSnow*.cs`. Nobody has timed it yet.
+
+- **F1.** The breath comes first: the plate fogs before anybody touches the bellows. What the bellows blow goes in at one outer pipe and comes out at the other.
+- **F2.** The machine stands on its own platform at the bend below the gallery, at 401, 229, and not on the apron, where the road comes in. There is one plug, the lower one. Struck without a weight on the tread, it lets the lintel sink, and a crank puts everything back.
+- **F3.** The three cups are geared: each wheel turns two of them. The key shows them against the horizon.
+- **F4.** The shelf can be reached on foot from the frozen lake, so the glider is not needed. The new chimney already asks for it.
+- **F5.** It stands on the ledge above the icicles, at 717, 126, and its spear flies along the rock. Over every hook a small picture shows which shutters it lifts.
+- **F6.** As planned. The needle may only be read together with the dots, so nobody has to count strokes.

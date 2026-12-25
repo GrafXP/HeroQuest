@@ -116,3 +116,14 @@ A valve at J4 begins answering with short knocks. An old handrail extends across
 **Another try**
 
 A backwash spits leaves out of the first misaligned joint. Rotate it in place. A manual diaphragm replays the bird after the great seal opens and after the ending.
+
+## What turned out differently
+
+**Built on 25 December 2026** in `scripts/World/Island/Trails/BothHalvesOfAHouse*.cs`. Nobody has timed it yet.
+
+- **H1.** The model was built by somebody who stood on the other side, so its toll house is on the right. The slabs stay down until the bar is tried.
+- **H2.** Light instead of a view: a lens, a mirror in half a shutter, and two flues. One of them has no floor any more. G4 and G5 already ask the player to line things up.
+- **H3.** The two lids have four places, because the last pot has a second mouth further down.
+- **H4.** Five slats. The key looks up to the other half on the rim, and what is there must be missing here. The hinges are red and on opposite sides, so one has to count from them.
+- **H5.** The wind behind the bird is a new one, beside the breath of the Sink, and it stays, also after the end of the story. So there is always a way up. The bird comes to meet the hero.
+- **H6.** With the water running the bends do not turn. The reeds show how far the cry has come.
