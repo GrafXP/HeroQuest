@@ -372,6 +372,17 @@ public partial class Lighthouse
                 }
             for (int j = 0; j < down; j++) Paint.Shaft(P(0, j / (float)down), P(0, (j + 1f) / down), .05f, .05f, Mason.Rope, 5);
             for (int i = 0; i < across; i++) Paint.Shaft(P(i / (float)across, 1f), P((i + 1f) / across, 1f), .05f, .05f, Mason.Rope, 5);
+            // Laced to the yard along its head.
+            for (int i = 0; i < across; i++) Paint.Shaft(P(i / (float)across, 0f), P((i + 1f) / across, 0f), .035f, .035f, Mason.Rope, 5);
+            for (int i = 0; i <= across; i++)
+            {
+                var knot = P(i / (float)across, 0f);
+                Paint.Shaft(knot, V(45, 9.3f, knot.Z), .022f, .022f, Mason.Rope, 4);
+                Paint.Ring3(V(45, 9.4f, knot.Z), Vector3.Back, .165f, .022f, Mason.Rope, 8);
+            }
+            // The end of the yard sits in the wall.
+            Paint.Shaft(V(45, 9.4f, s * 8.6f), V(45, 9.4f, s * 9f), .2f, .2f, Mason.Iron, 8);
+            Paint.Shaft(V(45, 9.4f, s * 8.93f), V(45, 9.4f, s * 9f), .36f, .36f, Mason.Iron, 8);
         }
         _m.Put(new MeshInstance3D { Name = "Sail", Mesh = cloth.Bake(_sail), CastShadow = GeometryInstance3D.ShadowCastingSetting.DoubleSided }, Vector3.Zero);
         Paint.Beam(V(45, 9.4f, -8.8f), V(45, 9.4f, 8.8f), .22f, .22f, Mason.Oak);

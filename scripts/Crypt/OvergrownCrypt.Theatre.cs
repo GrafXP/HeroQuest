@@ -177,7 +177,12 @@ public partial class OvergrownCrypt
             foreach (int k in new[] { -1, 1 }) { var q = P(s, y, k * 1.75f); _m.Pillar(q.X, q.Z, q.Y, q.Y + 4.1f, .44f, true); }
             Paint.Beam(P(s, y + 4.25f, -2.3f), P(s, y + 4.25f, 2.3f), .5f, .5f, Dressed);
         }
-        foreach (int k in new[] { -1, 1 }) Bars(P(Gap / 2f, -1.3f, k * 4.1f), Gap - .6f, 6f, !alongX);
+        // The fins reach from bank to bank, between posts that stand on the ground of the pit.
+        foreach (int k in new[] { -1, 1 })
+        {
+            Bars(P(Gap / 2f, -1.3f, k * 4.1f), Gap, 6f, !alongX);
+            foreach (float s in new[] { .07f, Gap - .07f }) Paint.Shaft(P(s, -PitDeep, k * 4.1f), P(s, 4.78f, k * 4.1f), .085f, .085f, Mason.Iron, 8);
+        }
 
         // The three roots, each at a pipe of its own.
         var (first, middle, last) = Needs[n - 1];

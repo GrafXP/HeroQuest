@@ -488,16 +488,28 @@ public partial class HomeMeadows : Section
         }
         var shore = new Vector3(634f, 0, 824f);
         var sea = new Vector3(622f, 0, 846f);
+        Vector3 ahead = (sea - shore).Normalized(), last = default;
+        bool Gone(int plank) => plank is < 0 or 9 or 17 or 18 or > 25;
         for (int i = 0; i < 26; i++)
         {
             var a = shore.Lerp(sea, i / 26f);
-            var side = (sea - shore).Normalized().Cross(Vector3.Up);
+            var side = ahead.Cross(Vector3.Up);
             float y = Max(1.05f, Land.HeightAt(shore.X, shore.Z) + .12f - i * .1f);
             Paint.At = Transform3D.Identity;
-            if (i % 5 == 0)
+            // Posts at every fifth plank, and where the planks break off.
+            if (i % 5 == 0 || i is 8 or 16 or 19)
                 foreach (int k in new[] { -1, 1 })
                     Paint.Shaft(a + side * k * 1.05f + Up(-3f), a + side * k * 1.05f + Up(y + (i % 10 == 0 ? .75f : .1f)), .14f, .12f, Tar, 6);
-            if (i is 9 or 17 or 18) continue;
+            if (Gone(i)) continue;
+            // Two poles run along below them, a little further than the last plank.
+            var here = a + Up(y - .125f);
+            foreach (int k in new[] { -1, 1 })
+            {
+                var off = side * k * .74f;
+                Paint.Shaft(off + (Gone(i - 1) ? here - ahead * .55f : last), off + here, .08f, .08f, Tar, 6);
+                if (Gone(i + 1)) Paint.Shaft(off + here, off + here + ahead * .55f, .08f, .07f, Tar, 6);
+            }
+            last = here;
             Paint.Firm = true;
             Paint.Beam(a - side * Paint.Range(1.15f, 1.3f) + Up(y), a + side * Paint.Range(1.15f, 1.3f) + Up(y), .82f, .1f, Weathered * Paint.Range(.8f, 1.1f));
             Paint.Firm = false;

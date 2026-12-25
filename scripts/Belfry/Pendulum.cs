@@ -14,6 +14,8 @@ public partial class Pendulum : Node3D
     [Export] public float Phase;
     [Export] public int Still = -1;
     [Export] public int Damage = 1;
+    /// <summary>Metres from its pivot up to the ceiling. Without it something else holds the pivot.</summary>
+    [Export] public float Hang;
 
     public float Angle { get; private set; }
     private Node3D _arm;
@@ -34,6 +36,15 @@ public partial class Pendulum : Node3D
         _blade.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.9f, 1.7f, .5f) } });
         _arm.AddChild(_blade);
         _time = Phase * Period;
+        if (Hang <= 0f) return;
+        // Two beams come down from the ceiling and hold the axle between them.
+        Material wood = VaultKit.Pigment(new Color("5a4236")), iron = VaultKit.Pigment(new Color("4a4b59"));
+        void Part(Mesh mesh, Material look, Vector3 at, Vector3 turn = default) => AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = look, Position = at, Rotation = turn });
+        foreach (int s in new[] { -1, 1 }) Part(new BoxMesh { Size = new Vector3(.2f, Hang + .16f, .14f) }, wood, new Vector3(0, Hang / 2f - .08f, s * .46f));
+        Part(new BoxMesh { Size = new Vector3(.12f, .14f, .8f) }, wood, Vector3.Up * .7f);
+        Part(new BoxMesh { Size = new Vector3(.5f, .12f, 1.3f) }, iron, Vector3.Up * (Hang - .06f));
+        Part(new CylinderMesh { TopRadius = .06f, BottomRadius = .06f, Height = 1.2f, RadialSegments = 10, Rings = 1 }, iron, Vector3.Zero, new Vector3(Mathf.Pi / 2f, 0, 0));
+        _arm.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = .15f, BottomRadius = .15f, Height = .3f, RadialSegments = 12, Rings = 1 }, MaterialOverride = iron, Rotation = new Vector3(Mathf.Pi / 2f, 0, 0) });
     }
 
     public override void _PhysicsProcess(double delta)

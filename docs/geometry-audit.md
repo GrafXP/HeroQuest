@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 26 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09, CM06, AR01, GM03, BT08, OC05, LH07, FS05, DM03, CM05, BT02, BV01, RW01, DM04, MW05 and HM03.
+**Repaired so far:** 36 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09, CM06, AR01, GM03, BT08, OC05, LH07, FS05, DM03, CM05, BT02, BV01, RW01, DM04, MW05, HM03, OC03, FS02, FS03, CM01, LH04, LH05, HB03, HM01, SC01 and FP01.
 
-Go on with the other P2 entries. Most of them are things that hang or stand in the air (OC03, FS02, FS03, CM01, LH04, LH05, HB03, HM01, SC01 and FP01) or cut into something else (BT03, LH02, HB02, MW03, HC01, HC02, SK01, SK02, SK03, FP02 and RW03). The repaired objects were tried out in the engine by the hero, and the play-tests of all places touched passed.
+Go on with the last P2 entries: things that cut into something else (BT03, LH02, HB02, MW03, HC01, HC02, SK01, SK02, SK03, FP02 and RW03), the bucket that is there twice (MW02) and the chest on an invisible block (LH08). The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -105,29 +105,33 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Move the rack along the room perimeter to a clear gap between panels. Verify the ring is unobstructed when aiming and the rack is usable from the floor.<br>
   [`scripts/Beneath/BeneathTheLand.Palm.cs` L303](../scripts/Beneath/BeneathTheLand.Palm.cs#L303)
 
-- [ ] **[OC03](geometry-audit.html#OC03) · Overgrown Crypt · The grilles hang beside all three crossing pits**<br>
+- [x] **[OC03](geometry-audit.html#OC03) · Overgrown Crypt · The grilles hang beside all three crossing pits**<br>
   Paper Theatre near (−38, −15.8, 34.1) · Walk of Names near (−62.1, −15.8, 21.5) · Last Procession near (−37, −15.8, 10.9)<br>
   Each 9 m crossing has two 8.4 m grilles. That leaves a nominal 30 cm gap at each bank before the end trim. The feet start 1.3 m below the stage while the pit is 4 m deep, leaving 2.7 m beneath them.<br>
   **Fix and verify** — Attach both ends to the banks or add posts to the pit floor in the shared crossing helper. Inspect all six spans from below and keep the leaf routes and stair exits clear.<br>
-  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L120, 179](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L120)
+  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L120, 179](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L120)<br>
+  **Repaired** — The shared helper lets both fins reach from bank to bank, between iron posts that stand on the ground of the pit. This holds for all three crossings.
 
-- [ ] **[FS02](geometry-audit.html#FS02) · Forge in the Snow · The entrance bed floats 30 cm above the tiles**<br>
+- [x] **[FS02](geometry-audit.html#FS02) · Forge in the Snow · The entrance bed floats 30 cm above the tiles**<br>
   Banked Fire · floor below (48.4, 0, 4.9)<br>
   The oak base starts at Y 0.30 and the cushion starts at 0.54. There are no legs or plinth. The solid box already occupies the gap from the floor.<br>
   **Fix and verify** — Add four feet or a recessed base inside the current collision footprint. Keep the mattress height and inspect both long sides at floor level.<br>
-  [`scripts/Forge/ForgeInTheSnow.Tunnel.cs` L77–79](../scripts/Forge/ForgeInTheSnow.Tunnel.cs#L77)
+  [`scripts/Forge/ForgeInTheSnow.Tunnel.cs` L77–79](../scripts/Forge/ForgeInTheSnow.Tunnel.cs#L77)<br>
+  **Repaired** — The bed stands on four turned feet, inside its old footprint and at its old height.
 
-- [ ] **[FS03](geometry-audit.html#FS03) · Forge in the Snow · Three wool targets float under their chains**<br>
+- [x] **[FS03](geometry-audit.html#FS03) · Forge in the Snow · Three wool targets float under their chains**<br>
   Rings in Wool · Bag3 to Bag5 · X −18.6, −24.6 and −30.6, Y 2.9, Z 2.8<br>
   The lowest link stops about 26 cm above each bag. The chain starts at a fixed offset from the target radius, leaving daylight above the fabric.<br>
   **Fix and verify** — Add a short eye or strap between each bag and the last link on the moving pivot. Verify the joint throughout the swing and preserve the three aligned shot centres.<br>
-  [`scripts/Forge/ForgeInTheSnow.Trial.cs` L102](../scripts/Forge/ForgeInTheSnow.Trial.cs#L102) · [`scripts/Forge/Rings.cs` L110–122](../scripts/Forge/Rings.cs#L110)
+  [`scripts/Forge/ForgeInTheSnow.Trial.cs` L102](../scripts/Forge/ForgeInTheSnow.Trial.cs#L102) · [`scripts/Forge/Rings.cs` L110–122](../scripts/Forge/Rings.cs#L110)<br>
+  **Repaired** — A leather strap and an iron eye join each hanging bag to its last link. They belong to the bag and swing with it.
 
-- [ ] **[CM01](geometry-audit.html#CM01) · Cliff Monastery · Both laundry lines stop short of the washhouse walls**<br>
+- [x] **[CM01](geometry-audit.html#CM01) · Cliff Monastery · Both laundry lines stop short of the washhouse walls**<br>
   Washhouse · endpoints at X −15.8 and −4 · (Y, Z) pairs (4.6, −15.6) and (5.1, −18.2)<br>
   Both loaded lines end without hooks. The walls are at X −16 and −1. That leaves about 20 cm at one end and a full 3 m at the other.<br>
   **Fix and verify** — Extend the ends to wall hooks or run short stays to the joists. Keep the current cloth positions and sag. Inspect from the tubs and the doorway.<br>
-  [`scripts/Monastery/Monastery.Wings.cs` L202, 229–242](../scripts/Monastery/Monastery.Wings.cs#L202)
+  [`scripts/Monastery/Monastery.Wings.cs` L202, 229–242](../scripts/Monastery/Monastery.Wings.cs#L202)<br>
+  **Repaired** — Both lines run on to iron hooks in the two walls. Cloths and sag stay as they were.
 
 - [ ] **[LH02](geometry-audit.html#LH02) · Lighthouse · A jug intersects the prism workbench**<br>
   Prism Shop · (17, 0, 7)<br>
@@ -135,17 +139,19 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Move it beyond the end of the bench with enough clearance for the widest band. Check that the player can reach and break it without hitting the bench.<br>
   [`scripts/Lighthouse/Lighthouse.Upper.cs` L297–301, 315](../scripts/Lighthouse/Lighthouse.Upper.cs#L297)
 
-- [ ] **[LH04](geometry-audit.html#LH04) · Lighthouse · The foghorn sails hang below their yard**<br>
+- [x] **[LH04](geometry-audit.html#LH04) · Lighthouse · The foghorn sails hang below their yard**<br>
   Foghorn · X 45, Y 9.1, Z ±1.5 to ±7.1<br>
   Both top edges stop about 19 cm below the underside of the beam at Y 9.4. The yard also ends at Z ±8.8, short of the side walls at ±9.<br>
   **Fix and verify** — Tie the cloth to the yard at intervals and seat the yard in brackets at both ends. Inspect along the seam and from the lower platform.<br>
-  [`scripts/Lighthouse/Lighthouse.Upper.cs` L360–377](../scripts/Lighthouse/Lighthouse.Upper.cs#L360)
+  [`scripts/Lighthouse/Lighthouse.Upper.cs` L360–377](../scripts/Lighthouse/Lighthouse.Upper.cs#L360)<br>
+  **Repaired** — Both sails are laced to the yard in ten places, and the yard sits in iron sockets in the side walls.
 
-- [ ] **[LH05](geometry-audit.html#LH05) · Lighthouse · Three nets have no hangers**<br>
+- [x] **[LH05](geometry-audit.html#LH05) · Lighthouse · Three nets have no hangers**<br>
   Net Loft · Y −19 · Z 33.8 at X 17–29 and 29.6–40.4 · Z 18 at X 24–38<br>
   The highest knots sit 70 cm below beam centre height. The net corners also stop inside the room perimeter. Looking above the windows shows open space across the top.<br>
   **Fix and verify** — Add a rope head line tied to the nearest beams with short drops to the corner knots. Preserve the net sag and hanging floats.<br>
-  [`scripts/Lighthouse/Lighthouse.Stores.cs` L314, 340–351](../scripts/Lighthouse/Lighthouse.Stores.cs#L314)
+  [`scripts/Lighthouse/Lighthouse.Stores.cs` L314, 340–351](../scripts/Lighthouse/Lighthouse.Stores.cs#L314)<br>
+  **Repaired** — A rope runs along the ceiling above each row of nets, slung around every beam it passes, and each top knot hangs from it by a short end.
 
 - [ ] **[HB02](geometry-audit.html#HB02) · Hourless Belfry · A column intrudes into the cracked wall**<br>
   Casting floor · CrackedWall (−41, 0, −8.7) · Pier4 (−40, 0, −8.1)<br>
@@ -153,11 +159,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Reposition the pier outside the panel and crawl opening in the generator. Break the wall, enter the cell and verify the exit from inside.<br>
   [`tools/gen_belfry.py` L269, 278–280, 288–289](../tools/gen_belfry.py#L269)
 
-- [ ] **[HB03](geometry-audit.html#HB03) · Hourless Belfry · Two pendulums pivot in open air**<br>
+- [x] **[HB03](geometry-audit.html#HB03) · Hourless Belfry · Two pendulums pivot in open air**<br>
   Casting floor · BobA (−56, 7.6, 0) · BobB (−54, 7.6, 0)<br>
   Both rods turn about points 6.4 m below the ceiling at Y 14. Their upper ends have no frame or bearing. The missing connection is visible from the middle platform.<br>
   **Fix and verify** — Suspend a shared support from the ceiling and fit bearings at the current pivots. Preserve the length, phase and hit volumes. Watch a full swing in both directions.<br>
-  [`tools/gen_belfry.py` L269, 276–277](../tools/gen_belfry.py#L269) · [`scripts/Belfry/Pendulum.cs` L29–32](../scripts/Belfry/Pendulum.cs#L29)
+  [`tools/gen_belfry.py` L269, 276–277](../tools/gen_belfry.py#L269) · [`scripts/Belfry/Pendulum.cs` L29–32](../scripts/Belfry/Pendulum.cs#L29)<br>
+  **Repaired** — Each pendulum has a frame of two beams that come down from the ceiling and hold its axle. Length, phase and blade are unchanged. The generator gives the height with Hang, and the scene differs in those two lines.
 
 - [x] **[BV01](geometry-audit.html#BV01) · Breathless Vault · Two storeys share duplicate solid slabs**<br>
   West and east halls · (−25, 8.5, 0) and (25, 8.5, 0)<br>
@@ -178,11 +185,12 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Spread the pair along the wall to clear both visible bands and colliders. Break each independently after draining the lake.<br>
   [`scripts/World/Island/MillWater.Village.cs` L179](../scripts/World/Island/MillWater.Village.cs#L179) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39)
 
-- [ ] **[HM01](geometry-audit.html#HM01) · Home Meadows · The wreck jetty has unsupported planks**<br>
+- [x] **[HM01](geometry-audit.html#HM01) · Home Meadows · The wreck jetty has unsupported planks**<br>
   Wreck approach · XZ (634, 824) towards (622, 846) · zero-based plank indices 6–8, 11–14, 16, 19 and 21–24<br>
   Thirteen of the 23 built planks are isolated in the contact scan. The spacing is about 0.96 m for 0.82 m boards, with posts only every fifth station and no continuous bearers. From the sea, entire groups hang above the water.<br>
   **Fix and verify** — Add two runners under each surviving section and support the cut ends. Keep the intentional breaks at 9, 17 and 18 open. Inspect from water level and repeat the wreck jumps.<br>
-  [`scripts/World/Island/HomeMeadows.cs` L489–504](../scripts/World/Island/HomeMeadows.cs#L489)
+  [`scripts/World/Island/HomeMeadows.cs` L489–504](../scripts/World/Island/HomeMeadows.cs#L489)<br>
+  **Repaired** — Two poles run along under each stretch of planks, and new posts stand where the planks break off. The gaps at 9, 17 and 18 stay open.
 
 - [ ] **[HC01](geometry-audit.html#HC01) · High Cliffs · A Whistler Ring urn sinks into the hillside**<br>
   Whistler Ring · (294.02, 21.35, 472.03)<br>
@@ -214,17 +222,19 @@ Clear placement, support or duplication errors. Fix the shared builders before a
   **Fix and verify** — Adjust both offsets around the final cart orientation, then settle on the slope again. Inspect the silhouettes from above and along the shafts.<br>
   [`scripts/World/Island/TheSink.Depths.cs` L465–471](../scripts/World/Island/TheSink.Depths.cs#L465)
 
-- [ ] **[SC01](geometry-audit.html#SC01) · Salt Coast · Both cliff sign ropes end above the ridge**<br>
+- [x] **[SC01](geometry-audit.html#SC01) · Salt Coast · Both cliff sign ropes end above the ridge**<br>
   A Coast on Two Charts · rope ends (1127.8, 34, 520.9) and (1127.8, 34, 523.5)<br>
   The cliff hook boards are meant to hang. Their upper rope ends stop about 2.44 m and 1.00 m above the sampled terrain. Looking down from the cliff shows two bare ends pointing into the sky.<br>
   **Fix and verify** — Place two stakes on the actual crest and run the ropes to them. Keep the boards facing the sea and the hook symbol aligned with the pilot puzzle.<br>
-  [`scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs` L146–152](../scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs#L146)
+  [`scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs` L146–152](../scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs#L146)<br>
+  **Repaired** — Both ropes lead over the edge of the cliff to stakes on the crest. Where they touch the rock is worked out from the ground.
 
-- [ ] **[FP01](geometry-audit.html#FP01) · Forge Peaks · Two shutter posts stop metres above the snow**<br>
+- [x] **[FP01](geometry-audit.html#FP01) · Forge Peaks · Two shutter posts stop metres above the snow**<br>
   Fire Under the Snow · east feet (718.15, 173.78, 115.2) and (718.15, 174.27, 111)<br>
   The seven-metre height clamp and 0.6 m downward extension leave the second and third east posts 2.59 m and 1.41 m above terrain at their centre lines. The shutter edges also lack guides.<br>
   **Fix and verify** — Extend the legs to rock or brace them into the cliff. Add side guides clear of the rings and moving boards. Operate all three shutters and verify the original spear line.<br>
-  [`scripts/World/Island/Trails/FireUnderTheSnow.Water.cs` L183–199, 222–226](../scripts/World/Island/Trails/FireUnderTheSnow.Water.cs#L183)
+  [`scripts/World/Island/Trails/FireUnderTheSnow.Water.cs` L183–199, 222–226](../scripts/World/Island/Trails/FireUnderTheSnow.Water.cs#L183)<br>
+  **Repaired** — All legs reach the rock now, and struts lean the long ones against it. Every shutter slides between two pairs of rails, clear of the rings.
 
 - [ ] **[FP02](geometry-audit.html#FP02) · Forge Peaks · The shelter rack is half on the bank**<br>
   ShelterRest approach · (626, 63.67, 212.8)<br>

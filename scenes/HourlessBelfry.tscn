@@ -2190,6 +2190,7 @@ script = ExtResource("34_pendulum")
 Length = 6.4
 Swing = 52.0
 Period = 3.0
+Hang = 6.4
 
 [node name="BobB" type="Node3D" parent="WestWing"]
 position = Vector3(-54, 7.6, 0)
@@ -2199,6 +2200,7 @@ Length = 6.4
 Swing = 52.0
 Period = 3.0
 Phase = 0.5
+Hang = 6.4
 
 [node name="CrackedWall" type="StaticBody3D" parent="WestWing"]
 position = Vector3(-41, 0, -8.7)

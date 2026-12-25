@@ -148,7 +148,25 @@ public partial class CoastOnTwoCharts
         // The hook itself, as tall as a man, on boards that hang from the edge of the cliff.
         for (int i = 0; i < 6; i++) Paint.Block(new Vector3(-1.6f + i * .64f, -2.3f, -.1f), new Vector3(.62f, 4.6f, .1f), Drift * Paint.Range(.8f, 1.05f), rough: .01f);
         Signs.Draw(Paint, "anglehook", new Vector3(0, 0, .0f), 4.2f, Red, Red, false, .06f);
-        foreach (int s in new[] { -1, 1 }) Paint.Shaft(new Vector3(s * 1.3f, 2.2f, -.1f), new Vector3(s * 1.3f, 8.5f, -2.4f), .04f, .04f, Rope, 5);
+        // Two ropes lead over the edge to stakes on the crest. Each touches the rock where a tight rope would.
+        var board = Paint.At;
+        Paint.At = Transform3D.Identity;
+        foreach (int s in new[] { -1, 1 })
+        {
+            Vector3 low = board * new Vector3(s * 1.3f, 2.2f, -.1f), edge = low, stake = On(1125.2f, low.Z);
+            float steep = float.MinValue;
+            for (float x = low.X - .6f; x > stake.X + .6f; x -= .1f)
+            {
+                var p = On(x, low.Z) + Up(.07f);
+                float slope = (p.Y - low.Y) / (low.X - x);
+                if (slope > steep) (steep, edge) = (slope, p);
+            }
+            var knot = stake + Up(.34f);
+            Paint.Shaft(low, edge, .04f, .04f, Rope, 5);
+            Paint.Shaft(edge, knot, .04f, .04f, Rope, 5);
+            Paint.Shaft(stake + new Vector3(.12f, -.5f, 0), stake + new Vector3(-.16f, .62f, 0), .075f, .06f, Drift, 7);
+            Paint.Ring3(knot, Vector3.Up, .085f, .03f, Rope, 8);
+        }
         Flush("CliffHook", 0f);
         Paint.At = at;
         Paint.Firm = true;

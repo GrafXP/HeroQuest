@@ -76,6 +76,7 @@ public partial class ForgeInTheSnow
         if (!thawed) _m.Put(new Sight { Name = "FrostSight", Words = FrostWords, Near = 1.8f }, V(47.6f, .3f, .9f));
         Paint.Block(V(48.4f, .3f, 4.9f), V(2.6f, .24f, 1.3f), Mason.Oak * .8f, rough: .01f);
         Paint.Block(V(48.4f, .54f, 4.9f), V(2.4f, .16f, 1.2f), Robe * .5f, rough: .03f);
+        foreach (int s in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) Paint.Shaft(V(48.4f + s * 1.14f, 0, 4.9f + e * .5f), V(48.4f + s * 1.14f, .32f, 4.9f + e * .5f), .06f, .1f, Mason.Oak * .7f, 8);
         _m.Solid(V(48.4f, 0, 4.9f), V(2.6f, .7f, 1.3f));
         for (int i = 0; i < 6; i++) { Paint.Shaft(V(57.4f + i * .34f, 1.7f, -5.7f), V(57.4f + i * .34f, 2.9f + .2f * (i % 2), -5.8f), .03f, .025f, Mason.Pine, 5); Paint.Block(V(57.4f + i * .34f, 2.86f + .2f * (i % 2), -5.8f), V(.2f, .16f, .1f), Mason.Iron, rough: .004f); }
         Drift(V(59.4f, 0, 1.9f), .7f);

@@ -78,7 +78,7 @@ public partial class RingTarget : StaticBody3D, IHittable, INamed, ISkewered
     private float _swing, _time, _bright;
     private bool _lit, _kept;
     private static readonly float[] Notes = { .75f, .841f, 1f, 1.122f, 1.26f };
-    private static Mesh _ring, _bag;
+    private static Mesh _ring, _bag, _loop;
 
     public override void _Ready()
     {
@@ -106,11 +106,16 @@ public partial class RingTarget : StaticBody3D, IHittable, INamed, ISkewered
                 }
             foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 9; i++) { float t = -1.2f + i * .3f; paint.Shaft(new Vector3(-.07f, Sin(t) * .98f, s * (.47f * Cos(t) + .01f)), new Vector3(.07f, Sin(t) * .98f + .03f, s * (.47f * Cos(t) + .01f)), .016f, .016f, stitch, 4); }
             _bag = paint.Bake(House.Look);
+            // A strap over the top of a bag, and the eye by which it hangs on its chain.
+            foreach (int s in new[] { -1, 1 }) paint.Shaft(new Vector3(s * .3f, .96f, 0), new Vector3(s * .03f, 1.27f, 0), .035f, .035f, stitch, 6);
+            paint.Ring3(new Vector3(0, 1.33f, 0), Vector3.Back, .09f, .022f, Mason.Iron, 12);
+            _loop = paint.Bake(House.Look);
         }
         AddChild(_pivot = new Node3D { Position = Up(Chain) });
         var hub = new Node3D { Position = Up(-Chain) };
         _pivot.AddChild(hub);
         hub.AddChild(new MeshInstance3D { Mesh = Wool ? _bag : _ring });
+        if (Wool && Chain > 0f) hub.AddChild(new MeshInstance3D { Mesh = _loop });
         _skin = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/seal.gdshader") };
         _skin.SetShaderParameter("pigment", Wool ? new Color("b3302a") : new Color("d8cbb0"));
         _rim = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/seal.gdshader") };

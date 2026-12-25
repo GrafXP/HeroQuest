@@ -232,6 +232,14 @@ public partial class Monastery
             float z = -15.6f - k * 2.6f, y = 4.6f + k * .5f;
             Vector3 P(float t) => V(Lerp(-15.8f, -4f, t), y - .5f * 4f * t * (1f - t), z);
             for (int i = 0; i < 12; i++) Paint.Shaft(P(i / 12f), P((i + 1) / 12f), .025f, .025f, Rope, 5);
+            // On to a hook in either wall.
+            foreach (var (end, wall) in new[] { (P(0), V(-16, y + .03f, z)), (P(1), V(-1, y + .5f, z)) })
+            {
+                var into = V(Sign(wall.X - end.X), 0, 0);
+                Paint.Shaft(end, wall - into * .12f, .025f, .025f, Rope, 5);
+                Paint.Shaft(wall - into * .16f, wall, .03f, .03f, Mason.Iron, 6);
+                Paint.Shaft(wall - into * .04f, wall, .1f, .1f, Mason.Iron, 8);
+            }
             for (int i = 0; i < 6; i++)
             {
                 float t = .1f + i * .15f;

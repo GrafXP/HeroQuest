@@ -337,14 +337,31 @@ public partial class Lighthouse
         foreach (int s in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) { Paint.Block(shed + V(s * 2f, 0, e * 1.6f), V(.22f, 2.3f, .22f), Mason.Oak, rough: .006f); _m.Solid(shed + V(s * 2f, 0, e * 1.6f), V(.24f, 2.3f, .24f)); }
         _m.Box(shed.X - 2.4f, shed.X + 2.4f, Chart + 2.3f, Chart + 2.55f, shed.Z - 2f, shed.Z + 2f, Surface.PlanksX, Mason.Oak * .9f, "Walls", "NSEWTB");
         // Nets hang from the roof in long bights, corks and glass floats in them.
+        // Each hangs by short ends from a rope along the ceiling, and the rope from every beam it passes.
+        const float head = -18.62f;
+        void Head(float z, float x0, float x1)
+        {
+            Paint.Shaft(V(x0, head, z), V(x1, head, z), .03f, .03f, Mason.Rope, 5);
+            for (int i = 0; i < 6; i++)
+            {
+                float x = 18f + i * 4.2f;
+                if (x < x0 - .1f || x > x1 + .1f) continue;
+                Vector3 l = V(x - .2f, head, z), r = V(x + .2f, head, z);
+                foreach (var (p, q) in new[] { (l, l + Up(.6f)), (l + Up(.6f), r + Up(.6f)), (r + Up(.6f), r) }) Paint.Shaft(p, q, .028f, .028f, Mason.Rope, 5);
+            }
+            foreach (var (x, wall) in new[] { (x0, 16f), (x1, 41f) }) if (Abs(x - wall) < .1f) Paint.Shaft(V(x, head, z), V(x + (wall < 20f ? .12f : -.12f), head, z), .09f, .05f, Mason.Iron, 8);
+        }
         void Net(Vector3 a, Vector3 b, float drop)
         {
             const int nx = 9, ny = 5;
             Vector3 N(int i, int j) => a.Lerp(b, i / (float)nx) - Up(drop * j / ny + 1.1f * Sin(Pi * i / nx) * (.3f + j / (float)ny)) + V(0, 0, .1f * Sin(i * 1.7f + j));
             for (int i = 0; i < nx; i++)
                 for (int j = 0; j < ny; j++) { Paint.Shaft(N(i, j), N(i + 1, j + 1), .018f, .018f, Mason.Rope, 3); Paint.Shaft(N(i + 1, j), N(i, j + 1), .018f, .018f, Mason.Rope, 3); }
+            for (int i = 0; i <= nx; i++) { var knot = N(i, 0); Paint.Shaft(knot, V(knot.X, head, a.Z), .018f, .018f, Mason.Rope, 3); }
             for (int i = 1; i < nx; i += 2) Paint.Boulder(N(i, ny), .16f, i % 4 == 1 ? Sea * 1.6f : Cork, 1f, 0f, 3, 8, true);
         }
+        Head(33.8f, 16, 41);
+        Head(18, 22.2f, 39);
         Net(V(17, -19, 33.8f), V(29, -19, 33.8f), 4.4f);
         Net(V(29.6f, -19, 33.8f), V(40.4f, -19, 33.8f), 4.4f);
         Net(V(24, -19, 18), V(38, -19, 18), 4f);

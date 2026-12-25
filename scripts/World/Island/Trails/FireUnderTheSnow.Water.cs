@@ -190,10 +190,20 @@ public partial class FireUnderTheSnow
             foreach (int s in new[] { -1, 1 })
             {
                 var foot = On(mouth.X + s * 1.35f, mouth.Z);
-                foot.Y = Max(foot.Y, mouth.Y - 7f);
                 Paint.Firm = true;
                 Paint.Shaft(foot - Up(.6f), new Vector3(mouth.X + s * 1.35f, mouth.Y + 3.5f, mouth.Z), .1f, .08f, Tar, 7);
                 Paint.Firm = false;
+                // A long leg leans on the rock beside it, wherever a strut reaches it.
+                foreach (float down in new[] { 1.8f, 5.2f })
+                    for (float off = .3f; off < 3f && mouth.Y - down > foot.Y + 1.5f; off += .1f)
+                        if (On(mouth.X + s * (1.35f - off), mouth.Z) is var rock && rock.Y > mouth.Y - down - off)
+                        {
+                            Paint.Shaft(new Vector3(mouth.X + s * 1.35f, mouth.Y - down, mouth.Z), rock - Up(.15f), .07f, .07f, Tar, 6);
+                            break;
+                        }
+                // The shutter slides between two rails.
+                foreach (float z in new[] { .32f, .48f }) Paint.Shaft(mouth + new Vector3(s * 1.17f, -1.15f, z), mouth + new Vector3(s * 1.17f, 3.5f, z), .025f, .025f, Iron, 5);
+                foreach (float y in new[] { -1.05f, 1.2f, 3.4f }) Paint.Shaft(mouth + new Vector3(s * 1.35f, y, 0), mouth + new Vector3(s * 1.19f, y, .5f), .03f, .03f, Iron, 5);
             }
             Paint.Beam(mouth + new Vector3(-1.6f, 3.42f, 0), mouth + new Vector3(1.6f, 3.42f, 0), .13f, .13f, Tar);
             for (int k = 0; k < 9; k++) Paint.Shaft(mouth + new Vector3(-1.3f + k * .33f, 3.36f, 0), mouth + new Vector3(-1.3f + k * .33f, 3.36f - Paint.Range(.15f, .5f), 0), .035f, 0f, Ice, 5);
