@@ -219,8 +219,8 @@ public partial class OvergrownCrypt
     private void RootCrown()
     {
         _m.Open("RootCrown");
-        Neck(Middle, Ring, 1, 2f);
-        Neck(Middle, Ring, 2, 2f);
+        Neck(Middle, Ring, 1, 2f, .5f);
+        Neck(Middle, Ring, 2, 2f, .5f);
         Drum(Middle, Ring, 14f, new[] { (Pi / 2f, 3.4f, 0f, 4.6f), (Pi, 3.4f, 0f, 4.6f) }, Paint("a89d82"), Paint("8f866e"), 56, 1.7f);
         Round(Middle, Walk, Ring + .5f, 1f, Flag, parts: 56);
         _m.Slab(Middle.X - Ring, Middle.X + Ring, Middle.Z - Ring, Middle.Z + Ring, Crown - Moat, 1f, Surface.Straw, Moss_);

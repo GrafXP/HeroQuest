@@ -94,8 +94,8 @@ public partial class DrownedMill
     private void FloodCourt()
     {
         _m.Open("FloodCourt");
-        Neck(Court, Ring, 0, 2f);
-        Neck(Court, Ring, 2, 2f);
+        Neck(Court, Ring, 0, 2f, .5f);
+        Neck(Court, Ring, 2, 2f, .5f);
         Drum(Court, Ring, 15f, new[] { (0f, 3.4f, 0f, 4.6f), (Pi, 3.4f, 0f, 4.6f) }, Paint("8d8468"), Paint("7a7259"), 48, 1.7f);
         // A ring of stone, a moat, and an island on which the warden stands between his gates.
         Round(Court, Shore, Ring + .5f, 1f, Flag, parts: 48);

@@ -279,7 +279,8 @@ public partial class OvergrownCrypt : House
         const float top = 9f;
         foreach (var (side, y, step) in Landings)
         {
-            Neck(V(0, y, 0), Hollow, side, 2f);
+            // Only at the bottom there is a floor inside of the trunk.
+            Neck(V(0, y, 0), Hollow, side, 2f, y == Bed ? 1f : 0f);
             var way = Radial(side * Pi / 2f).Round();
             Door($"TrunkDoor{new[] { 7, 11, 15, 3 }[side]}", way * 8f + Up(y), side % 2 == 0, Did(step), Gate.Make.Grille);
         }

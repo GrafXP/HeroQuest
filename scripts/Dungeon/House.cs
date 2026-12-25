@@ -82,13 +82,15 @@ public abstract partial class House : DungeonDirector
                     cuts = cuts.SelectMany(c => new[] { (c.From, Min(c.To, gap.Sill)), (Max(c.From, gap.Sill + gap.High), c.To) }).Where(c => c.Item2 - c.Item1 > .05f).ToList();
             foreach (var (from, to) in cuts)
             {
+                // Below a sill the rough stones end a little lower, or they would come through the floor on it.
+                float top = to < high - .01f ? to - .03f : to;
                 var body = new StaticBody3D { CollisionLayer = Combat.Layers.World, CollisionMask = 0, Transform = new Transform3D(new Basis(Vector3.Up, -a), foot + Up((from + to) / 2f)) };
                 body.AddToGroup("noclimb");
                 VaultKit.Box(body, V(1f, to - from, wide), Vector3.Zero);
                 _m.Room.AddChild(body);
-                for (float y = from; y < to - .02f; y += .84f)
+                for (float y = from; y < top - .02f; y += .84f)
                 {
-                    float h = Min(.86f, to - y);
+                    float h = Min(.86f, top - y);
                     var col = PosMod(y, 9f) < tiles ? (Paint.Range(0, 1) < .5f ? Foot1 : Foot2) : i % 2 == 0 ? stone : upper;
                     Paint.Block(foot + Up(y), V(1f, h, wide), col * Paint.Range(.8f, 1f), -a, rough: .012f);
                 }
@@ -133,8 +135,12 @@ public abstract partial class House : DungeonDirector
     /// <summary>Falls cost nothing here: the sea hands the hero back.</summary>
     protected void Deep(Vector3 at, Vector3 size) => _m.Put(new Abyss { Name = "Deep", Size = size, Price = 0 }, at);
 
-    /// <summary>A short passage from a round room to the next one. side: 0 east, 1 south, 2 west, 3 north.</summary>
-    protected void Neck(Vector3 middle, float r, int side, float run)
+    /// <summary>
+    /// A short passage from a round room to the next one. side: 0 east, 1 south, 2 west, 3 north. paved: how many metres the
+    /// floor of the round room goes on behind its wall, 0 if there is none at this height. Two floors at the same height
+    /// flicker, so there that of the passage lies a finger lower. Feet do not notice.
+    /// </summary>
+    protected void Neck(Vector3 middle, float r, int side, float run, float paved = 1f)
     {
         var way = Radial(side * Pi / 2f).Round();
         Vector3 a = middle + way * (r + .1f), b = middle + way * (r + run);
@@ -142,14 +148,28 @@ public abstract partial class House : DungeonDirector
         float x0 = east ? Min(a.X, b.X) : middle.X - 1.7f, x1 = east ? Max(a.X, b.X) : middle.X + 1.7f, z0 = east ? middle.Z - 1.7f : Min(a.Z, b.Z), z1 = east ? middle.Z + 1.7f : Max(a.Z, b.Z);
         char near = "WNES"[side], far = "ESWN"[side];
         float along = east ? middle.Z : middle.X;
-        _m.Shell(x0, x1, middle.Y, middle.Y + 4.6f, z0, z1, Rough, new Hole[] { new(near, along, 3.4f, middle.Y, 4.6f), new(far, along, 3f, middle.Y, 4f) }, Surface.Stone);
+        // The round wall begins again 4.6 m above the threshold, and this ceiling just above that.
+        const float tall = 4.61f;
+        _m.Shell(x0, x1, middle.Y, middle.Y + tall, z0, z1, Rough, new Hole[] { new(near, along, 3.4f, middle.Y, tall), new(far, along, 3f, middle.Y, 4f) }, Surface.Stone, ground: paved <= 0f);
+        if (paved > 0f)
+        {
+            void Floor(float from, float to, float sunk, string body, string sides)
+            {
+                Vector3 p = middle + way * from, q = middle + way * to;
+                _m.Box(east ? Min(p.X, q.X) : middle.X - 2.2f, east ? Max(p.X, q.X) : middle.X + 2.2f, middle.Y - 1f, middle.Y - sunk, east ? middle.Z - 2.2f : Min(p.Z, q.Z), east ? middle.Z + 2.2f : Max(p.Z, q.Z), Surface.Flags, Pale, body, sides);
+            }
+            Floor(r - .4f, r + run + .5f, 0f, "Floors", "");
+            Floor(r - .4f, r + paved, .01f, "", "T");
+            Floor(r + paved, r + run + .5f, 0f, "", "T" + near);
+        }
         // Between it and the round wall stands a pier on either side.
         var across = way.Cross(Vector3.Up);
         foreach (int s in new[] { -1, 1 })
         {
             var at = middle + way * (r - .1f) + across * (s * 2.5f);
             var size = east ? V(1.3f, 4.7f, 1.6f) : V(1.6f, 4.7f, 1.3f);
-            for (int i = 0; i < 6; i++) Paint.Block(at + Up(i * .78f), size with { Y = .77f }, Dressed * Paint.Range(.7f, .95f), rough: .014f);
+            // Its stones stand a little into the passage, so that they cover the edge of the wall behind them.
+            for (int i = 0; i < 6; i++) Paint.Block(at - across * (s * .04f) + Up(i * .78f), size with { Y = .77f }, Dressed * Paint.Range(.7f, .95f), rough: .014f);
             _m.Solid(at, size);
         }
     }

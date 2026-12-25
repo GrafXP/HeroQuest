@@ -165,7 +165,7 @@ public partial class BeneathTheLand
     {
         _m.Open("RimOfTheHollow");
         var c = Vector3.Zero;
-        for (int side = 0; side < 4; side++) Neck(c, RimR, side, 4f);
+        for (int side = 0; side < 4; side++) Neck(c, RimR, side, 4f, .15f);
         Drum(c, RimR, Tall, new[] { (0f, 3.4f, 0f, 4.6f), (Pi / 2f, 3.4f, 0f, 4.6f), (Pi, 3.4f, 0f, 4.6f), (-Pi / 2f, 3.4f, 0f, 4.6f) }, Stone, Stone * .82f, 48);
         Round(c, HoleR, RimR + .15f, .5f, Flag, parts: 48);
         // The rock under the rim, and the hollow down to the ladles.
@@ -173,7 +173,7 @@ public partial class BeneathTheLand
         _m.Box(-RimR - 1, RimR + 1, Tall, Tall + 1f, -RimR - 1, RimR + 1, Surface.Boards, Night, "Walls", "B");
         for (int i = 0; i < 40; i++) { float a = i * Tau / 40f; Paint.Block(Radial(a) * (HoleR + .2f), V(.5f, .22f, 1.42f), Dressed * Paint.Range(.72f, .95f), -a, rough: .012f); }
         // A pier leads in to the cage, like a lash that has stayed up.
-        _m.Slab(-1.5f, 1.5f, 1.62f, HoleR + .3f, 0f, .5f, Surface.Flags, Dressed);
+        _m.Ledge(-1.5f, 1.5f, 1.62f, HoleR + .3f, -.5f, 0f, tint: Dressed);
         foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 4; i++) Paint.Shaft(V(s * 1.36f, 0, 2.2f + i * 2.1f), V(s * 1.36f, .9f, 2.2f + i * 2.1f), .06f, .04f, Bronze, 6);
         bool free = Did("cold") && Did("hot");
         _lid = _m.Put(new Eyelid { Name = "Lid", R = HoleR, Open = free }, c + Up(-1.1f));

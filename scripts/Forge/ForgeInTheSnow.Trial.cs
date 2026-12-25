@@ -173,7 +173,7 @@ public partial class ForgeInTheSnow
     {
         _m.Open("Smokestack");
         Neck(Shaft, ShaftR, 1, 2f);
-        Neck(Shaft + Up(ShelfB), ShaftR, 0, 2.5f);
+        Neck(Shaft + Up(ShelfB), ShaftR, 0, 1.5f, .1f);
 
         const float tall = 27f;
         Drum(Shaft, ShaftR, tall, new[] { (Pi / 2f, 3.4f, 0f, 4.6f), (0f, 3.4f, ShelfB, 4.4f), (-Pi / 2f, 3.4f, Niche_, 4.4f) }, Brick, Brick * .82f, 40, 2.6f);
@@ -232,7 +232,7 @@ public partial class ForgeInTheSnow
         float y = Hall + Niche_, x = Shaft.X;
         _m.Shell(x - 4.5f, x + 4.5f, y, y + 6f, -48, -39, Rough, new Hole[] { new('S', x, 3, y, 4) }, Surface.Stone, floorTint: Cinder);
 
-        _m.Box(x - 1.7f, x + 1.7f, y - 1f, y, -39.5f, -36.6f, Surface.Stone, Flag, "Floors", "TNSEW");
+        _m.Box(x - 1.7f, x + 1.7f, y - 1f, y, -38.5f, -36.6f, Surface.Stone, Flag, "Floors", "TSEWB");
         _m.Frame(V(x, y, -39), Pi);
         bool cut = Did("quiver");
         // Bars, and behind them a line in a sleeve. The wall behind it is wood.

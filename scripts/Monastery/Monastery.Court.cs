@@ -116,8 +116,8 @@ public partial class Monastery
         const float roof = 46f;
         _m.Open("Court");
         // A short passage from the cloister.
-        _m.Shell(32.3f, 35.7f, Loft, Loft + 4.6f, 12, 14.4f, Grey, new Hole[] { new('N', 34, 3, Loft, 4), new('S', 34, 3.4f, Loft, 4.6f) }, Surface.Stone);
-        _m.Shell(18, 21.4f, Loft, Loft + 4.6f, 25.3f, 28.7f, Grey, new Hole[] { new('W', 27, 3, Loft, 4), new('E', 27, 3.4f, Loft, 4.6f) }, Surface.Stone);
+        _m.Shell(32.3f, 35.7f, Loft, Loft + 4.61f, 12, 14.4f, Grey, new Hole[] { new('N', 34, 3, Loft, 4), new('S', 34, 3.4f, Loft, 4.61f) }, Surface.Stone);
+        _m.Shell(18, 21.4f, Loft, Loft + 4.61f, 25.3f, 28.7f, Grey, new Hole[] { new('W', 27, 3, Loft, 4), new('E', 27, 3.4f, Loft, 4.61f) }, Surface.Stone);
         // The round wall. Its two gaps are the passages.
         const int parts = 40;
         for (int i = 0; i < parts; i++)

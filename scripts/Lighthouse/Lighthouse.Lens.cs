@@ -117,8 +117,8 @@ public partial class Lighthouse
     private void LensChamber()
     {
         _m.Open("LensChamber");
-        Neck(Lens, Ring, 3, 2f);
-        Neck(Lens, Ring, 1, 2f);
+        Neck(Lens, Ring, 3, 2f, .4f);
+        Neck(Lens, Ring, 1, 2f, .4f);
         Drum(Lens, Ring, 15f, new[] { (-Pi / 2f, 3.4f, 0f, 4.6f), (Pi / 2f, 3.4f, 0f, 4.6f) }, Wet * 1.1f, Sea * .8f, 42, 1.7f);
         _m.Slab(Lens.X - Ring - 1f, Lens.X + Ring + 1f, Lens.Z - Ring - .4f, Lens.Z + Ring + .4f, Low, 1f, Surface.Flags, Deck);
         _m.Box(Lens.X - Ring - 1f, Lens.X + Ring + 1f, Low + 15f, Low + 16f, Lens.Z - Ring - 1f, Lens.Z + Ring + 1f, Surface.Stone, Wet, "Walls", "B");

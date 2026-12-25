@@ -236,12 +236,15 @@ public sealed class Mason
             }
     }
 
-    /// <summary>A solid step in a room: dressed stone below, a rim that hands can hold on top. rim: false refuses every hold.</summary>
+    /// <summary>
+    /// A solid step in a room: dressed stone below, a rim that hands can hold on top. rim: false refuses every hold. It
+    /// always has an underside, for some of them hang in the air.
+    /// </summary>
     public void Ledge(float x0, float x1, float z0, float z1, float bottom, float top, Surface skin = Surface.Flags, Color? tint = null, bool rim = true, string sides = "NSEW")
     {
         float cut = Max(bottom, top - Rim);
-        if (cut > bottom) Box(x0, x1, bottom, cut, z0, z1, Surface.Stone, Grey, "Walls", sides);
-        Box(x0, x1, cut, top, z0, z1, Surface.Stone, Grey, rim ? FloorBody(skin) : skin is Surface.PlanksX or Surface.PlanksZ ? "Wood" : "Walls", sides + "T", skin, tint ?? Pale);
+        if (cut > bottom) Box(x0, x1, bottom, cut, z0, z1, Surface.Stone, Grey, "Walls", sides + "B");
+        Box(x0, x1, cut, top, z0, z1, Surface.Stone, Grey, rim ? FloorBody(skin) : skin is Surface.PlanksX or Surface.PlanksZ ? "Wood" : "Walls", sides + (cut > bottom ? "T" : "TB"), skin, tint ?? Pale);
     }
 
     /// <summary>A gallery: planks on beams, seen from below as well.</summary>
@@ -351,7 +354,8 @@ public sealed class Mason
             for (int i = 0; i < 5; i++) Paint.Block(new Vector3(s * (wide / 2f + .24f), i * high / 5f, .02f), new Vector3(i % 2 == 0 ? .6f : .48f, high / 5f - .02f, .36f), Pale * Paint.Range(.76f, .96f), rough: .012f);
             Paint.Block(new Vector3(s * (wide / 2f + .26f), -.02f, .1f), new Vector3(.74f, .34f, .5f), Slate, rough: .012f);
         }
-        for (int i = -2; i <= 2; i++) Paint.Block(new Vector3(i * (wide + 1f) / 5f, high, .04f), new Vector3((wide + 1f) / 5f - .02f, .62f - .05f * Abs(i), .42f), (i == 0 ? Copper : Pale) * Paint.Range(.78f, .98f), rough: .012f);
+        // A finger above the underside of the wall. At the same height the two would flicker.
+        for (int i = -2; i <= 2; i++) Paint.Block(new Vector3(i * (wide + 1f) / 5f, high + .01f, .04f), new Vector3((wide + 1f) / 5f - .02f, .62f - .05f * Abs(i), .42f), (i == 0 ? Copper : Pale) * Paint.Range(.78f, .98f), rough: .012f);
         if (sign is { } tint)
         {
             Paint.At *= new Transform3D(new Basis(Vector3.Right, Pi / 2f), new Vector3(0, high + .32f, .28f));

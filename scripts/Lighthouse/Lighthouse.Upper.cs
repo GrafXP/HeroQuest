@@ -129,7 +129,7 @@ public partial class Lighthouse
         const float r = 12f, inner = 8.5f, foot = -4f;
         _m.Open("GlassWell");
         Drum(V(0, foot, 0), r, 18f, new[] { (0f, 3.4f, 4f, 4.6f), (Pi / 2f, 3.4f, 4f, 4.6f), (Pi, 3.4f, 4f, 4.6f), (-Pi / 2f, 3.4f, 4f, 4.6f) }, Lime, Lime * .94f);
-        for (int side = 0; side < 4; side++) Neck(Vector3.Zero, r, side, 3f);
+        for (int side = 0; side < 4; side++) Neck(Vector3.Zero, r, side, 3f, .1f);
         Round(Vector3.Zero, inner, r + .1f, .5f, Deck);
         // Stone around an opening, in it panes that lie on iron. The store below can be seen through them.
         _m.Slab(-13, 13, -13, 13, foot, 1f, Surface.Flags, Wet * 1.3f, new Pit(-8.5f, 8.5f, -7.5f, 7.5f));
