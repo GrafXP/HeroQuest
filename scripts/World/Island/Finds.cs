@@ -49,7 +49,7 @@ public partial class Finds : Section
         Chest("TollCoffer", 423.12f, 600.44f, 143f, "", 10, "bread:2", "berries:2");
         Chest("WreckCoffer", 612.2f, 854f, -60f, "", 0, "fish:2");
         Chest("RidgeCoffer", 198.8f, 601.8f, 135f, "", 10, "sunwort:2");
-        Chest("SinkCoffer", 588.4f, 466.4f, -120f, "", 0, "pocket");
+        Chest("SinkCoffer", 586.4f, 466.8f, -120f, "", 0, "pocket");
         Chest("SummitCoffer", 690.8f, 129.8f, -31f, "", 0, "honey:2", "sunwort");
         Chest("TerraceCoffer", 598.3f, 204.8f, 140f, "", 10, "sunwort:2");
 

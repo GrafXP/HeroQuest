@@ -87,6 +87,8 @@ public partial class FireUnderTheSnow : Trail
         for (int i = 0; i < 6; i++) Paint.Boulder(new Vector3(-2f + i * .8f, .02f, -1.3f - .2f * Sin(i * 2f)), Paint.Range(.28f, .5f), Snow, .5f, 0f, 2, 7);
         // The rail for the mitten, before the mouths.
         Paint.Shaft(new Vector3(-1.75f, 1.42f, -.12f), new Vector3(1.85f, 1.42f, -.12f), .025f, .025f, Iron, 6);
+        // Two hangers for the plate, from the beam above it.
+        foreach (int s in new[] { -1, 1 }) Paint.Shaft(new Vector3(s * 1.05f, 2.35f, -.285f), new Vector3(s * 1.05f, 2.66f, -.53f), .03f, .03f, Iron, 6);
         // The plate, tilted towards whoever stands before it.
         Paint.At = at * new Transform3D(new Basis(Vector3.Right, .42f), new Vector3(0, 2.05f, -.42f));
         Paint.Block(Up(-.34f), new Vector3(2.6f, .68f, .05f), Bronze, rough: .003f);

@@ -85,6 +85,14 @@ public partial class GreyMoor : Section
             Paint.Firm = true;
             Paint.Shaft(post - Up(.5f), post + Up(2.9f), .1f, .08f, Old, 7);
             Paint.Firm = false;
+            if (i == 3)
+            {
+                // Here the bank is steep, and the windlass stands on a round stone.
+                for (int k = 0; k < 8; k++) foot.Y = Max(foot.Y, On(foot.X + Cos(k * Pi / 4f) * .38f, foot.Z + Sin(k * Pi / 4f) * .38f).Y);
+                Paint.Firm = true;
+                Paint.Shaft(foot - Up(1.1f), foot, .62f, .52f, Flint, 12);
+                Paint.Firm = false;
+            }
             var arm = new Vector3(-side.X, 0, -side.Y);
             Paint.Beam(post + Up(2.78f) - arm * .2f, post + Up(2.78f) + arm * .75f, .1f, .12f, Old);
             Paint.Beam(post + Up(2.2f), post + Up(2.72f) + arm * .5f, .07f, .08f, Old * .9f);

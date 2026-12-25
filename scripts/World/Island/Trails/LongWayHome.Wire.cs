@@ -64,7 +64,8 @@ public partial class LongWayHome
         // Two pipes: steam from the north-east, cold water out of the river.
         Paint.Shaft(new Vector3(-2.1f, 1.45f, -.5f), new Vector3(-2.1f, 2.1f, -.7f), .08f, .08f, Bronze, 8);
         Paint.Shaft(new Vector3(-2.1f, 2.1f, -.7f), new Vector3(-1.4f, 2.2f, -2.6f), .08f, .08f, Bronze, 8);
-        Paint.Shaft(new Vector3(.2f, .5f, -.5f), new Vector3(1.4f, .1f, -2.4f), .07f, .07f, Blue, 8);
+        var river = at * new Vector3(1.4f, 0, -2.4f);
+        Paint.Shaft(new Vector3(.2f, .82f, -.45f), new Vector3(1.4f, On(river.X, river.Z).Y - at.Origin.Y - .25f, -2.4f), .07f, .07f, Blue, 8);
         // A little gallows for the hammer that drives the rivet.
         foreach (int s in new[] { -1, 1 }) Paint.Shaft(new Vector3(.15f + s * .42f, .8f, -.62f), new Vector3(.15f + s * .42f, 2.35f, -.62f), .045f, .04f, Tar, 6);
         Paint.Beam(new Vector3(-.4f, 2.32f, -.62f), new Vector3(.7f, 2.32f, -.62f), .07f, .07f, Tar);

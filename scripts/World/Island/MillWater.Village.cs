@@ -124,6 +124,8 @@ public partial class MillWater
         }
         Paint.At = at;
         Paint.Block(Up(sill - .28f), new Vector3(3.1f, .3f, 3.1f), Tar * 1.3f);
+        // The timber on which the bell hangs, from wall to wall.
+        Paint.Shaft(new Vector3(-1.75f, sill + 3.32f, 0), new Vector3(1.75f, sill + 3.32f, 0), .17f, .17f, Tar * 1.3f, 4);
         var peak = Up(sill + bells + 4.4f);
         for (int k = 0; k < 4; k++)
         {

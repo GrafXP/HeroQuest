@@ -61,6 +61,8 @@ public partial class SaltCoast : Section
         Paint.Firm = false;
         foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 6; i++) Paint.Boulder(new Vector3(s * 2.1f, 0, 0) + Radial(i * 1.05f) * Paint.Range(.4f, .75f), Paint.Range(.16f, .3f), Stone_ * Paint.Range(.9f, 1.2f), .7f, 0f, 2, 6);
         Paint.Shaft(new Vector3(-.75f, 4.15f, 0), new Vector3(.75f, 4.15f, 0), .03f, .03f, Rope, 5);
+        // Two short ends tie it to the bone.
+        foreach (int s in new[] { -1, 1 }) Paint.Shaft(new Vector3(s * .75f, 4.15f, 0), new Vector3(s * 1.05f, 4.57f, -.2f), .025f, .025f, Rope, 5);
         for (int i = 0; i < 5; i++) { float x = -.6f + i * .3f; Paint.Shaft(new Vector3(x, 4.12f, 0), new Vector3(x, 3.6f - .1f * (i % 2), 0), .012f, .012f, Rope, 4); Paint.Boulder(new Vector3(x, 3.5f - .1f * (i % 2), 0), .07f, i % 2 == 0 ? Shell : Bone, 1.2f, 0f, 2, 6, true); }
         Flush("JawGate", 420f, climbable: false);
         Put(new Sight { Name = "JawSight", Words = Arch, Near = 1.9f }, gate * new Transform3D(Basis.Identity, new Vector3(0, .4f, .8f)));
@@ -251,7 +253,7 @@ public partial class SaltCoast : Section
         Paint.Beam(new Vector3(0, high - .5f, -deep * 1.22f + .2f), new Vector3(0, high + .5f, -deep * 1.22f - 1.3f), .34f, .3f, Drift);
         Paint.Boulder(new Vector3(0, high + .62f, -deep * 1.22f - 1.4f), .3f, Bone, .9f, 0f, 3, 8, true);
         Paint.Face(new Vector3(-.09f, high + .66f, -deep * 1.22f - 1.6f), new Vector3(.09f, high + .66f, -deep * 1.22f - 1.6f), new Vector3(0, high + .52f, -deep * 1.22f - 2.1f), new Vector3(0, high + .7f, -deep), Gold);
-        for (int i = 0; i < 7; i++) Paint.Shaft(new Vector3(-2.6f + i * .5f, 5.2f, .3f), new Vector3(-2.55f + i * .5f, 4.2f - (i % 3) * .5f, .34f), .03f, .012f, Weed * Paint.Range(.8f, 1.2f), 4);
+        for (int i = 0; i < 7; i++) Paint.Shaft(new Vector3(-2.3f + i * .42f, high - 1.52f, -.43f), new Vector3(-2.26f + i * .42f, high - 2.55f - (i % 3) * .5f, -.38f), .03f, .012f, Weed * Paint.Range(.8f, 1.2f), 4);
         Paint.Block(new Vector3(-.9f, .14f, -1.7f), new Vector3(.8f, .16f, 1.8f), Straw * .8f, rough: .02f);
         for (int i = 0; i < 17; i++) Paint.Block(new Vector3(-1.95f + i % 9 * .1f, 1.2f - i / 9 * .24f, -.62f + i % 9 * .02f), new Vector3(.018f, .16f, .02f), Night, rough: 0f);
         Flush("ShipBow", 760f, group: "wood");
@@ -297,6 +299,8 @@ public partial class SaltCoast : Section
         foreach (int a in new[] { -1, 0, 1 }) foreach (int b in new[] { -1, 1 }) Paint.Beam(new Vector3(a * 2.6f, -.6f, b * 1.5f), new Vector3(a * 2.6f, b < 0 ? 2.9f : 2.3f, b * 1.5f), .18f, .18f, Drift);
         for (int i = 0; i < 12; i++) Paint.Block(new Vector3(-2.75f + i * .5f, -.1f, -1.56f), new Vector3(.47f, 2.7f, .08f), White * Paint.Range(.72f, 1f), rough: .008f);
         for (int i = 0; i < 12; i++) Paint.Beam(new Vector3(-2.95f + i * .54f, 3.14f, -1.95f), new Vector3(-2.95f + i * .54f, 2.34f, 2.05f), .53f, .09f, (i % 4 == 1 ? Drift : White) * Paint.Range(.72f, 1f), Vector3.Right);
+        // A pole on either row of posts carries the boards.
+        foreach (var (y, z) in new[] { (2.95f, -1.5f), (2.35f, 1.5f) }) Paint.Shaft(new Vector3(-3.1f, y, z), new Vector3(3.15f, y, z), .075f, .075f, Drift, 7);
         for (int j = 0; j < 2; j++) for (int i = 0; i < 5 - j; i++) Paint.Boulder(new Vector3(-2.2f + i * .62f + j * .3f, .3f + j * .42f, -1.05f), .37f, Paint(i % 2 == 0 ? "b7a684" : "a8977a"), .72f, 0f, 3, 8, true);
         Paint.Firm = false;
         for (int i = 0; i < 3; i++) { float x = 1.1f + i * .42f; Paint.Shaft(new Vector3(x, .05f, -1.2f), new Vector3(x + .1f, 2.2f, -1.48f), .03f, .03f, Board, 6); Paint.Block(new Vector3(x, .02f, -1.18f), new Vector3(.62f, .14f, .05f), Board * .9f, rough: .004f); }
@@ -304,7 +308,9 @@ public partial class SaltCoast : Section
         Paint.Block(new Vector3(.4f, .78f, -1.2f), new Vector3(.42f, .05f, .32f), Salt * .9f, .15f, rough: .003f);
         foreach (float x in new[] { .05f, .75f }) Paint.Block(new Vector3(x, -.1f, -1.2f), new Vector3(.08f, .82f, .4f), Drift, rough: .004f);
         Flush("SaltShed", 300f, group: "wood");
-        Put(new Coffer { Name = "SaltCoffer", Id = "coffer_SaltCoffer", Holds = new[] { "fish:2", "bread:2" }, Arrows = 10 }, shed * new Transform3D(new Basis(Vector3.Up, -.3f), new Vector3(2f, 0, -.35f)));
+        Put(new Coffer { Name = "SaltCoffer", Id = "coffer_SaltCoffer", Holds = new[] { "fish:2", "bread:2" }, Arrows = 10 }, Lies(shed * new Vector3(2f, 0, -.35f), shed.Basis * new Basis(Vector3.Up, -.3f)));
+        // It lies the way the ground does.
+        Transform3D Lies(Vector3 p, Basis turn) => new(new Basis(new Quaternion(Vector3.Up, Land.NormalAt(p.X, p.Z))) * turn, On(p.X, p.Z));
         Put(new Sight { Name = "SaltSight", Words = Ledger, Near = 1.6f }, shed * new Transform3D(Basis.Identity, new Vector3(.4f, .5f, -.4f)));
 
         // The pump: a tower of beams, four sails, and a rod that goes up and down in its well.

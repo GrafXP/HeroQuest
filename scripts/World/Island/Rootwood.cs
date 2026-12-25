@@ -165,7 +165,7 @@ public partial class Rootwood : Section
             }
     }
 
-    /// <summary>A round deck with a trunk through its middle. open: directions without a rail, gap: an arc without planks, for a stair.</summary>
+    /// <summary>A round deck with a trunk through its middle, and planks that grow narrower towards it. open: directions without a rail, gap: an arc without planks, for a stair.</summary>
     private void Platform(Vector3 at, float inner, float outer, float[] open, (float From, float To)? gap = null)
     {
         int planks = RoundToInt(Tau * outer / .82f);
@@ -175,7 +175,9 @@ public partial class Rootwood : Section
         {
             float a = (i + .5f) * Tau / planks;
             if (Gone(a)) continue;
-            Paint.Beam(at + Radial(a) * inner - Up(.07f), at + Radial(a) * (outer + Paint.Range(-.08f, .08f)) - Up(.07f), Tau * outer / planks * 1.01f, .14f, Pine * Paint.Range(.64f, 1f), Radial(a).Cross(Vector3.Up));
+            // Two neighbours meet at their edges, from the trunk to the rim.
+            float far = outer + Paint.Range(-.08f, .08f);
+            Paint.Beam(at + Radial(a) * inner - Up(.07f), at + Radial(a) * far - Up(.07f), 2f * far * Tan(Pi / planks), .14f, Pine * Paint.Range(.64f, 1f), Radial(a).Cross(Vector3.Up), inner / far);
         }
         Paint.Firm = false;
         for (int i = 0; i < 9; i++)

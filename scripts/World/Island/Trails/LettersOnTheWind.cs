@@ -377,7 +377,11 @@ public partial class LettersOnTheWind : Trail
         Use("PullRing", at * Shift(0, .05f, 1.4f), Lang.Key("Pull the ring"), PullRing, () => !Did(id), 1.3f).Star = new Vector3(0, .6f, -.3f);
         Put(new Knob { Name = "WallLook", Late = true, Star = null, Near = 1.9f, Says = () => Lang.Key("Look at it"), Done = () => Tell(_lit ? ShadowLook : DarkWall) }, at * Shift(-1.6f, 0, 1.7f));
         var rack = at * new Vector3(-3.9f, 0, 2.2f);
-        Put(new ArrowRack { Fills = 30 }, new Transform3D(at.Basis, On(rack.X, rack.Z)));
+        // The hill slopes, so the barrel stands on a round stone.
+        var stone = On(rack.X, rack.Z);
+        for (int i = 0; i < 8; i++) stone.Y = Max(stone.Y, On(stone.X + Cos(i * Pi / 4f) * .5f, stone.Z + Sin(i * Pi / 4f) * .5f).Y);
+        Detail("RackStone", 160f, () => { Paint.At = Transform3D.Identity; Paint.Firm = true; Paint.Shaft(stone - Up(.6f), stone + Up(.02f), .7f, .6f, Paint("7d7a74"), 11); });
+        Put(new ArrowRack { Fills = 30 }, new Transform3D(at.Basis, stone + Up(.02f)));
         Post(id, 283.8f, 560.8f, -110f, "yard");
         if (Did(id)) (_nearTurn, _farSlide) = (RightTurn, RightSlide);
         _shade = 0f;

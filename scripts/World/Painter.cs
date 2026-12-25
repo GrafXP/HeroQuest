@@ -320,8 +320,8 @@ public sealed class Painter
 
     private static Color Shade(Color c, float k) => new(c.R * k, c.G * k, c.B * k);
 
-    /// <summary>A squared beam or slab from p to q. side points across its width.</summary>
-    public void Beam(Vector3 p, Vector3 q, float width, float height, Color col, Vector3? side = null)
+    /// <summary>A squared beam or slab from p to q. side points across its width. narrow: its width at p, as a part of that at q.</summary>
+    public void Beam(Vector3 p, Vector3 q, float width, float height, Color col, Vector3? side = null, float narrow = 1f)
     {
         var along = (q - p).Normalized();
         var across = side ?? (Abs(along.Y) > .95f ? Vector3.Right : Vector3.Up.Cross(along));
@@ -329,7 +329,7 @@ public sealed class Painter
         var up = along.Cross(across).Normalized() * height / 2f;
         var ends = new Vector3[8];
         for (int i = 0; i < 8; i++)
-            ends[i] = (i < 4 ? p : q) + across * (i % 4 is 0 or 3 ? -1 : 1) + up * (i % 4 < 2 ? -1 : 1);
+            ends[i] = (i < 4 ? p : q) + across * (i % 4 is 0 or 3 ? -1 : 1) * (i < 4 ? narrow : 1f) + up * (i % 4 < 2 ? -1 : 1);
         var inside = (p + q) / 2f;
         for (int i = 0; i < 4; i++)
         {

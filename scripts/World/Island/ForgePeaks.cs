@@ -248,6 +248,8 @@ public partial class ForgePeaks : Section
                 var p = at + side * w * half + face * (thick * deep * lip * (1f + fold) - .35f * Abs(w)) + new Vector3(Paint.Range(-.05f, .05f), 0, Paint.Range(-.05f, .05f));
                 float floor = Land.HeightAt(p.X, p.Z);
                 if (Abs(w) < .9f && p.Y < floor + .1f) p.Y = floor + .1f;
+                // The last row goes into the ground.
+                if (i == rows.Count - 1) p.Y = floor - .15f;
                 grid[i, j] = p;
             }
         bool firm = Paint.Firm;

@@ -308,7 +308,7 @@ public partial class Strongholds : Section
         }
         Bones(-1f, 2.4f, 4f, 9);
         Flush("OpenGraves", 300f);
-        Put(new Urn(), Local(2.6f, 6.6f));
+        Put(new Urn(), new Transform3D(Basis.Identity, Land.On(308.5f, 266.9f)));
         Camp("graves", Local(0f, 8f, 180f), new[] { "sunwort:2", "ringcap:1" }, 15,
             ("knight", -4.8f, .4f, 10f, true), ("knight", 4.8f, .2f, -10f, true), ("knight", 0f, 3.2f, 0f, true),
             ("bogling", -7f, -5.6f, 0f, false), ("bogling", 7f, -5.6f, 0f, false), ("lantern", 0f, -5f, 0f, false));

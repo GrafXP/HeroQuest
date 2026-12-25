@@ -181,7 +181,7 @@ public partial class HomeMeadows : Section
         Flush("Barrow", 260f);
         Put(new CrackedWall { Name = "BarrowSeal", Size = new Vector2(2.15f, 2.8f) }, new Transform3D(Basis.Identity, middle + new Vector3(0, .02f, 8.3f)));
         Put(new Pickup { Name = "BarrowTreasure", Kind = Pickup.Treasure.HeartVessel, Id = "home_barrow" }, new Transform3D(Basis.Identity, middle + new Vector3(0, .1f, .5f)));
-        foreach (var (x, z) in new[] { (-2.4f, -2.3f), (2.4f, -2.2f), (2.3f, 2f) }) Put(new Urn(), new Transform3D(Basis.Identity, middle + new Vector3(x, .03f, z)));
+        foreach (var (x, z) in new[] { (-1.88f, -2.31f), (1.88f, -2.31f), (1.93f, 2.45f) }) Put(new Urn(), new Transform3D(Basis.Identity, middle + new Vector3(x, .03f, z)));
     }
 
     // The detail stays clear of the passage and the playable surfaces above and below it.

@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 68 of 83 repairs are done on the branch geometry-fixes: all nine of P1, all forty of P2, and nineteen of P3. In the dungeons nothing is left to repair.
+**Repaired so far:** All 83 repairs are done on the branch geometry-fixes.
 
-Go on with the last fifteen entries of P3, all on the island: MW04, HM02, HC03, SK04, SK06, SC02, SC03, SC05, SC06, FP03, FP04, GM01, GM02, RW04 and RW05. The four items to check wait for a decision. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
+Only the four items to check are left. They are questions of taste and wait for a decision: LH06, SC04, RW02 and RW06. The hero tried out the repaired controls, floors and waters in the engine, repairs that only change the look were checked in pictures, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -439,59 +439,68 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   [`tools/gen_vault.py` L123–124, 247](../tools/gen_vault.py#L123) · [`tools/gen_belfry.py` L413](../tools/gen_belfry.py#L413)<br>
   **Repaired** — All ten chimes hang from the ceiling itself. Both generators set them there, at Y 24, 19 and 32.
 
-- [ ] **[MW04](geometry-audit.html#MW04) · Mill Water · The chapel bell chain has no overhead fixing**<br>
+- [x] **[MW04](geometry-audit.html#MW04) · Mill Water · The chapel bell chain has no overhead fixing**<br>
   ChapelBell · (794, 15.6, 609)<br>
   The top link ends near Y 16.64 in the open tower. The nearest masonry is roughly a metre away. Looking up beside the bell reveals the empty space above it.<br>
   **Fix and verify** — Bridge the tower with a timber and attach the chain at the pivot. Leave clearance for the bell swing and keep the strike point in place.<br>
-  [`scripts/World/Island/MillWater.Village.cs` L121–139, 176](../scripts/World/Island/MillWater.Village.cs#L121) · [`scripts/World/Island/Chime.cs` L29–33](../scripts/World/Island/Chime.cs#L29)
+  [`scripts/World/Island/MillWater.Village.cs` L121–139, 176](../scripts/World/Island/MillWater.Village.cs#L121) · [`scripts/World/Island/Chime.cs` L29–33](../scripts/World/Island/Chime.cs#L29)<br>
+  **Repaired** — A timber runs from wall to wall below the roof, and the chain hangs from it. Bell and strike point stay where they were.
 
-- [ ] **[HM02](geometry-audit.html#HM02) · Home Meadows · Barrow pottery clips the carved wall bases**<br>
+- [x] **[HM02](geometry-audit.html#HM02) · Home Meadows · Barrow pottery clips the carved wall bases**<br>
   Barrow · (476.3, 13.98, 708) · also inspect (471.6, 13.98, 703.7) and (476.4, 13.98, 703.8)<br>
   At the first position a square plinth intersects the pot near the band. The other two pots sit tightly against the stepped trim and nearby decoration.<br>
   **Fix and verify** — Bring the pots inward just far enough to clear the widest stonework. Check around their bases with the seal open and leave the central approach clear.<br>
-  [`scripts/World/Island/HomeMeadows.cs` L184, 208–216](../scripts/World/Island/HomeMeadows.cs#L184)
+  [`scripts/World/Island/HomeMeadows.cs` L184, 208–216](../scripts/World/Island/HomeMeadows.cs#L184)<br>
+  **Repaired** — All three pots moved inwards. They clear plinths, candles and the painting by 7 cm or more, and the way to the middle stays free.
 
-- [ ] **[HC03](geometry-audit.html#HC03) · High Cliffs · The mask puzzle rack balances on a slope**<br>
+- [x] **[HC03](geometry-audit.html#HC03) · High Cliffs · The mask puzzle rack balances on a slope**<br>
   Letters on the Wind · (285.4, 30.21, 561.7)<br>
   The upright rack clips the uphill surface by about 8 cm and shows daylight beneath the downhill rim. Foliage hides the mismatch from the opposite direction.<br>
   **Fix and verify** — Move the rack a short distance onto flat ground or add a small footing. Check from the low side and retain access from the shooting position.<br>
-  [`scripts/World/Island/Trails/LettersOnTheWind.cs` L379–380](../scripts/World/Island/Trails/LettersOnTheWind.cs#L379)
+  [`scripts/World/Island/Trails/LettersOnTheWind.cs` L379–380](../scripts/World/Island/Trails/LettersOnTheWind.cs#L379)<br>
+  **Repaired** — The barrel stands level on a round stone in the slope and fills the quiver from there.
 
-- [ ] **[SK04](geometry-audit.html#SK04) · The Sink · The chest crowds the window puzzle lamp**<br>
+- [x] **[SK04](geometry-audit.html#SK04) · The Sink · The chest crowds the window puzzle lamp**<br>
   Both Halves of a House · SinkCoffer (588.4, −45.64, 466.4) · lamp foot (588.36, −45.52, 467.08)<br>
   The independent chest and window placements meet at the right edge of the chest. The lamp stick and bed trim intersect its outer profile.<br>
   **Fix and verify** — Move the chest away from the lamp and sill, preserving the window alignment. Open the lid and operate the sash at both limits.<br>
-  [`scripts/World/Island/Finds.cs` L52](../scripts/World/Island/Finds.cs#L52) · [`scripts/World/Island/Trails/BothHalvesOfAHouse.cs` L434–441, 462–465](../scripts/World/Island/Trails/BothHalvesOfAHouse.cs#L434)
+  [`scripts/World/Island/Finds.cs` L52](../scripts/World/Island/Finds.cs#L52) · [`scripts/World/Island/Trails/BothHalvesOfAHouse.cs` L434–441, 462–465](../scripts/World/Island/Trails/BothHalvesOfAHouse.cs#L434)<br>
+  **Repaired** — The chest lies on level ground at (586.4, −45.9, 466.8), 2 m from the lamp and out of the way of the slats. The hero opened it.
 
-- [ ] **[SC02](geometry-audit.html#SC02) · Salt Coast · The salt shed chest sits below the grass bank**<br>
+- [x] **[SC02](geometry-audit.html#SC02) · Salt Coast · The salt shed chest sits below the grass bank**<br>
   SaltCoffer · (912.74, 10.28, 798.32)<br>
   The chest uses the shed origin height after a 2 m lateral offset. A bottom corner enters the ground by about 20 cm and the collider intersects terrain.<br>
   **Fix and verify** — Resample at the chest footprint or put it on a short level board inside the shed. Check both bottom rails and the open lid beside the tools.<br>
-  [`scripts/World/Island/SaltCoast.cs` L294–307](../scripts/World/Island/SaltCoast.cs#L294)
+  [`scripts/World/Island/SaltCoast.cs` L294–307](../scripts/World/Island/SaltCoast.cs#L294)<br>
+  **Repaired** — The chest takes height and tilt from the ground below it. Its four corners are within 1 cm of the grass. The hero opened it.
 
-- [ ] **[SC03](geometry-audit.html#SC03) · Salt Coast · The salt shed roof sits above its posts**<br>
+- [x] **[SC03](geometry-audit.html#SC03) · Salt Coast · The salt shed roof sits above its posts**<br>
   SaltShed · by (912.74, 10.28, 798.32) · local Z ±1.5<br>
   The front and rear post tops are 2.30 and 2.90 m high. At those stations the sloping roof centre is about 2.45 and 3.05 m high. Even allowing for board thickness there is a visible gap.<br>
   **Fix and verify** — Add longitudinal beams under the roof or cut the six posts to the actual underside. Inspect at a shallow angle along both eaves.<br>
-  [`scripts/World/Island/SaltCoast.cs` L297–299](../scripts/World/Island/SaltCoast.cs#L297)
+  [`scripts/World/Island/SaltCoast.cs` L297–299](../scripts/World/Island/SaltCoast.cs#L297)<br>
+  **Repaired** — A pole lies on either row of posts and carries the boards of the roof.
 
-- [ ] **[FP03](geometry-audit.html#FP03) · Forge Peaks · The polished plate floats over the pipes**<br>
+- [x] **[FP03](geometry-audit.html#FP03) · Forge Peaks · The polished plate floats over the pipes**<br>
   Fire Under the Snow · pipe stand (607.4, 18.76, 254.4) · plate top near Y 20.81<br>
   The tilted plate hangs between the posts with air on either side and above it. The stand crossbar is higher than the plate and no straps join the two.<br>
   **Fix and verify** — Fit two short hangers to the crossbar or hinge the plate from the posts. Preserve its angle and check the pipe markings from the operating position.<br>
-  [`scripts/World/Island/Trails/FireUnderTheSnow.cs` L68–75, 90–94](../scripts/World/Island/Trails/FireUnderTheSnow.cs#L68)
+  [`scripts/World/Island/Trails/FireUnderTheSnow.cs` L68–75, 90–94](../scripts/World/Island/Trails/FireUnderTheSnow.cs#L68)<br>
+  **Repaired** — Two iron hangers join the plate to the beam above it. Its angle is unchanged.
 
-- [ ] **[GM01](geometry-audit.html#GM01) · Grey Moor · The fourth log road windlass cuts into the bank**<br>
+- [x] **[GM01](geometry-audit.html#GM01) · Grey Moor · The fourth log road windlass cuts into the bank**<br>
   Road4 · Windlass (280.94, 12.39, 309.46)<br>
   A base vertex sits about 24 cm below the slope and the handle collider touches terrain. The buried side is visible along the log road approach.<br>
   **Fix and verify** — Use a short level pad or move the windlass along the bank. Keep the rope endpoints and lamp aligned with the new foot. Raise and lower the road.<br>
-  [`scripts/World/Island/GreyMoor.cs` L79–95](../scripts/World/Island/GreyMoor.cs#L79)
+  [`scripts/World/Island/GreyMoor.cs` L79–95](../scripts/World/Island/GreyMoor.cs#L79)<br>
+  **Repaired** — The windlass stands on a round stone at the height of the upper bank, and ropes and lamp follow it. It can be reached from all eight sides that were tried.
 
-- [ ] **[GM02](geometry-audit.html#GM02) · Grey Moor · An Open Graves urn overlaps a stone**<br>
+- [x] **[GM02](geometry-audit.html#GM02) · Grey Moor · An Open Graves urn overlaps a stone**<br>
   Open Graves · (309.3, 24.24, 266.69)<br>
   The lower edge of the jar cuts into the corner of the grave stone. The urn collider intersects OpenGravesBody.<br>
   **Fix and verify** — Move the urn off the stone onto the adjacent grass. Verify clearance around the base and the approach to the spoils.<br>
-  [`scripts/Foes/Strongholds.cs` L309–311](../scripts/Foes/Strongholds.cs#L309)
+  [`scripts/Foes/Strongholds.cs` L309–311](../scripts/Foes/Strongholds.cs#L309)<br>
+  **Repaired** — The urn stands on the grass at (308.5, 24.2, 266.9) and touches nothing.
 
 - [x] **[CM04](geometry-audit.html#CM04) · Cliff Monastery · Gold bands intersect on two closely spaced pairs of pots**<br>
   Bread Ovens · (−15.3, 0, 13) and (−14.6, 0, 12.7) · Lighthouse Split Lid · (4.1, 7, −51.8) and (3.4, 7, −52.2)<br>
@@ -556,41 +565,47 @@ Small gaps, trim clashes and uneven contact. Check the result from a low angle.
   [`scripts/World/Island/TheSink.Depths.cs` L153–162, 434–448](../scripts/World/Island/TheSink.Depths.cs#L153)<br>
   **Repaired** — The rocks at the pool and the fallen window are solid and can be climbed. The hero walked at four of the rocks from three sides and never got inside.
 
-- [ ] **[SK06](geometry-audit.html#SK06) · The Sink · The cold water pipe ends in the air** · *second pass*<br>
+- [x] **[SK06](geometry-audit.html#SK06) · The Sink · The cold water pipe ends in the air** · *second pass*<br>
   Long Way Home · wire bench north-west of the Sink (456.4, 23.9, 367.5)<br>
   The short blue pipe should bring water from the river. It touches neither the bench nor the ground. Its lower end stops 50 cm above the grass, its upper end 66 cm.<br>
   **Fix and verify** — Run the lower end into the ground or towards the river and join the upper end to the trough. Look from the river side.<br>
-  [`scripts/World/Island/Trails/LongWayHome.Wire.cs` L67](../scripts/World/Island/Trails/LongWayHome.Wire.cs#L67)
+  [`scripts/World/Island/Trails/LongWayHome.Wire.cs` L67](../scripts/World/Island/Trails/LongWayHome.Wire.cs#L67)<br>
+  **Repaired** — The upper end of the pipe joins the bed of the bench, and the lower end goes into the ground.
 
-- [ ] **[RW04](geometry-audit.html#RW04) · Rootwood · Planks of the tree platforms overlap** · *second pass*<br>
+- [x] **[RW04](geometry-audit.html#RW04) · Rootwood · Planks of the tree platforms overlap** · *second pass*<br>
   Great trees (958.1, 52.4, 263.1), (930.7, 47.4, 281.2) and (906.1, 42.9, 299.9) · Elder Root deck (987.3, 56.9, 250)<br>
   Every plank is as wide at the trunk as at the rim. Towards the trunk they cover each other at the same height, 69 m² on four decks. The colours are close, so the wedges shimmer rather than flash.<br>
   **Fix and verify** — Narrow the planks towards the trunk or lift every second one by 5 mm. Turn the camera slowly on one deck.<br>
-  [`scripts/World/Island/Rootwood.cs` L169–180](../scripts/World/Island/Rootwood.cs#L169)
+  [`scripts/World/Island/Rootwood.cs` L169–180](../scripts/World/Island/Rootwood.cs#L169)<br>
+  **Repaired** — The planks grow narrower towards the trunk and meet their neighbours exactly at the edge, on every deck.
 
-- [ ] **[RW05](geometry-audit.html#RW05) · Rootwood · A bush grows through the end of the log slide** · *second pass*<br>
+- [x] **[RW05](geometry-audit.html#RW05) · Rootwood · A bush grows through the end of the log slide** · *second pass*<br>
   Clearing · (849.7, 21.5, 332.3)<br>
   The generated bush stands exactly at the lower end of the slide. Leaves come through the boards.<br>
   **Fix and verify** — Keep plants away from both ends of the slide in the generator. Regenerate and check that no other plant has moved.<br>
-  [`scripts/World/Island/Rootwood.Trails.cs` L201–214](../scripts/World/Island/Rootwood.Trails.cs#L201) · [`tools/gen_world.py` L295](../tools/gen_world.py#L295)
+  [`scripts/World/Island/Rootwood.Trails.cs` L201–214](../scripts/World/Island/Rootwood.Trails.cs#L201) · [`tools/gen_world.py` L295](../tools/gen_world.py#L295)<br>
+  **Repaired** — The plan keeps the lower end of the slide clear. The generator ran again: exactly this one bush has gone, and no other number of the island has changed.
 
-- [ ] **[FP04](geometry-audit.html#FP04) · Forge Peaks · The frozen fall ends above its brook** · *second pass*<br>
+- [x] **[FP04](geometry-audit.html#FP04) · Forge Peaks · The frozen fall ends above its brook** · *second pass*<br>
   East fall · foot (699.4, 54.6, 190)<br>
   The lower rim of the fall hangs about 26 cm above the ground. A dark gap separates it from the brook that begins below.<br>
   **Fix and verify** — Pull the rim into the ground or let a few blocks of ice cover it. Look from below, along the brook.<br>
-  [`scripts/World/Island/ForgePeaks.Heights.cs` L376](../scripts/World/Island/ForgePeaks.Heights.cs#L376)
+  [`scripts/World/Island/ForgePeaks.Heights.cs` L376](../scripts/World/Island/ForgePeaks.Heights.cs#L376)<br>
+  **Repaired** — The last row of every frozen fall goes 15 cm into the ground, so the ice meets the brook.
 
-- [ ] **[SC05](geometry-audit.html#SC05) · Salt Coast · Chimes under the whale jaw hang from nothing** · *second pass*<br>
+- [x] **[SC05](geometry-audit.html#SC05) · Salt Coast · Chimes under the whale jaw hang from nothing** · *second pass*<br>
   Jaw Gate · (1004.2, 6.4, 744.7)<br>
   The 1.5 m bar with five shells ends about 75 cm short of the bone on both sides. No cord leads up.<br>
   **Fix and verify** — Tie the bar to both jaws with two short ropes. Look from both sides of the gate.<br>
-  [`scripts/World/Island/SaltCoast.cs` L63–64](../scripts/World/Island/SaltCoast.cs#L63)
+  [`scripts/World/Island/SaltCoast.cs` L63–64](../scripts/World/Island/SaltCoast.cs#L63)<br>
+  **Repaired** — Two short ropes tie the bar to the bone on both sides.
 
-- [ ] **[SC06](geometry-audit.html#SC06) · Salt Coast · Weed floats beside the ship’s bow** · *second pass*<br>
+- [x] **[SC06](geometry-audit.html#SC06) · Salt Coast · Weed floats beside the ship’s bow** · *second pass*<br>
   Ship bow · (1095.1, 7.9, 761.2)<br>
   Seven strands of weed start at local Y 5.2 in front of the planks, where nothing holds them. Against the sky they look like loose sticks.<br>
   **Fix and verify** — Hang them from the edge of the planks or from a rope. Look up from the ladder.<br>
-  [`scripts/World/Island/SaltCoast.cs` L254](../scripts/World/Island/SaltCoast.cs#L254)
+  [`scripts/World/Island/SaltCoast.cs` L254](../scripts/World/Island/SaltCoast.cs#L254)<br>
+  **Repaired** — The weed hangs from the edge of the deck beside the ladder.
 
 - [x] **[AR02](geometry-audit.html#AR02) · Fight Arena · The hero steps into the arena gates** · *second pass*<br>
   All four gates at 80 m<br>
