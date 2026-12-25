@@ -6,7 +6,7 @@ extends "res://tools/test_lighthouse.gd"
 
 const MILL := "res://scenes/DrownedMill.tscn"
 const FLOORS := ["plug", "stream", "strainer", "wharf", "coat", "ropes", "blind", "double", "home", "winding", "demo", "tanks", "runners", "winch", "tow", "court", "ferry", "eel", "cubby", "ghost",
-    "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
+    "hands", "moat", "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
 const SWIM := 20
 
 func run():
@@ -540,6 +540,29 @@ func ghost():
     return check(player.get("OfferedPrompt") == "Open", "and honey: '%s'" % player.get("OfferedPrompt"))
 
 # ---- trying to break it -----------------------------------------------------------------------------------------------------
+## The honey waits under the planks, and the pin of the pump behind a wall.
+func hands():
+    for p in [Vector3(-17.6, 2.9, 67), Vector3(-18.8, 2.9, 66.4), Vector3(-18, 2.9, 65.6)]: check(not await at_hand("GhostCoffer", p), "not through the planks: %.1v" % p)
+    check(not await at_hand("PumpBrake", Vector3(7, 1.2, 28.3)), "not through the wall of the loft")
+    return check(await at_hand("PumpBrake", Vector3(6.4, 1.2, 25.4)), "but on its own side")
+
+## The moat under the warden's floor has a wall all the way round, and one climbs out of it.
+func moat():
+    await open_house("arm")
+    immortal = true
+    for i in 24:
+        var a := (i + .5) * TAU / 24
+        await put(around(a, 6.) - Vector3.UP * (2.8 if i % 2 else 1.4), around(a, 20.))
+        var far := 0.
+        for k in 80:
+            look(around(a, 20.))
+            await tick(1, ["move_forward"])
+            if player.global_position.y < COURT.y - .4: far = maxf(far, flat(player.global_position, COURT))
+        keys([])
+        check(far < 7.8, "swimming outwards at %d degrees: %.2f" % [roundi(rad_to_deg(a)), far])
+        check(await wait_until(func(): look(around(a, 20.)); return player.is_on_floor() and player.global_position.y > COURT.y - .1, 300, ["move_forward"]), "and up onto the floor: %.1v" % player.global_position)
+    return true
+
 ## The pump on paper: how many settings there are, and how few strokes it takes.
 func sums():
     var caps := [8, 5, 3]

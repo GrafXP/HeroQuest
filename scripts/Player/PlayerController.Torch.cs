@@ -128,9 +128,32 @@ public partial class PlayerController
             if (node is not IUsable thing || swims && !thing.Afloat) continue;
             float d = thing.Spot.DistanceTo(GlobalPosition);
             float rank = thing.Minor ? d + 100f : d;
-            if (d < thing.Range && rank < best && thing.CanUse(this)) (best, Offered) = (rank, thing);
+            if (d < thing.Range && rank < best && thing.CanUse(this) && InReach(node, thing)) (best, Offered) = (rank, thing);
         }
         if (Offered != null && Input.IsActionJustPressed(GameInput.Use)) Offered.Use(this);
+    }
+
+    private PhysicsRayQueryParameters3D _arm;
+
+    /// <summary>
+    /// A free line from the body to the thing. Nearness alone would open a chest through the floor under which it waits, or
+    /// pull a pin on the far side of a wall. The body of the thing itself does not stand in the way.
+    /// </summary>
+    private bool InReach(Node node, IUsable thing)
+    {
+        if (!thing.NeedsHands) return true;
+        _arm ??= new() { CollisionMask = Layers.World | Layers.Grille, Exclude = new() { GetRid() } };
+        var space = GetWorld3D().DirectSpaceState;
+        // Hip, chest and head, or less if the hero ducks.
+        foreach (float part in new[] { .6f, .9f, .3f })
+            foreach (float high in new[] { .5f, .9f, .15f })
+            {
+                (_arm.From, _arm.To) = (GlobalPosition + Vector3.Up * _capsule.Height * part, thing.Spot + Vector3.Up * high);
+                var hit = space.IntersectRay(_arm);
+                if (hit.Count == 0 || hit["position"].AsVector3().DistanceTo(_arm.To) < .15f) return true;
+                if (hit["collider"].AsGodotObject() is Node body && (body == node || node.IsAncestorOf(body))) return true;
+            }
+        return false;
     }
 
     // ---- resting ----------------------------------------------------------------------------------

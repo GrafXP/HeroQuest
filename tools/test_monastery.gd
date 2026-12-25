@@ -6,7 +6,7 @@ extends "res://tools/test_belfry.gd"
 
 const HOUSE := "res://scenes/CliffMonastery.tscn"
 const ROOMS := ["stair", "feet", "ovens", "table", "proofing", "wash", "linen", "hall", "loft", "straw", "attic", "bells", "bellows", "freight", "tread", "cell", "practice", "bearer", "end",
-    "wrong", "pits", "catch_", "climbs", "tricks", "defeat", "again", "owner", "travel", "winds", "resume", "journey"]
+    "wrong", "pits", "catch_", "climbs", "hands", "tricks", "defeat", "again", "owner", "travel", "winds", "resume", "journey"]
 const CARRY := 22
 const PUSH := 23
 const FIND := 18
@@ -745,6 +745,23 @@ func climbs():
     return true
 
 ## With everything in the satchel from the start: the order of the story still holds.
+## Whether a thing is offered to a hero who stands at this place.
+func at_hand(name: String, place: Vector3) -> bool:
+    await put(place + Vector3.UP * .05, thing(name).global_position)
+    await tick(12)
+    return player.get("OfferedNode") == thing(name)
+
+## Hands do not go through walls, bells and bars, however near a thing is.
+func hands():
+    check(not await at_hand("LoafCoffer", Vector3(-24.4, 0, 14.7)), "not through the grille of the proofing room")
+    check(await at_hand("LoafCoffer", Vector3(-27.2, 0, 14.1)), "but from inside")
+    check(not await at_hand("HoistPin", Vector3(-4, 20, -12.3)), "not through the wall of the bellows")
+    check(await at_hand("HoistPin", Vector3(-4.6, 20, -9.8)), "but on its own side")
+    for a in 8:
+        check(not await at_hand("CellCoffer", Vector3(44.4, 28, -17.4) + Vector3(cos(a * TAU / 8), 0, sin(a * TAU / 8)) * 1.6), "not through the bell, side %d" % a)
+    await open_house("bell")
+    return check(await at_hand("CellCoffer", Vector3(46, 28, -17.2)), "with the bell gone it opens")
+
 func tricks():
     await open_house("", true)
     await put(Vector3(34.4, 28.05, 4), Vector3(34, 28, 12))

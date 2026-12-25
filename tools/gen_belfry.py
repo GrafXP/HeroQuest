@@ -258,7 +258,8 @@ lantern(W, -30, 14, -3, 6, LightRange=11.0)
 prop(W, 'Candles', (-18, 7, -4.6), LightRange=6.0)
 prop(W, 'Candles', (-24.2, 0, 8.2), LightRange=7.0)
 urns(W, ((-19.8, 8.3), (-20.7, 8.4)), 0)
-urns(W, ((-17.8, -8.3), ), 7, heart=True)
+# Far enough from the corner for the hero to stand behind it.
+urns(W, ((-18.2, -7.9), ), 7, heart=True)
 key_light(W, (-26, 13.6, 0), 20, 4.0, 58, (1, .9, .78), fog=1.8)
 door(W, (-38, 0, 0), 90)
 

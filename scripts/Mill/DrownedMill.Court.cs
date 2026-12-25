@@ -100,6 +100,15 @@ public partial class DrownedMill
         // A ring of stone, a moat, and an island on which the warden stands between his gates.
         Round(Court, Shore, Ring + .5f, 1f, Flag, parts: 48);
         for (int i = 0; i < 36; i++) Paint.Block(Court + Radial(i * Tau / 36f) * (Shore + .1f) - Up(3f), V(.4f, 2.96f, 1.42f), Foot1 * Paint.Range(.8f, 1.1f), -i * Tau / 36f, rough: .015f);
+        // Paint holds nobody back, and behind these stones lies a hollow under the whole floor, open to the void. Up to the
+        // underside of the floor they are solid. Its edge above them can still be held.
+        var dam = _m.Put(new StaticBody3D { Name = "MoatWall", CollisionLayer = Combat.Layers.World, CollisionMask = 0 }, Court);
+        dam.AddToGroup("noclimb");
+        for (int i = 0; i < 36; i++)
+        {
+            float a = i * Tau / 36f;
+            dam.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = V(.6f, 2.1f, 1.46f) }, Transform = new Transform3D(new Basis(Vector3.Up, -a), Radial(a) * (Shore + .2f) - Up(1.95f)) });
+        }
         Paint.Shaft(Court - Up(3f), Court, Isle + .1f, Isle, Dressed, 26);
         Paint.Ring(Court + Up(.012f), Isle, .3f, Brass, 40);
         Paint.Ring(Court + Up(.013f), 3f, 3f, Night, 36);

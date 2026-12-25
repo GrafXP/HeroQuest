@@ -428,7 +428,8 @@ public partial class Lighthouse
         _m.Sconce(V(55, low + 3.4f, 9), Vector3.Forward, 8f, 1.3f);
         Pennant(V(50, 8.6f, 8.95f), Pi, 1.6f, 6f, Coral);
         Jug(V(62.2f, low, 7.9f));
-        Jug(V(62.3f, low, -8.2f), true);
+        // Not closer to the corner: whoever jumps in behind it has to get down to the floor and out again.
+        Jug(V(61.9f, low, -7.8f), true);
         Rest("HornRest", V(56, low, 6), Pi / 2f, V(7, 3, 5));
         _m.Close();
 

@@ -6,7 +6,7 @@ extends "res://tools/test_monastery.gd"
 
 const TOWER := "res://scenes/Lighthouse.tscn"
 const DECKS := ["stair", "shop", "horn", "walk_", "stores", "butts", "corner", "pilot", "loft_", "chart", "wick", "warden", "boat", "choir", "bunk", "horizon", "bell",
-    "states", "break_chart", "shortcuts", "falls", "apart", "slip", "defeat_", "again_", "gift", "pipes", "doors", "beam_", "whole"]
+    "hands", "nook", "states", "break_chart", "shortcuts", "falls", "apart", "slip", "defeat_", "again_", "gift", "pipes", "doors", "beam_", "whole"]
 
 func run():
     var only := []
@@ -542,6 +542,35 @@ func shortcuts():
     return check(player.global_position.y > 6.9, "and back up on the rock: %.1f" % player.global_position.y)
 
 ## Whoever falls comes back by a short way, unhurt.
+## What waits under the floor or behind a wall is not to be had from here.
+func hands():
+    for a in 8:
+        check(not await at_hand("ChoirCoffer", Vector3(52.6, -7, -17.6) + Vector3(cos(a * TAU / 8), 0, sin(a * TAU / 8)) * 1.1), "not through the floor, side %d" % a)
+    check(not await at_hand("BunkCoffer", Vector3(36.1, -28, 37.5)) and not await at_hand("BunkCoffer", Vector3(34.6, -28, 38.1)), "not through the wall")
+    await open_house("bunk")
+    check(await at_hand("BunkCoffer", Vector3(34.6, -28, 39.2)), "out of the wall it opens")
+    return check(await at_hand("ChoirCoffer", Vector3(54, -7, -17.6)), "and so does the other one")
+
+## Whoever jumps in behind the jar in the corner gets down to the floor and out again. Closer to the corner nothing there would
+## be a floor: a hero caught like that frees himself.
+func nook():
+    var jar: Node3D
+    for u in get_nodes_in_group("usable"): if u is Node3D and u.global_position.distance_to(Vector3(61.9, -7, -7.8)) < .2: jar = u
+    if not check(jar != null, "the jar stands by the horn"): return false
+    for close in [false, true]:
+        if close: jar.global_position = Vector3(62.3, -7, -8.2)
+        for i in 6:
+            await put(Vector3(62.7 - .04 * (i % 3), -5.4, -8.7 + .04 * (i / 2)), Vector3(60, -7, -6))
+            var hung := 0
+            for k in 150:
+                await tick(1)
+                hung = 0 if player.is_on_floor() else hung + 1
+            check(hung == 0, "drop %d%s: he stands, %.2v" % [i, " with the jar in the corner" if close else "", player.global_position])
+            for k in 40: look(Vector3(60, -7, -6)); await tick(1, ["move_forward", "jump"] if k in range(8, 16) else ["move_forward"])
+            keys([])
+            check(flat(player.global_position, Vector3(62.7, 0, -8.7)) > 1., "and walks away: %.2v" % player.global_position)
+    return true
+
 func falls():
     await open_house("stair")
     await put(Vector3(0, .05, -9.6), Vector3(0, 0, 0))

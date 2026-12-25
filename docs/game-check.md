@@ -2,7 +2,7 @@
 
 25 December 2026 · `2ab575c` · [Open the illustrated list](game-check.html)
 
-**26 findings and 2 questions.** This is a new pass over the whole game that does not follow the first audit's list. Besides measuring all shapes again it asked what no pass had asked before: can the hero get stuck, fall out of the world, reach every handle, and use things he should not reach yet? Sounds, texts, menus and the camera were checked as well. Nothing in the game has been changed.
+**26 findings and 2 questions.** This is a new pass over the whole game that does not follow the first audit's list. Besides measuring all shapes again it asked what no pass had asked before: can the hero get stuck, fall out of the world, reach every handle, and use things he should not reach yet? Sounds, texts, menus and the camera were checked as well. So far 4 of them are repaired.
 
 Coordinates are X, Y, Z in metres within the scene.
 
@@ -15,33 +15,37 @@ Coordinates are X, Y, Z in metres within the scene.
 
 ## P1 · Breaks something
 
-- [ ] **[GC01](game-check.html#GC01) · Drowned Mill · The moat's wall in the Ferryman's arena is only painted: one can swim out of the world**<br>
+- [x] **[GC01](game-check.html#GC01) · Drowned Mill · The moat's wall in the Ferryman's arena is only painted: one can swim out of the world**<br>
   Flood Court, all the way round (−55, 3.2 to 5.2, 84), radius 7.6<br>
   Below the round floor nothing solid stands behind the painted stones. Whoever falls into the moat can swim or walk through the wall into a hollow under the whole arena, and from there past the outer wall into the void. In the engine 100 heroes jumped about at random on the arena floor: 19 got under the floor, two of them fell 70 m out of the world. The fall ends at the last resting place with full hearts, and the fight begins anew.<br>
   **Fix** — Give the ring of 36 painted stones a solid wall from the bed (3.2) to the underside of the floor (5.2). As a second lock, let the outer wall reach down to the foundation. Then repeat the test with the 100 heroes.<br>
-  [`scripts/Mill/DrownedMill.Court.cs` L97–110](../scripts/Mill/DrownedMill.Court.cs#L97)
+  [`scripts/Mill/DrownedMill.Court.cs` L97–110](../scripts/Mill/DrownedMill.Court.cs#L97)<br>
+  **Repaired** — Behind the painted stones stands a ring of 36 boxes, from the bed to the underside of the floor. The hundred heroes of the first test jumped again: none got under the floor, and 66 fell in and climbed out again. The second lock was left out on purpose: should anybody ever get in there, the fall brings him back, and a closed hollow would not. The play-test `moat` swims against the wall from 24 sides.
 
-- [ ] **[GC02](game-check.html#GC02) · Three dungeons · Five treasure chests open without the puzzle that guards them**<br>
+- [x] **[GC02](game-check.html#GC02) · Three dungeons · Five treasure chests open without the puzzle that guards them**<br>
   Lighthouse: ShellChoir/ChoirCoffer (52.6, −8.2, −17.6) through the floor · Bunk/BunkCoffer (34.6, −28, 36.6) through the wall<br>
   Drowned Mill: EightMeasures/GhostCoffer (−18.8, 1.7, 66.4) through the platform<br>
   Monastery: Founder/CellCoffer (44.4, 28, −17.4) through the lowered bell · Proofing/LoafCoffer (−26.2, 0, 14.1) through the grille<br>
   The chests wait under the floor, behind the wall, under the bell or behind bars until something is solved. The key prompt only knows the distance, so “Open” appears in front of bare tiles. In the engine the hero stood at these places, pressed the key, and all five opened.<br>
   **Fix** — Best at the root: offer a thing only if there is a free line from the hero's chest or head to it (walls and grilles block it, the thing itself does not). That settles GC03 as well. In addition the chests that rise later should refuse to open until they are up. Repeat the scan of all 1,000 usable things afterwards.<br>
-  [`scripts/Player/PlayerController.Torch.cs` L119–133](../scripts/Player/PlayerController.Torch.cs#L119) · [`scripts/World/Coffer.cs` L151–152](../scripts/World/Coffer.cs#L151)
+  [`scripts/Player/PlayerController.Torch.cs` L119–133](../scripts/Player/PlayerController.Torch.cs#L119) · [`scripts/World/Coffer.cs` L151–152](../scripts/World/Coffer.cs#L151)<br>
+  **Repaired** — The hero is only offered what his hands can reach: there must be a free line from hip, chest or head to the thing, and walls, floors and grilles block it. The five chests stay shut until their puzzle is solved and open as before afterwards. All 985 usable things were tried again, and only the chests that are hidden at first have become unreachable. Signs can still be read through a grille.
 
-- [ ] **[GC03](game-check.html#GC03) · Monastery, Drowned Mill · Two machines can be released through a wall, from the wrong room**<br>
+- [x] **[GC03](game-check.html#GC03) · Monastery, Drowned Mill · Two machines can be released through a wall, from the wrong room**<br>
   Monastery: Refectory/HoistPin (−4.6, 20, −10.5) from the bellows room at (−4, 20, −12.3)<br>
   Drowned Mill: WindingHouse/PumpBrake (6.4, 1.2, 26.5) from the measuring loft at (7, 1.2, 28.3)<br>
   The same cause as GC02. “Let the hoist down” and “Release the pump” are offered on the far side of the wall, and both really let go when the key is pressed there.<br>
   **Fix** — The free line of GC02 cures both. Check that the two pins still answer from their own side.<br>
-  [`scripts/Monastery/Brake.cs` L33–35](../scripts/Monastery/Brake.cs#L33) · [`scripts/Player/PlayerController.Torch.cs` L119–133](../scripts/Player/PlayerController.Torch.cs#L119)
+  [`scripts/Monastery/Brake.cs` L33–35](../scripts/Monastery/Brake.cs#L33) · [`scripts/Player/PlayerController.Torch.cs` L119–133](../scripts/Player/PlayerController.Torch.cs#L119)<br>
+  **Repaired** — Settled with GC02: both pins are silent on the far side of the wall and answer on their own.
 
-- [ ] **[GC04](game-check.html#GC04) · Lighthouse, Hourless Belfry · Behind a jar in a corner the hero hangs in the air and cannot get away**<br>
+- [x] **[GC04](game-check.html#GC04) · Lighthouse, Hourless Belfry · Behind a jar in a corner the hero hangs in the air and cannot get away**<br>
   Lighthouse: Foghorn (62.3, −7, −8.2)<br>
   Belfry: west wing (−17.8, 7, −8.3)<br>
   Whoever jumps into the corner behind the jar gets caught between its rim and the two walls. He neither stands nor falls, walking and jumping do nothing, and a plunging blow never lands. In some tries a blow broke the jar and freed him, in others even that hung. What is left then is F4 or, in a journey, “Back to the entrance”. Among 17,600 drops around small things in all scenes these are the only two such places one can really get into.<br>
   **Fix** — Move both jars 40 cm out of the corner. As a net under everything: a hero who hangs in the air without moving for half a second is pushed off to the freest side.<br>
-  [`scripts/Lighthouse/Lighthouse.Upper.cs` L431](../scripts/Lighthouse/Lighthouse.Upper.cs#L431) · [`scenes/HourlessBelfry.tscn` L1957–1958](../scenes/HourlessBelfry.tscn#L1957)
+  [`scripts/Lighthouse/Lighthouse.Upper.cs` L431](../scripts/Lighthouse/Lighthouse.Upper.cs#L431) · [`scenes/HourlessBelfry.tscn` L1957–1958](../scenes/HourlessBelfry.tscn#L1957)<br>
+  **Repaired** — Both jars stand 40 cm further out, with room to get down behind them and out again. In addition a hero who has hung in the air for a third of a second without moving hops off towards the freest side. With the jars put back into the corner he freed himself in all tries, also in the middle of a plunging blow.
 
 
 ## P2 · Clearly visible

@@ -14,6 +14,7 @@ public partial class Sight : Node3D, IUsable
     public Vector3 Spot => GlobalPosition;
     public float Range => Near;
     public bool Minor => true;
+    public bool NeedsHands => false;
     /// <summary>What lies below the lake shows nothing of itself.</summary>
     public bool CanUse(PlayerController hero) => Water.LevelAt(GlobalPosition) < GlobalPosition.Y + .3f;
     public override void _Ready() => AddToGroup(IUsable.Group);

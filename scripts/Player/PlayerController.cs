@@ -573,6 +573,7 @@ public partial class PlayerController : CharacterBody3D
         TurnToward(HasLock ? DirToLock() : _moveDir, dt, TurnSharpness * 0.5f);
         ApplyGravity(dt, Velocity.Y > 0f && !_jumpHeld ? JumpCutGravityMultiplier : 1f);
         MoveBody(dt, false);
+        if (Unhang(dt)) return;
         _peakFallSpeed = Mathf.Max(_peakFallSpeed, -Velocity.Y);
 
         if (_animator.Current == "JumpStart" && _animator.IsDone)
@@ -582,6 +583,37 @@ public partial class PlayerController : CharacterBody3D
 
         if (IsOnFloor())
             Landed(0.08f);
+    }
+
+    private Vector3 _hungAt;
+    private float _hung;
+
+    /// <summary>
+    /// Between the rim of a jar and two walls a body can get caught: nothing it touches counts as a floor, so it neither
+    /// stands nor falls, and no key helps. Whoever has hung like that for a moment hops off towards the freest side.
+    /// </summary>
+    private bool Unhang(float dt)
+    {
+        bool still = GlobalPosition.DistanceSquaredTo(_hungAt) < 1e-6f;
+        _hungAt = GlobalPosition;
+        bool caught = false;
+        if (still && !IsOnFloor())
+            for (int i = 0; i < GetSlideCollisionCount(); i++) caught |= GetSlideCollision(i).GetNormal().Y > .05f;
+        if (!caught) { _hung = 0f; return false; }
+        if ((_hung += dt) < .3f) return false;
+        _hung = 0f;
+        var lifted = GlobalTransform.Translated(Vector3.Up * .5f);
+        var (way, far) = (Vector3.Zero, -1f);
+        var hit = new KinematicCollision3D();
+        for (int i = 0; i < 12; i++)
+        {
+            var to = Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Tau / 12f);
+            float free = TestMove(lifted, to * 1.2f, hit) ? hit.GetTravel().Length() : 1.2f;
+            if (free > far + .01f) (way, far) = (to, free);
+        }
+        EnterAir(false);
+        Velocity = way * 3.4f + Vector3.Up * JumpVelocity * .8f;
+        return true;
     }
 
     private void Landed(float minLock)
@@ -870,6 +902,7 @@ public partial class PlayerController : CharacterBody3D
             }
             ApplyGravity(dt);
             MoveBody(dt, false);
+            if (Unhang(dt)) return;
             SwingWindow(_attack, at);
             if (IsOnFloor() && _stateTime > 0.04f)
             {
@@ -1393,6 +1426,7 @@ public partial class PlayerController : CharacterBody3D
             : Mathf.MoveToward(v.Y, -GlideSink, (v.Y > -GlideSink ? Gravity * 0.6f : 25f) * dt);
         Velocity = new Vector3(flat.X, vy, flat.Z);
         SlideWithWind();
+        if (Unhang(dt)) return;
 
         if (_animator.Current == "GlideOpen" && _animator.IsDone)
             _animator.Play("Glide", 0.25f);

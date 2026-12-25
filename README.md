@@ -445,7 +445,7 @@ The hero lifts things over the head with the use key, walks with them, puts them
 | Block | 8 | Too heavy to lift. The hero takes hold of a side and pushes or pulls, always straight. It grinds over rims up to 0.2 m, falls over edges, and can be climbed. |
 | The hero | 3 | What he carries comes on top. An enemy weighs 3 too. |
 
-Loads can be stacked, and put on anything between 1.1 m below and 1.5 m above the feet. Whatever stands on a thing falls when it is taken away. The use key lifts only what stands in front of the hero, and anything else in reach, a key or a coffer, comes first (`IUsable.Minor`).
+Loads can be stacked, and put on anything between 1.1 m below and 1.5 m above the feet. Whatever stands on a thing falls when it is taken away. The use key lifts only what stands in front of the hero, and anything else in reach, a key or a coffer, comes first (`IUsable.Minor`). A thing is only offered if there is a free line from the body to it: not through a wall, a floor or a grille. What one merely looks at may lie behind one (`IUsable.NeedsHands`).
 
 The machines, all with `Target` for anything that is an `IMechanism` (a gate, a bridge, a latch):
 
@@ -558,7 +558,7 @@ Falls cost nothing here. The red stones put loads back. Everything that has been
 | `scripts/Monastery/HangingHall.cs`, `Brake.cs`, `WeightBridge.cs`, `FallingBowl.cs`, `StrikePad.cs`, `RopeNet.cs`, `AirGrate.cs` | Its machines. The others come from the [weights](#carrying-and-weights) |
 | `scripts/Monastery/Bearer.cs`, `BearerClasp.cs` | The warden. Model and clips: `art/blender/build_monastery_creatures.py` |
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_monastery.gd` plays every room with real inputs on a new journey, then the whole house (`journey`, seven minutes of play in 40 s). `-- --only=stair,feet,ovens,table,proofing,wash,linen,hall,loft,straw,attic,bells,bellows,freight,tread,cell,practice,bearer,end,wrong,pits,catch_,climbs,tricks,defeat,again,owner,travel` chooses scenarios. `godot --path . --resolution 1600x900 --disable-vsync --script tools/look_monastery.gd -- --to=<folder> refectory court` saves pictures and prints frame times.
+`godot --headless --path . --fixed-fps 60 --script tools/test_monastery.gd` plays every room with real inputs on a new journey, then the whole house (`journey`, seven minutes of play in 40 s). `-- --only=stair,feet,ovens,table,proofing,wash,linen,hall,loft,straw,attic,bells,bellows,freight,tread,cell,practice,bearer,end,wrong,pits,catch_,climbs,hands,tricks,defeat,again,owner,travel` chooses scenarios. `godot --path . --resolution 1600x900 --disable-vsync --script tools/look_monastery.gd -- --to=<folder> refectory court` saves pictures and prints frame times.
 
 ## The Lighthouse (`scenes/Lighthouse.tscn`)
 
@@ -605,7 +605,7 @@ Afterwards two rays turn over the sea (`SeaBeam` in `TowerLid.cs`), and within 3
 | `scripts/Lighthouse/Feather.cs` | What an arrow can set. Handles and bridges of leaves are in `scripts/Dungeon` |
 | `scripts/Lighthouse/Lamplighter.cs` | The warden. Model and clips: `art/blender/build_lighthouse_creatures.py` |
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_lighthouse.gd` plays every room with real inputs, then the whole house (`whole`). `states` compares all sixteen settings of the chart with the drawing, `apart` looks for rooms that reach into each other: their walls are only drawn from inside, so nobody would see it. `-- --only=chart,warden` chooses scenarios. `tools/look_lighthouse.gd` saves pictures, `-- --step=lens` after a step of the story.
+`godot --headless --path . --fixed-fps 60 --script tools/test_lighthouse.gd` plays every room with real inputs, then the whole house (`whole`). `states` compares all sixteen settings of the chart with the drawing, `hands` tries to open coffers through floors and walls, `nook` drops the hero into the corner behind a jar, `apart` looks for rooms that reach into each other: their walls are only drawn from inside, so nobody would see it. `-- --only=chart,warden` chooses scenarios. `tools/look_lighthouse.gd` saves pictures, `-- --step=lens` after a step of the story.
 
 ## The Drowned Mill (`scenes/DrownedMill.tscn`)
 
@@ -653,7 +653,7 @@ Falls cost nothing here. What has been opened stays open: names that begin with 
 | `scripts/Mill/Ferryman.cs` | The warden. Model and clips: `art/blender/build_mill_creatures.py`. Shaders: `foamfan`, `floodcrest` |
 | `scripts/World/Island/MillPlug.cs` | The grate on the island |
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_drowned_mill.gd` plays every room with real inputs, then the whole house (`whole`). `sums` works out all sixteen settings of the tanks, `lock` strikes the three vanes of the wharf in every order, `apart` looks for rooms that reach into each other. `-- --only=tanks,court` chooses scenarios. `tools/look_drowned_mill.gd` saves pictures, `-- --step=arm` after a step of the story. (`tools/test_mill.gd` is about the Mill Water on the island.)
+`godot --headless --path . --fixed-fps 60 --script tools/test_drowned_mill.gd` plays every room with real inputs, then the whole house (`whole`). `sums` works out all sixteen settings of the tanks, `lock` strikes the three vanes of the wharf in every order, `moat` swims against the wall under the warden's floor from all sides, `apart` looks for rooms that reach into each other. `-- --only=tanks,court` chooses scenarios. `tools/look_drowned_mill.gd` saves pictures, `-- --step=arm` after a step of the story. (`tools/test_mill.gd` is about the Mill Water on the island.)
 
 ## The Overgrown Crypt (`scenes/OvergrownCrypt.tscn`)
 
