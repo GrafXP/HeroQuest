@@ -57,7 +57,9 @@ public partial class OvergrownCrypt
         for (int i = 0; i < 4; i++) { Finger(16.4f + i * 1.12f, 1f, 4.6f + .5f * Sin(i * 1.1f + .4f), 1.02f); _m.Solid(V(16.6f + i * 1.12f, Grave, 6.7f), V(1.1f, 4f, 1.4f)); }
         Finger(25.4f, -1.3f, 3.6f, 1.25f);
         _m.Solid(V(25.4f, Grave, 6.7f), V(1.3f, 3.4f, 1.4f));
-        Paint.Block(V(20.6f, Grave, 7.4f), V(11f, .5f, 1.1f), stone * .8f, rough: .02f);
+        // A sill between them, no higher than a step.
+        Paint.Block(V(20.6f, Grave, 7.4f), V(11f, .33f, 1.1f), stone * .8f, rough: .02f);
+        _m.Solid(V(20.6f, Grave, 7.4f), V(11f, .33f, 1.1f));
         Curtain("ListenCurtain", V(22, Grave, 7.65f), 0, V(0, 2.2f, -.6f), Vector3.Forward, true);
         _m.Put(new WickLamp { Name = "ListenLamp", StartLit = Did("greatsword") }, V(24.2f, Grave, 5.2f));
         _m.Put(new Sight { Name = "HandSight", Words = HandWords, Near = 2.2f }, V(18.4f, Grave + .3f, 4.8f));
@@ -100,6 +102,9 @@ public partial class OvergrownCrypt
         var slab = _m.Put(new Node3D { Name = "GraveSlab" }, middle + V(0, .5f, 2.1f));
         slab.Rotation = new Vector3(.42f, 0, 0);
         slab.AddChild(new MeshInstance3D { Mesh = _m.Loose(() => { Paint.Block(V(0, 0, -2.1f), V(2.7f, .3f, 4.2f), Dressed, rough: .02f); Paint.Beam(V(0, .31f, -3.6f), V(0, .31f, -.8f), .12f, .03f, Slate); Paint.Beam(V(-.5f, .31f, -3f), V(.5f, .31f, -3f), .12f, .03f, Slate); }) });
+        var lying = new StaticBody3D { Name = "SlabBody", CollisionLayer = Combat.Layers.World, CollisionMask = 0 };
+        VaultKit.Box(lying, V(2.7f, .3f, 4.2f), V(0, .15f, -2.1f));
+        slab.AddChild(lying);
         var prop = _m.Put(new AnimatableBody3D { Name = "GraveProp", CollisionLayer = Combat.Layers.World, CollisionMask = 0, SyncToPhysics = false }, middle + V(taken ? .7f : 2.4f, 0, -.9f));
         prop.AddToGroup("noclimb");
         VaultKit.Box(prop, V(.62f, 2.2f, .62f), Up(1.1f));

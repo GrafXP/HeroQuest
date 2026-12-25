@@ -6,7 +6,7 @@ extends "res://tools/test_monastery.gd"
 
 const TOWER := "res://scenes/Lighthouse.tscn"
 const DECKS := ["stair", "shop", "horn", "walk_", "stores", "butts", "corner", "pilot", "loft_", "chart", "wick", "warden", "boat", "choir", "bunk", "horizon", "bell",
-    "hands", "nook", "states", "break_chart", "shortcuts", "falls", "apart", "slip", "defeat_", "again_", "gift", "pipes", "doors", "beam_", "whole"]
+    "hands", "nook", "level", "states", "break_chart", "shortcuts", "falls", "apart", "slip", "defeat_", "again_", "gift", "pipes", "doors", "beam_", "whole"]
 
 func run():
     var only := []
@@ -550,6 +550,17 @@ func hands():
     await open_house("bunk")
     check(await at_hand("BunkCoffer", Vector3(34.6, -28, 39.2)), "out of the wall it opens")
     return check(await at_hand("ChoirCoffer", Vector3(54, -7, -17.6)), "and so does the other one")
+
+## The lift home rests on the floor and not in it, and a kerb holds the water under the ship.
+func level():
+    await open_house("way")
+    var deck: Node3D = thing("HomeHoist").get_node("Deck")
+    check(deck.global_position.y > -31.99 and deck.global_position.y < -31.94, "the deck lies %.3f above the floor" % (deck.global_position.y + 32.))
+    await open_house("lens")
+    for s in [-1, 1]:
+        var y: float = await drop_on(Vector3(-22, -43.6, 66 + s * 3.1), 1.4)
+        check(absf(y + 43.42) < .06, "the kerb is higher than the water: %.2f" % y)
+    return true
 
 ## Whoever jumps in behind the jar in the corner gets down to the floor and out again. Closer to the corner nothing there would
 ## be a floor: a hero caught like that frees himself.

@@ -131,7 +131,9 @@ public partial class LettersOnTheWind : Trail
         Use("FinderFlip", at * Shift(1.4f, 0, .7f), Lang.Key("Turn the frame over"), () => { _upright = !_upright; Sfx.Play("glass_unfold", at * Up(1f), -8f, 1.4f); }, () => !Did(id), 1.2f).Star = new Vector3(-.2f, 1.98f, -.55f);
         Use("FinderSlide", at * Shift(.1f, 0, .75f), Lang.Key("Push the frame along"), () => { _notch = (_notch + 1) % 5; Sfx.Play("stone_slide", at * Up(1f), -12f, 1.8f); }, () => !Did(id), 1.2f).Star = new Vector3(0, 1.98f, -.6f);
         Use("FinderPin", at * Shift(-1.2f, 0, .75f), Lang.Key("Pull the pin"), PullPin, () => !Did(id), 1.25f).Star = new Vector3(-.5f, 1.05f, -.5f);
-        Look("FinderLook", at * Shift(0, 0, 1.5f), FinderLook, 1.7f);
+        // The slope leaves no room in front of the frame that is not in reach of a lever. So the words come first, and later they
+        // can still be read from its left end. They do not reach as far as the coffer behind it.
+        Look("FinderLook", at * Shift(-.6f, 0, 1.1f), FinderLook, 2.3f).First = true;
         Post(id, 201.4f, 596.2f, 70f, "skerry", "lamp");
         if (Did(id)) (_notch, _upright) = (RightNotch, true);
         _pin.Visible = !Did(id);

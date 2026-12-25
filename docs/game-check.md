@@ -2,7 +2,7 @@
 
 25 December 2026 · `2ab575c` · [Open the illustrated list](game-check.html)
 
-**26 findings and 2 questions.** This is a new pass over the whole game that does not follow the first audit's list. Besides measuring all shapes again it asked what no pass had asked before: can the hero get stuck, fall out of the world, reach every handle, and use things he should not reach yet? Sounds, texts, menus and the camera were checked as well. So far 4 of them are repaired.
+**26 findings and 2 questions.** This is a new pass over the whole game that does not follow the first audit's list. Besides measuring all shapes again it asked what no pass had asked before: can the hero get stuck, fall out of the world, reach every handle, and use things he should not reach yet? Sounds, texts, menus and the camera were checked as well. So far 17 of them are repaired.
 
 Coordinates are X, Y, Z in metres within the scene.
 
@@ -50,84 +50,97 @@ Coordinates are X, Y, Z in metres within the scene.
 
 ## P2 · Clearly visible
 
-- [ ] **[GC05](game-check.html#GC05) · Forge Peaks · One walks straight through the third chimney above the forge**<br>
+- [x] **[GC05](game-check.html#GC05) · Forge Peaks · One walks straight through the third chimney above the forge**<br>
   (547.4, 98 to 106, 180.1)<br>
   The two chimneys beside it are solid, this one, 9 m high, has no collision at all. In the engine the hero crossed it from one side to the other.<br>
   **Fix** — Give it a body like the other two.<br>
-  [`scripts/World/Island/ForgePeaks.Forge.cs` L178–180](../scripts/World/Island/ForgePeaks.Forge.cs#L178)
+  [`scripts/World/Island/ForgePeaks.Forge.cs` L178–180](../scripts/World/Island/ForgePeaks.Forge.cs#L178)<br>
+  **Repaired** — The third chimney has walls like the others, up to its jagged rim. While checking it another trap came to light: whoever glided into the mouth of the first, the second or the cold one on the terrace sat at the bottom for good, because no way leads out below. Soot and fallen bricks now close all four half a metre under the rim. From each of them the hero got out again.
 
-- [ ] **[GC06](game-check.html#GC06) · Lighthouse · The water under the ship floats above the pavement**<br>
+- [x] **[GC06](game-check.html#GC06) · Lighthouse · The water under the ship floats above the pavement**<br>
   Upward Boat (−23, −43.5, 63 to 69)<br>
   The sheet of water lies half a metre above the floor between the two quays and simply ends in the air at both open ends, so that one sees the floor beneath it. This is the last room of the dungeon, and one walks in right towards it.<br>
   **Fix** — A low kerb across both ends, as high as the water, or a sunken basin.<br>
-  [`scripts/Lighthouse/Lighthouse.Lens.cs` L191](../scripts/Lighthouse/Lighthouse.Lens.cs#L191)
+  [`scripts/Lighthouse/Lighthouse.Lens.cs` L191](../scripts/Lighthouse/Lighthouse.Lens.cs#L191)<br>
+  **Repaired** — A stone kerb, 58 cm high, closes the water at both ends between the quays.
 
-- [ ] **[GC07](game-check.html#GC07) · Lighthouse · The lift home flickers in the floor when it stands below**<br>
+- [x] **[GC07](game-check.html#GC07) · Lighthouse · The lift home flickers in the floor when it stands below**<br>
   HomeShaft/HomeHoist, lower stop (−20, −32, 8.8), 9 m²<br>
   The planks of the deck lie at exactly the height of the floor, which goes on beneath them. With every step of the camera wood and stone change places. Of the twelve lifts in the dungeons only this one does it; the Mill's stop 3 cm above the floor.<br>
   **Fix** — Raise its lower stop by 3 cm, or take the floor out beneath it.<br>
-  [`scripts/Lighthouse/Lighthouse.Chart.cs` L226](../scripts/Lighthouse/Lighthouse.Chart.cs#L226)
+  [`scripts/Lighthouse/Lighthouse.Chart.cs` L226](../scripts/Lighthouse/Lighthouse.Chart.cs#L226)<br>
+  **Repaired** — The deck comes to rest 3 cm above the floor. In the difference picture it is black now, and the scan no longer finds it.
 
-- [ ] **[GC08](game-check.html#GC08) · The Sink, High Cliffs, Forge Peaks, Mill Water · Roofs that do not carry**<br>
+- [x] **[GC08](game-check.html#GC08) · The Sink, High Cliffs, Forge Peaks, Mill Water · Roofs that do not carry**<br>
   Hoist at the cliffs (256, 112.9, 624) · headframe on the peaks (595.2, 163.1, 188.2) · dam (880.5, 19.9, 679.7) · shaft head (249, 58.6, 624) · front gable of the refectory (243.1, 86, 640.6) · house at the edge of the Sink, parts (628, 32.4, 443)<br>
   Whoever climbs up or lands there with the glider falls through the tiles: under the hoist's roof 57 m deep, under the headframe's 13 m. On the dam he stands in the attic with his head out of the roof.<br>
   **Fix** — Paint these roofs as solid, as the mill's and the camps' roofs are.<br>
-  [`scripts/World/Island/HighCliffs.Monastery.cs` L670](../scripts/World/Island/HighCliffs.Monastery.cs#L670) · [`scripts/World/Island/HighCliffs.Monastery.cs` L162](../scripts/World/Island/HighCliffs.Monastery.cs#L162) · [`scripts/World/Island/HighCliffs.Monastery.cs` L440](../scripts/World/Island/HighCliffs.Monastery.cs#L440) · [`scripts/World/Island/ForgePeaks.Heights.cs` L196](../scripts/World/Island/ForgePeaks.Heights.cs#L196) · [`scripts/World/Island/MillWater.cs` L168](../scripts/World/Island/MillWater.cs#L168)
+  [`scripts/World/Island/HighCliffs.Monastery.cs` L670](../scripts/World/Island/HighCliffs.Monastery.cs#L670) · [`scripts/World/Island/HighCliffs.Monastery.cs` L162](../scripts/World/Island/HighCliffs.Monastery.cs#L162) · [`scripts/World/Island/HighCliffs.Monastery.cs` L440](../scripts/World/Island/HighCliffs.Monastery.cs#L440) · [`scripts/World/Island/ForgePeaks.Heights.cs` L196](../scripts/World/Island/ForgePeaks.Heights.cs#L196) · [`scripts/World/Island/MillWater.cs` L168](../scripts/World/Island/MillWater.cs#L168)<br>
+  **Repaired** — All six roofs carry, and so do the small roof on the way up the cliffs and the old flume on the peaks, which the scan found as well. The hero dropped onto each of them and stood.
 
-- [ ] **[GC09](game-check.html#GC09) · The Sink · The five stone wardens are hollow from the chest up**<br>
+- [x] **[GC09](game-check.html#GC09) · The Sink · The five stone wardens are hollow from the chest up**<br>
   (572, 49, 404) · (637, 43, 456) · (609, 45, 530) · (533, 48, 532) · (503, 50, 456)<br>
   Plinth and robe are solid and can be climbed. Above, chest, shoulders and hood are air: whoever climbs up ends up standing inside the statue.<br>
   **Fix** — Make chest and head solid as well.<br>
-  [`scripts/World/Island/TheSink.cs` L225–333](../scripts/World/Island/TheSink.cs#L225)
+  [`scripts/World/Island/TheSink.cs` L225–333](../scripts/World/Island/TheSink.cs#L225)<br>
+  **Repaired** — Hood, back and arms are solid. A correction to the finding: the robe was solid up to the shoulders, only what is above and in front of it was not.
 
-- [ ] **[GC10](game-check.html#GC10) · The Sink · A dozen leaning slabs around the rim let the hero through**<br>
+- [x] **[GC10](game-check.html#GC10) · The Sink · A dozen leaning slabs around the rim let the hero through**<br>
   Among others (633, 31, 506) · (554.6, 34, 552.6) · (556, 34, 398.6) · (588.6, 36, 410) · (520.6, 33, 413.6) · (497, 40, 480) · (589, 33, 544)<br>
   The old boundary stones, up to 2.4 m high, stand right beside the way and have no collision.<br>
   **Fix** — Paint the slabs as solid. The small rubble around them may stay as it is.<br>
-  [`scripts/World/Island/TheSink.cs` L706–727](../scripts/World/Island/TheSink.cs#L706)
+  [`scripts/World/Island/TheSink.cs` L706–727](../scripts/World/Island/TheSink.cs#L706)<br>
+  **Repaired** — All stones that still stand are solid. One goes on stepping over the rubble.
 
-- [ ] **[GC11](game-check.html#GC11) · Strongholds · The smaller stone beside each big rock is not solid**<br>
+- [x] **[GC11](game-check.html#GC11) · Strongholds · The smaller stone beside each big rock is not solid**<br>
   Barrow meadow: (873, 14, 492.6) · (878, 14, 477.6) · (897, 14, 463.6) · (908, 14, 474.6) · (913, 14, 498.4), and in the three other strongholds with such rocks, 16 stones in all<br>
   The big rock is solid, the one leaning on it, half a metre high and up to 2 m wide, is not. The hero stands in it up to the waist.<br>
   **Fix** — One line: paint the second boulder before the solid part ends.<br>
-  [`scripts/Foes/Strongholds.cs` L696–705](../scripts/Foes/Strongholds.cs#L696)
+  [`scripts/Foes/Strongholds.cs` L696–705](../scripts/Foes/Strongholds.cs#L696)<br>
+  **Repaired** — Solid at all 16 rocks in the four strongholds.
 
-- [ ] **[GC12](game-check.html#GC12) · Monastery · The straw court's bales are air**<br>
+- [x] **[GC12](game-check.html#GC12) · Monastery · The straw court's bales are air**<br>
   Around (−45, −4.6, 8.5) and (−45, −4.6, −5.2)<br>
   Thirteen bales, 1.5 × 0.8 × 0.9 m, tied with rope. They look like something to stand on, and the hero wades through them. The loose heaps are fine.<br>
   **Fix** — Make the bales solid. Check that falling from the loft still ends softly.<br>
-  [`scripts/Monastery/Monastery.Flight.cs` L116–123](../scripts/Monastery/Monastery.Flight.cs#L116)
+  [`scripts/Monastery/Monastery.Flight.cs` L116–123](../scripts/Monastery/Monastery.Flight.cs#L116)<br>
+  **Repaired** — All thirteen bales bear, and sound like straw underfoot. The loose heaps stay soft.
 
-- [ ] **[GC13](game-check.html#GC13) · Drowned Mill · Three eel baskets and three thick pipes in the way are not solid**<br>
+- [x] **[GC13](game-check.html#GC13) · Drowned Mill · Three eel baskets and three thick pipes in the way are not solid**<br>
   Eel Ladder (−80.2, 1.7, −39.4) · (−80.7, 1.7, −41) · (−62.5, 0, −42)<br>
   Eight Measures (6.5, 1.5, 56) · (7.4, 1.5, 61) · (−4.4, 1.5, 58.5)<br>
   The woven baskets are as high as a barrel, and the hero can stand inside them. The pipes between the tanks, half a metre thick, cross the floor, and he walks through them as if they were not there.<br>
   **Fix** — Give the baskets a cylinder. Make the pipes solid; they are low enough to step on.<br>
-  [`scripts/Mill/DrownedMill.Races.cs` L268–270](../scripts/Mill/DrownedMill.Races.cs#L268) · [`scripts/Mill/DrownedMill.Tanks.cs` L210](../scripts/Mill/DrownedMill.Tanks.cs#L210)
+  [`scripts/Mill/DrownedMill.Races.cs` L268–270](../scripts/Mill/DrownedMill.Races.cs#L268) · [`scripts/Mill/DrownedMill.Tanks.cs` L210](../scripts/Mill/DrownedMill.Tanks.cs#L210)<br>
+  **Repaired** — The baskets are solid. The pipes have been let into the floor, so that they are no higher than a step: solid as well, but nobody has to jump.
 
-- [ ] **[GC14](game-check.html#GC14) · Monastery · The great copper pipe of the bellows is not solid**<br>
+- [x] **[GC14](game-check.html#GC14) · Monastery · The great copper pipe of the bellows is not solid**<br>
   Bellows (−6.4, 16.4, −25.3), 3.6 m long<br>
   A pipe 80 cm thick leads from the bellows to the air grate at knee height. The hero walks through it.<br>
   **Fix** — A solid pipe, with room beneath or a step over it.<br>
-  [`scripts/Monastery/Monastery.Flight.cs` L241](../scripts/Monastery/Monastery.Flight.cs#L241)
+  [`scripts/Monastery/Monastery.Flight.cs` L241](../scripts/Monastery/Monastery.Flight.cs#L241)<br>
+  **Repaired** — Solid. One jumps over it or walks around it.
 
-- [ ] **[GC15](game-check.html#GC15) · Overgrown Crypt · A stone step and a grave slab one walks through**<br>
+- [x] **[GC15](game-check.html#GC15) · Overgrown Crypt · A stone step and a grave slab one walks through**<br>
   Listening Post (20.6, −7, 7.4), 11 m long · Empty Grave (24, −5.6, 19.2)<br>
   The step under the wall with the root is half a metre high, and the hero stands in it up to the knees. The raised slab over the grave, 2.7 × 4.2 m, cuts through him.<br>
   **Fix** — Make both solid. Under the slab the way down must stay free.<br>
-  [`scripts/Crypt/OvergrownCrypt.Graves.cs` L60](../scripts/Crypt/OvergrownCrypt.Graves.cs#L60) · [`scripts/Crypt/OvergrownCrypt.Graves.cs` L100–102](../scripts/Crypt/OvergrownCrypt.Graves.cs#L100)
+  [`scripts/Crypt/OvergrownCrypt.Graves.cs` L60](../scripts/Crypt/OvergrownCrypt.Graves.cs#L60) · [`scripts/Crypt/OvergrownCrypt.Graves.cs` L100–102](../scripts/Crypt/OvergrownCrypt.Graves.cs#L100)<br>
+  **Repaired** — The sill is solid and only 33 cm high now, so that one steps over it. The slab is a slope one can walk up from its low end. The sword is within reach as before.
 
-- [ ] **[GC16](game-check.html#GC16) · The Sink · The giant chains are air where they reach the ground**<br>
+- [x] **[GC16](game-check.html#GC16) · The Sink · The giant chains are air where they reach the ground**<br>
   Chain 5 at (523, 13.2, 462) · chain 3 at (577.6, −45.7, 485.6)<br>
   Links as thick as a man end on the ledges and at the seal, and the hero passes through them.<br>
   **Fix** — A body for the lowest links of each chain is enough.<br>
-  [`scripts/World/Island/GreatSeal.cs` L83](../scripts/World/Island/GreatSeal.cs#L83)
+  [`scripts/World/Island/GreatSeal.cs` L83](../scripts/World/Island/GreatSeal.cs#L83)<br>
+  **Repaired** — Where a chain comes within reach of the ground or of the stone it can be felt, and it is gone as soon as the chain falls.
 
-- [ ] **[GC17](game-check.html#GC17) · Letters on the Wind · The hint at the wind letters' frame can hardly be read**<br>
+- [x] **[GC17](game-check.html#GC17) · Letters on the Wind · The hint at the wind letters' frame can hardly be read**<br>
   FinderLook (203.2, 93.2, 599.3)<br>
   “Look at it” is offered on only 4 of 51 places in reach, a strip a quarter of a metre wide at the edge of the cliff. Everywhere else the three levers of the frame take the prompt. Of all signs in the game this is the only one so hidden.<br>
   **Fix** — Move the sign to the free side of the frame, or make the levers' reach smaller (1.2 m now).<br>
-  [`scripts/World/Island/Trails/LettersOnTheWind.cs` L131–134](../scripts/World/Island/Trails/LettersOnTheWind.cs#L131)
+  [`scripts/World/Island/Trails/LettersOnTheWind.cs` L131–134](../scripts/World/Island/Trails/LettersOnTheWind.cs#L131)<br>
+  **Repaired** — The words come first, wherever one stands before the frame, until they have been read. After that the levers come first, and the words can still be read from the left end.
 
 
 ## P3 · Small

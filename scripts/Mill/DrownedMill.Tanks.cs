@@ -206,8 +206,13 @@ public partial class DrownedMill
             reset.Struck += () => { if (_pump.Done) return; _pump.Set(8, 0, 0); Sfx.Play("water_fall", V(0, Quay, 56)); _resets++; };
             Paint.Ring(at + Up(.012f), .8f, .1f, Mason.Red, 28, .25f);
         }
-        // Pipes along the floor join all three.
-        foreach (var (a, b) in new[] { (V(4.2f, Quay + .3f, 56), V(8.8f, Quay + .3f, 56)), (V(4.2f, Quay + .3f, 61), V(10.6f, Quay + .3f, 61)), (V(-4.4f, Quay + .3f, 56), V(-4.4f, Quay + .3f, 61)) }) Paint.Shaft(a, b, .24f, .24f, Brass, 12);
+        // Pipes along the floor join all three. They are let into it, no higher than a step, so that nobody has to jump.
+        const float sunk = Quay + .08f;
+        foreach (var (a, b) in new[] { (V(4.2f, sunk, 56), V(8.8f, sunk, 56)), (V(4.2f, sunk, 61), V(10.6f, sunk, 61)), (V(-4.4f, sunk, 56), V(-4.4f, sunk, 61)) })
+        {
+            Paint.Shaft(a, b, .24f, .24f, Brass, 12);
+            _m.Solid(((a + b) / 2f) with { Y = Quay }, V(Abs(b.X - a.X) + .38f, .31f, Abs(b.Z - a.Z) + .38f));
+        }
 
         // The outlet of the small tank is lashed shut. Its line wears iron towards the room.
         Bars(V(13.4f, Quay, 46.8f), 11.4f, 6f, true);

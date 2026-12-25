@@ -6,7 +6,7 @@ extends "res://tools/test_lighthouse.gd"
 
 const MILL := "res://scenes/DrownedMill.tscn"
 const FLOORS := ["plug", "stream", "strainer", "wharf", "coat", "ropes", "blind", "double", "home", "winding", "demo", "tanks", "runners", "winch", "tow", "court", "ferry", "eel", "cubby", "ghost",
-    "hands", "moat", "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
+    "hands", "pipes_", "moat", "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
 const SWIM := 20
 
 func run():
@@ -545,6 +545,23 @@ func hands():
     for p in [Vector3(-17.6, 2.9, 67), Vector3(-18.8, 2.9, 66.4), Vector3(-18, 2.9, 65.6)]: check(not await at_hand("GhostCoffer", p), "not through the planks: %.1v" % p)
     check(not await at_hand("PumpBrake", Vector3(7, 1.2, 28.3)), "not through the wall of the loft")
     return check(await at_hand("PumpBrake", Vector3(6.4, 1.2, 25.4)), "but on its own side")
+
+## The pipes between the tanks are no higher than a step, and the eel baskets bear.
+func pipes_():
+    for way in [[Vector3(6.5, 1.2, 53.6), Vector3(6.5, 1.2, 58.6)], [Vector3(6.5, 1.2, 63.2), Vector3(6.5, 1.2, 58.8)]]:
+        await put(way[0] + Vector3.UP * .05, way[1])
+        var top := 0.
+        for i in 120:
+            look(way[1])
+            await tick(1, ["move_forward"])
+            top = maxf(top, player.global_position.y)
+            if flat(player.global_position, way[1]) < .4: break
+        keys([])
+        check(flat(player.global_position, way[1]) < .6 and top > 1.45, "over the pipe without a jump: %.2f, highest %.2f" % [flat(player.global_position, way[1]), top])
+    for p in [Vector3(-80.8, 2.8, -41), Vector3(-80.2, 2.8, -39.4), Vector3(-62.4, 1.1, -42)]:
+        var y: float = await drop_on(p, 1.)
+        check(absf(y - p.y) < .1, "on a basket: %.2f" % y)
+    return true
 
 ## The moat under the warden's floor has a wall all the way round, and one climbs out of it.
 func moat():

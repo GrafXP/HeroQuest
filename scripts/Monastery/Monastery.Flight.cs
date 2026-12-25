@@ -119,6 +119,7 @@ public partial class Monastery
             float x = Paint.Range(-49.5f, -40.5f), z = i % 2 == 0 ? Paint.Range(7f, 10f) : Paint.Range(-6.4f, -4f);
             float yaw = Paint.Range(-.4f, .4f);
             Paint.Block(V(x, floor, z), V(1.5f, .8f, .9f), Mason.Straw * Paint.Range(.8f, 1.06f), yaw, rough: .04f);
+            _m.Solid(V(x, floor, z), V(1.5f, .8f, .9f), yaw, "Straw");
             foreach (float k in new[] { -.4f, .4f }) Paint.Block(V(x, floor - .01f, z) + new Basis(Vector3.Up, yaw) * V(k, 0, 0), V(.06f, .84f, .94f), Rope, yaw, rough: .01f);
         }
         for (int i = 0; i < 9; i++) { float a = Paint.Range(0, Tau), r = Paint.Range(3.8f, 5.4f); Paint.Boulder(V(-45, floor, 2.5f) + Radial(a) * r * V(.8f, 0, 1f), Paint.Range(.6f, 1.1f), Mason.Straw * Paint.Range(.85f, 1.1f), .45f, 0f, 3, 9); }
@@ -238,7 +239,9 @@ public partial class Monastery
         });
         _m.Put(lid, V(-10.6f, floor, -26));
         _m.Solid(V(-10.6f, floor, -26), V(4.4f, 1.5f, 3.4f));
+        Paint.Firm = true;
         Paint.Shaft(V(-8.2f, floor + .5f, -25.6f), V(-4.6f, floor + .3f, -25.1f), .42f, .34f, Copper, 12);
+        Paint.Firm = false;
         plate.Moved += down =>
         {
             air.Set(down);

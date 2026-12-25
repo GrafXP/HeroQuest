@@ -213,10 +213,10 @@ public partial class TheSink : Section
         // The robe, with its folds, up to the shoulders.
         Loft(stone, 28, 7, (1f, 1.95f, 1.62f, 0, .075f), (2.5f, 1.62f, 1.36f, 0, .085f), (4.6f, 1.3f, 1.1f, 0, .06f), (6.2f, 1.34f, 1.02f, .02f, .035f), (7.25f, 1.82f, 1.04f, .02f, .01f),
             (7.8f, 1.36f, .9f, .06f, 0), (8.15f, .7f, .62f, .12f, 0));
-        Paint.Firm = false;
         // The hood falls back into a point.
         Loft(stone * .94f, 14, 7, (7.7f, .92f, .82f, .1f, 0), (8.35f, 1.04f, .98f, .16f, .02f), (9.2f, 1f, 1f, .16f, .02f), (9.95f, .7f, .78f, -.02f, 0), (10.5f, .28f, .36f, -.42f, 0), (10.75f, .05f, .08f, -.78f, 0));
         Paint.Block(new Vector3(0, 1.4f, -1.4f), new Vector3(1.9f, 5.8f, .3f), stone * .84f, taper: .1f, rough: .02f);
+        Paint.Firm = false;
         // Sash and hem in the colour of the sign.
         Paint.At = frame * new Transform3D(new Basis(Vector3.Right, -.085f), new Vector3(0, 6.35f, 1.12f)) * Panel(Vector3.Zero);
         Paint.Quad(new Vector3(-.36f, .02f, 0), new Vector3(.36f, .02f, 0), new Vector3(.5f, .02f, 4.3f), new Vector3(-.5f, .02f, 4.3f), sign * .62f);
@@ -289,8 +289,10 @@ public partial class TheSink : Section
             Paint.Shaft(hand + new Vector3(side * .18f, .17f, .115f), hand + new Vector3(-side * .05f, .065f, .292f), .106f, .078f, stone * 1.16f, 7);
         }
         var grip = new Vector3(hold, 5.35f, 1.86f);
+        Paint.Firm = true;
         Arm(1, i == 0 ? new Vector3(.36f, 5.6f, 1.5f) : both ? grip + Vector3.Right * .2f + Up(.32f) : grip);
         Arm(-1, i == 0 ? new Vector3(-.36f, 5.6f, 1.5f) : both ? grip - Vector3.Right * .2f - Up(.26f) : new Vector3(-.3f, 6.1f, 1.32f));
+        Paint.Firm = false;
 
         // What they carry has gone green like an old bell.
         var metal = VaultKit.Pigment(new Color("4f8a7c").Lerp(Signs[i], .38f), 0f, .5f);
@@ -604,8 +606,11 @@ public partial class TheSink : Section
                 var eave = new Vector3(side * (x1 + .45f), high - .15f, z + Paint.Range(-.1f, .1f));
                 Paint.Beam(ridge, eave, .17f, .2f, Tar);
                 if (k > 1) continue;
+                // What is left of the tiles still bears.
+                Paint.Firm = true;
                 for (int j = 0; j < 7; j++)
                     if (Paint.Pick(9) > k * 3) Paint.Beam(ridge.Lerp(eave, j / 7f) + new Vector3(0, .16f, .64f), ridge.Lerp(eave, (j + 1.12f) / 7f) + new Vector3(0, .22f, .64f), 1.24f, .1f, Tile * Paint.Range(.75f, 1.05f), Vector3.Back);
+                Paint.Firm = false;
             }
         // A table is still laid.
         Paint.Block(new Vector3(1.1f, .15f, -2.3f), new Vector3(.16f, .72f, .16f), Pine);
@@ -723,7 +728,10 @@ public partial class TheSink : Section
                     Paint.Shaft(rise, rise + Radial(k + angle) * .62f + Up(.21f), .08f, .008f, Tar, 5);
                 }
             }
+            // The stones that still stand are in the way. One steps over the rubble.
+            Paint.Firm = true;
             if (i % 3 == 0) Paint.Menhir(at, new(1.16f, Paint.Range(1.1f, 2.36f), .62f), angle, Grey * .75f, .48f, 0f);
+            Paint.Firm = false;
         }
     }
 

@@ -127,7 +127,7 @@ public partial class PlayerController
         {
             if (node is not IUsable thing || swims && !thing.Afloat) continue;
             float d = thing.Spot.DistanceTo(GlobalPosition);
-            float rank = thing.Minor ? d + 100f : d;
+            float rank = thing.Urgent ? d - 100f : thing.Minor ? d + 100f : d;
             if (d < thing.Range && rank < best && thing.CanUse(this) && InReach(node, thing)) (best, Offered) = (rank, thing);
         }
         if (Offered != null && Input.IsActionJustPressed(GameInput.Use)) Offered.Use(this);

@@ -223,7 +223,9 @@ public partial class Lighthouse
             foreach (float y in new[] { .1f, 1.1f }) Paint.Shaft(Up(y), Up(y + .14f), .55f, .55f, Brass, 12);
             Paint.Shaft(Up(1.3f), Up(2.05f), .07f, .07f, Mason.Iron, 6);
         });
-        _m.Put(new Hoist { Name = "HomeHoist", Rise = -Chart, Seconds = 9f, Wheel = 6f, Weight = V(-2.6f, .1f, 1.2f), LowerStone = V(2.8f, 0, -2.4f), UpperStone = V(2.9f, -Chart, -3f), Deck = deck, Stone = stone, Raised = !Did("way") }, V(-20, Chart, 8.8f));
+        // Below, it comes to rest on the floor and not in it.
+        const float lip = .03f;
+        _m.Put(new Hoist { Name = "HomeHoist", Rise = -Chart - lip, Seconds = 9f, Wheel = 6f, Weight = V(-2.6f, .1f, 1.2f), LowerStone = V(2.8f, -lip, -2.4f), UpperStone = V(2.9f, -Chart - lip, -3f), Deck = deck, Stone = stone, Raised = !Did("way") }, V(-20, Chart + lip, 8.8f));
         foreach (float y in new[] { -28f, -20f, -12f, 3f }) _m.Sconce(V(-24, y, 5), Vector3.Right, 8f, 1.3f);
         Pennant(V(-20, 7, -2.95f), 0, 1.6f, 5f, Coral);
         Jug(V(-23, 0, -2));

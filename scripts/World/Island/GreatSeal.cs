@@ -37,6 +37,8 @@ public partial class GreatSeal : Node3D, IMechanism
     public readonly MeshInstance3D[] Eyes = new MeshInstance3D[5];
     /// <summary>The end that lies on the ground before a warden, and what is there instead once it has gone: a groove up here, a heap down there.</summary>
     public readonly Node3D[] Feet = new Node3D[5], Traces = new Node3D[5];
+    /// <summary>What can be felt of the chains near the ground.</summary>
+    public readonly StaticBody3D[] Holds = new StaticBody3D[5];
 
     /// <summary>No chain holds it any more.</summary>
     public bool Loose { get; private set; }
@@ -87,9 +89,10 @@ public partial class GreatSeal : Node3D, IMechanism
 
     private static string Gone(int i) => $"chain_{i + 1}";
 
-    /// <summary>The end on the ground can be stepped on as long as it lies there.</summary>
+    /// <summary>The end on the ground can be stepped on as long as it lies there, and so can the chain where it touches a ledge or the stone.</summary>
     private void Ground(int i, bool there)
     {
+        Holds[i]?.SetDeferred(CollisionObject3D.PropertyName.CollisionLayer, there ? Layers.World : 0u);
         if (Feet[i]?.GetParent().GetNodeOrNull<StaticBody3D>($"{Feet[i].Name}Body") is { } body) body.SetDeferred(CollisionObject3D.PropertyName.CollisionLayer, there ? Layers.World : 0u);
     }
 

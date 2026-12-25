@@ -165,7 +165,9 @@ public partial class MillWater : Section
         foreach (int side in new[] { -1, 1 })
             foreach (int face in new[] { -1, 1 })
                 Paint.Beam(new Vector3(side * 3.1f, crest + 3.5f, face * 1.6f), new Vector3(side * 1.7f, crest + 5.4f, face * 1.6f), .24f, .24f, Tar);
+        Paint.Firm = true;
         TileRoof(new Vector3(0, crest + 5.8f, 0), 3.1f, 10.4f, 2.3f, Tile);
+        Paint.Firm = false;
         foreach (int face in new[] { -1, 1 })
         {
             Paint.Beam(new Vector3(-2.7f, crest + .95f, face * 1.25f), new Vector3(2.7f, crest + .95f, face * 1.25f), .1f, .1f, Pine);

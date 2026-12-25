@@ -74,9 +74,9 @@ public partial class ForgePeaks
         Paint.At = Transform3D.Identity;
         var from = stand + way * 3.4f + Up(6.4f);
         var to = stand + way * 24f + Up(5.4f);
+        Paint.Firm = true;
         for (int s = -1; s <= 1; s++) Paint.Beam(from + side * s * .34f + Up(s == 0 ? -.14f : .1f), to + side * s * .34f + Up(s == 0 ? -.14f : .1f), s == 0 ? .7f : .1f, s == 0 ? .1f : .46f, Pine * (.75f + .06f * s));
         Paint.Beam(from + Up(.08f), to + Up(.08f), .56f, .2f, Icy);
-        Paint.Firm = true;
         for (int i = 0; i < 4; i++)
         {
             float s = 4.6f + i * 5.9f;

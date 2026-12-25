@@ -159,9 +159,11 @@ public partial class HighCliffs
             foreach (int e in new[] { -1, 1 }) Paint.Shaft(new Vector3(s * 1.4f, .4f, e * 1.4f), new Vector3(s * 1.4f, 3f, e * 1.4f), .12f, .1f, Wood, 7);
         }
         for (int i = 0; i < 6; i++) Paint.Block(new Vector3(-1.1f + i * .44f, .36f, 0), new Vector3(.42f, .1f, 2.7f), Pine * Paint.Range(.7f, .95f), rough: .008f);
+        Paint.Firm = true;
         TileRoof(new Vector3(0, 2.95f, 0), 1.9f, 3.9f, 1.1f, Tile);
+        Paint.Firm = false;
         Flush("ShaftHead", 420f);
-        var body = Put(new StaticBody3D { Name = "ShaftHeadBody", CollisionLayer = Combat.Layers.World, CollisionMask = 0 }, new Transform3D(Basis.Identity, foot));
+        var body = Put(new StaticBody3D { Name = "ShaftHeadFoot", CollisionLayer = Combat.Layers.World, CollisionMask = 0 }, new Transform3D(Basis.Identity, foot));
         body.AddToGroup("noclimb");
         VaultKit.Box(body, new Vector3(3.4f, .5f, 3.4f), new Vector3(0, .25f, 0));
         Put(new ArrivalPoint { Name = "MonasteryCrown" }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), new Vector3(252.2f, Court + .1f, 624.6f)));
@@ -437,7 +439,9 @@ public partial class HighCliffs
             if (house == House.Refectory)
             {
                 Paint.At = frame * new Transform3D(new Basis(Vector3.Up, Pi / 2f), Up(height - .16f));
+                Paint.Firm = true;
                 TileRoof(Vector3.Zero, 1.95f, 4.8f, 1.9f, tiles);
+                Paint.Firm = false;
                 Paint.At = frame * Panel(new Vector3(0, height + .56f, 2.14f));
                 Paint.Ring(Vector3.Zero, .54f, .54f, Teal, 16);
                 Paint.Seal(Up(.02f), .51f, true);
@@ -666,8 +670,8 @@ public partial class HighCliffs
             Paint.Beam(new Vector3(x + side * 1.42f, Landing + 1f, 614.2f), new Vector3(x + side * 1.42f, Landing + 1f, 621.3f), .1f, .1f, Pine);
         }
         foreach (float k in new[] { 612.4f, 619f, 625.4f }) Paint.Beam(new Vector3(x - 2.5f, walk + 6f, k), new Vector3(x + 2.5f, walk + 6f, k), .26f, .3f, Tar);
-        Paint.Firm = false;
         TileRoof(new Vector3(x, walk + 6.2f, 624f), 2.1f, 6.4f, 1.3f, Tile);
+        Paint.Firm = false;
         // Below, four posts show where the platform comes down.
         foreach (int a in new[] { -1, 1 })
             foreach (int b in new[] { -1, 1 })

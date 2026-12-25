@@ -2,7 +2,7 @@
 #   godot --headless --path . --fixed-fps 60 --script tools/test_peaks.gd -- --only=forge,ladders
 extends "res://tools/test_world.gd"
 
-const PLACES := ["road_", "forge", "cord", "ladders", "ropeway", "pass_", "tarn", "summit", "chimney", "icicles", "gallery", "snow", "coffers"]
+const PLACES := ["road_", "forge", "cord", "ladders", "ropeway", "pass_", "tarn", "summit", "chimney", "flues", "icicles", "gallery", "snow", "coffers"]
 var peaks: Node3D
 
 func run():
@@ -241,6 +241,26 @@ func summit() -> bool:
     return true
 
 ## The chimney is open above. Whoever glides in finds a treasure, and a hatch that opens from the inside.
+## Whoever glides into the mouth of a chimney without a door finds it closed a little below the rim, and gets out again.
+func flues() -> bool:
+    for mouth in [Vector3(540.6, 112, 186.4), Vector3(531.4, 118, 180.6), Vector3(547.4, 109, 180.2), Vector3(597.6, 129, 200.3)]:
+        player.call("Teleport", mouth, 0.)
+        await tick(100)
+        var at_ := player.global_position
+        check(player.is_on_floor() and mouth.y - at_.y < 8., "caught near the rim: %.1v" % at_)
+        var far := 0.
+        for k in 5:
+            for i in 50:
+                look(at_ + Vector3(cos(k * 1.3), 0, sin(k * 1.3)) * 9.)
+                await tick(1, ["move_forward", "jump"] if i in range(6, 20) else ["move_forward"])
+                far = maxf(far, flat(player.global_position, at_))
+            if far > 2.: break
+        keys([])
+        check(far > 2., "and out of it again: %.1f m" % far)
+    var ray := PhysicsRayQueryParameters3D.create(Vector3(551, 101.4, 180.2), Vector3(544, 101.4, 180.2), 1)
+    var hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
+    return check(hit and absf(hit.position.x - 548.8) < .4, "the broken one stands in the way like the others: %s" % hit.get("position"))
+
 func chimney() -> bool:
     var c := spot([plan().chimney[0], plan().chimney[2], plan().chimney[1]])
     await put(641.4, 138.4, c)

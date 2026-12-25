@@ -699,8 +699,8 @@ public partial class Strongholds : Section
             Paint.At = Local(x, z, x * 31f);
             Paint.Firm = true;
             Paint.Boulder(Up(r * .25f), r, stone, 1.05f, moss, 4, 9);
-            Paint.Firm = false;
             Paint.Boulder(new Vector3(r * 1.1f, 0, .3f), r * .4f, stone, .8f, moss, 2, 7);
+            Paint.Firm = false;
         }
     }
 }

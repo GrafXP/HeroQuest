@@ -189,6 +189,8 @@ public partial class Lighthouse
         _m.Stair(V(foot.X + 3.2f, Low, foot.Z - 5.8f), V(foot.X + 3.2f, Low + 1.4f, foot.Z - 3f), 2.6f);
         _m.Stair(V(foot.X - 3.2f, Low, foot.Z - 5.8f), V(foot.X - 3.2f, Low + 1.4f, foot.Z - 3f), 2.6f);
         Pool(foot.X - 1.6f, foot.X + 1.6f, foot.Z - 3f, foot.Z + 3f, Low + .5f);
+        // Between the quays a kerb at either end holds the water in.
+        foreach (int s in new[] { -1, 1 }) _m.Box(foot.X - 1.6f, foot.X + 1.6f, Low, Low + .58f, foot.Z + s * 3.1f - .2f, foot.Z + s * 3.1f + .2f, Surface.Stone, Slate, "Walls", "NST");
 
         // The great lamp. It has pointed down since anybody can remember.
         var lamp = V(-28.6f, Low, 61.4f);

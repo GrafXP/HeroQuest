@@ -336,6 +336,14 @@ func again() -> bool:
 
 # ---- trail B -------------------------------------------------------------------------------------------------------
 func finder() -> bool:
+    # Wherever one stands before the frame, the words come first.
+    for x in [-1.2, .1, 1.4]:
+        await stand(part("FinderPin"), part("FinderPin").global_basis * Vector3(x + 1.2, 0, .1))
+        check(player.get("OfferedNode") == part("FinderLook"), "at %.1f it says: %s" % [x, player.get("OfferedPrompt")])
+    await press("use")
+    await tick(22)
+    await stand(part("FinderPin"), part("FinderPin").global_basis * Vector3(-1.35, 0, 0))
+    check(player.get("OfferedNode") == part("FinderLook"), "and later from the left end: %s" % player.get("OfferedPrompt"))
     await pull("FinderPin", Vector3.ZERO)
     check(not done("trail_b1"), "the pin is stuck")
     for i in 2: await pull("FinderSlide", Vector3.ZERO)

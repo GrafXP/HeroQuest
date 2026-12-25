@@ -594,7 +594,8 @@ public partial class PlayerController : CharacterBody3D
     /// </summary>
     private bool Unhang(float dt)
     {
-        bool still = GlobalPosition.DistanceSquaredTo(_hungAt) < 1e-6f;
+        // Slower than a quarter of a metre in a second: between stone and brick one creeps along.
+        bool still = GlobalPosition.DistanceSquaredTo(_hungAt) < 1.6e-5f;
         _hungAt = GlobalPosition;
         bool caught = false;
         if (still && !IsOnFloor())

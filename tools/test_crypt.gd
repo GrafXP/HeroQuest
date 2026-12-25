@@ -5,7 +5,7 @@
 extends "res://tools/test_drowned_mill.gd"
 
 const CRYPT := "res://scenes/OvergrownCrypt.tscn"
-const VAULTS := ["cut_", "taper", "well", "nest", "train", "listen", "grave", "bench", "ash", "scribes", "leaf1", "leaf2", "leaf3", "carving", "rest_", "crown", "side",
+const VAULTS := ["cut_", "taper", "well", "nest", "train", "listen", "grave", "bench", "ash", "scribes", "leaf1", "leaf2", "leaf3", "carving", "rest_", "slabs_", "crown", "side",
     "garden", "name_", "niche", "crank_", "orders", "nine", "gaps", "trunk", "moss", "hoods", "bare", "seams", "apart", "fallen", "after", "sword_", "deep", "knot_", "whole"]
 const MIDST := Vector3(-50, -19.6, -32)
 
@@ -437,6 +437,13 @@ func leg_crown() -> bool:
     check(thing("CrownExit").get("IsOpen"), "the way out opens")
     await tick(120)
     return true
+## The sill under the hand is a step, and the slab over the grave a slope of stone.
+func slabs_():
+    var y: float = await drop_on(Vector3(23.6, -6.6, 7.1), 1.)
+    check(absf(y + 6.67) < .06, "on the sill: %.2f" % y)
+    y = await drop_on(Vector3(23.4, -5.2, 18.6), 1.5)
+    return check(y > -6.1, "on the slab: %.2f" % y)
+
 func crown():
     await open_house("fist")
     await put(Vector3(-50, -19.55, -6), Vector3(-50, -19, -20))

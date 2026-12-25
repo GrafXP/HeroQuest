@@ -13,10 +13,17 @@ public partial class Sight : Node3D, IUsable
     public string Prompt => "Look at it";
     public Vector3 Spot => GlobalPosition;
     public float Range => Near;
+    /// <summary>Until it has been read once it comes before everything else in reach. For the words that explain the levers around them.</summary>
+    public bool First;
     public bool Minor => true;
+    public bool Urgent => First;
     public bool NeedsHands => false;
     /// <summary>What lies below the lake shows nothing of itself.</summary>
     public bool CanUse(PlayerController hero) => Water.LevelAt(GlobalPosition) < GlobalPosition.Y + .3f;
     public override void _Ready() => AddToGroup(IUsable.Group);
-    public void Use(PlayerController hero) => DungeonDirector.Hud(this)?.Whisper(Words);
+    public void Use(PlayerController hero)
+    {
+        First = false;
+        DungeonDirector.Hud(this)?.Whisper(Words);
+    }
 }

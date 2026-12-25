@@ -119,7 +119,7 @@ public partial class ForgePeaks
     {
         var foot = On(597.6f, 200.4f);
         Paint.At = Transform3D.Identity;
-        Chimney(foot - Up(1.8f), 1.75f, 1.15f, 20.2f, .45f, 14, (a, y) => y < 3.5f && Abs(AngleDifference(a, 1.2f)) < .42f, .8f);
+        Chimney(foot - Up(1.8f), 1.75f, 1.15f, 20.2f, .45f, 14, (a, y) => y < 3.5f && Abs(AngleDifference(a, 1.2f)) < .42f, .8f, blind: true);
         // Black with soot inside, and a lintel over the mouth.
         Paint.Shaft(foot - Up(1.8f), foot + Up(2.6f), 1.29f, 1.22f, Night * .6f, 14);
         Paint.Block(foot + Radial(1.2f) * 1.6f + Up(1.62f), new Vector3(.42f, .34f, 1.7f), Soot, -1.2f, rough: .03f);
@@ -193,7 +193,9 @@ public partial class ForgePeaks
                 Paint.Beam(feet[a].Lerp(heads[a], k * .34f), feet[b].Lerp(heads[b], k * .34f + .32f), .16f, .16f, Pine * .7f);
             }
         }
+        Paint.Firm = true;
         TileRoof(top + new Vector3(0, 2.3f, .2f), 2.7f, 5.2f, 1.5f, Slate);
+        Paint.Firm = false;
         foreach (var head in heads) Paint.Beam(head, head + Up(2.4f), .24f, .24f, Old);
         for (int i = 0; i < 8; i++) Paint.Block(top + new Vector3(-2.3f + i * .62f, 3.35f - (i % 2) * .1f, -.9f + .2f * (i % 3)), new Vector3(.8f, .26f, 1.8f), Snow, .05f * i, .4f, .05f);
         Flush("Headframe", 900f);

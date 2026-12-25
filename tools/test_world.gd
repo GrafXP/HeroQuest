@@ -3,7 +3,7 @@
 # Scenarios are independent, so run several processes side by side. Without --only all run in turn.
 extends SceneTree
 
-const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "chains", "seals", "breath", "detail", "menu", "pause"]
+const SCENARIOS = ["ground", "paths", "bridges", "water", "wreck", "barrow", "oak", "dens", "fire", "camps", "landmarks", "ascent", "lift", "holds", "ridge", "crossing", "lighthouse", "lamps", "basket", "skerry", "whistlers", "sink", "wardens", "descent", "chains", "seals", "breath", "detail", "menu", "pause"]
 enum {SWORD, GREAT, SPEAR, AXE, BOW}
 enum {MOVE, AIR, LAND, ROLL, ATTACK, CHARGE, SPIN, PLUNGE, BLOCK, HIT, VIEWER, CLIMB, CLIMBJUMP, MANTLE, GLIDE, DEAD, AIM}
 const SWIM := 19
@@ -459,6 +459,36 @@ func lift() -> bool:
     await walk(stone.global_position + Vector3(0, 0, 1.1), 200, .3)
     var machine: Node3D = world.get_node("HighCliffs/Lift")
     check(machine.get("Place") < .01 and not machine.get("Moving"), "it stays below")
+    return true
+
+## What is solid on the way down through a point, seen from far above it.
+func under(p: Vector3, high := 8.) -> Dictionary:
+    return world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * high, p + Vector3.DOWN * 40., 1))
+
+## Roofs carry, statues have heads, and the stones around the Sink are more than paint.
+func holds() -> bool:
+    for roof in [["the hoist's roof", Vector3(256, 111.8, 623)], ["the headframe's", Vector3(595.2, 161.9, 187.4)], ["the dam's", Vector3(881.5, 19.4, 681)], ["the shaft head's", Vector3(249.2, 57.7, 624.8)],
+        ["the refectory's gable", Vector3(244.6, 84.7, 640.6)], ["the small one on the ledge", Vector3(266.8, 45.7, 650.5)]]:
+        player.call("Teleport", roof[1] + Vector3.UP * 4.5, 0.)
+        await tick(75)
+        check(player.is_on_floor() and player.global_position.y > roof[1].y, "%s carries: %.1v" % [roof[0], player.global_position])
+    for head in [Vector3(572, 49.4, 404.5), Vector3(637.2, 43.9, 456.4), Vector3(609.6, 45.9, 530.1), Vector3(533.6, 48.6, 531.9), Vector3(502.9, 50.6, 455.8)]:
+        var hit := under(head)
+        check(hit and str(hit.collider.name).begins_with("Warden") and absf(hit.position.y - head.y) < 1.8, "a warden's hood at %.1v: %s" % [head, hit.get("position")])
+    var slabs := 0
+    for s in [Vector3(633.5, 32.2, 505.5), Vector3(554.4, 34.8, 552.6), Vector3(555.9, 34.6, 398.7), Vector3(520.2, 33.4, 413.7), Vector3(588.8, 36.2, 410.6)]:
+        if under(s, 6.).get("position", Vector3.ZERO).y > on(s.x, s.z).y + .7: slabs += 1
+    check(slabs == 5, "leaning slabs that stand in the way: %d of 5" % slabs)
+    for s in [Vector3(873.5, 14.5, 492.7), Vector3(878.1, 14.3, 477.6), Vector3(908.3, 14.4, 474.9)]:
+        check(under(s, 3.).get("position", Vector3.ZERO).y > on(s.x, s.z).y + .4, "the stone at the foot of the rock, %.1v" % s)
+    # The last links of a chain bear as long as it hangs.
+    var seal := world.get_node("TheSink/GreatSeal")
+    for i in 5:
+        var body: StaticBody3D = world.get_node("TheSink/ChainHold%d" % (i + 1))
+        check(body.collision_layer == 1 and body.get_child_count() > 0, "chain %d can be felt in %d places" % [i + 1, body.get_child_count()])
+    seal.call("Set", true)
+    await tick(420)
+    for i in 5: check(world.get_node("TheSink/ChainHold%d" % (i + 1)).collision_layer == 0, "and nothing is left of chain %d once it has fallen" % (i + 1))
     return true
 
 func ridge() -> bool:

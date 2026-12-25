@@ -482,4 +482,7 @@ public sealed class Mason
     public void Solid(Vector3 foot, float radius, float high) => Body("Walls").AddChild(new CollisionShape3D { Shape = new CylinderShape3D { Radius = radius, Height = high }, Position = foot + Up(high / 2f) });
     /// <summary>Something square that stands in the way.</summary>
     public void Solid(Vector3 foot, Vector3 size) => VaultKit.Box(Body("Walls"), size, foot + Up(size.Y / 2f));
+    /// <summary>The same, turned, and of another kind: "Straw", "Wood".</summary>
+    public void Solid(Vector3 foot, Vector3 size, float yaw, string kind = "Walls") =>
+        Body(kind).AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Transform = new Transform3D(new Basis(Vector3.Up, yaw), foot + Up(size.Y / 2f)) });
 }

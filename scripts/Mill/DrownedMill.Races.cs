@@ -267,7 +267,10 @@ public partial class DrownedMill
         _watch += () => { if (box.Open && !Did("eel")) Mark("eel"); };
         // Creels and eel traps, woven.
         foreach (var (x, y, z) in new[] { (-80.8f, 1.7f, -41f), (-80.2f, 1.7f, -39.4f), (-62.4f, 0f, -42f) })
+        {
+            _m.Solid(V(x, y, z), .5f, 1.06f);
             for (int i = 0; i < 9; i++) { float r = .42f + .1f * Sin(Pi * i / 8f); Paint.Shaft(V(x, y + i * .12f, z), V(x, y + i * .12f + .1f, z), r, r, Mason.Straw * (i % 2 == 0 ? .8f : .62f), 12); }
+        }
         _m.Sconce(V(-61, 3.2f, -40), Vector3.Left, 8f, 1.3f);
         _m.Sconce(V(-82, 4.6f, -36), Vector3.Right, 8f, 1.3f);
         _m.Window(V(-72, 2.4f, -27.02f), Pi, 1.8f, 3f);

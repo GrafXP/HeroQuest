@@ -6,7 +6,7 @@ extends "res://tools/test_belfry.gd"
 
 const HOUSE := "res://scenes/CliffMonastery.tscn"
 const ROOMS := ["stair", "feet", "ovens", "table", "proofing", "wash", "linen", "hall", "loft", "straw", "attic", "bells", "bellows", "freight", "tread", "cell", "practice", "bearer", "end",
-    "wrong", "pits", "catch_", "climbs", "hands", "tricks", "defeat", "again", "owner", "travel", "winds", "resume", "journey"]
+    "wrong", "pits", "catch_", "climbs", "bears", "hands", "tricks", "defeat", "again", "owner", "travel", "winds", "resume", "journey"]
 const CARRY := 22
 const PUSH := 23
 const FIND := 18
@@ -745,6 +745,24 @@ func climbs():
     return true
 
 ## With everything in the satchel from the start: the order of the story still holds.
+## Lets the hero drop onto something and returns how high he stands then.
+func drop_on(place: Vector3, high := 2.) -> float:
+    await put(place + Vector3.UP * high, place + Vector3(0, 0, 5))
+    await wait_until(func(): return player.is_on_floor(), 120)
+    await tick(10)
+    return player.global_position.y
+
+## Bales are tied to stand on, and the pipe of the bellows is copper.
+func bears():
+    var straw := thing("StrawBody")
+    var bales := straw.get_children().filter(func(s): return s.shape is BoxShape3D and s.shape.size.is_equal_approx(Vector3(1.5, .8, .9)))
+    check(bales.size() == 13, "thirteen bales: %d" % bales.size())
+    for b in [bales[0], bales[5], bales[9]]:
+        var y: float = await drop_on(b.global_position)
+        check(y > -4.3, "one stands on a bale at %.1v: %.2f" % [b.global_position, y])
+    var y: float = await drop_on(Vector3(-6.4, 16.4, -25.35))
+    return check(y > 16.6, "and on the pipe: %.2f" % y)
+
 ## Whether a thing is offered to a hero who stands at this place.
 func at_hand(name: String, place: Vector3) -> bool:
     await put(place + Vector3.UP * .05, thing(name).global_position)

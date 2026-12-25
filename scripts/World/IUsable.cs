@@ -17,6 +17,8 @@ public interface IUsable
     bool Afloat => false;
     /// <summary>Gives way to everything else in reach. A jar must not come before the key that lies beside it.</summary>
     bool Minor => false;
+    /// <summary>Comes before everything else in reach.</summary>
+    bool Urgent => false;
     /// <summary>Hands have to get there: not through a wall, a floor or a grille. What is only looked at may lie behind one.</summary>
     bool NeedsHands => true;
 }

@@ -267,9 +267,9 @@ public partial class ForgePeaks : Section
 
     /// <summary>
     /// A chimney of bricks, wide below and narrow above. gap(angle, height) leaves bricks out. Whoever gets in from above
-    /// falls down on the inside.
+    /// falls down on the inside, if there is a way out below. blind: the gap is black with soot, and nobody gets through.
     /// </summary>
-    private void Chimney(Vector3 foot, float r0, float r1, float high, float wall, int around, System.Func<float, float, bool> gap = null, float course = .95f, float broken = 0f)
+    private void Chimney(Vector3 foot, float r0, float r1, float high, float wall, int around, System.Func<float, float, bool> gap = null, float course = .95f, float broken = 0f, bool blind = false)
     {
         float Wide(float y) => Lerp(r0, r1, Pow(Clamp(y / high, 0f, 1f), .8f));
         int rows = RoundToInt(high / course);
@@ -295,14 +295,29 @@ public partial class ForgePeaks : Section
                 float a = i * Tau / around, b = (i + 1) * Tau / around, r = Wide(y) + .05f;
                 Paint.Beam(foot + Radial(a) * r + Up(y), foot + Radial(b) * r + Up(y), .1f, .24f, Iron * .9f, Radial((a + b) / 2f));
             }
-        if (broken > 0f) return;
+        // How high the bricks still stand on one side. A ruin's rim goes up and down in steps.
+        float Rim(float q) => broken > 0f ? Min(high, (Mathf.Floor((high - broken * (1f + Sin(q * 2f + 1f) * .9f)) / tall) + 1f) * tall) : high;
+        // Without a door below, nobody would get out again: soot and fallen bricks have closed it a little under its rim.
+        if (gap == null || blind)
+        {
+            float low = high;
+            for (int i = 0; i < around; i++) low = Min(low, Rim((i + .5f) * Tau / around));
+            low -= .55f;
+            for (int i = 0; i < around; i++)
+            {
+                float a = i * Tau / around, b = (i + 1) * Tau / around, r = Wide(low) - wall * .5f;
+                Vector3 middle = foot + Up(low + .12f), p = foot + Up(low) + Radial(a) * r, q = foot + Up(low) + Radial(b) * r;
+                Paint.Face(middle, p, q, middle - Up(1f), Soot * (.62f + .1f * (i % 3)));
+                Paint.Barrier(middle, p, q);
+            }
+        }
         // Smooth walls for whoever slides along them.
         for (int i = 0; i < around; i++)
         {
-            float a = i * Tau / around, b = (i + 1) * Tau / around;
+            float a = i * Tau / around, b = (i + 1) * Tau / around, top = Rim((a + b) / 2f);
             for (int k = 0; k < 5; k++)
             {
-                float y0 = k == 0 ? -1.4f : k == 1 ? 2.4f : 2.4f + (high - 2.4f) * (k - 1) / 4f, y1 = k == 0 ? 2.4f : 2.4f + (high - 2.4f) * k / 4f;
+                float y0 = k == 0 ? -1.4f : k == 1 ? 2.4f : 2.4f + (top - 2.4f) * (k - 1) / 4f, y1 = k == 0 ? 2.4f : 2.4f + (top - 2.4f) * k / 4f;
                 if (k == 0 && gap?.Invoke((a + b) / 2f, 1.2f) == true) continue;
                 foreach (float inner in new[] { 0f, wall })
                 {
@@ -311,9 +326,11 @@ public partial class ForgePeaks : Section
                     Paint.Barrier(P(a, y0), P(b, y1), P(a, y1));
                 }
             }
-            Vector3 T(float q, float off) => foot + Radial(q) * (r1 + off) + Up(high);
-            Paint.Barrier(T(a, .3f), T(b, .3f), T(b, -wall));
-            Paint.Barrier(T(a, .3f), T(b, -wall), T(a, -wall));
+            // Only a whole chimney has a rim that stands out.
+            float over = broken > 0f ? 0f : .3f;
+            Vector3 T(float q, float off) => foot + Radial(q) * (Wide(top) + off) + Up(top);
+            Paint.Barrier(T(a, over), T(b, over), T(b, -wall));
+            Paint.Barrier(T(a, over), T(b, -wall), T(a, -wall));
         }
     }
 

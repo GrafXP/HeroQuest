@@ -633,6 +633,19 @@ public partial class TheSink
             }
             Chain(line, 1.12f, Iron * 1.05f);
             seal.Chains[i] = Paint.Bake(Material);
+            // Where it comes within reach of the ground it is as solid as it looks. High up nobody can tell.
+            var hold = seal.Holds[i] = new StaticBody3D { Name = $"ChainHold{i + 1}", CollisionLayer = 0, CollisionMask = 0, Position = Middle };
+            hold.AddToGroup("noclimb");
+            for (int k = 0; k + 1 < line.Count; k++)
+            {
+                Vector3 a = line[k], b = line[k + 1], half = (a + b) / 2f + Middle;
+                float ground = new Vector2(half.X - Middle.X, half.Z - Middle.Z).Length() < GreatSeal.Radius + .3f ? Middle.Y : Land.HeightAt(half.X, half.Z);
+                if (half.Y - ground > 3.4f) continue;
+                var way = (b - a).Normalized();
+                var side = Vector3.Up.Cross(way).Normalized();
+                hold.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(.95f, .95f, a.DistanceTo(b) + .1f) }, Transform = new Transform3D(new Basis(side, way.Cross(side), way), (a + b) / 2f) });
+            }
+            AddChild(hold);
             seal.Eyes[i] = GetNode<MeshInstance3D>($"Eye{i + 1}");
             seal.Feet[i] = GetNodeOrNull<Node3D>($"ChainFoot{i + 1}");
             // Once it has fallen it lies in a heap beside the stone, on the pavement: the ground below that falls off into the shaft.

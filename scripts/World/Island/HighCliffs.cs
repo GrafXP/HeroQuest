@@ -113,7 +113,9 @@ public partial class HighCliffs : Section
         Paint.At = East(265.2f, Land.HeightAt(266f, 650.5f), 650.6f);
         foreach (int side in new[] { -1, 1 })
             foreach (float z in new[] { 0f, 2.2f }) Paint.Shaft(new Vector3(side * 1.1f, -.2f, z), new Vector3(side * 1.1f, 2.3f, z), .09f, .08f, Wood, 6);
+        Paint.Firm = true;
         TileRoof(new Vector3(0, 2.25f, 1.1f), 1.6f, 3f, .8f, Tile);
+        Paint.Firm = false;
         Flush("Ascent", 420f);
         Put(new Urn(), Stand(357.4f, 698.2f));
         Put(new Urn(), Stand(266.4f, 652.6f));
