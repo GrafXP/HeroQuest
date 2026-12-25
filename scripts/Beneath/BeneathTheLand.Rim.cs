@@ -179,7 +179,7 @@ public partial class BeneathTheLand
         _lid = _m.Put(new Eyelid { Name = "Lid", R = HoleR, Open = free }, c + Up(-1.1f));
         _cage = _m.Put(new Hoist
         {
-            Name = "Cage", Rise = -Ladle, Seconds = 13f, Wheel = 11f, Weight = V(-3.2f, 0, -2.6f), LowerStone = V(2.2f, 0, 6.6f), UpperStone = V(2.4f, .2f, 9.8f), Half = 1.55f, Walls = 1f, Raised = !Did("link"), Held = !free, Even = .6f,
+            Name = "Cage", Rise = -Ladle, Seconds = 13f, Wheel = 11f, Weight = V(-3.2f, 0, -2.6f), LowerStone = V(2.2f, 0, 6.6f), UpperStone = V(2.4f, -Ladle, 9.8f), Half = 1.55f, Walls = 1f, Raised = !Did("link"), Held = !free, Even = .6f,
             Deck = _m.Loose(() =>
             {
                 Paint.Block(Vector3.Down * .3f, V(3.1f, .28f, 3.1f), Mason.Iron * 1.2f, rough: .01f);

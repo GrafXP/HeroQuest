@@ -391,7 +391,7 @@ public partial class BeneathTheLand
         _m.Ledge(16, 17.3f, -3, 3, Ladle - .5f, Ladle, tint: Flag);
         _m.Put(new Hoist
         {
-            Name = "ServiceLift", Rise = Ladle - Pit, Seconds = 9f, Wheel = 4.6f, Weight = V(0, 0, 1.95f), LowerStone = V(-2.2f, 0, -2.2f), UpperStone = V(-2.3f, .2f, 2.2f), Half = 1.3f, Raised = false, Even = .5f,
+            Name = "ServiceLift", Rise = Ladle - Pit, Seconds = 9f, Wheel = 4.6f, Weight = V(0, 0, 1.95f), LowerStone = V(-2.2f, 0, -2.2f), UpperStone = V(-2.3f, Ladle - Pit, 2.2f), Half = 1.3f, Raised = false, Even = .5f,
             Deck = _m.Loose(() => { Paint.Block(Vector3.Down * .3f, V(2.6f, .28f, 2.6f), Mason.Iron * 1.2f, rough: .01f); Paint.Ring(Up(.01f), 1f, .08f, Bronze, 28); foreach (int s in new[] { -1, 1 }) foreach (int k in new[] { -1, 1 }) Paint.Shaft(V(s * 1.2f, 0, k * 1.2f), V(0, 2.9f, 0), .045f, .045f, Mason.Iron, 6); }),
             Stone = _m.Loose(() => { Paint.Block(Vector3.Zero, V(.9f, 1.6f, .7f), Dressed * .7f, rough: .02f); Paint.Ring3(Up(1.7f), Vector3.Back, .16f, .05f, Mason.Iron, 14); }),
         }, V(18.7f, Pit, 0));

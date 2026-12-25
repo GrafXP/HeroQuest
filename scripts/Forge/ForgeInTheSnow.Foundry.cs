@@ -212,7 +212,7 @@ public partial class ForgeInTheSnow
         float left = 0f;
         _watch += () => { left -= 1f / Engine.PhysicsTicksPerSecond; snow.Emitting = left > .6f; };
         Crank("BedChute", V(6.6f, Shop, -11.4f), Lang.Key("Let in the snow"), () => { left = 4f; Sfx.Play("snow_fall", V(Bed.X, -4, Bed.Z), 4f, .8f); _bed.Quench(); }).When = () => _bed.Pouring && !_bed.Cooling;
-        Crank("BedReset", V(4.6f, Pour, 7.2f), Lang.Key("Put the bars back"), () => _bed.Restore()).When = () => !_bed.Pouring && !_bed.Empty;
+        Crank("BedReset", V(5.6f, Pour, 4.9f), Lang.Key("Put the bars back"), () => _bed.Restore()).When = () => !_bed.Pouring && !_bed.Empty;
         // After a while a second look at the bed helps: which bar has to go first.
         bool told = false;
         _bed.Changed += () => { if (told || _bed.Stalls < 14) return; told = true; Overlay.Whisper("The bar with the snake has to make room before the one with the bird can climb."); };

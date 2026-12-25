@@ -398,7 +398,7 @@ public partial class BeneathTheLand
         _m.Ledge(-29, -23, 38.7f, 40, -.5f, 0f, tint: Flag);
         _m.Put(new Hoist
         {
-            Name = "SeatHoist", Rise = -Palm, Seconds = 17f, Wheel = 5f, Weight = V(0, 0, -2.2f), LowerStone = V(-2.4f, 0, -2.2f), UpperStone = V(-2.4f, .2f, 2.6f), Half = 1.6f, Even = .8f, Raised = false,
+            Name = "SeatHoist", Rise = -Palm, Seconds = 17f, Wheel = 5f, Weight = V(0, 0, -2.2f), LowerStone = V(-2.4f, 0, -2.2f), UpperStone = V(-2.4f, -Palm, 2.6f), Half = 1.6f, Even = .8f, Raised = false,
             Deck = _m.Loose(() => { Paint.Block(Vector3.Down * .3f, V(3.2f, .28f, 3.2f), Dressed * .7f, rough: .012f); Paint.Ring(Up(.01f), 1.4f, .1f, Bronze, 32); for (int i = 0; i < 5; i++) { float a = i * Tau / 5f; Paint.Ring(Radial(a) * .9f + Up(.012f), .24f, .24f, Sign(i).SrgbToLinear(), 16); } foreach (int s in new[] { -1, 1 }) foreach (int k in new[] { -1, 1 }) Paint.Shaft(V(s * 1.5f, 0, k * 1.5f), V(0, 2.9f, 0), .05f, .05f, Mason.Iron, 6); }),
             Stone = _m.Loose(() => { Paint.Block(Vector3.Zero, V(1.4f, 1.9f, .7f), Dressed * .7f, rough: .02f); Paint.Ring3(Up(2f), Vector3.Back, .16f, .05f, Mason.Iron, 14); }),
         }, V(-26, Palm, 37));

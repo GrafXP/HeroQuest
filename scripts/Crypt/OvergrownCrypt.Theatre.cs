@@ -142,10 +142,10 @@ public partial class OvergrownCrypt
     /// <summary>
     /// A hall is a landing, a gap with a floor of moss below it, and a bank that lies higher. o: the middle of the near
     /// edge; d: the way ahead. lane: on which side the wooden bridge hangs that comes down for good once somebody has
-    /// arrived. wall: where the pipes run, as metres to the side. rest: where the hero comes back to, in metres from the
-    /// back of the landing.
+    /// arrived. wall: where the pipes run, as metres to the side. rest: where the hero comes back to, and rack: where the
+    /// arrows stand, both in metres from the back of the landing.
     /// </summary>
-    private void Crossing(int n, Vector3 o, Vector3 d, int lane, float landing, float bank, float rest = 3f)
+    private void Crossing(int n, Vector3 o, Vector3 d, int lane, float landing, float bank, float rest = 3f, float rack = 1f)
     {
         var e = d.Cross(Vector3.Up);
         Vector3 P(float s, float y, float t) => o + d * s + e * t + Up(y);
@@ -234,7 +234,7 @@ public partial class OvergrownCrypt
         };
         Rest($"StageRest{n}", P(-landing + rest, 0, 0), dir, V(5, 3, 5));
         Rest($"StageEnd{n}", P(Gap + 2.8f, Step, 0), dir, V(4, 3, 4));
-        _m.Put(new ArrowRack { Name = $"StageRack{n}", Fills = 30 }, P(-landing + 1f, 0, lane * 6f));
+        _m.Put(new ArrowRack { Name = $"StageRack{n}", Fills = 30 }, P(-landing + rack, 0, lane * 6f));
     }
 
     private int _turns;
@@ -302,7 +302,7 @@ public partial class OvergrownCrypt
         Lamps((V(-65, Stage + 4f, 33), Vector3.Right), (V(-51, Stage + 4.8f, 35), Vector3.Left), (V(-65, Stage + Step + 3.8f, 16), Vector3.Right), (V(-56, Stage + Step + 3.8f, 11), Vector3.Back));
         Ribs(-65, -51, 11, 38, -8, 6, true);
         _m.Shine(V(-58, -8.4f, 24), V(-58, Stage - PitDeep, 22), 40f, 4f, new Color(.95f, 1f, .84f), 2f);
-        Jug(V(-64, Stage, 37));
+        Jug(V(-64, Stage, 35.2f));
         Jug(V(-64, Stage + Step, 12), true);
         _m.Close();
     }
@@ -314,8 +314,8 @@ public partial class OvergrownCrypt
         _m.Shell(-50, -25, Stage - PitDeep, -8, 8, 22, Lime, new Hole[] { new('W', 15, 3, Stage + Step, 4), new('E', 15, 3, low, 4) }, floor: Surface.Straw, floorTint: Moss_, level: Stage);
         _m.Frame(V(-50, Stage + Step, 15), Pi / 2f);
         _m.Frame(V(-25, low, 15), -Pi / 2f, sign: Robe);
-        // The stair from the door takes up the back of this landing, and nobody wants to wake up inside of it.
-        Crossing(3, V(-41.5f, Stage, 15), Vector3.Right, -1, 8.5f, 3.2f, rest: 7f);
+        // The stair from the door takes up the back of this landing, and the box of the last feather its corner.
+        Crossing(3, V(-41.5f, Stage, 15), Vector3.Right, -1, 8.5f, 3.2f, rest: 7f, rack: 4.6f);
         _m.Ledge(-50, -47.2f, 13.3f, 16.7f, Stage, Stage + Step, sides: "ENS");
         _m.Stair(V(-44.4f, Stage, 15), V(-47.2f, Stage + Step, 15), 3.4f);
         // Behind the far arch the floor goes down to the last stair.

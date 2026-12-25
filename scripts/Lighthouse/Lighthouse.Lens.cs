@@ -206,7 +206,7 @@ public partial class Lighthouse
         var glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = Light.White * 1.7f };
         head.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = .78f, BottomRadius = .78f, Height = .05f, RadialSegments = 24, Material = glow }, Position = Up(.79f) });
         var ray = _m.Put(new PilotLamp { Name = "GreatRay", Way = Over ? Vector3.Up : Vector3.Down, Bare = true, Lit = Over }, lamp + Up(3.2f));
-        var turn = Crank("GreatCrank", V(-26.4f, Low, 61.4f), Lang.Key("Turn the great lamp"), () =>
+        var turn = Crank("GreatCrank", V(-28.6f, Low, 59.3f), Lang.Key("Turn the great lamp"), () =>
         {
             GameState.Finish(Story);
             boat.Held = false;

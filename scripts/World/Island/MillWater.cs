@@ -86,7 +86,7 @@ public partial class MillWater : Section
     }
 
     /// <summary>An open boat around the origin, its bow towards -Z. half: half its width, deep: height of its sides.</summary>
-    private void Boat(float length, float half, float deep, Color a, Color b, Color rim)
+    private void Boat(float length, float half, float deep, Color a, Color b, Color rim, params float[] benches)
     {
         const int ribs = 14, rows = 4;
         Vector3 P(float t, int side, float h)
@@ -105,7 +105,7 @@ public partial class MillWater : Section
                 Paint.Beam(P(u, side, 1f), P(v, side, 1f), .12f, .09f, b);
             }
         }
-        foreach (float t in new[] { .3f, .55f, .8f }) Paint.Beam(P(t, -1, .72f), P(t, 1, .72f), .34f, .08f, b);
+        foreach (float t in benches) Paint.Beam(P(t, -1, .72f), P(t, 1, .72f), .34f, .08f, b);
     }
 
     // ---- the dam --------------------------------------------------------------------------------
@@ -461,7 +461,7 @@ public partial class MillWater : Section
         for (int i = 0; i < 6; i++) Paint.Beam(Radial(i * Tau / 6f) * .06f + Up(.01f), Radial(i * Tau / 6f) * .22f + Up(.01f), .04f, .01f, Amber);
         Paint.At = Stand(721.5f, 594.5f, 62f, 1.02f) * new Transform3D(new Basis(Vector3.Back, Pi + .16f), Vector3.Zero);
         Paint.Firm = true;
-        Boat(5.6f, 1.05f, .95f, Pine * .8f, Wood, Teal);
+        Boat(5.6f, 1.05f, .95f, Pine * .8f, Wood, Teal, .3f, .55f, .8f);
         Paint.At = Transform3D.Identity;
         var pole = On(734f, 590f);
         Paint.Shaft(pole - Up(.5f), pole + Up(4.2f), .1f, .08f, Wood, 6);

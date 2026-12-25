@@ -249,11 +249,8 @@ tablet(W, (-18.3, 0, -2.6), 150, 'Two ropes hold the bridge upright, and only a 
 checkpoint(W, 'Checkpoint', (-18.8, 0, 0), 90, size=(3, 4, 3))
 enemy(W, 'Whistler', (-31, 0, 5), 'RopeWhistler', yaw=-90, Leash=1.6)
 place('Abyss', 'Pit', W, (-31, -10.8, 0), Size=vec3(11.8, 2.2, 18))
-for x in (-36, -18.1):
-    for z in (-8.1, 8.1):
-        if x < -30:
-            continue
-        pier(W, (x, 0, z), 6 if z < 0 else 14)
+pier(W, (-18.1, 0, -8.1), 6)
+pier(W, (-22.5, 0, 8.1), 14)  # clear of the dusk bell in the corner and of the urns beside it
 for x, y, z, yaw, size, turn in ((-28, 9.6, -8.7, 0, 1.4, 10.0), (-31.9, 10.6, -8.7, 0, .95, -14.8), (-29.6, 8.8, 8.7, 180, 1.6, -8.0)):
     prop(W, 'Cog', (x, y, z), yaw, Solid='false', Size=size, Turn=turn)
 lantern(W, -21, 14, 2, 4, LightRange=11.0)

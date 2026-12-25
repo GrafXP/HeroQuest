@@ -4,9 +4,9 @@
 
 **83 repairs and 4 items for review** across ten scenes. Neither pass changed gameplay or scene files; the repairs came afterwards. The first pass (Astra) found 52 repairs and 3 items for review. The second pass (Claude) added 31 repairs and 1 item, marked *second pass*.
 
-**Repaired so far:** 4 of 83 repairs are done on the branch geometry-fixes: OC04, BT07, BT09 and CM06.
+**Repaired so far:** 12 of 83 repairs are done on the branch geometry-fixes: all nine of P1 (BT01, DM01, OC01, OC02, LH01, FS01, HB01, MW01, OC04) and from P2 BT07, BT09 and CM06.
 
-Start with the three upper lift switches in Beneath the Land. Then make room around both Drowned Mill switches and the two Crypt refill racks. All 254 targeted checks passed. The misplaced objects still need direct interaction tests. No progression blocker was demonstrated.
+Go on with the walls and floors that are missing or give way (AR01, GM03, BT08, OC05, LH07, FS05, DM03 and CM05), then with the hoist wheels (BT02). The repaired objects were tried out in the engine by the hero, and the play-tests of all places touched passed.
 
 The inspection covered the island, six campaign dungeons and two standalone test areas, Breathless Vault and Hourless Belfry, in Godot 4.8 stable .NET. All eight island regions and all nine trail groups were present in the world scan. Each entry groups one repair, sometimes across several locations. Priorities reflect likely player impact.
 
@@ -25,53 +25,61 @@ Use the linked issue IDs to open the evidence in a browser. Cross-scene repairs 
 
 Controls, supplies or rewards share space with other geometry or sit on the wrong floor. Test these first.
 
-- [ ] **[BT01](geometry-audit.html#BT01) · Beneath the Land · Three upper call stones spawn downstairs**<br>
+- [x] **[BT01](geometry-audit.html#BT01) · Beneath the Land · Three upper call stones spawn downstairs**<br>
   Cage (2.4, −19.8, 9.8) · ServiceLift (16.4, −31.8, 2.2) · SeatHoist (−28.4, −35.8, 39.6)<br>
   All three lifts use a local Y of 0.2 m for the upper stone. Hoist uses that offset directly. The cage stone intersects the lower wall and the other two hover 20 cm above the lower floor. The upper landings are near Y 0, −20 and 0 respectively. The cage test rides the lift both ways without calling it from above.<br>
   **Fix and verify** — Place each UpperStone on its upper landing using the rise of 20, 12 or 36 m plus actual trim height. Check clearance at the rim. Leave each unlocked car downstairs, call it from above, repeat from below and try again after reload.<br>
-  [`scripts/Beneath/BeneathTheLand.Rim.cs` L175–196](../scripts/Beneath/BeneathTheLand.Rim.cs#L175) · [`scripts/Beneath/BeneathTheLand.Shaft.cs` L390–397](../scripts/Beneath/BeneathTheLand.Shaft.cs#L390) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L392–404](../scripts/Beneath/BeneathTheLand.Palm.cs#L392) · [`scripts/World/Island/Hoist.cs` L9–12, 76–80](../scripts/World/Island/Hoist.cs#L9) · [`tools/test_beneath.gd` L319–334](../tools/test_beneath.gd#L319)
+  [`scripts/Beneath/BeneathTheLand.Rim.cs` L175–196](../scripts/Beneath/BeneathTheLand.Rim.cs#L175) · [`scripts/Beneath/BeneathTheLand.Shaft.cs` L390–397](../scripts/Beneath/BeneathTheLand.Shaft.cs#L390) · [`scripts/Beneath/BeneathTheLand.Palm.cs` L392–404](../scripts/Beneath/BeneathTheLand.Palm.cs#L392) · [`scripts/World/Island/Hoist.cs` L9–12, 76–80](../scripts/World/Island/Hoist.cs#L9) · [`tools/test_beneath.gd` L319–334](../tools/test_beneath.gd#L319)<br>
+  **Repaired** — The three upper stones now stand on their landings, 20, 12 and 36 m above the lower stop. In the engine the hero struck each stone from above with the lift at the bottom, then the lower one, and both again after leaving and coming back. All twelve calls bring the lift.
 
-- [ ] **[DM01](geometry-audit.html#DM01) · Drowned Mill · Both TankLift switches share space with solid props**<br>
+- [x] **[DM01](geometry-audit.html#DM01) · Drowned Mill · Both TankLift switches share space with solid props**<br>
   Eight Measures · upper (−6.2, 6.2, 45) · lower (−6.3, 1.2, 44.4)<br>
   The arrow rack at (−5.8, 6.2, 45.2) almost hides the upper target from the gallery. The 0.32 and 0.42 m collision radii overlap by 0.293 m. Below, the other target stands on the face of the 0.4 m pillar at X −6.4, Z 44.6. Both collisions registered in physics.<br>
   **Fix and verify** — Move the rack further along the gallery and move the lower switch off the pillar. Leave room to strike either target from its landing and refill arrows without hitting the switch. Check after releasing the tank lift.<br>
-  [`scripts/Mill/DrownedMill.Tanks.cs` L154–167, 252](../scripts/Mill/DrownedMill.Tanks.cs#L154) · [`scripts/Belfry/ArrowRack.cs` L19](../scripts/Belfry/ArrowRack.cs#L19) · [`scripts/Dungeon/StrikeStone.cs` L19](../scripts/Dungeon/StrikeStone.cs#L19)
+  [`scripts/Mill/DrownedMill.Tanks.cs` L154–167, 252](../scripts/Mill/DrownedMill.Tanks.cs#L154) · [`scripts/Belfry/ArrowRack.cs` L19](../scripts/Belfry/ArrowRack.cs#L19) · [`scripts/Dungeon/StrikeStone.cs` L19](../scripts/Dungeon/StrikeStone.cs#L19)<br>
+  **Repaired** — The upper rack stands at (−1.8, 6.2, 44.9) by the rail, 4.4 m from the stone, and the lower stone at (−6.3, 1.2, 43.3) in front of the pillar. Both stones answer to sword and arrow, and refilling the quiver does not touch the lift.
 
-- [ ] **[OC01](geometry-audit.html#OC01) · Overgrown Crypt · An urn occupies the same point as StageRack2**<br>
+- [x] **[OC01](geometry-audit.html#OC01) · Overgrown Crypt · An urn occupies the same point as StageRack2**<br>
   Walk of Names · (−64, −17.5, 37)<br>
   The crossing helper places the refill rack at the exact coordinates of a separately placed jug. Their colliders intersect. Only small gold pieces of the jug show through the barrel.<br>
   **Fix and verify** — Keep the refill point on the approach and move the jug more than 0.78 m away with extra clearance for the trim. Break the jug and test arrow refills in either order.<br>
-  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L236, 294, 304](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L236) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39) · [`scripts/Belfry/ArrowRack.cs` L19](../scripts/Belfry/ArrowRack.cs#L19)
+  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L236, 294, 304](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L236) · [`scripts/Dungeon/Urn.cs` L39](../scripts/Dungeon/Urn.cs#L39) · [`scripts/Belfry/ArrowRack.cs` L19](../scripts/Belfry/ArrowRack.cs#L19)<br>
+  **Repaired** — The jug moved 1.8 m along the wall to (−64, −17.5, 35.2). It breaks and the quiver fills, in either order.
 
-- [ ] **[OC02](geometry-audit.html#OC02) · Overgrown Crypt · The last crossing buries half of StageRack3**<br>
+- [x] **[OC02](geometry-audit.html#OC02) · Overgrown Crypt · The last crossing buries half of StageRack3**<br>
   Last Procession · (−49, −17.5, 9)<br>
   The same offset puts the rack centre on the front face of the raised block by the last feather. The block spans X −50 to −48.2 and Z 9 to 11.4. The rack hits the room collider.<br>
   **Fix and verify** — Give this crossing its own rack offset on open floor. Keep the feather route and sightline clear. Refill from the approach, then run the last crossing.<br>
-  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L236, 316, 324–328](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L236)
+  [`scripts/Crypt/OvergrownCrypt.Theatre.cs` L236, 316, 324–328](../scripts/Crypt/OvergrownCrypt.Theatre.cs#L236)<br>
+  **Repaired** — The crossing takes the place of its rack as a number, like that of its rest. This one stands at (−45.4, −17.5, 9) on open floor, clear of the wheel, the line to the feather and the wooden bridge.
 
-- [ ] **[LH01](geometry-audit.html#LH01) · Lighthouse · The lamp crank comes through the boat stairs**<br>
+- [x] **[LH01](geometry-audit.html#LH01) · Lighthouse · The lamp crank comes through the boat stairs**<br>
   Upward Boat · GreatCrank (−26.4, −44, 61.4)<br>
   The left flight runs through the handle base at X −26.2, Z 60.2 to 63. The treads conceal much of the stem and the handle collider intersects the stairs.<br>
   **Fix and verify** — Move GreatCrank onto the adjacent flat landing with room for the full arm sweep. Walk both directions on the stairs and turn the great lamp from the landing. Check that the boat releases.<br>
-  [`scripts/Lighthouse/Lighthouse.Lens.cs` L176, 190, 209–212](../scripts/Lighthouse/Lighthouse.Lens.cs#L176)
+  [`scripts/Lighthouse/Lighthouse.Lens.cs` L176, 190, 209–212](../scripts/Lighthouse/Lighthouse.Lens.cs#L176)<br>
+  **Repaired** — The crank stands on the flat floor in front of the great lamp, at (−28.6, −44, 59.3). It turns from three sides, the boat is released, and the left stair can be walked up and down.
 
-- [ ] **[FS01](geometry-audit.html#FS01) · Forge in the Snow · The foundry reset handle cuts through a column**<br>
+- [x] **[FS01](geometry-audit.html#FS01) · Forge in the Snow · The foundry reset handle cuts through a column**<br>
   Foundry · BedReset (4.6, −12.6, 7.2)<br>
   The pillar at X 4.2, Z 7 passes through the horizontal bar and crowds the base. The handle also hits the gallery collision geometry.<br>
   **Fix and verify** — Shift the reset handle onto clear floor beside the column. Turn it while the bed can be reset. Check the full sweep, use prompt and route past the base.<br>
-  [`scripts/Forge/ForgeInTheSnow.Foundry.cs` L183, 215](../scripts/Forge/ForgeInTheSnow.Foundry.cs#L183)
+  [`scripts/Forge/ForgeInTheSnow.Foundry.cs` L183, 215](../scripts/Forge/ForgeInTheSnow.Foundry.cs#L183)<br>
+  **Repaired** — The handle stands free at (5.6, −12.6, 4.9), between the bed and the wall. It puts the bars back from all four sides, and the hero can walk all around it. No play-test uses this handle, so this was checked separately.
 
-- [ ] **[HB01](geometry-audit.html#HB01) · Hourless Belfry · A pier runs through the Dusk bell**<br>
+- [x] **[HB01](geometry-audit.html#HB01) · Hourless Belfry · A pier runs through the Dusk bell**<br>
   West wing · RopeDusk (−18.2, 0, 7.8)<br>
   Pier2 at (−18.1, 0, 8.1) swallows the support and much of the bell. Two bell shapes overlap the pier in physics. The glyph can still be seen from one side.<br>
   **Fix and verify** — Move the decorative pier in the generator and regenerate the scene. Preserve the bell position and the ropewalk aim line. Check a strike and the resulting swing from both approaches.<br>
-  [`tools/gen_belfry.py` L245, 252–256](../tools/gen_belfry.py#L245)
+  [`tools/gen_belfry.py` L245, 252–256](../tools/gen_belfry.py#L245)<br>
+  **Repaired** — The generator now sets this pier at (−22.5, 0, 8.1), between the urns and the candles. The scene differs in that one line. The bell rings from three places with the bow and from two sides with the sword.
 
-- [ ] **[MW01](geometry-audit.html#MW01) · Mill Water · A thwart crosses the barge chest lid**<br>
+- [x] **[MW01](geometry-audit.html#MW01) · Mill Water · A thwart crosses the barge chest lid**<br>
   Drained lake · BargeCoffer (824.62, 8.18, 636.88)<br>
   The middle bench crosses the closed lid. Its local Z is 0.575 m on the 11.5 m boat and the chest sits at Z 0.5. The chest collider also intersects the barge.<br>
   **Fix and verify** — Move the chest along the tilted deck into a clear bay or omit this bench on the wreck. Check the lid sweep, pickup and footing after the water recedes.<br>
-  [`scripts/World/Island/MillWater.Village.cs` L201–218](../scripts/World/Island/MillWater.Village.cs#L201) · [`scripts/World/Island/MillWater.cs` L89–108](../scripts/World/Island/MillWater.cs#L89)
+  [`scripts/World/Island/MillWater.Village.cs` L201–218](../scripts/World/Island/MillWater.Village.cs#L201) · [`scripts/World/Island/MillWater.cs` L89–108](../scripts/World/Island/MillWater.cs#L89)<br>
+  **Repaired** — The wreck has lost its middle bench. Nothing touches the chest or the way of its lid any more. The other boats keep their three benches.
 
 - [x] **[OC04](geometry-audit.html#OC04) · Overgrown Crypt · The last crossing returns the hero inside the stairs** · *second pass*<br>
   Last Procession · StageRest3 (−47, −17.45, 15)<br>

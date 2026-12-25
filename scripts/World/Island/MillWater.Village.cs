@@ -205,7 +205,8 @@ public partial class MillWater
         var lie = new Basis(Vector3.Up, 1.05f) * new Basis(Vector3.Back, .17f) * new Basis(Vector3.Right, -.05f);
         Paint.At = new Transform3D(lie, at - Up(.3f));
         Paint.Firm = true;
-        Boat(11.5f, 2.3f, 1.55f, Wet(Tar * 1.5f, 7f), Wet(Pine * .8f, 7f), Wet(Teal, 7f));
+        // The bench in the middle is gone: the chest stands there, and its lid needs the room.
+        Boat(11.5f, 2.3f, 1.55f, Wet(Tar * 1.5f, 7f), Wet(Pine * .8f, 7f), Wet(Teal, 7f), .3f, .8f);
         for (int i = 0; i < 9; i++) Paint.Beam(new Vector3(-1.45f, .42f, -3.1f + i * .7f), new Vector3(1.45f, .42f, -3.1f + i * .7f), .6f, .1f, Wet(Pine * Paint.Range(.6f, .9f), 7f));
         Paint.Shaft(new Vector3(0, .3f, -.8f), new Vector3(.3f, 4.6f, -.6f), .15f, .1f, Wet(Tar * 1.6f, 9f), 7);
         foreach (var (x, z, s) in new[] { (-.8f, 1.6f, .8f), (.6f, 2.1f, .7f), (-.7f, -2.2f, .75f) }) Paint.Block(new Vector3(x, .45f, z), Vector3.One * s, Wet(Pine * .7f, 7f), z, rough: .02f);
