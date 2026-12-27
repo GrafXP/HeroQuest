@@ -13,7 +13,8 @@ public partial class PauseMenu : CanvasLayer
     public bool Open { get; private set; }
     private Control _screen;
     private MenuCard _first, _save;
-    private static readonly string BySelf = Lang.Key("It also saves itself as you play");
+    /// <summary>Which of the journeys this is, so that nobody plays on in the wrong one.</summary>
+    private static string BySelf => Lang.T("Journey {0}.   It also saves itself as you play", Journal.Slot);
 
     public override void _Ready()
     {
@@ -95,6 +96,8 @@ public partial class PauseMenu : CanvasLayer
 
     public override void _Notification(int what)
     {
+        // The language has been changed on the page with the settings.
+        if (what == NotificationTranslationChanged) _save?.Say(BySelf);
         // The cross of the window, or Alt and F4.
         if (what == NotificationWMCloseRequest) Journal.Write();
     }

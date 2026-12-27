@@ -4,7 +4,7 @@
 # "first" and "second" belong together and need two processes, one after the other, with the same -- --saves=<empty folder>.
 extends "res://tools/test_mechanics.gd"
 
-const PAGES := ["keep", "parting", "anywhere", "inside", "gone", "fights", "button", "entrance", "older", "anew", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
+const PAGES := ["keep", "parting", "anywhere", "inside", "gone", "fights", "button", "entrance", "older", "anew", "slots", "copies", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
 const MENU := "res://scenes/MainMenu.tscn"
 const ISLAND := "res://scenes/World.tscn"
 const HOUSE := "res://scenes/CliffMonastery.tscn"
@@ -21,8 +21,8 @@ func run():
             saves = bag().get("Saves")
             check(saves != "" and not saves.contains("app_userdata"), "the player's own journey is out of reach")
             if name != "second":
-                for file in ["journey.json", "journey.old.json", "journey.new.json"]:
-                    if FileAccess.file_exists(saves.path_join(file)): DirAccess.remove_absolute(saves.path_join(file))
+                for file in DirAccess.get_files_at(saves) if DirAccess.dir_exists_absolute(saves) else []:
+                    if file.begins_with("journey"): DirAccess.remove_absolute(saves.path_join(file))
             check(await call(name) == true, "scenario did not reach its end")
             keys([])
             forget()
@@ -49,7 +49,10 @@ func alter(entry: Dictionary):
     scrawl("journey.json", RegEx.create_from_string("\\.0(?=[,}\\]])").sub(JSON.stringify(entry), "", true))
     scrawl("journey.old.json", "")
 
-func card(name: String) -> Button: return current_scene.find_child(name, true, false)
+func card(name: String) -> Control: return current_scene.find_child(name, true, false)
+## The menu offers to go on.
+func offered() -> bool: return card("GoOn") != null and card("GoOn").visible
+func bytes(file: String) -> PackedByteArray: return FileAccess.get_file_as_bytes(saves.path_join(file))
 
 ## Forget everything that is not on the disk, as if the game had been closed, and open the menu.
 func again():
@@ -57,8 +60,13 @@ func again():
     player = null
     await open(MENU)
 
-func enter(name: String, where := ISLAND) -> bool:
+func enter(name: String, where := ISLAND, slot := 0) -> bool:
     card(name).pressed.emit()
+    if name == "GoOn":
+        await tick(3)
+        var chosen: Control = card("Slot%d" % slot) if slot else root.gui_get_focus_owner()
+        if not check(chosen != null and chosen.name.begins_with("Slot"), "the journeys to choose from: %s" % [chosen]): return false
+        chosen.pressed.emit()
     if not check(await arrive(where, 900), "%s leads to %s" % [name, where]): return false
     world = current_scene
     clock_ = world.get_node_or_null("DayNight")
@@ -76,7 +84,7 @@ func take(name: String):
 ## A find is on the disk at once. After a restart everything is as it was, and the hero stands at the last fire.
 func keep() -> bool:
     await again()
-    check(card("GoOn") == null and root.gui_get_focus_owner().name == "Journey", "nothing to go on with")
+    check(not offered() and root.gui_get_focus_owner().name == "Journey", "nothing to go on with")
     if not await enter("Journey"): return true
     check(page().get("Gear") == ["sword"] and page().get("Place") == "Home Meadows", "the beginning is saved")
     await take("Finds/Find_torch")
@@ -376,31 +384,119 @@ func older() -> bool:
     check(flat(player.global_position, Vector3(old["X"], 0, old["Z"])) < 1. and player.is_on_floor(), "at the fire: %.1v" % player.global_position)
     return true
 
-## A new journey takes the place of the old one only when it is chosen twice.
+## A new journey goes to a place of its own. The one that is there already stays as it is, to the last byte.
 func anew() -> bool:
     await again()
     if not await enter("Journey"): return true
     await take("Finds/Find_torch")
+    await press("use")
+    await tick(50)
+    await leave_by_menu()
+    var first := [bytes("journey.json"), bytes("journey.old.json")]
+    check(first[0].size() > 100 and card("Journey").get("Line").begins_with("Sword and shield"), "there is one journey")
+    if not await enter("Journey"): return true
+    check(not bag().call("Has", "torch") and page("journey_2.json")["Gear"] == ["sword"], "the second one begins with sword and shield")
+    # Everything that saves: time, a find, F5, the pause, the cross of the window.
+    await take("Finds/Find_torch")
+    await press("use")
+    await tick(60 * 12)
+    bag().call("Put", "apple", 2)
+    await press("save_journey")
+    check(player.get("Remarked").begins_with("Saved:"), "F5")
+    await press("pause")
+    check(card("Save").get("Line").begins_with("Journey 2."), "the pause says which one it is: %s" % card("Save").get("Line"))
+    await press("pause")
+    root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+    await leave_by_menu()
+    check(page("journey_2.json")["Food"].size() == 1, "the second one is saved")
+    check([bytes("journey.json"), bytes("journey.old.json")] == first, "and the first one is untouched, to the last byte")
+    check(card("GoOn").get("Line") == "2 journeys are saved", "the menu counts them: %s" % card("GoOn").get("Line"))
+    # An entry that is still on its way when another journey is opened goes where it belongs.
+    if not await enter("GoOn", ISLAND, 2): return true
+    bag().call("Put", "bread", 3)
+    bag().call("KeepSoon")
+    await tick(1)
+    player = null
+    await open(MENU)
+    if not await enter("GoOn", ISLAND, 1): return true
+    check(bag().call("Has", "torch") and bag().call("Count", "apple") == 0 and bag().call("Count", "bread") == 0, "in the first one there are no apples and no bread")
+    check(page("journey_2.json")["Food"].size() == 2 and page()["Food"].is_empty(), "each has its own things: %s, %s" % [page("journey_2.json")["Food"], page()["Food"]])
+    return true
+
+## The page with all of them: with the keys, from the first to the last place.
+func slots() -> bool:
     await again()
-    var line: String = card("Journey").get("Line")
+    for i in 6:
+        if not await enter("Journey"): return true
+        bag().call("Put", "apple", i % 5 + 1)
+        await leave_by_menu()
+        check(FileAccess.file_exists(saves.path_join("journey.json" if i == 0 else "journey_%d.json" % (i + 1))), "journey %d has a file" % (i + 1))
+    var all := {}
+    for file in DirAccess.get_files_at(saves): all[file] = bytes(file)
+    check(card("Journey").get("Line").contains("All 6 places are taken"), "no place is left: %s" % card("Journey").get("Line"))
     await press("ui_down")
     await press("ui_accept")
-    await tick(4)
-    await press("ui_accept")
-    await tick(60)
-    check(current_scene.scene_file_path == MENU and card("Journey").get("Line").contains("Day 1 will be lost"), "it asks first, even after a double click")
-    await press("ui_down")
+    await tick(40)
+    check(current_scene.scene_file_path == MENU and card("SlotsPage") != null and root.gui_get_focus_owner().name == "Slot6", "it leads to the page, to the last one played: %s" % root.gui_get_focus_owner().name)
     await press("ui_up")
-    check(card("Journey").get("Line") == line, "looking elsewhere takes it back")
+    check(root.gui_get_focus_owner().name == "Slot5", "up")
+    await press("ui_right")
+    await press("ui_right")
+    check(root.gui_get_focus_owner().name == "Delete5", "to the right of it: %s" % root.gui_get_focus_owner().name)
+    await press("ui_accept")
     await press("ui_accept")
     await tick(60)
-    check(current_scene.scene_file_path == MENU and "torch" in page()["Gear"], "it asks again, and the old journey is still there")
+    check(FileAccess.file_exists(saves.path_join("journey_5.json")) and card("Slot5").get("Line").contains("Press Delete again"), "a double click deletes nothing: %s" % card("Slot5").get("Line"))
+    await press("ui_left")
+    check(card("Slot5").get("Line").contains("Day 1"), "looking elsewhere takes it back: %s" % card("Slot5").get("Line"))
+    await press("ui_right")
     await press("ui_accept")
-    check(await arrive(ISLAND, 900), "now it begins")
+    await tick(60)
+    await press("ui_accept")
+    await tick(3)
+    check(not FileAccess.file_exists(saves.path_join("journey_5.json")) and root.gui_get_focus_owner().name == "Slot5" and card("Slot5").get("Line").begins_with("Free"), "now its place is free")
+    var gone := Array(DirAccess.get_files_at(saves.path_join("removed"))).filter(func(f): return f.ends_with("_journey_5.json"))
+    check(gone.size() == 1 and FileAccess.get_file_as_bytes(saves.path_join("removed").path_join(gone[0])) == all["journey_5.json"], "but it is not lost: %s" % [gone])
+    for file in all: if not file.begins_with("journey_5"): check(bytes(file) == all[file], "%s is untouched" % file)
+    await press("ui_cancel")
+    await tick(3)
+    check(card("SlotsPage") == null and root.gui_get_focus_owner().name == "Journey" and card("GoOn").get("Line") == "5 journeys are saved", "and back: %s" % card("GoOn").get("Line"))
+    # Every one of them leads to its own things.
+    for i in [2, 6, 1]:
+        if not await enter("GoOn", ISLAND, i): return true
+        check(bag().call("Count", "apple") == (i - 1) % 5 + 1, "journey %d: %d apples" % [i, bag().call("Count", "apple")])
+        await leave_by_menu()
+    # In the free place, from the page.
+    if not await enter("GoOn", ISLAND, 5): return true
+    check(bag().call("Count", "apple") == 0 and page("journey_5.json")["Food"].is_empty(), "a new journey in the free place")
+    return true
+
+## A copy is the same journey, and from then on another one.
+func copies() -> bool:
+    await again()
+    if not await enter("Journey"): return true
+    await take("Finds/Find_torch")
+    await press("use")
+    await tick(50)
+    await leave_by_menu()
+    var first := [bytes("journey.json"), bytes("journey.old.json")]
+    await press("ui_accept")
+    await tick(3)
+    await press("ui_right")
+    check(root.gui_get_focus_owner().name == "Copy1", "beside the journey: %s" % root.gui_get_focus_owner().name)
+    await press("ui_accept")
+    await tick(3)
+    check(root.gui_get_focus_owner().name == "Slot2" and bytes("journey_2.json") == first[0], "the same once more, in the next place")
+    await press("ui_accept")
+    if not check(await arrive(ISLAND, 900), "and it can be played"): return true
     world = current_scene
     bind()
     await tick(20)
-    check(page()["Gear"] == ["sword"] and not bag().call("Has", "torch"), "from the beginning")
+    check(bag().call("Has", "torch"), "with everything from the first one")
+    bag().call("Put", "honey", 2)
+    await tick(60 * 11)
+    await leave_by_menu()
+    check(page("journey_2.json")["Food"].size() == 1 and [bytes("journey.json"), bytes("journey.old.json")] == first, "the first one has no honey, and has not changed by a byte")
     return true
 
 ## Half a file, a file from another time, things that are gone from the game.
@@ -414,20 +510,27 @@ func damaged() -> bool:
     check("torch" in page("journey.old.json")["Gear"], "the entry before is there as well")
     scrawl("journey.json", whole.left(whole.length() / 2))
     await again()
-    check(card("GoOn") != null, "half a file: the one before it helps out")
+    check(offered(), "half a file: the one before it helps out")
     if not await enter("GoOn"): return true
     check(bag().call("Has", "torch"), "with the torch")
     check("torch" in page()["Gear"], "and the latest is whole again")
     scrawl("journey.json", "")
     scrawl("journey.old.json", "\u0001\u0002 no")
     await again()
-    check(card("GoOn") == null and root.gui_get_focus_owner().name == "Journey", "both gone: only a new journey is left")
-    scrawl("journey.json", whole.replace("\"Version\": 1", "\"Version\": 99"))
+    card("GoOn").pressed.emit()
+    await tick(3)
+    check(card("Slot1").get("Line") == "It cannot be read" and card("Copy1") == null, "both gone: %s" % card("Slot1").get("Line"))
+    card("Slot1").pressed.emit()
+    await tick(30)
+    check(current_scene.scene_file_path == MENU, "nobody can go on there")
+    var future := whole.replace("\"Version\": 1", "\"Version\": 99")
+    scrawl("journey.json", future)
     await again()
-    check(card("GoOn") == null, "a file from the future is left alone")
+    if not await enter("Journey"): return true
+    check(FileAccess.get_file_as_string(saves.path_join("journey.json")) == future and page("journey_2.json")["Gear"] == ["sword"], "a file from the future is left alone: a new journey goes beside it")
     scrawl("journey.json", whole.replace("\"torch\"", "\"torch\", \"trombone\"").replace("\"Food\": []", "\"Food\": [{\"Id\": \"soup\", \"Count\": 2}, {\"Id\": \"apple\", \"Count\": 1}]"))
     await again()
-    if not await enter("GoOn"): return true
+    if not await enter("GoOn", ISLAND, 1): return true
     check(bag().call("Has", "torch") and not bag().call("Has", "trombone") and bag().call("Count", "apple") == 1, "what no longer exists is left out")
     await press("satchel")
     await tick(10)
@@ -571,7 +674,7 @@ func tongues() -> bool:
         if tongue in seen: break
         seen.append(tongue)
         # A word with parts, a plural, a word in a table, the name of a button.
-        var line := "Day {0} will be lost. Choose again to begin anew"
+        var line := "All {0} places are taken. Delete a journey first"
         check(tongue == "en" or tr("Go on") != "Go on" and tr(line) != line and tr(line).contains("{0}"), "%s speaks" % tongue)
         await press("ui_right")
         await tick(2)

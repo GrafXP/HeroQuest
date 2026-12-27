@@ -1026,6 +1026,8 @@ func resume():
     var card: Button = menu.find_child("GoOn", true, false)
     if not check(card != null, "the menu offers to go on"): return true
     card.pressed.emit()
+    await tick(3)
+    (menu.find_child("Slot1", true, false) as Button).pressed.emit()
     await wait_until(func(): return is_instance_valid(current_scene) and current_scene.scene_file_path == HOUSE, 900)
     tower = current_scene
     bind()
@@ -1053,6 +1055,8 @@ func come_back(leg: String) -> bool:
     current_scene = menu
     await tick(5)
     (menu.find_child("GoOn", true, false) as Button).pressed.emit()
+    await tick(3)
+    (menu.find_child("Slot1", true, false) as Button).pressed.emit()
     if not check(await wait_until(func(): return is_instance_valid(current_scene) and current_scene.scene_file_path == scene, 900), "after %s: back in %s" % [leg, scene]): return false
     tower = current_scene
     bind()

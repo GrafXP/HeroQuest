@@ -2908,63 +2908,69 @@ msgid_plural "{0} more puzzles of this trail are still to be found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: scripts/UI/MainMenu.cs:71
+#: scripts/UI/MainMenu.cs:69
 msgid "HeroQuest"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:90
+#: scripts/UI/MainMenu.cs:87
 msgid "Go on"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:91
-msgid "Sword and shield. Everything else has to be found"
-msgstr ""
-
-#: scripts/UI/MainMenu.cs:93
+#: scripts/UI/MainMenu.cs:89
 msgid "A new journey"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:99
-msgid "Day {0} will be lost. Choose again to begin anew"
-msgstr ""
-
-#: scripts/UI/MainMenu.cs:108
+#: scripts/UI/MainMenu.cs:96
 msgid "The island, fully equipped"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:108
+#: scripts/UI/MainMenu.cs:96
 msgid "To look around with every weapon and tool"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:109
+#: scripts/UI/MainMenu.cs:97
 msgid "Test area"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:109
+#: scripts/UI/MainMenu.cs:97
 msgid "The practice meadow and both test dungeons"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:110
+#: scripts/UI/MainMenu.cs:98
 msgid "Arena"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:110
+#: scripts/UI/MainMenu.cs:98
 msgid "Call any enemies, as many as you like"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:112 scripts/UI/PauseMenu.cs:49 scripts/UI/SettingsPage.cs:29
+#: scripts/UI/MainMenu.cs:100 scripts/UI/PauseMenu.cs:50 scripts/UI/SettingsPage.cs:29
 msgid "Settings"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:113 scripts/UI/PauseMenu.cs:52
+#: scripts/UI/MainMenu.cs:101 scripts/UI/PauseMenu.cs:53
 msgid "Quit"
 msgstr ""
 
-#: scripts/UI/MainMenu.cs:118
+#: scripts/UI/MainMenu.cs:106
 msgid "One moment..."
 msgstr ""
 
-#: scripts/UI/MapView.cs:292
+#: scripts/UI/MainMenu.cs:125
+msgid "One journey is saved"
+msgid_plural "{0} journeys are saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: scripts/UI/MainMenu.cs:126
+msgid "Sword and shield. Everything else has to be found"
+msgstr ""
+
+#: scripts/UI/MainMenu.cs:126 scripts/UI/SlotsPage.cs:116
+msgid "All {0} places are taken. Delete a journey first"
+msgstr ""
+
+#: scripts/UI/MapView.cs:325
 msgid "North"
 msgstr ""
 
@@ -2984,7 +2990,7 @@ msgstr ""
 msgid "Send everybody away"
 msgstr ""
 
-#: scripts/UI/MusterMenu.cs:73 scripts/UI/SettingsPage.cs:55
+#: scripts/UI/MusterMenu.cs:73 scripts/UI/SettingsPage.cs:55 scripts/UI/SlotsPage.cs:50
 msgid "Back"
 msgstr ""
 
@@ -3010,47 +3016,47 @@ msgstr ""
 msgid "Click   one more          Right click   one less          0 to 9   as many as that"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:16
-msgid "It also saves itself as you play"
+#: scripts/UI/PauseMenu.cs:17
+msgid "Journey {0}.   It also saves itself as you play"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:30
+#: scripts/UI/PauseMenu.cs:31
 msgid "Pause"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:41
+#: scripts/UI/PauseMenu.cs:42
 msgid "Continue"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:44
+#: scripts/UI/PauseMenu.cs:45
 msgid "Save"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:46
+#: scripts/UI/PauseMenu.cs:47
 msgid "Back to the entrance"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:46
+#: scripts/UI/PauseMenu.cs:47
 msgid "What you have solved stays solved"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:50
+#: scripts/UI/PauseMenu.cs:51
 msgid "Your journey is saved"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:51
+#: scripts/UI/PauseMenu.cs:52
 msgid "Back to the main menu"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:59
+#: scripts/UI/PauseMenu.cs:60
 msgid "Only a journey can be saved."
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:72
+#: scripts/UI/PauseMenu.cs:75
 msgid "Saved:   {0}"
 msgstr ""
 
-#: scripts/UI/PauseMenu.cs:73
+#: scripts/UI/PauseMenu.cs:76 scripts/UI/SlotsPage.cs:116 scripts/UI/SlotsPage.cs:139
 msgid "That did not work. Is the disk full?"
 msgstr ""
 
@@ -3216,6 +3222,38 @@ msgstr ""
 
 #: scripts/UI/SkyHud.cs:58
 msgid "new on the map   {map}"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:44
+msgid "Journeys"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:80
+msgid "Journey {0}"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:89
+msgid "Copy"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:90
+msgid "Delete"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:96
+msgid "Free. Begin a new journey here"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:97
+msgid "It cannot be read"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:99
+msgid "{0}     played {1:00}/{2:00}, {3}"
+msgstr ""
+
+#: scripts/UI/SlotsPage.cs:130
+msgid "This journey will be deleted. Press Delete again"
 msgstr ""
 
 #: scripts/UI/TravelBook.cs:20

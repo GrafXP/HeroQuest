@@ -243,6 +243,8 @@ func kept() -> bool:
     current_scene = menu
     await tick(10)
     (menu.find_child("GoOn", true, false) as Button).pressed.emit()
+    await tick(3)
+    (menu.find_child("Slot1", true, false) as Button).pressed.emit()
     for i in 900:
         await tick(1)
         if current_scene and current_scene.scene_file_path.ends_with("World.tscn"): break

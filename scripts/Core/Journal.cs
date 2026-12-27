@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Godot;
 
 namespace HeroQuest.Core;
 
 /// <summary>
-/// The saved journey. There is one, and it is kept without being asked: at every fire, with every find, every few
-/// seconds on the way, and when the hero leaves. It holds GameState and the satchel. Visits to the test area and to the fully
-/// equipped island are never written down.
+/// The saved journeys. There is room for several, side by side, each in files of its own. The one that is being played is
+/// kept without being asked: at every fire, with every find, every few seconds on the way, and when the hero leaves; the
+/// others are never touched. It holds GameState and the satchel. Visits to the test area and to the fully equipped island are
+/// never written down.
 /// </summary>
 public static class Journal
 {
@@ -19,6 +21,8 @@ public static class Journal
     public sealed class Page
     {
         public int Version = Current;
+        /// <summary>Where it has been read from. The place of the file says it, not the file.</summary>
+        [JsonIgnore] public int Slot;
         public int Day;
         public float Hour = 9f;
         /// <summary>The region or the dungeon where the hero is.</summary>
@@ -51,9 +55,16 @@ public static class Journal
     /// <summary>The entry that is on its way to the disk. They go there one after the other.</summary>
     private static Task<bool> _last = Task.FromResult(true);
 
-    private static string Latest => Path.Combine(Folder, "journey.json");
+    /// <summary>How many journeys there is room for.</summary>
+    public const int Slots = 6;
+    /// <summary>The journey that is being played, from 1 on. Only its files are ever written.</summary>
+    public static int Slot { get; private set; } = 1;
+
+    /// <summary>The first journey keeps the name from the time when there was only one.</summary>
+    private static string Name(int slot) => slot == 1 ? "journey" : $"journey_{slot}";
+    private static string Latest(int slot) => Path.Combine(Folder, Name(slot) + ".json");
     /// <summary>The one before it, in case the latest cannot be read.</summary>
-    private static string Former => Path.Combine(Folder, "journey.old.json");
+    private static string Former(int slot) => Path.Combine(Folder, Name(slot) + ".old.json");
 
     /// <summary>
     /// Where journey and settings are kept: the user folder of the game, or the one named by "-- --saves=folder".
@@ -106,27 +117,28 @@ public static class Journal
         Chronicle.Pack(page);
         // Everything the game goes on changing is read here, before the other thread takes over.
         byte[] text = JsonSerializer.SerializeToUtf8Bytes(page, Form);
-        string folder = Folder;
-        _last = _last.ContinueWith(_ => Store(text, folder), TaskScheduler.Default);
+        // The files as well: by the time they are written, another journey may have been opened.
+        var (latest, former) = (Latest(Slot), Former(Slot));
+        _last = _last.ContinueWith(_ => Store(text, latest, former), TaskScheduler.Default);
     }
 
     private static float[] Row(Vector3 at, float yaw = 0f) => new[] { at.X, at.Y, at.Z, yaw };
     private static Vector3 Spot(float[] row) => new(row[0], row[1], row[2]);
 
-    private static bool Store(byte[] text, string folder)
+    private static bool Store(byte[] text, string latest, string former)
     {
         try
         {
             // First beside the old file and all the way onto the disk. Whenever the machine stops, one of them is whole.
-            Directory.CreateDirectory(folder);
-            string fresh = Path.Combine(folder, "journey.new.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(latest));
+            string fresh = Path.ChangeExtension(latest, ".new.json");
             using (var file = new FileStream(fresh, FileMode.Create))
             {
                 file.Write(text);
                 file.Flush(true);
             }
-            if (File.Exists(Latest)) File.Replace(fresh, Latest, Former);
-            else File.Move(fresh, Latest);
+            if (File.Exists(latest)) File.Replace(fresh, latest, former);
+            else File.Move(fresh, latest);
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -136,16 +148,85 @@ public static class Journal
         }
     }
 
-    /// <summary>The saved journey, or null.</summary>
-    public static Page Read()
+    /// <summary>Nothing is kept here. A file that cannot be read still takes its place, so nobody writes over it.</summary>
+    public static bool Free(int slot)
     {
         _last.Wait();
-        foreach (string file in new[] { Latest, Former })
+        return !File.Exists(Latest(slot)) && !File.Exists(Former(slot));
+    }
+
+    /// <summary>The first place where nothing is kept, or 0.</summary>
+    public static int FirstFree()
+    {
+        for (int slot = 1; slot <= Slots; slot++) if (Free(slot)) return slot;
+        return 0;
+    }
+
+    /// <summary>When this journey was played last.</summary>
+    public static DateTime Played(int slot) => File.GetLastWriteTime(File.Exists(Latest(slot)) ? Latest(slot) : Former(slot));
+
+    /// <summary>A new beginning in a free place.</summary>
+    public static bool Begin(int slot)
+    {
+        if (!Free(slot)) return false;
+        Slot = slot;
+        GameState.Begin(false);
+        return true;
+    }
+
+    /// <summary>The same journey once more, in a free place. The first one is only read. Returns false when it did not work.</summary>
+    public static bool Copy(int from, int to)
+    {
+        if (!Free(to) || Read(from, out string file) == null) return false;
+        return Try(() => File.Copy(file, Latest(to), false));
+    }
+
+    /// <summary>
+    /// Makes the place free. The files are not lost: they go into the folder "removed", with the hour in their names.
+    /// </summary>
+    public static bool Remove(int slot)
+    {
+        _last.Wait();
+        string bin = Path.Combine(Folder, "removed"), when = DateTime.Now.ToString("yyyy-MM-dd_HHmmss_fff", System.Globalization.CultureInfo.InvariantCulture);
+        return Try(() =>
+        {
+            Directory.CreateDirectory(bin);
+            foreach (string file in new[] { Former(slot), Latest(slot) })
+                if (File.Exists(file)) File.Move(file, Path.Combine(bin, $"{when}_{Path.GetFileName(file)}"));
+        });
+    }
+
+    private static bool Try(Action work)
+    {
+        try
+        {
+            work();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PushError($"The files of the journey: {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>The journey that is saved here, or null.</summary>
+    public static Page Read(int slot) => Read(slot, out _);
+
+    private static Page Read(int slot, out string source)
+    {
+        _last.Wait();
+        source = null;
+        foreach (string file in new[] { Latest(slot), Former(slot) })
         {
             if (!File.Exists(file)) continue;
             try
             {
-                if (JsonSerializer.Deserialize<Page>(File.ReadAllText(file), Form) is { Version: Current } page) return page;
+                if (JsonSerializer.Deserialize<Page>(File.ReadAllText(file), Form) is { Version: Current } page)
+                {
+                    (page.Slot, source) = (slot, file);
+                    return page;
+                }
                 GD.PushWarning($"{file} comes from another version of the game.");
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
@@ -159,6 +240,7 @@ public static class Journal
     /// <summary>Goes on from this page. Returns the scene to open, or null: the last fire on the island.</summary>
     public static string Open(Page page)
     {
+        Slot = page.Slot;
         GameState.Begin(false);
         (GameState.Day, GameState.Hour, GameState.Place) = (page.Day, page.Hour, page.Place);
         (GameState.Resume, GameState.Return) = ((new Vector3(page.X, page.Y, page.Z), page.Yaw), true);

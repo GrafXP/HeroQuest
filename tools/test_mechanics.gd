@@ -761,6 +761,8 @@ func journey() -> bool:
     card = root.gui_get_focus_owner()
     if not check(card != null and card.name == "GoOn", "the menu offers to go on"): return true
     await press("ui_accept")
+    await tick(3)
+    await press("ui_accept")
     if not check(await arrive("res://scenes/World.tscn", 900), "back to the island"): return true
     world = current_scene
     clock_ = world.get_node("DayNight")

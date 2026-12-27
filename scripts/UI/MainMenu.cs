@@ -22,11 +22,9 @@ public partial class MainMenu : Node3D
     private Vector3 _view;
     private string _next;
     private float _fade = 1f, _time;
-    /// <summary>When the player was asked whether the saved journey may go, or below zero.</summary>
-    private float _asked = -1f;
     private int _black;
-    private Journal.Page _saved;
-    private MenuCard _goOn;
+    private MenuCard _goOn, _anew;
+    private readonly System.Collections.Generic.List<Journal.Page> _saved = new();
 
     public override void _Ready()
     {
@@ -45,8 +43,8 @@ public partial class MainMenu : Node3D
 
     public override void _Notification(int what)
     {
-        // This line is put together from parts, so the card cannot translate it.
-        if (what == NotificationTranslationChanged) _goOn?.Say(_saved.Line);
+        // These lines are put together from parts, so the cards cannot translate them.
+        if (what == NotificationTranslationChanged) Count();
     }
 
     private void Skip(string scene) => GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scene);
@@ -85,26 +83,16 @@ public partial class MainMenu : Node3D
             card.CustomMinimumSize = new Vector2(470, line == "" ? 50 : 80);
             return card;
         }
-        MenuCard first = null;
-        var saved = _saved = Journal.Read();
-        if (saved != null) first = _goOn = Card("GoOn", "Go on", saved.Line, () => Open(Journal.Open(saved) ?? WorldScene));
-        string fresh = Lang.Key("Sword and shield. Everything else has to be found");
-        MenuCard anew = null;
-        anew = Card("Journey", "A new journey", fresh, () =>
+        // Whoever goes on chooses a journey first, even if there is only one: nobody shall play on in somebody else's by mistake.
+        _goOn = Card("GoOn", "Go on", " ", () => Slots(_goOn));
+        // It goes to a free place. None of the others is ever written over.
+        _anew = Card("Journey", "A new journey", " ", () =>
         {
-            // It takes the place of the saved one, so it wants to be chosen twice, and not by a double click.
-            if (saved != null && _asked < 0f)
-            {
-                _asked = _time;
-                anew.Say(Lang.T("Day {0} will be lost. Choose again to begin anew", saved.Day + 1));
-                return;
-            }
-            if (saved != null && _time < _asked + .6f) return;
-            GameState.Begin(false);
-            Open(WorldScene);
+            if (Journal.FirstFree() is > 0 and var free && Journal.Begin(free)) Open(WorldScene);
+            else Slots(_anew);
         });
-        anew.FocusExited += () => { _asked = -1f; anew.Say(fresh); };
-        first ??= anew;
+        Count();
+        var first = _goOn.Visible ? _goOn : _anew;
         Card("World", "The island, fully equipped", "To look around with every weapon and tool", () => { GameState.Begin(true); Open(WorldScene); });
         Card("TestArea", "Test area", "The practice meadow and both test dungeons", () => { GameState.Begin(true); Open(TestScene); });
         Card("Arena", "Arena", "Call any enemies, as many as you like", () => { GameState.Begin(true); Open(ArenaScene); });
@@ -118,6 +106,24 @@ public partial class MainMenu : Node3D
         _screen.AddChild(_wait = new Label { Text = "One moment...", HorizontalAlignment = HorizontalAlignment.Center, AnchorRight = 1, AnchorTop = .5f, AnchorBottom = .5f, OffsetTop = -16, OffsetBottom = 16, Visible = false });
         _wait.AddThemeFontSizeOverride("font_size", 22);
         _wait.AddThemeColorOverride("font_color", new Color("ffe2a1"));
+    }
+
+    private void Slots(Control back) => SlotsPage.Open((Control)_goOn.GetParent(), back, Open, Count);
+
+    /// <summary>Looks what is saved, and says so on the first two cards.</summary>
+    private void Count()
+    {
+        if (_goOn == null) return;
+        _saved.Clear();
+        int taken = 0;
+        for (int slot = 1; slot <= Journal.Slots; slot++)
+        {
+            if (!Journal.Free(slot)) taken++;
+            if (Journal.Read(slot) is { } page) _saved.Add(page);
+        }
+        _goOn.Visible = taken > 0;
+        _goOn.Say(_saved.Count == 1 ? _saved[0].Line : Lang.N("One journey is saved", "{0} journeys are saved", _saved.Count));
+        _anew.Say(taken < Journal.Slots ? Lang.T("Sword and shield. Everything else has to be found") : Lang.T("All {0} places are taken. Delete a journey first", Journal.Slots));
     }
 
     private void Open(string scene)

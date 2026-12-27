@@ -9,8 +9,8 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 
 1. Open the folder in Godot 4.8 .NET (`i:\tools\Godot_v4.8-stable_mono_win64\godot.cmd`) and press **F5**. Godot builds the C# project on first run.
 2. The game opens with a menu. Esc or Start pauses, and leads back to it.
-   - **A new journey** starts on the island with sword and shield. Everything else has to be found.
-   - **Go on** appears once a journey has begun and continues it at its last fire, also after the game was closed. See [Saving](#saving).
+   - **A new journey** starts on the island with sword and shield. Everything else has to be found. It never replaces another one.
+   - **Go on** appears once a journey has begun and shows up to six of them to choose from. See [Saving](#saving).
    - **The island, fully equipped** is for looking around with every weapon and tool.
    - **Test area** is the practice meadow with the gates to both dungeons, also fully equipped.
    - **Arena** is a large empty floor on which you call any enemies in any number. See [The arena](#the-arena-scenesarenatscn).
@@ -497,31 +497,38 @@ In the weighing yard the plate needs 5 and the scales hold 6 on the left. The bl
 
 ## Saving
 
-There is one journey, and it saves itself: at every camp fire, with every find, every ten seconds on the way, and when the hero leaves through the pause or the window is closed. **F5** or **Save** in the pause menu saves at once.
+There is room for **six journeys**, side by side. The one that is being played saves itself, and only that one: at every camp fire, with every find, every ten seconds on the way, and when the hero leaves through the pause or the window is closed. **F5** or **Save** in the pause menu saves at once.
 
-**Go on** starts exactly where the hero stood, on the island and in the dungeons, with everything that was in the satchel, at the hour of the last entry. Whoever was climbing, flying or falling stands where the feet last had ground. Hearts are full again. Machines, loads and half-solved puzzles are back where they begin, and a fight starts anew. If the place no longer exists after that, because a lift has gone back or a gate has shut, the last ground that does not move takes its place, then the last checkpoint. A fall or a defeat still leads to the last checkpoint or fire.
+**Go on** in the main menu opens the page with all of them. Every place shows the day, the region and when it was played last; the pause says which journey one is in. A free place begins a new journey. **Copy** puts the same journey into the next free place, for example to try something and still have the old state. **Delete** has to be pressed twice, and even then the files only move into the folder `removed`.
+
+**A new journey** goes to the first free place. It never replaces another one; when all six are taken, one has to be deleted first.
+
+Going on starts exactly where the hero stood, on the island and in the dungeons, with everything that was in the satchel, at the hour of the last entry. Whoever was climbing, flying or falling stands where the feet last had ground. Hearts are full again. Machines, loads and half-solved puzzles are back where they begin, and a fight starts anew. If the place no longer exists after that, because a lift has gone back or a gate has shut, the last ground that does not move takes its place, then the last checkpoint. A fall or a defeat still leads to the last checkpoint or fire.
 
 In a dungeon the pause also offers **Back to the entrance**, for whoever is stuck. What has been solved stays solved.
 
-Visits to the test area and to the fully equipped island are not saved and leave the journey alone. **A new journey** replaces the saved one, so it has to be chosen twice.
+Visits to the test area and to the fully equipped island are not saved and leave the journeys alone.
 
 The files lie in `%APPDATA%/Godot/app_userdata/HeroQuest`:
 
 | File | What it is |
 |---|---|
-| `journey.json` | The journey. Plain text, so it can be read and changed. |
-| `journey.old.json` | The entry before it. It steps in when the latest cannot be read. |
+| `journey.json` | The first journey. Plain text, so it can be read and changed. |
+| `journey_2.json` to `journey_6.json` | The others |
+| `journey.old.json`, `journey_2.old.json` … | The entry before the latest. It steps in when that one cannot be read. |
+| `removed/` | Deleted journeys, with day and hour in their names. Move one back under its old name to have it again. |
 | `settings.cfg` | The volume and the language |
 
-A new entry is written beside the old one and put in its place only when it is completely on the disk, so a crash cannot leave half a file. The disk work happens on another thread and costs no frame.
+A new entry is written beside the old one and put in its place only when it is completely on the disk, so a crash cannot leave half a file. Which files that are is settled when the entry is made, so a late one cannot end up in another journey. The disk work happens on another thread and costs no frame.
 
 **For new things on the island:** a one-time event calls `GameState.Finish("name")` and hands over what it gives in the same call. If an animation comes first, call it after the animation. Otherwise somebody who stops playing in between loses the gift for good. In a dungeon, whatever opens the way behind the hero has to be kept in `GameState.Done` as well. Otherwise somebody who goes on behind it is locked in; `--saving` finds such places. Fields can be added to `Journal.Page` at any time; older files get the default value. Raise `Journal.Current` only when old files must no longer be used.
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anywhere,inside,gone,fights,button,entrance,older,anew,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. With `-- --only=journey --saving`, `test_monastery.gd` saves, leaves and goes on after every room of the whole house; so do `whole` in `test_lighthouse.gd`, `test_drowned_mill.gd` and `test_crypt.gd`, `house` in `test_forge.gd` and `depths` in `test_beneath.gd`. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
+`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anywhere,inside,gone,fights,button,entrance,older,anew,slots,copies,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. With `-- --only=journey --saving`, `test_monastery.gd` saves, leaves and goes on after every room of the whole house; so do `whole` in `test_lighthouse.gd`, `test_drowned_mill.gd` and `test_crypt.gd`, `house` in `test_forge.gd` and `depths` in `test_beneath.gd`. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
 
 | File | Role |
 |---|---|
-| `scripts/Core/Journal.cs` | Writes and reads the journey |
+| `scripts/Core/Journal.cs` | Writes and reads the journeys |
+| `scripts/UI/SlotsPage.cs` | The page with all of them |
 | `scripts/Player/PlayerController.Whereabouts.cs` | Remembers where the hero stands, goes on there, and finds another place if that one is gone |
 | `scripts/Core/Settings.cs` | `settings.cfg`, and the switches of the command line |
 | `scripts/Audio/Loudness.cs` | The volume, on top of the mix in `default_bus_layout.tres` |
