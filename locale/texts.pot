@@ -292,7 +292,7 @@ msgstr ""
 msgid "Her wings are folded like a shield. They do not cover what comes from above, or from behind."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.cs:34
+#: scripts/Beneath/BeneathTheLand.cs:34 scripts/World/Island/Atlas.cs:61
 msgid "Beneath the Land"
 msgstr ""
 
@@ -324,43 +324,43 @@ msgstr ""
 msgid "It is quiet. The wall behind the lamp has a mark on it: a sword, and a crack."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:124 scripts/Crypt/OvergrownCrypt.Cloister.cs:269 scripts/Dungeon/Handle.cs:15
+#: scripts/Beneath/BeneathTheLand.Heat.cs:125 scripts/Crypt/OvergrownCrypt.Cloister.cs:270 scripts/Dungeon/Handle.cs:15
 msgid "Turn the mirror"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:207
+#: scripts/Beneath/BeneathTheLand.Heat.cs:208
 msgid "It stands. Its chain has pulled the mirror down with it, and the light lies on dull glass."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:216
+#: scripts/Beneath/BeneathTheLand.Heat.cs:217
 msgid "The lining of the bell is polished silver. The ray jumps over to the wall, and on the other side a fire goes up."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:266
+#: scripts/Beneath/BeneathTheLand.Heat.cs:267
 msgid "Shut the hood"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:299
+#: scripts/Beneath/BeneathTheLand.Heat.cs:300
 msgid "The bellows open with a groan, as far as the ceiling lets them."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:331
+#: scripts/Beneath/BeneathTheLand.Heat.cs:332
 msgid "Pull the lever"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:334
+#: scripts/Beneath/BeneathTheLand.Heat.cs:335
 msgid "The lever moves, and nothing comes. The bellows are still tied down, and the fire has no breath."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:335
+#: scripts/Beneath/BeneathTheLand.Heat.cs:336
 msgid "The fire takes one breath and falls together. Somebody has to stand on the tread while you are here."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:342
+#: scripts/Beneath/BeneathTheLand.Heat.cs:343
 msgid "Bright iron runs through the wall. A gate of clay goes up and is baked fast in its frame."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Heat.cs:371 scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17
+#: scripts/Beneath/BeneathTheLand.Heat.cs:372 scripts/Wild/Animal.cs:429 scripts/World/Forage.cs:17
 msgid "Take   {0}"
 msgstr ""
 
@@ -404,11 +404,11 @@ msgstr ""
 msgid "Four rings, and behind them the hole in its palm. All five with one throw, from the step, back towards the door you came in by."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Palm.cs:381
+#: scripts/Beneath/BeneathTheLand.Palm.cs:385
 msgid "Nothing Walks Behind You"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Palm.cs:381
+#: scripts/Beneath/BeneathTheLand.Palm.cs:385
 msgid "Five lights go out of the roof, each in its own direction. The way up is free."
 msgstr ""
 
@@ -464,51 +464,51 @@ msgstr ""
 msgid "Behind the cloth, painted on the bare rock: five people at the round table from the monastery. They are laughing. Nobody holds a chain. At the sixth place stands a honeycomb, for whoever comes late."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:97
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:99
 msgid "The form is not full yet, and the iron runs back. It wants a moment."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:100
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:102
 msgid "The water stops, and the iron stays. It holds the chain now, inside of its clay."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:155
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:158
 msgid "The mirror over the gantry turns, and looks down into the shaft now. It still has nothing to throw there."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:160
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:163
 msgid "Kick the ladder down"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:206
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:209
 msgid "The trough drops into its bearings, from the spout to the bed. Its guard stands in the light, and the bridge below is in the shade again."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:260
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:263
 msgid "Five fingertips are full, and a pawl falls over the mouth of the form. Now it may lose its fire."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:261
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:264
 msgid "The steam clears. A hand lies in the bed, grey and whole."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:274
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:277
 msgid "Tip the bed"
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:277
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:280
 msgid "The bed gives a little and falls back. There is nothing solid in it yet."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:283
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:286
 msgid "Down in the pit the hand lies on the plate, and three of six studs light up."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:304
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:307
 msgid "Four of them only come into line while six weigh on the plate. Leave your step there, and throw from the block."
 msgstr ""
 
-#: scripts/Beneath/BeneathTheLand.Shaft.cs:320
+#: scripts/Beneath/BeneathTheLand.Shaft.cs:323
 msgid "Five fingers let go. In the west a gate goes up, and in the east a chain begins to run."
 msgstr ""
 
@@ -1031,6 +1031,18 @@ msgid "LB  RB"
 msgstr ""
 
 #: scripts/Core/Keys.cs:16
+msgid "Back, L3"
+msgstr ""
+
+#: scripts/Core/Keys.cs:16
+msgid "Wheel, + and -"
+msgstr ""
+
+#: scripts/Core/Keys.cs:16
+msgid "LT  RT"
+msgstr ""
+
+#: scripts/Core/Keys.cs:16
 msgid "Enter"
 msgstr ""
 
@@ -1086,7 +1098,7 @@ msgstr ""
 msgid "The robe hangs on him like bark, and nothing gets through. It is his hands that hold on."
 msgstr ""
 
-#: scripts/Crypt/Lamps.cs:31 scripts/Crypt/OvergrownCrypt.Graves.cs:186
+#: scripts/Crypt/Lamps.cs:31 scripts/Crypt/OvergrownCrypt.Graves.cs:193
 msgid "Turn up the wick"
 msgstr ""
 
@@ -1126,7 +1138,7 @@ msgstr ""
 msgid "Open the hollow trunk"
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Burial.cs:114 scripts/Crypt/OvergrownCrypt.Theatre.cs:251
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:114 scripts/Crypt/OvergrownCrypt.Theatre.cs:257
 msgid "Turn the front drum"
 msgstr ""
 
@@ -1146,7 +1158,7 @@ msgstr ""
 msgid "There was a bud under the stone. It feels the lamp, and stays where it is."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Burial.cs:341 scripts/Crypt/OvergrownCrypt.Cloister.cs:215 scripts/Crypt/OvergrownCrypt.Theatre.cs:275
+#: scripts/Crypt/OvergrownCrypt.Burial.cs:341 scripts/Crypt/OvergrownCrypt.Cloister.cs:216 scripts/Crypt/OvergrownCrypt.Theatre.cs:281
 msgid "Old Rope"
 msgstr ""
 
@@ -1182,15 +1194,15 @@ msgstr ""
 msgid "Turn the shade"
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Cloister.cs:157 scripts/World/Island/Trails/TheMissingHour.Board.cs:118
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:157 scripts/World/Island/Trails/TheMissingHour.Board.cs:123
 msgid "Close the lid"
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Cloister.cs:261
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:262
 msgid "The casket stands in the light. Behind it, in its shadow, something begins to grow."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.cs:37
+#: scripts/Crypt/OvergrownCrypt.cs:37 scripts/World/Island/Atlas.cs:59
 msgid "The Overgrown Crypt"
 msgstr ""
 
@@ -1218,11 +1230,11 @@ msgstr ""
 msgid "The trunk of the Elder Root is hollow. A stair winds up to the well, and down past two more doors."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Graves.cs:127
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:134
 msgid "The knocking has stopped."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Graves.cs:191
+#: scripts/Crypt/OvergrownCrypt.Graves.cs:198
 msgid "The light goes on through the gap. Behind it, too, something draws back."
 msgstr ""
 
@@ -1242,23 +1254,23 @@ msgstr ""
 msgid "Behind the wall lies the hollow trunk. The stair goes up from here to the well."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Theatre.cs:232
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:238
 msgid "Beside the bars a bridge comes down, and it stays down. Nobody has to go back through the leaves."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Theatre.cs:232
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:238
 msgid "The second bridge comes down. One gap is left."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Theatre.cs:232
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:238
 msgid "The third bridge comes down. The five have let the hero through."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Theatre.cs:245
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:251
 msgid "An arch wants its leaf in the light. The bridge between them wants its own in the dark."
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Theatre.cs:277
+#: scripts/Crypt/OvergrownCrypt.Theatre.cs:283
 msgid "The rear drum turns by itself, one face further, and stops. A feather above it shivers."
 msgstr ""
 
@@ -1362,7 +1374,7 @@ msgstr ""
 msgid "Wait to be found"
 msgstr ""
 
-#: scripts/Foes/Arena.cs:36 scripts/UI/SatchelMenu.cs:428
+#: scripts/Foes/Arena.cs:36 scripts/UI/SatchelMenu.cs:438
 msgid "Hearts"
 msgstr ""
 
@@ -1464,7 +1476,7 @@ msgstr ""
 msgid "Nobody comes unless you call."
 msgstr ""
 
-#: scripts/Foes/Arena.cs:434
+#: scripts/Foes/Arena.cs:441
 msgid "Choose enemies"
 msgstr ""
 
@@ -1584,83 +1596,83 @@ msgstr ""
 msgid "Call   {0}"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:27
+#: scripts/Foes/Strongholds.cs:28
 msgid "Smoke Hollow"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:27
+#: scripts/Foes/Strongholds.cs:28
 msgid "The fire belongs to whoever is left."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:28
+#: scripts/Foes/Strongholds.cs:29
 msgid "Drum Meadow"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:28
+#: scripts/Foes/Strongholds.cs:29
 msgid "For the first time in weeks one can hear the lake."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:29
+#: scripts/Foes/Strongholds.cs:30
 msgid "The Warchief's Hall"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:29
+#: scripts/Foes/Strongholds.cs:30
 msgid "The antlers above the gate are only antlers."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:30
+#: scripts/Foes/Strongholds.cs:31
 msgid "The Open Graves"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:30
+#: scripts/Foes/Strongholds.cs:31
 msgid "Everybody lies where he belongs."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:31
+#: scripts/Foes/Strongholds.cs:32
 msgid "Black Pools"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:31
+#: scripts/Foes/Strongholds.cs:32
 msgid "The water is still. That is all it ever was."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:32
+#: scripts/Foes/Strongholds.cs:33
 msgid "Hanging Wood"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:32
+#: scripts/Foes/Strongholds.cs:33
 msgid "Some of the cocoons are old. Some are not."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:33
+#: scripts/Foes/Strongholds.cs:34
 msgid "Stranded Boats"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:33
+#: scripts/Foes/Strongholds.cs:34
 msgid "Nobody waits for this crew any more."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:34
+#: scripts/Foes/Strongholds.cs:35
 msgid "Slag Yard"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:34
+#: scripts/Foes/Strongholds.cs:35
 msgid "The heaps go cold."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:35
+#: scripts/Foes/Strongholds.cs:36
 msgid "Shrike Rock"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:35
+#: scripts/Foes/Strongholds.cs:36
 msgid "The sky above it is empty."
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:36
+#: scripts/Foes/Strongholds.cs:37
 msgid "The Empty Watch"
 msgstr ""
 
-#: scripts/Foes/Strongholds.cs:36
+#: scripts/Foes/Strongholds.cs:37
 msgid "Relieved, after all this time."
 msgstr ""
 
@@ -1668,7 +1680,7 @@ msgstr ""
 msgid "It is quiet here again."
 msgstr ""
 
-#: scripts/Foes/Titan.cs:282
+#: scripts/Foes/Titan.cs:284
 msgid "Hard as stone there. It must have a softer side."
 msgstr ""
 
@@ -1740,19 +1752,19 @@ msgstr ""
 msgid "Four rings and the eye of the hammer. From the middle of the step they lie inside one another."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Court.cs:220
+#: scripts/Forge/ForgeInTheSnow.Court.cs:221
 msgid "Drink"
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Court.cs:231
+#: scripts/Forge/ForgeInTheSnow.Court.cs:232
 msgid "The Forge Burns"
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Court.cs:231
+#: scripts/Forge/ForgeInTheSnow.Court.cs:232
 msgid "The spear is yours. He nods to the door, where water has begun to drip, and does not say what he would do."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.cs:36
+#: scripts/Forge/ForgeInTheSnow.cs:36 scripts/World/Island/Atlas.cs:60
 msgid "The Forge in the Snow"
 msgstr ""
 
@@ -1792,7 +1804,7 @@ msgstr ""
 msgid "The furnace stays shut. Every stud has to lie bare, from the inlet to the outlet."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Foundry.cs:70 scripts/Forge/ForgeInTheSnow.Tunnel.cs:162
+#: scripts/Forge/ForgeInTheSnow.Foundry.cs:70 scripts/Forge/ForgeInTheSnow.Tunnel.cs:164
 msgid "Open the snow chute"
 msgstr ""
 
@@ -1876,19 +1888,19 @@ msgstr ""
 msgid "Two tarred lines hold a plate over the gutter. One can be seen from here. The other runs down behind the chimney, and iron covers it on the side that looks this way."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Hearth.cs:83
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:85
 msgid "Work the bellows"
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Hearth.cs:139
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:150
 msgid "One of two. The plate hangs askew, and the metal in it leans against the rim."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Hearth.cs:139
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:150
 msgid "One of two. The nearer line still holds the plate."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Hearth.cs:146
+#: scripts/Forge/ForgeInTheSnow.Hearth.cs:157
 msgid "Bright metal runs along the gutter, through the wall, and into the second bucket."
 msgstr ""
 
@@ -1908,15 +1920,15 @@ msgstr ""
 msgid "The brake is free. Drops still fall from it when the air has long stopped."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Intake.cs:136
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:137
 msgid "Start the snow engine"
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Intake.cs:140
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:141
 msgid "The blades turn. Snow flies through the pipe, down to the hall, into a bucket."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Intake.cs:178
+#: scripts/Forge/ForgeInTheSnow.Intake.cs:179
 msgid "Turn the hood"
 msgstr ""
 
@@ -1972,23 +1984,23 @@ msgstr ""
 msgid "A balance with two empty buckets. One hangs under a pipe with frost on it, the other under a spout black with soot. Both of them together would pull the rail down."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:153
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:155
 msgid "Tip the crucible"
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:166
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:168
 msgid "Snow in an empty form. It melts and runs away."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:167
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:169
 msgid "Too early. What has not run to the end runs back."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:253
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:255
 msgid "The cage does not move. Its crank has no handle, only a square hole where one belongs."
 msgstr ""
 
-#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:286
+#: scripts/Forge/ForgeInTheSnow.Tunnel.cs:288
 msgid "Both buckets hang low. In the hall a rail has gone down into the floor."
 msgstr ""
 
@@ -2112,7 +2124,7 @@ msgstr ""
 msgid "In the painted water a stair is mirrored. Above the water there is none."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Chart.cs:101 scripts/Lighthouse/Lighthouse.Chart.cs:276
+#: scripts/Lighthouse/Lighthouse.Chart.cs:101 scripts/Lighthouse/Lighthouse.Chart.cs:278
 msgid "Turn the upper pair"
 msgstr ""
 
@@ -2128,7 +2140,7 @@ msgstr ""
 msgid "Open the way up"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.cs:31
+#: scripts/Lighthouse/Lighthouse.cs:31 scripts/World/Island/Atlas.cs:57
 msgid "The Lighthouse"
 msgstr ""
 
@@ -2144,23 +2156,23 @@ msgstr ""
 msgid "In the light every hood is clear. What burns inside can be reached by nothing but an arrow."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Lens.cs:209
+#: scripts/Lighthouse/Lighthouse.Lens.cs:211
 msgid "Turn the great lamp"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Lens.cs:218
+#: scripts/Lighthouse/Lighthouse.Lens.cs:220
 msgid "The Light Goes Up"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Lens.cs:218
+#: scripts/Lighthouse/Lighthouse.Lens.cs:220
 msgid "Over the sea the beam turns again, and what crawls at night keeps away from it."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Lens.cs:328
+#: scripts/Lighthouse/Lighthouse.Lens.cs:335
 msgid "Hood"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Lens.cs:360
+#: scripts/Lighthouse/Lighthouse.Lens.cs:367
 msgid "The glass is blind and too hard. Something has to shine on it."
 msgstr ""
 
@@ -2176,7 +2188,7 @@ msgstr ""
 msgid "A sea chart in crayon. It ends where the paper ends, and there a small ship waves."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Stores.cs:242
+#: scripts/Lighthouse/Lighthouse.Stores.cs:243
 msgid "The landing folds out and holds. High on the far wall the same rod has pulled a hood aside."
 msgstr ""
 
@@ -2196,7 +2208,7 @@ msgstr ""
 msgid "The ship does not move. Its cable runs up, along the ceiling, and out over the south door."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:276 scripts/Lighthouse/Lighthouse.Upper.cs:437
+#: scripts/Lighthouse/Lighthouse.Upper.cs:276 scripts/Lighthouse/Lighthouse.Upper.cs:459
 msgid "Turn the prism"
 msgstr ""
 
@@ -2204,19 +2216,19 @@ msgstr ""
 msgid "One half goes back to the well, the other into the pipe. Somewhere beyond the wall a sail begins to glow."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:353
+#: scripts/Lighthouse/Lighthouse.Upper.cs:362
 msgid "The light runs back under the ledge and on through the rock. In the south a lamp has woken."
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:387
+#: scripts/Lighthouse/Lighthouse.Upper.cs:408
 msgid "Sound the horn"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:493
+#: scripts/Lighthouse/Lighthouse.Upper.cs:519
 msgid "Turn the rod"
 msgstr ""
 
-#: scripts/Lighthouse/Lighthouse.Upper.cs:507
+#: scripts/Lighthouse/Lighthouse.Upper.cs:533
 msgid "The teeth have closed around the pearl. In the well a cable goes slack, and the ship is free."
 msgstr ""
 
@@ -2228,19 +2240,19 @@ msgstr ""
 msgid "The empty boat. Six places, and a lantern that still burns."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Court.cs:187
+#: scripts/Mill/DrownedMill.Court.cs:197
 msgid "Join the wheel to the stones"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Court.cs:194
+#: scripts/Mill/DrownedMill.Court.cs:204
 msgid "The Wheel Turns"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Court.cs:194
+#: scripts/Mill/DrownedMill.Court.cs:204
 msgid "Above, two millstones begin to sing. Somebody will have to bring grain."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.cs:30
+#: scripts/Mill/DrownedMill.cs:30 scripts/World/Island/Atlas.cs:58
 msgid "The Drowned Mill"
 msgstr ""
 
@@ -2292,7 +2304,7 @@ msgstr ""
 msgid "Something flat and heavy scrapes along the tunnel. In the lock next door a chain begins to rattle."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Races.cs:354
+#: scripts/Mill/DrownedMill.Races.cs:357
 msgid "Throw the clutch"
 msgstr ""
 
@@ -2308,39 +2320,39 @@ msgstr ""
 msgid "Release the pump"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:92 scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:94
+#: scripts/Mill/DrownedMill.Tanks.cs:95 scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:94
 msgid "Work the pump"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:105
+#: scripts/Mill/DrownedMill.Tanks.cs:108
 msgid "Five into three: the small tank is full, and two measures stay behind. The pump never stops halfway."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:195
+#: scripts/Mill/DrownedMill.Tanks.cs:201
 msgid "Choose the tank"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:216
+#: scripts/Mill/DrownedMill.Tanks.cs:227
 msgid "The outlet of the small tank swings open. Now the pump can draw from all three."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:281
+#: scripts/Mill/DrownedMill.Tanks.cs:292
 msgid "A float at the lip of the small tank has tipped a catch. The lift in the corner is free, and it stays free."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:291
+#: scripts/Mill/DrownedMill.Tanks.cs:302
 msgid "Four and four. The pins fall into place, and out of two halves becomes one ferry."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:331
+#: scripts/Mill/DrownedMill.Tanks.cs:342
 msgid "Lock the stones"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:340
+#: scripts/Mill/DrownedMill.Tanks.cs:351
 msgid "Both stones turn inwards now, as they were meant to. In the east a winch pays out its rope, all the way back to the great race."
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:386
+#: scripts/Mill/DrownedMill.Tanks.cs:397
 msgid "Sack"
 msgstr ""
 
@@ -2392,15 +2404,15 @@ msgstr ""
 msgid "Tarred Line"
 msgstr ""
 
-#: scripts/Mill/Lines.cs:102
+#: scripts/Mill/Lines.cs:105
 msgid "The line is soaked in tar. It frays a little and holds. A small axe is stamped into its tag."
 msgstr ""
 
-#: scripts/Mill/Lines.cs:110
+#: scripts/Mill/Lines.cs:113
 msgid "Iron on this side. The bare fibres are on the other, and an axe comes home by the straightest way."
 msgstr ""
 
-#: scripts/Mill/Lines.cs:138
+#: scripts/Mill/Lines.cs:142
 msgid "Vane"
 msgstr ""
 
@@ -2452,19 +2464,19 @@ msgstr ""
 msgid "The blow that counts comes out of the air. Fold the wing over the mark, and strike."
 msgstr ""
 
-#: scripts/Monastery/Monastery.Court.cs:270
+#: scripts/Monastery/Monastery.Court.cs:271
 msgid "Untie the last knot"
 msgstr ""
 
-#: scripts/Monastery/Monastery.Court.cs:277
+#: scripts/Monastery/Monastery.Court.cs:278
 msgid "The Table Is Cleared"
 msgstr ""
 
-#: scripts/Monastery/Monastery.Court.cs:277
+#: scripts/Monastery/Monastery.Court.cs:278
 msgid "The hall comes to rest, and the wind takes over what it carried."
 msgstr ""
 
-#: scripts/Monastery/Monastery.cs:32
+#: scripts/Monastery/Monastery.cs:32 scripts/World/Island/Atlas.cs:56
 msgid "The Cliff Monastery"
 msgstr ""
 
@@ -2496,7 +2508,7 @@ msgstr ""
 msgid "Five pegs. Four of them have been empty for a long time."
 msgstr ""
 
-#: scripts/Monastery/Monastery.Flight.cs:255
+#: scripts/Monastery/Monastery.Flight.cs:259
 msgid "One treads, one flies. The brothers were never fewer than two."
 msgstr ""
 
@@ -2532,7 +2544,7 @@ msgstr ""
 msgid "The second rope has gone slack. Nothing holds the hall in the refectory now."
 msgstr ""
 
-#: scripts/Monastery/Monastery.Wings.cs:285
+#: scripts/Monastery/Monastery.Wings.cs:301
 msgid "Loosen the knot"
 msgstr ""
 
@@ -2572,15 +2584,15 @@ msgstr ""
 msgid "Something smooth has carried me here."
 msgstr ""
 
-#: scripts/Player/PlayerController.Torch.cs:220
+#: scripts/Player/PlayerController.Torch.cs:247
 msgid "A new day."
 msgstr ""
 
-#: scripts/Player/PlayerController.Torch.cs:220
+#: scripts/Player/PlayerController.Torch.cs:247
 msgid "The sun stands high."
 msgstr ""
 
-#: scripts/Player/PlayerController.Torch.cs:220
+#: scripts/Player/PlayerController.Torch.cs:247
 msgid "The light is going."
 msgstr ""
 
@@ -2616,229 +2628,285 @@ msgstr ""
 msgid "sheathed"
 msgstr ""
 
-#: scripts/UI/Hud.cs:27
+#: scripts/UI/Hud.cs:28
 msgid "WASD / Left stick"
 msgstr ""
 
-#: scripts/UI/Hud.cs:27
+#: scripts/UI/Hud.cs:28
 msgid "Move"
 msgstr ""
 
-#: scripts/UI/Hud.cs:28
+#: scripts/UI/Hud.cs:29
 msgid "Mouse / Right stick"
 msgstr ""
 
-#: scripts/UI/Hud.cs:28
+#: scripts/UI/Hud.cs:29
 msgid "Camera (wheel: zoom)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:29
+#: scripts/UI/Hud.cs:30
 msgid "Shift / RB / L3"
 msgstr ""
 
-#: scripts/UI/Hud.cs:29
+#: scripts/UI/Hud.cs:30
 msgid "Sprint (uses stamina)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:30
+#: scripts/UI/Hud.cs:31
 msgid "Alt / Caps Lock"
 msgstr ""
 
-#: scripts/UI/Hud.cs:30
+#: scripts/UI/Hud.cs:31
 msgid "Walk"
 msgstr ""
 
-#: scripts/UI/Hud.cs:31
+#: scripts/UI/Hud.cs:32
 msgid "Space / A"
 msgstr ""
 
-#: scripts/UI/Hud.cs:31
+#: scripts/UI/Hud.cs:32
 msgid "Jump"
 msgstr ""
 
-#: scripts/UI/Hud.cs:32
+#: scripts/UI/Hud.cs:33
 msgid "Ctrl / B"
 msgstr ""
 
-#: scripts/UI/Hud.cs:32
+#: scripts/UI/Hud.cs:33
 msgid "Roll (again: chain, late in a fall: soft landing)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:33
+#: scripts/UI/Hud.cs:34
 msgid "Crouch (sneak, fits 1.3 m gaps)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:34
+#: scripts/UI/Hud.cs:35
 msgid "E / Tab / R3"
 msgstr ""
 
-#: scripts/UI/Hud.cs:34
+#: scripts/UI/Hud.cs:35
 msgid "Lock on (flick mouse or stick: switch)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:35
+#: scripts/UI/Hud.cs:36
 msgid "LMB / F / X / RT"
 msgstr ""
 
-#: scripts/UI/Hud.cs:35
+#: scripts/UI/Hud.cs:36
 msgid "Attack (3 x: combo)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:36
+#: scripts/UI/Hud.cs:37
 msgid "Hold LMB"
 msgstr ""
 
-#: scripts/UI/Hud.cs:36
+#: scripts/UI/Hud.cs:37
 msgid "Charge, release: spin"
 msgstr ""
 
-#: scripts/UI/Hud.cs:37
+#: scripts/UI/Hud.cs:38
 msgid "LMB in the air"
 msgstr ""
 
-#: scripts/UI/Hud.cs:37
+#: scripts/UI/Hud.cs:38
 msgid "Jump attack (slams the ground)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:38
+#: scripts/UI/Hud.cs:39
 msgid "RMB / Q / LB"
 msgstr ""
 
-#: scripts/UI/Hud.cs:38
+#: scripts/UI/Hud.cs:39
 msgid "Shield block (bow: aim in first person)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:39
+#: scripts/UI/Hud.cs:40
 msgid "1-5, T / D-pad"
 msgstr ""
 
-#: scripts/UI/Hud.cs:39
+#: scripts/UI/Hud.cs:40
 msgid "Choose a weapon"
 msgstr ""
 
-#: scripts/UI/Hud.cs:40
+#: scripts/UI/Hud.cs:41
 msgid "V / Hold D-pad down"
 msgstr ""
 
-#: scripts/UI/Hud.cs:40
+#: scripts/UI/Hud.cs:41
 msgid "Sheathe or draw"
 msgstr ""
 
-#: scripts/UI/Hud.cs:41
+#: scripts/UI/Hud.cs:42
 msgid "G / D-pad up"
 msgstr ""
 
-#: scripts/UI/Hud.cs:41
+#: scripts/UI/Hud.cs:42
 msgid "Throw (hold: aim), again: call back"
 msgstr ""
 
-#: scripts/UI/Hud.cs:42
+#: scripts/UI/Hud.cs:43
 msgid "Bow: hold LMB / RT"
 msgstr ""
 
-#: scripts/UI/Hud.cs:42
+#: scripts/UI/Hud.cs:43
 msgid "Draw, release: shoot (wheel: zoom)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:43
+#: scripts/UI/Hud.cs:44
 msgid "B / D-pad down"
 msgstr ""
 
-#: scripts/UI/Hud.cs:43
+#: scripts/UI/Hud.cs:44
 msgid "Torch (hold block: stretch it out)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:44
+#: scripts/UI/Hud.cs:45
 msgid "Use: take, lift, push, open, rest"
 msgstr ""
 
-#: scripts/UI/Hud.cs:45
+#: scripts/UI/Hud.cs:46
 msgid "Eat what is at hand"
 msgstr ""
 
-#: scripts/UI/Hud.cs:46
+#: scripts/UI/Hud.cs:47
 msgid "I / Back"
 msgstr ""
 
-#: scripts/UI/Hud.cs:46 scripts/UI/SatchelMenu.cs:302
+#: scripts/UI/Hud.cs:47 scripts/UI/SatchelMenu.cs:312
 msgid "Satchel"
 msgstr ""
 
-#: scripts/UI/Hud.cs:47
+#: scripts/UI/Hud.cs:48
+msgid "M / Back, L3"
+msgstr ""
+
+#: scripts/UI/Hud.cs:48 scripts/UI/TravelBook.cs:20
+msgid "Map"
+msgstr ""
+
+#: scripts/UI/Hud.cs:49
+msgid "Log: everything you have read"
+msgstr ""
+
+#: scripts/UI/Hud.cs:50
 msgid "Walk into steep rock"
 msgstr ""
 
-#: scripts/UI/Hud.cs:47
+#: scripts/UI/Hud.cs:50
 msgid "Climb (Space: leap, with back: kick off, Ctrl: let go)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:48
+#: scripts/UI/Hud.cs:51
 msgid "Deep water"
 msgstr ""
 
-#: scripts/UI/Hud.cs:48
+#: scripts/UI/Hud.cs:51
 msgid "Swim (Shift: faster, Space: leap out)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:49
+#: scripts/UI/Hud.cs:52
 msgid "Space in the air"
 msgstr ""
 
-#: scripts/UI/Hud.cs:49
+#: scripts/UI/Hud.cs:52
 msgid "Open or close the glider"
 msgstr ""
 
-#: scripts/UI/Hud.cs:50
+#: scripts/UI/Hud.cs:53
 msgid "LMB while gliding"
 msgstr ""
 
-#: scripts/UI/Hud.cs:50
+#: scripts/UI/Hud.cs:53
 msgid "Drop into a plunging strike"
 msgstr ""
 
-#: scripts/UI/Hud.cs:51
+#: scripts/UI/Hud.cs:54
 msgid "Simulate getting hit"
 msgstr ""
 
-#: scripts/UI/Hud.cs:52
+#: scripts/UI/Hud.cs:55
 msgid "Animation viewer (Z / X: switch clip)"
 msgstr ""
 
-#: scripts/UI/Hud.cs:53
+#: scripts/UI/Hud.cs:56
 msgid "Slow motion / respawn"
 msgstr ""
 
-#: scripts/UI/Hud.cs:54
+#: scripts/UI/Hud.cs:57
 msgid "Save the journey"
 msgstr ""
 
-#: scripts/UI/Hud.cs:55
+#: scripts/UI/Hud.cs:58
 msgid "Close this guide"
 msgstr ""
 
-#: scripts/UI/Hud.cs:56
+#: scripts/UI/Hud.cs:59
 msgid "Esc / Start"
 msgstr ""
 
-#: scripts/UI/Hud.cs:56
+#: scripts/UI/Hud.cs:59
 msgid "Pause, main menu"
 msgstr ""
 
-#: scripts/UI/Hud.cs:119
+#: scripts/UI/Hud.cs:124
 msgid "F1    Field guide"
 msgstr ""
 
-#: scripts/UI/Hud.cs:143
+#: scripts/UI/Hud.cs:148
 msgid "ANIMATION VIEWER   {0}   ({1}/{2})   {3:0.00}s / {4:0.00}s     Z / X switch   F2 exit"
 msgstr ""
 
-#: scripts/UI/Hud.cs:174
+#: scripts/UI/Hud.cs:179
 msgid "You fell..."
 msgstr ""
 
-#: scripts/UI/Hud.cs:185
+#: scripts/UI/Hud.cs:190
 msgid "CONTROLS"
 msgstr ""
+
+#: scripts/UI/LogPage.cs:82
+msgid "{0} of {1} solved"
+msgstr ""
+
+#: scripts/UI/LogPage.cs:90
+msgid "One entry"
+msgid_plural "{0} entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: scripts/UI/LogPage.cs:234 scripts/UI/TravelBook.cs:310
+msgid "Dungeons"
+msgstr ""
+
+#: scripts/UI/LogPage.cs:234
+msgid "Trails"
+msgstr ""
+
+#: scripts/UI/LogPage.cs:234
+msgid "Trails of puzzles"
+msgstr ""
+
+#: scripts/UI/LogPage.cs:234
+msgid "Places"
+msgstr ""
+
+#: scripts/UI/LogPage.cs:234
+msgid "On the way"
+msgstr ""
+
+#: scripts/UI/LogPage.cs:287
+msgid "Nothing has been written down yet. Whatever you read from now on can be read again here."
+msgstr ""
+
+#: scripts/UI/LogPage.cs:333 scripts/UI/TravelBook.cs:279
+msgid "Nothing read here yet."
+msgstr ""
+
+#: scripts/UI/LogPage.cs:348
+msgid "One more puzzle of this trail is still to be found."
+msgid_plural "{0} more puzzles of this trail are still to be found."
+msgstr[0] ""
+msgstr[1] ""
 
 #: scripts/UI/MainMenu.cs:71
 msgid "HeroQuest"
@@ -2894,6 +2962,10 @@ msgstr ""
 
 #: scripts/UI/MainMenu.cs:118
 msgid "One moment..."
+msgstr ""
+
+#: scripts/UI/MapView.cs:292
+msgid "North"
 msgstr ""
 
 #: scripts/UI/MusterMenu.cs:69
@@ -3034,99 +3106,99 @@ msgstr ""
 msgid "Treasures"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:211
+#: scripts/UI/SatchelMenu.cs:221
 msgid "First call your weapon back."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:220
+#: scripts/UI/SatchelMenu.cs:230
 msgid "Not in a fight. {eat} eats what is at hand, if there is time."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:221
+#: scripts/UI/SatchelMenu.cs:231
 msgid "It would do nothing for you now."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:307
-msgid "{page}   turn the page          {ui_cancel}   close"
+#: scripts/UI/SatchelMenu.cs:317
+msgid "{page}   turn the page          {book}   map and log          {ui_cancel}   close"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:426
+#: scripts/UI/SatchelMenu.cs:436
 msgid "Animals met   {0} of {1}"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:427
+#: scripts/UI/SatchelMenu.cs:437
 msgid "Enemies beaten   {0}"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:432
+#: scripts/UI/SatchelMenu.cs:442
 msgid "Breath"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:438
+#: scripts/UI/SatchelMenu.cs:448
 msgid "Arrows"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:452
+#: scripts/UI/SatchelMenu.cs:462
 msgid "The five gifts"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:525
+#: scripts/UI/SatchelMenu.cs:535
 msgid "Something is missing here. Others have carried it before you."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:526
+#: scripts/UI/SatchelMenu.cs:536
 msgid "Room for more."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:527
+#: scripts/UI/SatchelMenu.cs:537
 msgid "Things that belong somewhere else find their place here."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:528
+#: scripts/UI/SatchelMenu.cs:538
 msgid "What stays with you for good."
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:544
+#: scripts/UI/SatchelMenu.cs:554
 msgid "Restores {0}"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:555
+#: scripts/UI/SatchelMenu.cs:565
 msgid "{ui_accept}   eat it now"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:556
+#: scripts/UI/SatchelMenu.cs:566
 msgid "at hand:  {eat}"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:556
+#: scripts/UI/SatchelMenu.cs:566
 msgid "{eat}   keep it at hand"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:557
+#: scripts/UI/SatchelMenu.cs:567
 msgid "{drop}   put one down"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:559
+#: scripts/UI/SatchelMenu.cs:569
 msgid "in your hand"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:559
+#: scripts/UI/SatchelMenu.cs:569
 msgid "{ui_accept}   take it"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:571
+#: scripts/UI/SatchelMenu.cs:581
 msgid "Arrows do one to three, twice that in the head"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:572
+#: scripts/UI/SatchelMenu.cs:582
 msgid "Blows of {0}"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:573
+#: scripts/UI/SatchelMenu.cs:583
 msgid ", thrown {0}"
 msgstr ""
 
-#: scripts/UI/SatchelMenu.cs:574
+#: scripts/UI/SatchelMenu.cs:584
 msgid ", both hands"
 msgstr ""
 
@@ -3140,6 +3212,152 @@ msgstr ""
 
 #: scripts/UI/SettingsPage.cs:47
 msgid "Language"
+msgstr ""
+
+#: scripts/UI/SkyHud.cs:58
+msgid "new on the map   {map}"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:20
+msgid "Log"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:203
+msgid "Travel book"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:209
+msgid "{page}   turn the page        {zoom}   closer or further        {use}   where I am        {ui_accept}   what I have read there        {ui_cancel}   close"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:210
+msgid "{page}   turn the page        {ui_accept}   show it on the map        {ui_cancel}   close"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:283
+msgid "One more in the log."
+msgid_plural "{0} more in the log."
+msgstr[0] ""
+msgstr[1] ""
+
+#: scripts/UI/TravelBook.cs:289
+msgid "This place is on no map."
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:289
+msgid "You are here:   {0}"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:298
+msgid "{0}, done {1}"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:303
+msgid "Whatever you come close to appears here by itself. Land you have not seen yet has no colours."
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:310
+msgid "Puzzles"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:310
+msgid "Hidden treasures"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:310
+msgid "Camp fires"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:311
+msgid "Lookouts"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:311
+msgid "Landmarks"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:311
+msgid "Enemy camps"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:311
+msgid "Giants"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:318
+msgid "Dungeon"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:319
+msgid "Puzzle {0} of {1}:   {2}"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:320
+msgid "Hidden treasure"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:321
+msgid "Camp fire"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:322
+msgid "Lookout"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:323
+msgid "Enemy camp"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:324
+msgid "Giant"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:325
+msgid "Landmark"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:331
+msgid "Finished"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:332
+msgid "Not finished yet"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:333
+msgid "Solved"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:334
+msgid "Not solved yet"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:335
+msgid "You have its treasure"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:336
+msgid "Its treasure is still there"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:337
+msgid "Cleared once"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:338
+msgid "Not cleared yet"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:339
+msgid "Beaten"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:340
+msgid "Not beaten yet"
+msgstr ""
+
+#: scripts/UI/TravelBook.cs:341
+msgid "You can rest here."
 msgstr ""
 
 #: scripts/Weights/PushBlock.cs:25
@@ -3294,6 +3512,462 @@ msgstr ""
 msgid "My satchel has no room for another kind."
 msgstr ""
 
+#: scripts/World/Island/Atlas.cs:36 scripts/World/Island/Trails/BreadForTheRoad.cs:19
+msgid "Bread for the Road"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:36
+msgid "The Upside-Down Loaf"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:36
+msgid "The Sign That Travelled"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:36
+msgid "The Oak Kept Count"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:36
+msgid "Shelter for Three"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:36
+msgid "A Cart That Climbs"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:36
+msgid "The Last Toll"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37 scripts/World/Island/Trails/LettersOnTheWind.cs:21
+msgid "Letters on the Wind"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37
+msgid "Reading Upside Down"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37
+msgid "A Stone That Ought to Be Missing"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37
+msgid "Two Lights and One Shadow"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37
+msgid "The Letter That Came Back"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37
+msgid "The Postman's False Bottom"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:37
+msgid "The Bag With No Address"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38 scripts/World/Island/Trails/TheMissingHour.cs:19
+msgid "The Missing Hour"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38
+msgid "Three Breakfasts"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38
+msgid "The Broken Circle"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38
+msgid "A Day Pressed Flat"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38
+msgid "A Garden Under the Floor"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38
+msgid "The Late Stone"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:38
+msgid "The Hour With No Sun"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39 scripts/World/Island/Trails/LastBoatAcross.cs:20
+msgid "Last Boat Across"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39
+msgid "Tickets Against the Current"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39
+msgid "The Bell That Floated"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39
+msgid "The Well Went Sideways"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39
+msgid "A Gate for Minnows"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39
+msgid "Under the Drawbridge"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:39
+msgid "The Boat That Runs Uphill"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40 scripts/World/Island/Trails/WhereTheDeerWent.cs:20
+msgid "Where the Deer Went"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40
+msgid "The Little Hoof"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40
+msgid "The Moving Tree"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40
+msgid "A Reply Too Small for the Bell"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40
+msgid "Five Hunters, One Trail"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40
+msgid "Knots That Remember the Wind"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:40
+msgid "The Fence That Lets the Small Ones Through"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41 scripts/World/Island/Trails/FireUnderTheSnow.cs:21
+msgid "Fire Under the Snow"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41
+msgid "The Mine Breathed First"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41
+msgid "The Gallery That Should Stay Shut"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41
+msgid "The Horizon in a Cup"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41
+msgid "Water That Falls Upwards"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41
+msgid "Three Silent Icicles"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:41
+msgid "Hot Enough to Carry"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42 scripts/World/Island/Trails/CoastOnTwoCharts.cs:22
+msgid "A Coast on Two Charts"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42
+msgid "The Boat on the Ceiling"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42
+msgid "When the Horizon Breaks"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42
+msgid "The Wet Side of a Wall"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42
+msgid "A Gull With Four Wings"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42
+msgid "The Sea Has a Back Door"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:42
+msgid "The Pilot Saw It Twice"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43 scripts/World/Island/Trails/BothHalvesOfAHouse.cs:20
+msgid "Both Halves of a House"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43
+msgid "The Toll Without a Booth"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43
+msgid "The Room With No Floor"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43
+msgid "The Dry Waterfall"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43
+msgid "The Window in the Ground"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43
+msgid "The Echo That Goes Up"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:43
+msgid "Speaking Against the Water"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:44 scripts/World/Island/Trails/LongWayHome.cs:16
+msgid "The Long Way Home"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:44
+msgid "A Parcel for the Other Side"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:44
+msgid "The Last to Cross"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:44
+msgid "A Message in the Salt"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:44
+msgid "The Warm End of the Wire"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:44
+msgid "The Extra Place"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:73
+msgid "The Barrow"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:74
+msgid "The Old Oak"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:75
+msgid "Two Lamps"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:76
+msgid "The Hanging Basket"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:77
+msgid "The Skerry"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:78
+msgid "The Bell Across the River"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:79
+msgid "The Raised Bridge"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:80
+msgid "Three Knots"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:81
+msgid "The White Rock"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:82
+msgid "The Great Chimney"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:83
+msgid "The Root Cellar"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:84
+msgid "The Cracked Sea Wall"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:85
+msgid "The Old Gallery"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:86
+msgid "The Row of Moor Stones"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:87
+msgid "Three Icicles"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:89
+msgid "Home Fire"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:90
+msgid "Pilgrims' Rest"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:91
+msgid "Moor Fire"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:92
+msgid "Edge Camp"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:93
+msgid "Ferry House"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:94
+msgid "Woodcutters' Camp"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:95
+msgid "Miners' Hut"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:96
+msgid "Salt Huts"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:98
+msgid "Western Lookout"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:99
+msgid "The Summit"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:100
+msgid "Eastern Lookout"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:101
+msgid "Southern Lookout"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:102
+msgid "The Headland"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:104
+msgid "Five Stones"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:105
+msgid "Moor Circle"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:106
+msgid "Toll House"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:107
+msgid "The Watchtower"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:108
+msgid "The Sea Arch"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:109
+msgid "Hunting Stones"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:110
+msgid "The Old Farm"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:111
+msgid "The Beacon"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:112
+msgid "Salt Works"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:113
+msgid "The Wreck"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:114
+msgid "Half a House"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:115
+msgid "The Pier of Five Seals"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:116
+msgid "The Great Seal"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:117
+msgid "The Dam"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:118
+msgid "The Bronze Disc in the Lake"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:119
+msgid "Drowned Lane"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:120
+msgid "The Elder Root"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:121
+msgid "The Hollow Giant"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:122
+msgid "The Ropeway"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:123
+msgid "The Frozen Lake"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:124
+msgid "The Hut in the Bog"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:125
+msgid "The Bench Under the Pine"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:126
+msgid "The Ship's Bow"
+msgstr ""
+
+#: scripts/World/Island/Atlas.cs:127
+msgid "The Pilot's Rock"
+msgstr ""
+
 #: scripts/World/Island/Bog.cs:115
 msgid "The moss gives way. Where the white tufts stand, it holds."
 msgstr ""
@@ -3422,11 +4096,11 @@ msgstr ""
 msgid "From here one sees all of it: the wood, the lake, the cliffs, and in the middle the hole, and the five who stand around it."
 msgstr ""
 
-#: scripts/World/Island/ForgePeaks.Heights.cs:245
+#: scripts/World/Island/ForgePeaks.Heights.cs:247
 msgid "Loosen the brake"
 msgstr ""
 
-#: scripts/World/Island/ForgePeaks.Heights.cs:252
+#: scripts/World/Island/ForgePeaks.Heights.cs:254
 msgid "The block lets go of the cable. Far below, something heavy answers."
 msgstr ""
 
@@ -3450,7 +4124,7 @@ msgstr ""
 msgid "The last chain. Now only the five seals on the pier still hold the stone."
 msgstr ""
 
-#: scripts/World/Island/GreatSeal.cs:175
+#: scripts/World/Island/GreatSeal.cs:178
 msgid "Far below, stone moves on stone. Nothing holds it any more."
 msgstr ""
 
@@ -3790,11 +4464,11 @@ msgstr ""
 msgid "With the spear you open the ground. We ask you not to."
 msgstr ""
 
-#: scripts/World/Island/TheSink.cs:492
+#: scripts/World/Island/TheSink.cs:494
 msgid "Five hold the ground shut. All of them in one breath, or none."
 msgstr ""
 
-#: scripts/World/Island/TheSink.Depths.cs:334
+#: scripts/World/Island/TheSink.Depths.cs:336
 msgid "Five in a circle. None of them looks out."
 msgstr ""
 
@@ -3816,10 +4490,6 @@ msgstr ""
 
 #: scripts/World/Island/TowerLid.cs:118
 msgid "A taut cord holds the lid, with the sign of a wing on its seal. Whoever tied it lives in the monastery on the cliffs."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:20
-msgid "Both Halves of a House"
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:21
@@ -4066,10 +4736,6 @@ msgstr ""
 msgid "Pull the brake"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:19
-msgid "Bread for the Road"
-msgstr ""
-
 #: scripts/World/Island/Trails/BreadForTheRoad.cs:20
 msgid "An old print in the baked ash: a whole ear, half an ear, a bare stalk. The bricks in the door bear the same three pictures."
 msgstr ""
@@ -4176,10 +4842,6 @@ msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:318
 msgid "Slide the armrest"
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:22
-msgid "A Coast on Two Charts"
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.cs:23
@@ -4330,40 +4992,36 @@ msgstr ""
 msgid "Let the vane down"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:175
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:193
 msgid "Push the upright slit"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:176
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:194
 msgid "Push the level slit"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:177
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:195
 msgid "Look through both slits"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:178
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:196
 msgid "Pull the catch"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:281
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:299
 msgid "Move the strip"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:282
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:300
 msgid "Move the notch"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:283
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:301
 msgid "Turn the chart over"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:284
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:302
 msgid "Close the frame"
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:21
-msgid "Fire Under the Snow"
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:22
@@ -4426,31 +5084,31 @@ msgstr ""
 msgid "Three lines, and behind them the horizon, and they are one. The lid sits. Through its two tubes one sees a shelf in the west, below the ridge, and a ledge over the icicles in the east. A plumb bob of copper has come down on both of them."
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:110
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:112
 msgid "Fit the hose here"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:120
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:122
 msgid "Push the mitten on"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:121
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:123
 msgid "Press the bellows"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:243
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:245
 msgid "Raise the lintel again"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:376 scripts/World/Island/Trails/LastBoatAcross.Lift.cs:100
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:378 scripts/World/Island/Trails/LastBoatAcross.Lift.cs:100
 msgid "Turn the wheel"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:392
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:394
 msgid "Let the lid down"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:393
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:395
 msgid "Look over the cups"
 msgstr ""
 
@@ -4542,28 +5200,24 @@ msgstr ""
 msgid "Open the tap"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:252
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:262
 msgid "Open the clip"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:252
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:262
 msgid "Clip the cord"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:349 scripts/World/Island/Trails/LongWayHome.Wire.cs:101
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:363 scripts/World/Island/Trails/LongWayHome.Wire.cs:102
 msgid "Let steam in"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:350 scripts/World/Island/Trails/LongWayHome.Wire.cs:103
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:364 scripts/World/Island/Trails/LongWayHome.Wire.cs:104
 msgid "Let cold water in"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:351
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:365
 msgid "Let the tooth fall"
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.cs:20
-msgid "Last Boat Across"
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:21
@@ -4750,10 +5404,6 @@ msgstr ""
 msgid "Let the boat down again"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:21
-msgid "Letters on the Wind"
-msgstr ""
-
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:22
 msgid "A frame with three rings. Beside each of them a picture is stitched into the threads: a tower, a lamp, a bell. All three stand on their heads."
 msgstr ""
@@ -4806,19 +5456,19 @@ msgstr ""
 msgid "Push the frame along"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:252
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:254
 msgid "Turn the vane"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:257
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:259
 msgid "Fix the vane"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:375
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:377
 msgid "Slide the far mask"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:377
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:379
 msgid "Pull the ring"
 msgstr ""
 
@@ -4938,10 +5588,6 @@ msgstr ""
 msgid "Loose the cleat"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.cs:16
-msgid "The Long Way Home"
-msgstr ""
-
 #: scripts/World/Island/Trails/LongWayHome.cs:17
 msgid "A bag of letters, blown flat against the wrong side of the grille. In front of it a loop of rope lies in the grass, and its line leads to a forked peg."
 msgstr ""
@@ -5030,39 +5676,39 @@ msgstr ""
 msgid "The little one goes first. Behind it the plank swings around the staff and lies over the second ditch, and the doe follows. In front of the farm a board has come up: a hoof and a boat on one bench, the hoof on the left."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:93
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:95
 msgid "Turn the drawing"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:117
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:119
 msgid "Take the plank"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:117
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:119
 msgid "Lay the plank here"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:117
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:119
 msgid "Lay it down again"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:124
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:126
 msgid "Take the staff"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:124
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:126
 msgid "Put the staff in here"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:124 scripts/World/Island/Trails/Trail.cs:382
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:126 scripts/World/Island/Trails/Trail.cs:384
 msgid "Put it back"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:133
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:135
 msgid "Send the calf first"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:133
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:135
 msgid "Send the doe first"
 msgstr ""
 
@@ -5178,96 +5824,92 @@ msgstr ""
 msgid "The iron shrinks around the rivet and holds. The wire hums, from the peaks to the ravine and on to the long table. A tray slides out with two enamel mugs, side by side: a keel on the left one, a mitten on the right one."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:92
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:93
 msgid "Push the pin down"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:92
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:93
 msgid "Pull the pin up"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:101
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:102
 msgid "Shut the steam off"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:102
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:103
 msgid "Let the pawl fall"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:104
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:105
 msgid "Let the knocks in"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:20
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:21
 msgid "A lid of oak over a bed, tied down with a dry line. White roots stick out under its edge."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:21
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:22
 msgid "Three rollers with onions in them. On the inside of the lid are the stains of their roots. It is hinged at the back, so what is near the hinge down here is near the hinge up there."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:22
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:23
 msgid "The roots do not meet the stains. The lid swings open again."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:23
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:24
 msgid "The roots print a hook: three squares in a row, and one that turns the corner. The tile comes out of the lid."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:24
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:25
 msgid "The same hook as on the other tile. This one stays here."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:25
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:26
 msgid "Three sleeves of bronze under a stretched string. Two of them touch it. The middle one hangs too low, behind the edge of a stone, and what one sees in the puddle is only its picture."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:26
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:27
 msgid "The middle sleeve does not touch the string. The sled is tied to it."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:27
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:28
 msgid "A third stone rings, late, from under the turf. It rises, and on its face is a hook."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:28
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:29
 msgid "Nine slabs, and none of them gives way. In the frame beside them two places are empty: one for a boot, one for a tile."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:29
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:30
 msgid "Three suns that rise in the north, three that set in the south. In the middle row there is only a chipped cup, on the right."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:30
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:31
 msgid "The slabs come up again, one after the other."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:31
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:32
 msgid "The lid over the spring does not move. Something under the board still holds it down."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:32
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:33
 msgid "The last slab goes down, and somewhere water runs. As soon as you step off, it comes up again."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:33
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:34
 msgid "The spring breaks free and runs down the hill. Far below, old shutters rise from the bog, one after the other, and mark a dry way through it."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:85
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:87
 msgid "Turn the roller"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:244
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:250
 msgid "Haul the sled"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:350
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:356
 msgid "Pull the lid up"
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.cs:19
-msgid "The Missing Hour"
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:20
@@ -5370,28 +6012,24 @@ msgstr ""
 msgid "Press the toe"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:47
+#: scripts/World/Island/Trails/Trail.cs:49
 msgid "The trail is complete."
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:47
+#: scripts/World/Island/Trails/Trail.cs:49
 msgid "{0} of {1}"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:382
+#: scripts/World/Island/Trails/Trail.cs:384
 msgid "Take it"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:382
+#: scripts/World/Island/Trails/Trail.cs:384
 msgid "Put it here"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:382
+#: scripts/World/Island/Trails/Trail.cs:384
 msgid "Swap them"
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:20
-msgid "Where the Deer Went"
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:21
@@ -5673,67 +6311,67 @@ msgid ""
 "The second one is tied where no foot reaches. The axe does not mind."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:2288
+#: scenes/HourlessBelfry.tscn:2290
 msgid ""
 "Here the great bells were cast.\n"
 "The gong calls the machines to work, if it is struck by someone who means it."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:2913
+#: scenes/HourlessBelfry.tscn:2915
 msgid ""
 "When the tower was whole it rang the long peal, and the roof opened to the sky.\n"
 "Dawn rang second."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:3411
+#: scenes/HourlessBelfry.tscn:3413
 msgid ""
 "The windlass that wound the bells was turned by the wind.\n"
 "One breath, three wheels, six sails."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:3910
+#: scenes/HourlessBelfry.tscn:3912
 msgid ""
 "The throat of the tower swallows whoever walks and carries whoever sails.\n"
 "Every breath has its hour. Its bells hang where only a shot can wake them."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:3916
+#: scenes/HourlessBelfry.tscn:3918
 msgid ""
 "Three bells that share one voice. They answer only when they are struck in one breath.\n"
 "Something long and thin would go through all of them."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:3922
+#: scenes/HourlessBelfry.tscn:3924
 msgid ""
 "The cage lets nothing in.\n"
 "But what is called home does not ask the bars."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:4457
+#: scenes/HourlessBelfry.tscn:4459
 msgid ""
 "The long peal climbs down from the light into the dark.\n"
 "Noon rang first."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:5560
+#: scenes/HourlessBelfry.tscn:5562
 msgid ""
 "Three stone singers, three hours. Each sings only in its own.\n"
 "Stone lungs hold nothing but the breath that left them. Hand it back."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:5752
+#: scenes/HourlessBelfry.tscn:5754
 msgid ""
 "The stones drift until something stops them, and what stops them comes and goes.\n"
 "The signs in the floor tell when."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:5940
+#: scenes/HourlessBelfry.tscn:5942
 msgid ""
 "He guards the wall in front of him and trusts the wall behind.\n"
 "The hand that throws does not need to look at him. What comes home comes from there."
 msgstr ""
 
-#: scenes/HourlessBelfry.tscn:6375
+#: scenes/HourlessBelfry.tscn:6377
 msgid ""
 "Then came the tongue that says nothing and is heard by everyone.\n"
 "Midnight was last."

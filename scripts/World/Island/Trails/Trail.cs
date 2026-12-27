@@ -32,8 +32,10 @@ public abstract partial class Trail : Section
     protected static bool Did(string id) => GameState.Done.Contains(id);
     protected static bool Any(params string[] ids) => ids.Any(Did);
     /// <summary>A line in the text panel. It is translated there.</summary>
-    protected void Tell(string words) => DungeonDirector.Hud(this)?.Whisper(words);
+    protected void Tell(string words) => DungeonDirector.Hud(this)?.Whisper(words, this);
     protected PlayerController Hero => DungeonDirector.Hero(this);
+    /// <summary>The puzzle of this trail whose post is closest to a place.</summary>
+    public string Nearest(Vector3 at) => Steps.Where(Atlas.Posts.ContainsKey).MinBy(id => Atlas.Posts[id].DistanceSquaredTo(at));
     protected bool Close(Vector3 at, float reach) => Hero is { } hero && hero.GlobalPosition.DistanceTo(at) < reach;
 
     /// <summary>A puzzle of this trail is solved, for good.</summary>
@@ -44,7 +46,7 @@ public abstract partial class Trail : Section
         Music.Sting("solved");
         VaultKit.Shatter(this, at, new Color("ffd572"), 26, 3.4f, true);
         int n = Steps.Count(Did);
-        DungeonDirector.Hud(this)?.Announce(Name_, n == Steps.Length ? Lang.T("The trail is complete.") : Lang.T("{0} of {1}", n, Steps.Length));
+        DungeonDirector.Hud(this)?.Announce(Name_, n == Steps.Length ? Lang.T("The trail is complete.") : Lang.T("{0} of {1}", n, Steps.Length), false);
         if (words != "") Tell(words);
         foreach (var node in GetParent().GetChildren())
             if (node is Trail trail) trail.Heard(id);

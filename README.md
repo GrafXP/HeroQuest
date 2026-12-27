@@ -42,6 +42,7 @@ This is the first slice of a cel-shaded open-world action adventure. It contains
 | Use: take, open, set in, rest at a fire, turn the sundial, catch small animals, lift and put down, take hold of a block | R | Y |
 | Eat what is at hand. It takes a good second, and a hit interrupts it. On a gamepad the button uses things first, if there is something to use. | X | Y |
 | Satchel. The game waits while it is open. | I | Back |
+| Travel book: [map and log](#map-and-log). The game waits as well. | M, J | Back, then L3 |
 | Rotate and tilt the hero preview | Drag over the hero. Double-click to reset. | Right stick |
 | Simulate getting hit | H | |
 | Animation viewer (Z / X switch clips) | F2 | |
@@ -432,6 +433,31 @@ What was picked grows again after some days. Jars hold food now and then. In the
 | `scripts/World/Island/Larder.cs`, `Finds.cs`, `Mural.cs` | Where food grows, where the finds lie, the painting |
 
 The scenarios `forage,eating,satchel,finding,larder,mural,journey` of `tools/test_mechanics.gd` play all of it, the last one from the menu.
+
+## Map and log
+
+The travel book has two pages. **M** opens the map, **J** the log, Q and E turn the page. With a gamepad one gets there from the satchel, with the left stick pressed.
+
+- **The map** shows the whole island and where the hero stands and looks. Inside a dungeon a ring marks its door. Land the hero has not been to yet is only drawn in brown ink; it gets its colours within 75 m around the hero.
+- **Whatever comes close appears on it by itself**, with a note under the dial of the sun: 6 dungeons, 53 small puzzles, 15 hidden treasures, 8 camp fires, 5 lookouts, 24 landmarks and 10 enemy camps. The 6 giants only appear when they wake up. The number on a puzzle is its place in the trail, the colour belongs to the trail. A jade rim with a tick means solved, finished or cleared.
+- **The log** keeps every text word for word: stones, sights, what puzzles and dungeons say, title cards, and those remarks of the hero that help later. There is a chapter for every dungeon, every trail and every region; the chapters of the trails also show which puzzles have been found and solved. The same text is only written down once.
+- Enter leads from a place on the map to its texts, and from a chapter to the map.
+
+The journal saves all of it. Older journeys get everything on the map that is already done; texts from before are not in the log until they are read again. The meadow and the arena are on no map, and in the arena M calls the enemies.
+
+Texts stay for twice as long as they first did: title cards 8.4 s, the text panel 10 s or more, remarks 6.4 s (`CardTime` and `WhisperTime` in `VaultHud`, `Remark` in `PlayerController.Torch.cs`).
+
+**A new place** needs one line in `Atlas.cs`. A new puzzle gets one through its `TrailPost`, and its name in the table `Trails`. Texts that go through `Whisper`, `Announce` or a `Tablet` are in the log without further ado; `Announce(…, false)` keeps one out, and `Remark(…, true)` puts one in.
+
+| File | Role |
+|---|---|
+| `scripts/Core/Chronicle.cs` | What has been found, walked and read |
+| `scripts/World/Island/Atlas.cs`, `Scout.cs` | All places with their names, kinds and events; finds them when the hero comes close, and says to which chapter a text belongs |
+| `scripts/UI/TravelBook.cs`, `MapView.cs`, `LogPage.cs`, `MapSigns.cs` | The book, its two pages, and the signs |
+| `tools/gen_map.py`, `assets/ui/map/` | Draws the picture from `island.bin`: `uv run tools/gen_map.py`, about 25 s. Run it again when the ground has changed. A second picture shows the lake after it has fallen |
+| `shaders/map.gdshader` | Brown ink where nobody has been |
+
+`godot --headless --path . --fixed-fps 60 --script tools/test_map.gd` checks that every place is where the table says, finds each of them, reads, saves and goes on; `-- --only=table,finds,walks,texts,keys_,older,kept,inside,ways_`. `tools/look_map.gd` takes pictures of it.
 
 ## Carrying and weights
 
@@ -1156,6 +1182,7 @@ To swap in a hand-made model, export a GLB to the same path with the same bone a
 | `scripts/Player/PlayerController.Sound.cs` | The hero's footsteps, swings, hits and rushing air |
 | `scripts/UI/Hud.cs` | Hearts, stamina wheel, charge meter, lock-on bars and reticle, health bars, debug readout, help, viewer banner |
 | `scripts/UI/MainMenu.cs`, `PauseMenu.cs`, `MenuCard.cs` | The first screen with its picture, the pause, and the choices both are made of |
+| `scripts/UI/TravelBook.cs` and others | [Map and log](#map-and-log) |
 | `scripts/World/Island/*` | The island: see its section above |
 | `scripts/Wild/*` | The animals: see their section above |
 | `scripts/Foes/*` | The enemies of the island: see their section above |

@@ -980,7 +980,7 @@ func pause() -> bool:
     bind()
     await tick(20)
     var card := get_first_node_in_group("overlay")
-    card.call("Announce", "One", "two")
+    card.call("Announce", "One", "two", true)
     await tick(4)
     check(card.get("Announcing"), "a title card is shown")
     await press("debug_help")

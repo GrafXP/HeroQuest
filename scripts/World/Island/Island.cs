@@ -112,6 +112,9 @@ public partial class Island : Node3D
         AddChild(Threats);
         Threats.Build(Land);
         AddChild(new Wild.Flutter { Name = "Flutter" });
+        var scout = new Scout { Name = "Scout" };
+        AddChild(scout);
+        scout.Build(this);
         // Animals and enemies choose their places on the land as it was in the beginning. Only then the lake falls.
         if (Core.GameState.Done.Contains(Sluice.Id)) Ebb(true);
         BuildTime = clock.Elapsed.TotalMilliseconds;

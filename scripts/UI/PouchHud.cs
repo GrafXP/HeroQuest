@@ -44,7 +44,7 @@ public partial class PouchHud : Control
             else _notes.Add(new Note { Id = id, Count = count, First = first });
         }
         foreach (var note in _notes) note.Age += dt;
-        _notes.RemoveAll(n => n.Age > (n.First ? 5f : 3f));
+        _notes.RemoveAll(n => n.Age > (n.First ? 10f : 6f));
         _slot = Mathf.MoveToward(_slot, Satchel.Food.Count > 0 ? 1f : 0f, dt * 4f);
         if (_player.Beheld != "") _shown = _player.Beheld;
         _card = Mathf.MoveToward(_card, _player.BeheldFor > .55f ? 1f : 0f, dt * 5f);
@@ -87,7 +87,7 @@ public partial class PouchHud : Control
         {
             var note = _notes[^(i + 1)];
             var item = Items.Of(note.Id);
-            float life = note.First ? 5f : 3f, a = Mathf.Min(1f, note.Age * 6f) * Mathf.Min(1f, (life - note.Age) * 2.5f);
+            float life = note.First ? 10f : 6f, a = Mathf.Min(1f, note.Age * 6f) * Mathf.Min(1f, (life - note.Age) * 2.5f);
             string line = note.Count > 1 ? $"{item.Name}  ×{note.Count}" : item.Name, more = note.First ? Up(item.Effect) : "";
             float w = 74f + Mathf.Max(font.GetStringSize(line, HorizontalAlignment.Left, -1, 18).X, more == "" ? 0f : font.GetStringSize(more, HorizontalAlignment.Left, -1, 14).X) + 18f;
             var r = new Rect2(at.X - 26f * (1f - Mathf.Min(1f, note.Age * 6f)), at.Y - i * 62f, w, 54f);

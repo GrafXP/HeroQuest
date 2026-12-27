@@ -152,6 +152,8 @@ public abstract partial class Titan : Foe, IGiant
         Say(Kind.Alarm);
         DungeonDirector.Rumble(this, .22f, 40f);
         var hud = DungeonDirector.Hud(this);
+        // Now one knows where it lives.
+        if (World.Island.Land.Current != null) Chronicle.Discover(Mark(Kind.Id), Middle ?? GlobalPosition);
         if (!_named) hud?.Announce(Kind.Title, Epithet);
         _named = true;
         hud?.ShowBoss(this, FullName);
@@ -279,7 +281,7 @@ public abstract partial class Titan : Foe, IGiant
         Sfx.Play("clang", at, -2f, .8f);
         if (_hinted) return;
         _hinted = true;
-        Hero?.Remark("Hard as stone there. It must have a softer side.");
+        Hero?.Remark("Hard as stone there. It must have a softer side.", true);
     }
 
     public override void Bruise(int damage) => Hurt(damage, false, LockPoint);

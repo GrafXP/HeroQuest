@@ -9,7 +9,7 @@ public partial class VaultHud : Control
 {
     protected static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2"), Red = new("ef4245");
     public static readonly StringName Group = "overlay";
-    private const float CardTime = 4.2f, WhisperTime = 5f;
+    private const float CardTime = 8.4f, WhisperTime = 10f;
 
     public int Seeds;
     private string _title = "", _subtitle = "", _text = "", _bossName = "";
@@ -36,9 +36,10 @@ public partial class VaultHud : Control
     }
 
     // Everything that is said here is translated here: write plain English where it is called.
-    /// <summary>Show a title card. A new card cuts the current one short instead of covering it.</summary>
-    public void Announce(string title, string subtitle)
+    /// <summary>Show a title card. A new card cuts the current one short instead of covering it. keep: it goes into the log.</summary>
+    public void Announce(string title, string subtitle, bool keep = true)
     {
+        if (keep) World.Island.Atlas.Note(this, subtitle, title);
         _cards.Enqueue((Lang.T(title), Lang.T(subtitle)));
         _card = Mathf.Min(_card, .7f);
     }
@@ -50,12 +51,17 @@ public partial class VaultHud : Control
         {
             (_reading, _text, _open) = (source, Lang.T(text), true);
             _whisper = 0f;
+            World.Island.Atlas.Note(source, text);
         }
         else if (_reading == source) _open = false;
     }
 
-    /// <summary>A short line in the text panel that leaves by itself. Longer ones stay a little longer.</summary>
-    public void Whisper(string text) => (_reading, _text, _open, _whisper) = (null, Lang.T(text), true, Mathf.Max(WhisperTime, .045f * text.Length));
+    /// <summary>A short line in the text panel that leaves by itself. Longer ones stay a little longer. by: who says it, for the log.</summary>
+    public void Whisper(string text, Node by = null)
+    {
+        (_reading, _text, _open, _whisper) = (null, Lang.T(text), true, Mathf.Max(WhisperTime, .09f * text.Length));
+        World.Island.Atlas.Note(by ?? this, text);
+    }
 
     /// <summary>Cut to black and fade back in.</summary>
     public void Blink() => _blink = 1f;

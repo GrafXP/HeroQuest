@@ -63,6 +63,8 @@ public partial class PauseMenu : CanvasLayer
             return;
         }
         if (!e.IsActionPressed(GameInput.Pause) && !(Open && e.IsActionPressed("ui_cancel"))) return;
+        // Something else has stopped the game already: the satchel, the travel book. The key closes that, and does not open this over it.
+        if (!Open && GetTree().Paused) return;
         Set(!Open);
         GetViewport().SetInputAsHandled();
     }

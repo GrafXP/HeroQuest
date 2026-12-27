@@ -34,6 +34,10 @@ public static class Journal
         public List<Satchel.Slot> Food = new(), Kept = new();
         public string Quick = "";
         public Dictionary<string, float> Taken = new();
+        /// <summary>The map and the log, see Chronicle.</summary>
+        public List<Chronicle.Find> Found = new();
+        public List<Chronicle.Word> Words = new();
+        public string Walked = "";
 
         /// <summary>For the menu.</summary>
         public string Line => GameState.Line(Day, Hour, Place);
@@ -99,6 +103,7 @@ public static class Journal
         if (GameState.Here is { } here)
             (page.Scene, page.At, page.Firm, page.Back) = (here.Scene, Row(here.At, here.Yaw), Row(here.Firm), Row(here.Back, here.BackYaw));
         Satchel.Pack(page);
+        Chronicle.Pack(page);
         // Everything the game goes on changing is read here, before the other thread takes over.
         byte[] text = JsonSerializer.SerializeToUtf8Bytes(page, Form);
         string folder = Folder;
@@ -163,6 +168,7 @@ public static class Journal
         GameState.Met.UnionWith(page.Met);
         foreach (var (key, when) in page.Taken) GameState.Taken[key] = when;
         Satchel.Unpack(page);
+        Chronicle.Unpack(page);
         // Entries from before this was kept, and scenes that no longer exist, lead to the fire.
         bool known = page is { At.Length: 4, Firm.Length: 4, Back.Length: 4 } && page.Scene != "" && ResourceLoader.Exists(page.Scene);
         GameState.Here = known ? new Whereabouts(page.Scene, Spot(page.At), page.At[3], Spot(page.Firm), Spot(page.Back), page.Back[3]) : null;

@@ -50,6 +50,8 @@ public partial class GameInput : Node
     /// <summary>Eat what is at hand. Shares its gamepad button with Use, which comes first.</summary>
     public static readonly StringName Eat = "eat";
     public static readonly StringName Satchel = "satchel";
+    /// <summary>The two pages of the travel book. A gamepad gets there from the satchel.</summary>
+    public static readonly StringName Map = "map", Log = "quest_log";
     /// <summary>In the arena: choose the enemies, let the same ones in again, send them away.</summary>
     public static readonly StringName Muster = "muster", MusterAgain = "muster_again", MusterOut = "muster_out";
 
@@ -97,6 +99,9 @@ public partial class GameInput : Node
         Keys(Use, Key.R); Button(Use, JoyButton.Y);
         Keys(Eat, Key.X); Button(Eat, JoyButton.Y);
         Keys(Satchel, Key.I); Button(Satchel, JoyButton.Back);
+        // In the arena, which is on no map, the same key calls the enemies.
+        Keys(Map, Key.M);
+        Keys(Log, Key.J);
         Keys(Muster, Key.M);
         Keys(MusterAgain, Key.N);
         Keys(MusterOut, Key.K);
@@ -104,6 +109,9 @@ public partial class GameInput : Node
         Keys(PrevAnim, Key.Z, Key.Bracketleft);
         Keys(NextAnim, Key.X, Key.Bracketright);
         Keys(Pause, Key.Escape); Button(Pause, JoyButton.Start);
+        // The engine only knows keys for these two. The menus say A and B.
+        foreach (var (action, button) in new[] { ("ui_accept", JoyButton.A), ("ui_cancel", JoyButton.B) })
+            InputMap.ActionAddEvent(action, new InputEventJoypadButton { ButtonIndex = button, Device = -1 });
     }
 
     public override void _Input(InputEvent e)

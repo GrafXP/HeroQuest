@@ -272,8 +272,16 @@ public partial class PlayerController : CharacterBody3D
     // =======================================================================================
     // Main loop
     // =======================================================================================
+    private bool _awakes;
+    public override void _Notification(int what)
+    {
+        if (what == NotificationUnpaused) _awakes = true;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
+        // The key that has closed a menu means nothing in the game: B would roll, A would jump.
+        if (_awakes) { _awakes = false; return; }
         float dt = (float)delta;
         if (_landing is { } here) Arrive(here);
         _breathBefore = Stamina;

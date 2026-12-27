@@ -95,7 +95,7 @@ public partial class Homecoming : Node3D
     /// <summary>Nobody opens a menu that cannot be seen. The key for the pause ends the flight instead.</summary>
     private void Menus(bool on)
     {
-        foreach (string name in new[] { "PauseMenu", "Satchel" }) _hud?.GetNodeOrNull(name)?.SetProcessInput(on);
+        foreach (string name in new[] { "PauseMenu", "Satchel", "TravelBook" }) _hud?.GetNodeOrNull(name)?.SetProcessInput(on);
     }
 
     private void Look(float t)

@@ -38,6 +38,9 @@ public partial class Strongholds : Section
     };
     // [/texts]
 
+    /// <summary>In English.</summary>
+    public static string NameOf(string id) => Names[id].Name;
+
     private Threats Threats => Island.Threats;
     private Transform3D _at;
     /// <summary>The fire of the camp that is being built. Whoever clears it may rest there.</summary>

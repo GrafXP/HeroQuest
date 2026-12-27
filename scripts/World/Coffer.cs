@@ -149,7 +149,7 @@ public partial class Coffer : StaticBody3D, IUsable
             Sfx.Play("coffer_locked", GlobalPosition + Vector3.Up * .5f);
             var shake = CreateTween();
             foreach (float a in new[] { -.05f, .02f, -.03f, 0f }) shake.TweenProperty(_lid, "rotation:x", a, .06f);
-            hero.Remark("Locked. Somebody will have the key.");
+            hero.Remark("Locked. Somebody will have the key.", true);
             return;
         }
         Open = true;

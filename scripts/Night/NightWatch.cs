@@ -78,7 +78,7 @@ public partial class NightWatch : Node3D
         if (sent > 0 && !_warned)
         {
             _warned = true;
-            hero.Remark("The ground is moving. They will not like fire.");
+            hero.Remark("The ground is moving. They will not like fire.", true);
         }
         return sent;
     }

@@ -287,7 +287,7 @@ public partial class RootCurtain : RootWork
         public bool TakeHit(in HitInfo hit)
         {
             Sfx.Play("straw_hit", hit.Point, -4f, .7f);
-            if (!Told && DungeonDirector.Hero(this) is { } hero) { Told = true; hero.Remark("It has grown again before the blade is back."); }
+            if (!Told && DungeonDirector.Hero(this) is { } hero) { Told = true; hero.Remark("It has grown again before the blade is back.", true); }
             return true;
         }
     }

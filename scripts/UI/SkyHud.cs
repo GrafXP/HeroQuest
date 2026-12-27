@@ -2,6 +2,7 @@ using Godot;
 using HeroQuest.Core;
 using HeroQuest.Player;
 using HeroQuest.World;
+using HeroQuest.World.Island;
 
 namespace HeroQuest.UI;
 
@@ -13,7 +14,9 @@ public partial class SkyHud : Control
 {
     private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Pale = new("cfe3ff"), Dusk = new("ff9a5c");
     private PlayerController _player;
-    private float _offer, _remark;
+    private float _offer, _remark, _news;
+    private Atlas.Place _found;
+    private const float NewsTime = 6f;
     private string _prompt = "";
 
     public override void _Ready()
@@ -38,7 +41,28 @@ public partial class SkyHud : Control
         if (_player.Offered != null) _prompt = Lang.T(_player.Offered.Prompt);
         _offer = Mathf.MoveToward(_offer, _player.Offered != null ? 1f : 0f, dt * 6f);
         _remark = Hud.Helping ? 0f : Mathf.MoveToward(_remark, _player.RemarkTime > .35f ? 1f : 0f, dt * 3.5f);
+        _news = Mathf.Max(0f, _news - dt);
+        // One after the other. If there are many, each of them has less time.
+        if (_news <= (Chronicle.News.Count > 0 ? NewsTime * .55f : 0f) && !Hud.Helping && Chronicle.News.TryDequeue(out string id) && Atlas.Of(id) is { } place)
+        {
+            (_found, _news) = (place, NewsTime);
+            Audio.Sfx.Ui("page_turn");
+        }
         QueueRedraw();
+    }
+
+    /// <summary>Below the dial: what has just been put on the map.</summary>
+    private void News(Font font, Vector2 corner)
+    {
+        float a = Mathf.Min(1f, (NewsTime - _news) * 4f) * Mathf.Min(1f, _news * 2f);
+        string name = Lang.T(_found.Name), more = Lang.K("new on the map   {map}");
+        float w = 70f + Mathf.Max(font.GetStringSize(name, HorizontalAlignment.Left, -1, 18).X, font.GetStringSize(more, HorizontalAlignment.Left, -1, 14).X) + 18f;
+        var r = new Rect2(corner.X - w + 24f * (1f - a), corner.Y, w, 54f);
+        DrawRect(r, new Color(Ink, .84f * a));
+        DrawLine(new Vector2(r.End.X, r.Position.Y), r.End, new Color(Gold, a), 2.5f);
+        MapSigns.Draw(this, _found, r.Position + new Vector2(34f, 27f), 15f, a);
+        DrawString(font, r.Position + new Vector2(68f, 24f), name, HorizontalAlignment.Left, -1, 18, new Color(Gold, a));
+        DrawString(font, r.Position + new Vector2(68f, 43f), more, HorizontalAlignment.Left, -1, 14, new Color(.93f, .98f, .95f, .75f * a));
     }
 
     public override void _Draw()
@@ -47,6 +71,7 @@ public partial class SkyHud : Control
         var size = GetViewportRect().Size;
         var font = ThemeDB.FallbackFont;
         if (DayNight.Of(this) is { } clock) Dial(new Vector2(size.X - 74f, 66f), clock);
+        if (_news > 0f && _found != null && !Hud.Helping) News(font, new Vector2(size.X - 30f, 92f));
         if (_offer > .01f)
         {
             string key_ = Keys.Of(GameInput.Use);

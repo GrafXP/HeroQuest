@@ -24,6 +24,6 @@ public partial class Sight : Node3D, IUsable
     public void Use(PlayerController hero)
     {
         First = false;
-        DungeonDirector.Hud(this)?.Whisper(Words);
+        DungeonDirector.Hud(this)?.Whisper(Words, this);
     }
 }

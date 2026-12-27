@@ -589,7 +589,7 @@ func tongues() -> bool:
     player.call("Teleport", thing.global_position + Vector3(0, .3, 0), 0.)
     await tick(40)
     check(player.get("OfferedPrompt") == "Nehmen:   Fackel", "names in prompts: %s" % player.get("OfferedPrompt"))
-    player.call("Remark", "A new day.")
+    player.call("Remark", "A new day.", false)
     check(player.get("Remarked") == "Ein neuer Tag.", "the hero as well: %s" % player.get("Remarked"))
     await press("pause")
     card("Menu").pressed.emit()

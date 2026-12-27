@@ -17,7 +17,7 @@ public partial class Hud : Control
     public static bool Helping { get; private set; }
     private float _staminaAlpha;
     private float _fps;
-    private float _prompt = 7f;
+    private float _prompt = 14f;
     private static readonly Color Ink = new("172435"), Gold = new("ffe2a1"), Jade = new("60f5d2");
     private float _fade;
     private float _spin;
@@ -45,6 +45,8 @@ public partial class Hud : Control
         ("R / Y", "Use: take, lift, push, open, rest"),
         ("X / Y", "Eat what is at hand"),
         ("I / Back", "Satchel"),
+        ("M / Back, L3", "Map"),
+        ("J", "Log: everything you have read"),
         ("Walk into steep rock", "Climb (Space: leap, with back: kick off, Ctrl: let go)"),
         ("Deep water", "Swim (Shift: faster, Space: leap out)"),
         ("Space in the air", "Open or close the glider"),
@@ -67,6 +69,7 @@ public partial class Hud : Control
         AddChild(new SkyHud { Name = "SkyHud" });
         AddChild(new PouchHud { Name = "PouchHud" });
         AddChild(new SatchelMenu { Name = "Satchel" });
+        AddChild(new TravelBook { Name = "TravelBook" });
         AddChild(new PauseMenu { Name = "PauseMenu" });
     }
 

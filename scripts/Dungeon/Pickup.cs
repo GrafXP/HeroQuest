@@ -70,13 +70,13 @@ public partial class Pickup : Node3D
                 GameState.BonusHearts++;
                 player.MaxHearts++;
                 player.Heal(player.MaxHearts);
-                hud?.Announce("Heart Vessel", "You can bear one more wound.");
+                hud?.Announce("Heart Vessel", "You can bear one more wound.", false);
                 break;
             case Treasure.BreathVessel:
                 Satchel.Add("breath_vessel");
                 GameState.BonusStamina += 20f;
                 player.MaxStamina += 20f;
-                hud?.Announce("Breath Vessel", "Your stamina runs deeper.");
+                hud?.Announce("Breath Vessel", "Your stamina runs deeper.", false);
                 break;
         }
         VaultKit.Shatter(GetParent(), GlobalPosition + Vector3.Up * .8f, Kind is Treasure.BreathVessel or Treasure.Arrows ? VaultKit.Breath : new Color("ff6a6a"), 14, 3f, true);

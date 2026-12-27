@@ -55,10 +55,20 @@ public partial class SatchelMenu : CanvasLayer
         else if (e.IsActionPressed(GameInput.Satchel) || e.IsActionPressed(GameInput.Pause) || e.IsActionPressed("ui_cancel")) Show(false);
         else if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Q } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftShoulder }) Turn(-1);
         else if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.E } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.RightShoulder }) Turn(1);
+        // The map and the log are a book of their own, one key away.
+        else if (e.IsActionPressed(GameInput.Map) || e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftStick }) Over(TravelBook.Leaf.Map);
+        else if (e.IsActionPressed(GameInput.Log)) Over(TravelBook.Leaf.Log);
         else if (e.IsActionPressed(GameInput.Eat)) AtHand();
         else if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.G } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.X }) Drop();
         else return;
         GetViewport().SetInputAsHandled();
+    }
+
+    private void Over(TravelBook.Leaf leaf)
+    {
+        if (GetParent().GetNodeOrNull<TravelBook>("TravelBook") is not { } book || !book.Allowed(leaf)) return;
+        Show(false);
+        book.Show(leaf);
     }
 
     // For the tests, which cannot see the satchel itself.
@@ -197,7 +207,7 @@ public partial class SatchelMenu : CanvasLayer
 
     private void Say(string text)
     {
-        (_note, _noteTime) = (Lang.K(text), 3f);
+        (_note, _noteTime) = (Lang.K(text), 6f);
         _leaf.QueueRedraw();
     }
 
@@ -304,7 +314,7 @@ public partial class SatchelMenu : CanvasLayer
             DrawRect(new Rect2(27f, 91f, 332f, 522f), new Color(Gold, .35f), false, 1.5f, true);
             DrawLine(new Vector2(28f, 628f), new Vector2(Size.X - 28f, 628f), new Color(Gold, .35f), 1.5f, true);
             DrawString(font, new Vector2(28f, 664f), GameState.Date(GameState.Day, GameState.Hour), HorizontalAlignment.Left, -1, 17, new Color(Gold, .85f));
-            DrawString(font, new Vector2(392f, 664f), Lang.K("{page}   turn the page          {ui_cancel}   close"), HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
+            DrawString(font, new Vector2(392f, 664f), Lang.K("{page}   turn the page          {book}   map and log          {ui_cancel}   close"), HorizontalAlignment.Left, -1, 17, new Color(Pale, .7f));
         }
 
         public override void _Input(InputEvent e)

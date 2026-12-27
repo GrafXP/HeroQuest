@@ -69,7 +69,7 @@ public partial class Bramble : StaticBody3D, IHittable, INamed, IBurns, IFire
         if (!_told && !Burning && DungeonDirector.Hero(this) is { } hero)
         {
             _told = true;
-            hero.Remark("Dry as tinder, and tougher than the blade.");
+            hero.Remark("Dry as tinder, and tougher than the blade.", true);
         }
         return true;
     }

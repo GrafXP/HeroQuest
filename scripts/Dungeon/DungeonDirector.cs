@@ -54,6 +54,8 @@ public abstract partial class DungeonDirector : Node3D
         AddChild(layer);
         layer.AddChild(Overlay = MakeHud());
         SetWake(0f);
+        // Whoever stands inside has found it, by whatever way.
+        if (World.Island.Atlas.Titled(Title) is { } place) Chronicle.Discover(place.Id, new Vector3(place.X, place.Y ?? 0f, place.Z), false);
     }
 
     public override void _ExitTree() => SetWake(0f);

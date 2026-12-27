@@ -36,8 +36,12 @@ public partial class PlayerController
 
     private void InitTorch() => _torch = _animator.Torch;
 
-    /// <summary>The hero says something. It is translated here.</summary>
-    public void Remark(string text) => (Remarked, RemarkTime) = (Lang.T(text), 3.2f);
+    /// <summary>The hero says something. It is translated here. keep: it helps later as well, and goes into the log.</summary>
+    public void Remark(string text, bool keep = false)
+    {
+        (Remarked, RemarkTime) = (Lang.T(text), 6.4f);
+        if (keep) World.Island.Atlas.Note(this, text);
+    }
 
     // ---- torch ----------------------------------------------------------------------------------
     private void TickTorch(float dt)

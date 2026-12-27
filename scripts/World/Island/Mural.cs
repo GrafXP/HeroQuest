@@ -62,7 +62,7 @@ public partial class Mural : Node3D, IUsable
         {
             Sfx.Play("stone_stop", piece.GlobalPosition, -4f, 1.4f);
             Fx.Dust(GetParent(), piece.GlobalPosition, .5f);
-            if (Placed < 3) hero.Remark(Placed == 1 ? "It fits. Two pieces are still missing." : "One piece is still missing.");
+            if (Placed < 3) hero.Remark(Placed == 1 ? "It fits. Two pieces are still missing." : "One piece is still missing.", true);
             else Whole(hero);
         }));
     }
@@ -71,7 +71,7 @@ public partial class Mural : Node3D, IUsable
     {
         _telling = true;
         Music.Sting("solved");
-        hero.Remark("Five lights, four, three, two, one. And every time the dark had grown.");
+        hero.Remark("Five lights, four, three, two, one. And every time the dark had grown.", true);
         var wait = CreateTween();
         wait.TweenInterval(3.4f);
         wait.TweenCallback(Callable.From(() =>

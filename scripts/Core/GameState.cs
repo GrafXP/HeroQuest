@@ -78,6 +78,7 @@ public static class GameState
         Done.Clear();
         Taken.Clear();
         Met.Clear();
+        Chronicle.Clear();
         if (full) Satchel.Fill();
         else Satchel.Empty();
     }
