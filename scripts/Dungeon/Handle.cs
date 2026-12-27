@@ -20,6 +20,8 @@ public partial class Handle : StaticBody3D, IUsable
     /// <summary>Less where several of them stand side by side.</summary>
     public float Near = 1.9f;
     public float Range => Near;
+    /// <summary>There is something to turn, now or in a moment.</summary>
+    public bool Live => When?.Invoke() != false && Does != "";
     public bool CanUse(PlayerController hero) => _wait <= 0f && When?.Invoke() != false;
     private float _wait, _turn;
     private Node3D _wheel;

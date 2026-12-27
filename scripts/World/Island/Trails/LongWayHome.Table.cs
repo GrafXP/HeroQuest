@@ -17,13 +17,11 @@ namespace HeroQuest.World.Island.Trails;
 public partial class LongWayHome
 {
     // [texts]
-    private const string TableLook = "A long table, and four of wood on a bench: a baker, a herder, a pilot, a miner. On the other side stands one stool in front of one bowl. In the middle lies a loaf over two boards, with an ear of wheat on one side and a hoof on the other. Whoever shares it sits side by side. Behind the bench hang four frames.";
-    private const string TooEarly = "The stool does not fold out. {0} of the four frames have a picture, and with fewer than two nobody knows who sat where.";
-    private const string LoafTorn = "The stool folds up again. The loaf does not reach from the baker to the herder.";
-    private const string PictureWrong = "The stool folds up again. They do not sit as one of the pictures behind them shows it.";
-    private const string AllHome = "The stool holds. Knives and spoons click together in the middle of the table, and they are a map: four roads around a hole, and they all end here. Over your heads a roof of cloth unfolds. Nobody says anything, and the soup is hot.";
-    private const string LeavesLook = "Four leaves of brass lie folded in the table, one for each road. They only open when all four of them lead here.";
-    private const string HandLight = "The four leaves stand up and are a lantern. It throws the shadow of a hand that waves, like the one on the old tickets of the ferry. At all eight camps somebody sees it and lights one as well.";
+    private const string LoafTorn = "The stool folds up again. The bread is torn in two: the baker and the herder have to sit side by side.";
+    private const string PictureWrong = "The stool folds up again. The guests do not sit in the way one of the pictures behind them shows it.";
+    private const string AllHome = "The stool holds. Knives and spoons lie down as a map: four roads around a hole, and all of them end here. A roof of cloth unfolds over your heads. Nobody says a word, and the soup is hot.";
+    private const string LeavesLook = "Four leaves of brass lie folded in the table, one for each road. When all four crossings are solved, a lever beside the table opens them.";
+    private const string HandLight = "The four leaves stand up and become a lantern. It throws the shadow of a hand that waves, like the one on the ferry tickets. At all eight camps somebody sees it and lights one as well.";
     // [/texts]
 
     private Transform3D _tableAt;
@@ -88,13 +86,13 @@ public partial class LongWayHome
         for (int i = 0; i < 4; i++) _pictures[i] = Put(Thing("RoadPicture", () => RoadPicture(i), 140f), at * Shift(FrameX(i), 2.17f, -1.97f));
         _guests = Put(new Swapper
         {
-            Name = "Guests", Things = Enumerable.Range(0, 4).Select(i => (Node3D)Thing("Guest", () => Guest(i), 200f)).ToArray(), Holds = done ? new[] { Baker, Herder, Pilot, Miner } : new[] { Miner, Baker, Pilot, Herder }, Near = 1.05f, Raise = .28f,
+            Name = "Guests", TakeIt = Lang.Key("Take the guest"), Things = Enumerable.Range(0, 4).Select(i => (Node3D)Thing("Guest", () => Guest(i), 200f)).ToArray(), Holds = done ? new[] { Baker, Herder, Pilot, Miner } : new[] { Miner, Baker, Pilot, Herder }, Near = 1.05f, Raise = .28f,
             Reach = new Vector3(0, -.51f, 2.1f), Sound = "stone_stop", Places = Enumerable.Range(0, 4).Select(i => Shift(SeatX(i), .51f, -1.12f)).ToArray(), When = () => !Did(id), Changed = () => _stoolOut = 0f,
         }, at);
         for (int i = 0; i < 4; i++) _guests.GetNode<Knob>($"Place{i + 1}").Star = new Vector3(0, 1.75f, -2f);
         _stool = Put(Thing("FoldingStool", () => { Paint.Block(Up(.42f), new Vector3(.46f, .06f, .4f), Plank, rough: .003f); foreach (int s in new[] { -1, 1 }) { Paint.Beam(new Vector3(s * .17f, 0, -.17f), new Vector3(s * .17f, .42f, .15f), .05f, .05f, Tar, Vector3.Right); Paint.Beam(new Vector3(s * .13f, 0, .17f), new Vector3(s * .13f, .42f, -.15f), .05f, .05f, Tar, Vector3.Right); } }), at);
         Use("SitDown", at * Shift(0, 0, 1.95f), Lang.Key("Sit down"), SitWithThem, () => Hero is { Seated: false }, .85f).Star = new Vector3(0, .95f, -.35f);
-        Look("TableLook", at * Shift(-2.9f, 0, 1.7f), TableLook, 1.3f);
+        Ask("TableLook", at * Shift(-2.9f, 0, 1.7f), id, 1.3f);
         // What a finished round brings.
         _cutlery = Put(Thing("CutleryMap", () =>
         {
@@ -121,10 +119,11 @@ public partial class LongWayHome
         _ironWheel = Put(Thing("IronWheel", () => { Paint.Ring3(Vector3.Zero, Vector3.Back, .42f, .05f, Iron, 22); for (int i = 0; i < 5; i++) Paint.Beam(Vector3.Zero, new Vector3(Cos(i * Tau / 5f) * .4f, Sin(i * Tau / 5f) * .4f, 0), .05f, .04f, Iron); }), at * new Transform3D(new Basis(Vector3.Up, .5f) * new Basis(Vector3.Right, -.25f), new Vector3(3.5f, .42f, .7f)));
         // The four leaves, and what they become.
         _leaves = Put(Thing("FoldedLeaves", () => { for (int i = 0; i < 4; i++) Paint.Block(new Vector3(-.08f + (i % 2) * .16f, .002f, -.08f + (i / 2) * .16f), new Vector3(.15f, .014f, .15f), i is 0 or 3 ? Bronze : Gold * .85f, rough: .001f); Paint.At = new Transform3D(new Basis(Vector3.Right, -Pi / 2f), Up(.02f)); Signs.Draw(Paint, "wavehand", Vector3.Zero, .2f, Tar, Tar); }), at * Shift(-.95f, .875f, .1f));
-        Put(new Knob { Name = "LeavesLook", Late = true, Star = null, Near = 1f, Does = Lang.Key("Look at it"), When = () => Did(id) && !LampLit, Done = () => Tell(LeavesLook) }, at * Shift(-1.1f, 0, 1f));
+        Put(new Knob { Name = "LeavesLook", Reads = true, Always = true, Late = true, Star = null, Near = 1f, Does = Lang.Key("Look at it"), When = () => Did(id) && !LampLit, Done = () => Tell(LeavesLook) }, at * Shift(-1.1f, 0, 1f));
         _handLamp = Put(new Node3D { Name = "HandLantern" }, at * Shift(-.95f, .88f, .1f));
         _handLamp.AddChild(HandLantern(1f));
-        LeverAt("LeavesLever", at * Shift(2.9f, 0, 1.5f), Lang.Key("Swing the leaves up"), LightTheHand, () => Did(id) && Roads.All(Did) && !LampLit).Near = 1.4f;
+        var leaves = LeverAt("LeavesLever", at * Shift(2.9f, 0, 1.5f), Lang.Key("Swing the leaves up"), LightTheHand, () => Did(id) && Roads.All(Did) && !LampLit);
+        (leaves.Near, leaves.Always) = (1.4f, true);
         PostAt(id, Facing(570.6f, 817.4f, 20f));
         foreach (var (name, yaw, spot) in new (string, float, Vector3)[]
         {
@@ -235,8 +234,8 @@ public partial class LongWayHome
         if (Did("trail_j5")) { hero.SitAt(seat, yaw, 1f, () => { }); return; }
         int frames = Roads.Count(Did);
         var seats = _guests.Holds;
-        string wrong = frames < 2 ? Lang.T(TooEarly, frames)
-            : _guests.Held >= 0 || Abs(Array.IndexOf(seats, Baker) - Array.IndexOf(seats, Herder)) != 1 ? LoafTorn
+        if (frames < 2) { Sfx.Play("coffer_locked", seat, -6f, 1.3f); Lacks("trail_j5"); return; }
+        string wrong = _guests.Held >= 0 || Abs(Array.IndexOf(seats, Baker) - Array.IndexOf(seats, Herder)) != 1 ? LoafTorn
             : Enumerable.Range(0, 4).Any(i => Did(Roads[i]) && !Agrees(i, seats)) ? PictureWrong : "";
         if (wrong != "") { Sfx.Play("coffer_locked", seat, -6f, 1.3f); Tell(wrong); return; }
         _stoolOut = 1f;

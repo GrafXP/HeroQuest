@@ -17,18 +17,15 @@ namespace HeroQuest.World.Island.Trails;
 public partial class LongWayHome
 {
     // [texts]
-    private const string WireLook = "Two sleeves of iron, and between them a gap that is a hand too wide. The outer one can be heated, and iron grows when it is hot. Beside it a comb with four pins: a pin that is up passes a knock on, and one that finds no knock gets caught.";
-    private const string NoHeat = "The valve is cold. Nothing warm comes down from the peaks yet.";
-    private const string NoKnock = "The comb runs once around, and nobody knocks. From the ravine one only hears the water.";
-    private const string PawlSlips = "The pawl slides off. The sleeve does not reach over the gap.";
-    private const string PawlHolds = "The hot sleeve reaches over the gap, and the pawl falls in behind it.";
-    private const string NoGuide = "The knocks push the inner sleeve into the gap, and it slides back out. Nothing holds it there.";
-    private const string PinCaught = "A pin gets caught, the inner sleeve stops, and the rivet falls beside the hole, into its tray.";
-    private const string HolesMoved = "The iron has cooled down, and the two holes no longer lie on top of each other. The rivet stays in its tray.";
-    private const string RivetIn = "Two knocks push the inner sleeve in, and the last one drives the rivet through both holes. It sits, red and loose.";
-    private const string StillHot = "The water boils away before it cools anything. As long as steam comes in, this will not do.";
-    private const string ShrinksBack = "The sleeve cools down and shrinks, the pawl jumps out, and the gap is there again.";
-    private const string WireWhole = "The iron shrinks around the rivet and holds. The wire hums, from the peaks to the ravine and on to the long table. A tray slides out with two enamel mugs, side by side: a keel on the left one, a mitten on the right one.";
+    private const string PawlSlips = "The pawl slips off. The outer sleeve is not hot enough yet to reach over the gap.";
+    private const string PawlHolds = "The hot sleeve reaches over the gap, and the pawl holds it. Now the knocks.";
+    private const string NoGuide = "The knocks push the inner sleeve, but nothing holds it. First the outer sleeve has to be hot and held by the pawl.";
+    private const string PinCaught = "The rhythm of the pins is wrong. One of them gets caught, and the rivet falls beside the hole.";
+    private const string HolesMoved = "The iron has cooled down, and the holes no longer lie over each other. Heat it again.";
+    private const string RivetIn = "The rivet sits, but it is still loose. Now the iron has to cool down: shut the steam off, then let cold water in.";
+    private const string StillHot = "The water boils away at once. Shut the steam off first.";
+    private const string ShrinksBack = "Cooled down too early! The sleeve shrinks, the pawl jumps out, and the gap is back. Begin again with the steam.";
+    private const string WireWhole = "The iron shrinks around the rivet and holds! A tray slides out with two mugs side by side: the boat on the left, the mitten on the right. That is a clue for the long table near the Home Fire.";
     // [/texts]
 
     private Transform3D _wireAt;
@@ -96,7 +93,7 @@ public partial class LongWayHome
         _comb = Put(Thing("CombSlide", () => { Paint.Shaft(new Vector3(-.06f, 0, 0), new Vector3(.06f, 0, 0), .06f, .06f, Gold, 8); }), at);
         LeverAt("WireSteam", Along_(at, -2.2f, .75f), "", () =>
         {
-            if (!Did("trail_f6")) { Tell(NoHeat); return; }
+            if (!Did("trail_f6")) { Lacks("trail_j4"); return; }
             (_steamOn, _coldOn) = (!_steamOn, false);
             Sfx.Play(_steamOn ? "vent_wake" : "dolphin_blow", _wireAt * new Vector3(-2f, 1.3f, -.4f), -6f, 1.1f);
         }, Busy).Says = () => _steamOn ? Lang.Key("Shut the steam off") : Lang.Key("Let steam in");
@@ -104,7 +101,7 @@ public partial class LongWayHome
         LeverAt("ColdTap", Along_(at, .15f, .75f), Lang.Key("Let cold water in"), Quench, Busy);
         LeverAt("KnockLever", Along_(at, 1.75f, .75f), Lang.Key("Let the knocks in"), LetKnock, Busy);
         foreach (string lever in new[] { "WireSteam", "PawlLever", "ColdTap", "KnockLever" }) GetNode<Lever>(lever).Near = 1.15f;
-        Look("WireLook", at * Shift(-.5f, 0, 2.1f), WireLook, 1.4f);
+        Ask("WireLook", at * Shift(-.5f, 0, 2.1f), id, 1.4f);
         _mugs = Put(Thing("TwoMugs", () =>
         {
             Paint.Block(new Vector3(0, 0, 0), new Vector3(1.05f, .05f, .5f), Pine, rough: .003f);
@@ -137,7 +134,7 @@ public partial class LongWayHome
 
     private void LetKnock()
     {
-        if (!Did("trail_h6")) { Tell(NoKnock); return; }
+        if (!Did("trail_h6")) { Lacks("trail_j4"); return; }
         if (_riveted) return;
         (_knocking, _beat) = (0f, 0);
         // The pins say how far it goes. What goes wrong is told when it is over.

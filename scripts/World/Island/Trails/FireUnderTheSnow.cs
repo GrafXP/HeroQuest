@@ -19,21 +19,18 @@ public partial class FireUnderTheSnow : Trail
 {
     // [texts]
     private const string Title = "Fire Under the Snow";
-    private const string PipesLook = "Three pipes come out of the ground, and over them hangs a polished plate. Every few moments a patch on it goes blind, as if somebody breathed against it. A mitten of leather slides on a rail. On the lid of the bellows three miners are painted, and the one in the middle holds a mitten before his mouth.";
-    private const string AirCircles = "Two wheels turn. The air goes down through one pipe and comes up again through the other, and it is cold.";
-    private const string AirStops = "The bellows push back. The mitten is in the way, and no wheel turns.";
-    private const string MittenThere = "The mitten covers this pipe.";
-    private const string HoseLimp = "The hose jerks once and hangs limp. Out of this pipe comes only what the bellows blow into the other one.";
-    private const string MineBreathes = "The hose fills by itself, slowly, and empties, and fills again. The mine breathed long before anybody built bellows. The handrail begins to tick, up the mountain and over to the old gallery in the west.";
-    private const string VentLook = "Two vents in an old wall, one above the other. A flap hangs before the upper one, and its cord runs to a tread. The lower one is plugged with mortar. A picture beside them: steam pushes a sleeve under the lintel, below, and only then goes out at the top.";
-    private const string ColdPlug = "The mortar is cold, and behind it nothing moves. No breath comes as far as this.";
-    private const string PlugRattles = "The mortar rattles in its hole. Something presses from behind. That wants a heavier blade.";
-    private const string LintelSags = "The plug bursts, and the steam takes the easy way: up, and out through the flap. It tears the prop away, and the lintel sinks onto its grate.";
-    private const string SleeveIn = "With the flap held shut the steam has only one way. Below, a copper sleeve slides under the lintel and stays.";
-    private const string SteamOut = "The flap flies open, and a white plume climbs up to the ridge. The lintel holds. Behind the lower vent there is a bench of warm stone, and in the south, in the foothills, a needle moves.";
-    private const string CupsLook = "Three cups of ice on a bench. The water froze in them while they stood level, and one can still see its line. Now they lean, each in its own way. The wheels below turn two of them at once.";
-    private const string CupsLean = "The lid rocks on the cups and jumps up again. Not all of the lines are level.";
-    private const string CupsLevel = "Three lines, and behind them the horizon, and they are one. The lid sits. Through its two tubes one sees a shelf in the west, below the ridge, and a ledge over the icicles in the east. A plumb bob of copper has come down on both of them.";
+    private const string AirCircles = "The air from the bellows goes into one outer pipe and comes back out of the other. These two only belong to each other.";
+    private const string AirStops = "The bellows push back: the mitten covers one of the two pipes they blow through.";
+    private const string MittenThere = "The mitten covers this pipe. Push it on first.";
+    private const string HoseLimp = "The hose hangs limp. This pipe does not breathe by itself.";
+    private const string MineBreathes = "The hose fills and empties all by itself: the warm breath of the mine! It now runs along the handrail, as far as the old gallery in the west.";
+    private const string ColdPlug = "The mortar is as cold as ice. The warm breath of the mine does not reach this place yet.";
+    private const string PlugRattles = "The plug rattles in its hole. It takes a heavier blade: the greatsword.";
+    private const string LintelSags = "The steam escapes at the top, and the beam sinks. The upper flap was not held shut. Raise the beam again with the crank and begin anew.";
+    private const string SleeveIn = "The copper pipe slides under the beam and holds it. Now the steam may go up: take the stone off the tread.";
+    private const string SteamOut = "The flap flies open, and the beam holds! The steam runs on to an old pump in the foothills, in the east.";
+    private const string CupsLean = "The lid does not close. At least one of the frozen lines is not level yet.";
+    private const string CupsLevel = "All three lines are level, and the lid closes! At two places a copper weight has come down: at the spring on the slope in the west, and on the ledge above the icicles in the east. One of the two is enough.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -121,7 +118,7 @@ public partial class FireUnderTheSnow : Trail
         _tightHose = Put(Thing("TightHose", () => Hose(new Vector3(2.2f, .06f, -.6f), new Vector3(1.7f, .5f, -.1f), new Vector3(.8f, 1.42f, .1f), new Vector3(0, 1.42f, -.02f), new Vector3(0, 1.16f, -.2f))), at);
         Put(new Knob { Name = "MittenRail", Does = Lang.Key("Push the mitten on"), When = () => !Did(id), Near = 1.15f, Star = new Vector3(0, 1.75f, -.8f), Done = () => { _cover = (_cover + 3) % 4; Sfx.Play("rope_brake", _mitten.GlobalPosition, -10f, 1.7f); } }, at * Shift(1.75f, 0, .7f));
         LeverAt("Bellows", at * Shift(-1.85f, 0, .65f), Lang.Key("Press the bellows"), Blow, () => !Did(id)).Near = 1.15f;
-        Look("PipesLook", at * Shift(0, 0, 1.9f), PipesLook, 1.5f);
+        Ask("PipesLook", at * Shift(0, 0, 1.9f), id, 1.5f);
         Post(id, 603.4f, 256f, 10f, "prop");
         OutfitPipes();
         PosePipes(1f);
@@ -245,7 +242,9 @@ public partial class FireUnderTheSnow : Trail
         var crank = new Handle { Name = "PropCrank", Does = Lang.Key("Raise the lintel again"), Near = 1.4f, When = () => _sagged && !Did(id) };
         crank.Turned += Restore;
         Put(crank, at * Shift(2.3f, 0, 1.35f));
-        Look("VentLook", at * Shift(.3f, 0, .8f), VentLook, 1.6f);
+        Spot(Beacons.Sort.Place, _tread, () => !Weighted && !_burst, Up(.85f));
+        Spot(Beacons.Sort.Aim, _plug, () => !_burst, Vector3.Back * .25f);
+        Ask("VentLook", at * Shift(.3f, 0, .8f), id, 1.6f);
         PostAt(id, at * Shift(-2.5f, 0, 1.5f), "gauge");
         _plume = Mist("VentPlume", at * new Vector3(0, 3f, -1.2f), .4f, 26, 3.2f, 420f);
         _hiss = Mist("VentHiss", at * new Vector3(0, .5f, -1f), .3f, 14, 1.4f, 160f);
@@ -393,7 +392,7 @@ public partial class FireUnderTheSnow : Trail
         Flush("LidFrame", 160f, false);
         LeverAt("LidLever", Along_(at, -2.1f, .35f), Lang.Key("Let the lid down"), TryLid, () => !_trying && !Did(id)).Near = 1.3f;
         Use("OverCups", Along_(at, 1.9f, 1.25f), Lang.Key("Look over the cups"), () => Peek(_benchAt * new Vector3(0, 1.42f, 2.1f), _benchAt * new Vector3(0, 1.08f, 0), 46f), null, 1.1f).Star = new Vector3(-.4f, 1.3f, -.9f);
-        Look("CupsLook", Along_(at, 0, 1.9f), CupsLook, 1.3f);
+        Ask("CupsLook", Along_(at, 0, 1.9f), id, 1.3f);
         Post(id, 680.6f, 131f, 180f, "siphon", "icicles");
         if (done) { for (int i = 0; i < 3; i++) _lean[i] = LevelAt[i]; _shut = 1f; }
         PoseCups(1f);

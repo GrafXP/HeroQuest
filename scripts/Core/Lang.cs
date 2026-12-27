@@ -20,6 +20,7 @@ public static class Lang
     private static readonly Dictionary<string, string> Names = new() { [English] = "English" };
     /// <summary>Translations that were asked for. The HUD asks for the same ones in every frame.</summary>
     private static readonly Dictionary<string, string> Known = new();
+    private static readonly List<Translation> Files = new();
 
     /// <summary>Called once, before the first text is shown.</summary>
     public static void Load()
@@ -30,6 +31,7 @@ public static class Lang
             words.Locale = file[..^3];
             TranslationServer.AddTranslation(words);
             All.Add(words.Locale);
+            Files.Add(words);
             Names[words.Locale] = words.GetMessage(Key("English"));
         }
         string wanted = Settings.Flag("lang") ?? (Settings.Testing ? English : Settings.Get("game", "language", OS.GetLocaleLanguage()).AsString());
@@ -43,6 +45,12 @@ public static class Lang
         Known.Clear();
         TranslationServer.SetLocale(Now);
     }
+
+    /// <summary>
+    /// The game still says this. Texts are written down in English, and a journey can hold some that have been put into other words
+    /// since. The translations know every text of today.
+    /// </summary>
+    public static bool Says(string text) => Files.Count == 0 || Files.Exists(words => words.GetMessage(text) != "");
 
     /// <summary>What a language calls itself: every file translates the word "English" with its own name.</summary>
     public static string NameOf(string language) => Names[language];

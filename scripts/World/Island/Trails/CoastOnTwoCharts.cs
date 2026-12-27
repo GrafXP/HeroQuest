@@ -20,19 +20,15 @@ public partial class CoastOnTwoCharts : Trail
 {
     // [texts]
     private const string Title = "A Coast on Two Charts";
-    private const string TroughLook = "A round panel from the deck of the wreck hangs face down over a trough. One only sees what is on it in the water: a coast, and two bright nail holes. Two posts of a small jetty stand in the trough.";
-    private const string PanelRests = "The panel comes down on the posts and tips. The holes are somewhere else.";
-    private const string PanelFits = "Both posts go through the holes, and the panel lies flat. A drawer slides out at the side. In it lies a compass with a long brass needle, and its rose is painted the wrong way round.";
-    private const string ChartLook = "A long chart, folded many times. Its coast is broken in several places, as if two pieces of another shore had been glued in between. Beside it hangs a slot for a long needle.";
-    private const string NoNeedle = "Something long and thin belongs into the slot, to hold the folds together.";
-    private const string CoastBroken = "The needle does not go through. The line of the coast still jumps.";
-    private const string CoastWhole = "The needle goes through all the folds. The coast runs on without a break, the ship on it is whole, and on the back somebody has drawn a wall by the sea and a white rock with two shutters.";
-    private const string ShellLook = "Two old breakwaters, and a wall between them with three patches of mortar. The left one is almost whole, the right one half fallen. Shells still stick to both, on each as high as the water once stood there. The wall must be as old as the older one.";
+    private const string PanelRests = "The panel tips: the holes do not lie over the posts. Turn it further.";
+    private const string PanelFits = "Both posts go through the holes! A drawer slides open: in it lies a compass with a long brass needle. It belongs to the folded chart at the southern lookout, in the east.";
+    private const string CoastBroken = "The needle gets stuck: somewhere the line of the coast still jumps.";
+    private const string CoastWhole = "The coast runs on without a break, and the needle goes through! This chart belongs on the pilot's table on the headland, in the east. On its back two places are drawn: a wall at the beach, and a white rock in the sea.";
     private const string SolidPatch = "It sounds dull. Behind this patch there is only wall.";
-    private const string HollowBlow = "Something rattles behind it. That wants a heavier blade.";
-    private const string BeamOut = "The patch falls in, and a beam swings out. A stone hangs on its landward end, and on the other end a wave is carved. It hangs crooked.";
-    private const string BeamLevel = "The beam lies level, and its wave is as high as the shells. A strip of slate slides out of the wall, with two shallow rocks marked on it, one at each end.";
-    private const string StripAgain = "The same strip once more, with the two rocks at its ends. This one stays here.";
+    private const string HollowBlow = "Something rattles behind this patch! But it takes a heavier blade: the greatsword.";
+    private const string BeamOut = "The patch breaks, and a beam swings out. It hangs crooked: move its support with the crank until it lies level.";
+    private const string BeamLevel = "The beam lies level! A strip of slate slides out of the wall, with two shallow rocks marked on it. It belongs on the pilot's table on the headland, in the south.";
+    private const string StripAgain = "The same strip with the two shallow rocks once more. You only need one of them.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -122,7 +118,7 @@ public partial class CoastOnTwoCharts : Trail
         Put(crank, new Transform3D(at.Basis, On(spot.X, spot.Z)));
         spot = at * new Vector3(-1.75f, 0, .9f);
         LeverAt("PanelLever", new Transform3D(at.Basis, On(spot.X, spot.Z)), Lang.Key("Let the panel down"), TipPanel, () => !_tipping && !Did(id)).Near = 1.4f;
-        Look("TroughLook", at * Shift(0, 0, 1.5f), TroughLook, 1.8f);
+        Ask("TroughLook", at * Shift(0, 0, 1.5f), id, 1.8f);
         spot = at * new Vector3(-2.7f, 0, .2f);
         Post(id, spot.X, spot.Z, -135f, "fold");
         if (done) (_facing, _low) = (0, 1f);
@@ -212,7 +208,7 @@ public partial class CoastOnTwoCharts : Trail
         }
         _needle = Put(Thing("BrassNeedle", () => { Paint.Shaft(new Vector3(-1.75f, 0, 0), new Vector3(1.6f, 0, 0), .014f, .006f, Gold, 6); Paint.Ring3(new Vector3(-1.8f, 0, 0), Vector3.Back, .05f, .012f, Gold, 10); }), at * Shift(-.05f, .8f, .06f));
         LeverAt("NeedleLever", at * Turn(2.35f, 0, .5f, 0), Lang.Key("Push the needle through"), PushNeedle, () => !Did(id)).Near = 1.4f;
-        Look("ChartLook", at * Shift(0, 0, 1.7f), ChartLook, 1.7f);
+        Ask("ChartLook", at * Shift(0, 0, 1.7f), id, 1.7f);
         var post = at * new Vector3(-2.8f, 0, .3f);
         Post(id, post.X, post.Z, 180f, "shells", "slits");
         if (done) for (int i = 0; i < 7; i++) _tucked[i] = Foreign[i];
@@ -224,7 +220,7 @@ public partial class CoastOnTwoCharts : Trail
 
     private void PushNeedle()
     {
-        if (!Did("trail_g1")) { Sfx.Play("coffer_locked", _chartAt * Up(1f), -6f, 1.2f); Tell(NoNeedle); return; }
+        if (Lacks("trail_g2")) { Sfx.Play("coffer_locked", _chartAt * Up(1f), -6f, 1.2f); return; }
         if (!_tucked.SequenceEqual(Foreign)) { Sfx.Play("glass_fold", _chartAt * Up(1f), -4f, 1.3f); Tell(CoastBroken); return; }
         Solve("trail_g2", _chartAt * new Vector3(0, 1.3f, .3f), CoastWhole);
         OutfitChart();
@@ -307,10 +303,11 @@ public partial class CoastOnTwoCharts : Trail
         _fulcrum = Put(Thing("Fulcrum", () => { Paint.Face(new Vector3(-.14f, -.36f, .1f), new Vector3(.14f, -.36f, .1f), new Vector3(0, -.07f, .1f), Vector3.Forward * 9f, Bronze); Paint.Beam(new Vector3(-.14f, -.36f, 0), new Vector3(0, -.08f, 0), .2f, .04f, Bronze, Vector3.Back); Paint.Beam(new Vector3(.14f, -.36f, 0), new Vector3(0, -.08f, 0), .2f, .04f, Bronze, Vector3.Back); }), at);
         _strip = Put(Thing("DepthStrip", DepthStrip), at * new Transform3D(new Basis(Vector3.Right, -.3f), new Vector3(1.75f, .62f, .1f)));
         _strip.Visible = done;
-        var crank = new Handle { Name = "FulcrumCrank", Does = Lang.Key("Move the fulcrum"), Near = 1.6f, When = () => _open && !Did(id) };
+        var crank = new Handle { Name = "FulcrumCrank", Does = Lang.Key("Move the support"), Near = 1.6f, When = () => _open && !Did(id) };
         crank.Turned += () => { _prop = (_prop + 1) % 5; _level_ = 0f; };
         Put(crank, at * Shift(2.3f, 0, 2.2f));
-        Look("ShellLook", at * Shift(1.4f, 0, 2.2f), ShellLook, 2f);
+        Ask("ShellLook", at * Shift(1.4f, 0, 2.2f), id, 2f);
+        foreach (var patch in _patches) Spot(Beacons.Sort.Aim, patch, () => !_open, Vector3.Back * .25f);
         PostAt(id, at * Shift(-3.4f, 0, 2.3f), "mask");
         if (done) (_open, _prop, _outward) = (true, RightProp, 1f);
         PoseBeam(1f);

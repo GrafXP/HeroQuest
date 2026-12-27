@@ -13,15 +13,12 @@ namespace HeroQuest.World.Island.Trails;
 public partial class LongWayHome
 {
     // [texts]
-    private const string FarmLook = "A wet field with two ditches in front of the farm. At its edge stands a board with the plan of it, and a farm gate painted on its upper rim.";
-    private const string NoTracing = "The plan is bare. Whatever once lay on it has left three nail holes, five, five and three wide.";
-    private const string NoWalkers = "The plan shows a boot, a way through the wet. But nobody is here who could walk it.";
-    private const string TracksLook = "Long steps go straight over the first ditch. Short ones turn aside before it, look for a way across, and vanish in a pipe at the second ditch. Long legs do not fit into a pipe.";
-    private const string InTheMud = "They walk into the mud up to their knees, and back again. The way on the plan does not lead from the gate.";
-    private const string CalfStuck = "The little one stands at the first ditch where its track ends, and there is nothing to walk on.";
-    private const string PlankStays = "The little one gets over the plank and through the pipe. The plank stays where it is, and the doe stands before the second ditch.";
-    private const string DoeFirst = "The doe steps over the first ditch and stands before the second. Without her the little one does not go, and both turn back.";
-    private const string BothOver = "The little one goes first. Behind it the plank swings around the staff and lies over the second ditch, and the doe follows. In front of the farm a board has come up: a hoof and a boat on one bench, the hoof on the left.";
+    private const string TracksLook = "Long steps go straight over the first ditch. Small ones turn aside to the right before it, and vanish in a pipe at the second ditch. Long legs do not fit into a pipe.";
+    private const string InTheMud = "They sink into the mud and come back. The drawing is not turned the right way yet.";
+    private const string CalfStuck = "The calf stands at the first ditch, where its tracks end. The plank has to lie exactly there.";
+    private const string PlankStays = "The calf is across, but the doe stands before the second ditch. The plank needs the staff beside it, so that it can swing around.";
+    private const string DoeFirst = "The doe goes ahead, but then the calf does not dare to follow, and both turn back. The other one has to go first.";
+    private const string BothOver = "Both of them are across! In front of the farm a board shows two neighbours on a bench: the hoof on the left, the boat on the right. That is a clue for the long table near the Home Fire.";
     // [/texts]
 
     private Transform3D _field;
@@ -135,8 +132,8 @@ public partial class LongWayHome
             var lever = LeverAt(name, at * Shift(x, 0, 6.7f), small ? Lang.Key("Send the calf first") : Lang.Key("Send the doe first"), () => March(first), () => HasPlan && HasDeer && _march == 0 && !Did(id));
             lever.Near = 1.25f;
         }
-        Put(new Knob { Name = "FarmLook", Late = true, Star = null, Near = 1.9f, Does = Lang.Key("Look at it"), Done = () => Tell(!HasPlan ? NoTracing : !HasDeer ? NoWalkers : FarmLook) }, at * Shift(-3.4f, 0, 8.6f));
-        Put(new Knob { Name = "TracksLook", Late = true, Star = null, Near = 2.1f, Does = Lang.Key("Look at it"), When = () => HasDeer, Done = () => Tell(TracksLook) }, at * Shift(0, .2f, 4.6f));
+        Ask("FarmLook", at * Shift(-3.4f, 0, 8.6f), id, 1.9f);
+        Put(new Knob { Name = "TracksLook", Reads = true, Late = true, Star = null, Near = 2.1f, Does = Lang.Key("Look at it"), When = () => HasDeer, Done = () => Tell(TracksLook) }, at * Shift(0, .2f, 4.6f));
         // The board that comes loose in the farm: who sat beside whom.
         _relief = Put(Thing("SeatBoard", () =>
         {

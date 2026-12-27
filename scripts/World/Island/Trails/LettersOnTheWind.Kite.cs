@@ -14,24 +14,18 @@ namespace HeroQuest.World.Island.Trails;
 public partial class LettersOnTheWind
 {
     // [texts]
-    private const string NoReel = "A crank with an empty spindle. The toy glider beside it has no line.";
-    private const string ModelLook = "A cloth with three holes, one after the other: a wide one, a slit, a wide one. Three streamers show the wind out there: away, up, and back again.";
-    private const string TornFirst = "It hardly gets away from the wall. The first corner of the letter is torn.";
-    private const string TornSecond = "It gets stuck in the narrow hoop. The second corner of the letter is torn.";
-    private const string TornThird = "It drops out of the wind that should have carried it home. The third corner of the letter is torn.";
-    private const string CameBack = "The letter is back, with a stamp on it: The Gate, Forecourt. Under the seal sits a small cam of brass.";
-    private const string CraneLook = "Two lines hold the foot of the crane together. Both wear iron on the side to the rail, and one stripe of tar runs over both of them.";
-    private const string OneLine = "One line has parted, and a stone has come down. The other one still holds.";
-    private const string FalseFloor = "The box has a second floor, and now it hangs open. A cam of brass falls out of it.";
-    private const string HoistRuns = "Two cams, one for the kite and one to spare. The spare one fits the old crane, and now its platform runs all the way down to the shore.";
-    private const string KiteLook = "The kite weighs one and carries three. A bag of stones hangs on it, a bag of letters, and the ribbon in the frame shows how high it has to fly.";
-    private const string NoParts = "The stand is not complete. It lacks {0}.";
-    private const string PartReel = "a reel", PartLine = "a striped line", PartCam = "a cam that lets the kite go";
-    private const string TooHeavy = "It hops, and lies down again. With both bags it is too heavy.";
-    private const string TooLow = "It rises, scrapes along the sill, and comes back. A little too heavy still.";
-    private const string TooLight = "It shoots up, hits the lintel, and comes back. Far too light.";
-    private const string KiteOver = "Straight past the ribbon and down to the platform beyond the wall. There it hangs, and its line is hitched to a cleat.";
-    private const string MailRuns = "Empty, the kite flies home high over the frame. The letters go on with the wind, to the low road under the cliffs. The mail runs again.";
+    private const string TornFirst = "The glider drops right at the start: with folded wings the first wind cannot carry it.";
+    private const string TornSecond = "The glider gets stuck in the second hoop: with spread wings it is too wide.";
+    private const string TornThird = "The glider falls on its way home: with folded wings the last wind cannot carry it.";
+    private const string CameBack = "It flies the whole round and comes home! Under the seal of the letter sits a small brass cam. The mail kite in the forecourt of the monastery needs it.";
+    private const string OneLine = "One rope is cut, and a stone comes down. The other rope still holds.";
+    private const string FalseFloor = "Both ropes are cut! The bottom of the box falls open, and a small brass cam drops out. The mail kite in the forecourt of the monastery needs one.";
+    private const string HoistRuns = "Now you have two brass cams, and one is to spare. It fits the old crane on the plateau: its platform carries you down to the shore and up again.";
+    private const string TooHeavy = "The kite hops and lies down again. With both bags it is far too heavy.";
+    private const string TooLow = "The kite scrapes along the bottom of the frame and comes back. It is still too heavy.";
+    private const string TooLight = "The kite shoots up, hits the top of the frame and comes back. Now it is too light.";
+    private const string KiteOver = "Right past the ribbon! Now the kite hangs at the platform beyond the wall. Glide over there and loosen its line.";
+    private const string MailRuns = "The kite flies home empty, and the letters travel on with the wind, to the foot of the cliffs near Pilgrims' Rest. The mail runs again.";
     // [/texts]
 
     // ---- B4: the toy glider on the launch terrace -------------------------------------------------------------------
@@ -153,7 +147,7 @@ public partial class LettersOnTheWind
             Paint.Shaft(new Vector3(-.12f, 0, 0), new Vector3(.12f, 0, 0), .09f, .09f, Lime, 10);
         }), at * Shift(-1.62f, 1.05f, 0));
         Put(new Lever { Name = "ToyCrank", Does = Lang.Key("Let the glider fly"), When = () => _flight < 0f && !Did(id), Done = Launch, Near = 1.35f }, at * Shift(-1.9f, 0, .5f));
-        Look("ToyLook", at * Shift(.4f, 0, 1.6f), ModelLook, 1.7f);
+        Ask("ToyLook", at * Shift(.4f, 0, 1.6f), id, 1.7f);
         Post(id, 184.4f, 502.4f, 20f, "yard");
         // The post stands on the paving of the terrace.
         GetNode<Node3D>("Post_b4").Position = new Vector3(184.6f, 66.12f, 500.6f);
@@ -174,7 +168,7 @@ public partial class LettersOnTheWind
 
     private void Launch()
     {
-        if (!Did("trail_b1")) { Tell(NoReel); return; }
+        if (Lacks("trail_b4")) return;
         _flight = 0f;
         _fail = !_spread[0] ? 1 : _spread[1] ? 2 : !_spread[2] ? 3 : 0;
         foreach (var corner in _corners) corner.Visible = false;
@@ -319,7 +313,11 @@ public partial class LettersOnTheWind
         _cam.Visible = false;
         (_drop, _open) = done ? (1f, 1f) : (0f, 0f);
         var look = throw_ + along * -2.2f;
-        Look("CraneLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), CraneLook, 2f);
+        Ask("CraneLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), id, 2f);
+        // First the throw from the first mark, then the call from the second one.
+        Spot(Beacons.Sort.Place, throw_ + Up(.13f), () => Hero is { WeaponAway: false }, .8f);
+        Spot(Beacons.Sort.Place, recall + Up(.13f), () => Hero is { WeaponAway: true }, .8f);
+        Spot(Beacons.Sort.Aim, plank + Up(1.45f), () => Hero is { WeaponAway: false });
         Post(id, 216.8f, 683.4f, 190f, "yard");
         BaggageHoist();
     }
@@ -411,13 +409,6 @@ public partial class LettersOnTheWind
     private const float Court = 55.06f;
     private static readonly Vector3 KiteRest = new(260.55f, 57.1f, 647.7f), Slit = new(262.3f, 58.5f, 647.75f), Perch = new(269.6f, 51.6f, 657.2f), Balcony = new(269.4f, 49.5f, 657.4f);
 
-    private string Missing()
-    {
-        if (!Did("trail_b1")) return PartReel;
-        if (!Any("trail_b2", "trail_b3")) return PartLine;
-        return Any("trail_b4", "trail_b5") ? "" : PartCam;
-    }
-
     private void BagWithNoAddress()
     {
         const string id = "trail_b6";
@@ -496,8 +487,8 @@ public partial class LettersOnTheWind
         letterKnob.Says = () => _letters ? Lang.Key("Take the bag of letters off") : Lang.Key("Hang the bag of letters on");
         letterKnob.Star = new Vector3(0, 1.75f, -.5f);
         LeverAt("KiteLever", at * Shift(1.85f, 0, .45f), Lang.Key("Let the kite go"), SendKite, () => KiteWaits).Near = 1.35f;
-        Use("Cleat", new Transform3D(Basis.Identity, Balcony + new Vector3(.45f, 0, .5f)), Lang.Key("Loose the cleat"), Loosen, () => _out && _kiteWay < 0f, 1.7f).Star = new Vector3(.65f, 1.2f, .4f);
-        Look("KiteLook", at * Shift(0, 0, 1.55f), KiteLook, 1.7f);
+        Use("Cleat", new Transform3D(Basis.Identity, Balcony + new Vector3(.45f, 0, .5f)), Lang.Key("Loosen the line"), Loosen, () => _out && _kiteWay < 0f, 1.7f).Star = new Vector3(.65f, 1.2f, .4f);
+        Ask("KiteLook", at * Shift(0, 0, 1.55f), id, 1.7f);
         PostAt(id, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), new Vector3(261.35f, Court, 646f)), "drum");
         if (Did(id)) (_stones, _letters) = (false, false);
         _stoneBag.Visible = _stones;
@@ -550,11 +541,9 @@ public partial class LettersOnTheWind
 
     private void SendKite()
     {
-        string lacks = Missing();
-        if (lacks != "")
+        if (Lacks("trail_b6"))
         {
             Sfx.Play("coffer_locked", _kite.GlobalPosition, -5f, 1f);
-            Tell(Lang.T(NoParts, Lang.T(lacks)));
             return;
         }
         _load = 1 + (_stones ? 2 : 0) + (_letters ? 1 : 0);

@@ -14,15 +14,12 @@ public partial class LongWayHome : Trail
 {
     // [texts]
     private const string Title = "The Long Way Home";
-    private const string ParcelLook = "A bag of letters, blown flat against the wrong side of the grille. In front of it a loop of rope lies in the grass, and its line leads to a forked peg.";
-    private const string NoDrum = "A cart with an empty axle. A wire comes in over the road and ends right above it.";
-    private const string NoLine = "The drum turns, and nothing hangs on it. High above, the wind goes through an empty hook.";
-    private const string RunsOver = "The line runs over your head and off the drum again. The loop stays where it is.";
-    private const string LoopUp = "The line goes tight under the peg, and the loop rises in front of the grille.";
-    private const string LoopDown = "The line goes slack, and the loop sinks back into the grass.";
-    private const string BagFree = "The loop swings, and the bag comes clear over the grille. Now it hangs in the loop and waits for a lift.";
-    private const string BagSinks = "The bag sinks into the grass together with the loop. This way it does not get up to the cart.";
-    private const string Delivered = "High over the peg the bag comes up to the cart. In one letter there is a drawing: a long bench, a loaf at one end of it, a mitten at the other.";
+    private const string RunsOver = "The line runs over the peg, and the loop stays in the grass. Lay the line under the peg.";
+    private const string LoopUp = "The loop stands upright in front of the grille. Now glide through it from the wooden ramp.";
+    private const string LoopDown = "The loop sinks back into the grass.";
+    private const string BagFree = "The bag comes free and hangs in the loop. Now lay the line over the peg and wind the cart up.";
+    private const string BagSinks = "The bag sinks into the grass together with the loop. For the way up the line has to run over the peg.";
+    private const string Delivered = "The bag is up at the cart, and a new wind climbs the cliff! One letter shows a long bench: a loaf at its left end, a mitten at its right end. That is a clue for the long table near the Home Fire.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -186,7 +183,10 @@ public partial class LongWayHome : Trail
         Put(new Lever { Name = "CartLeverLow", Says = Order, Done = SendCart, When = Rests }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), crank));
         var peg = Put(new Lever { Name = "PegLever", Says = () => _over ? Lang.Key("Lay the line under the peg") : Lang.Key("Lay the line over the peg"), Done = () => { _over = !_over; Sfx.Play("rope_brake", _peg + Up(2f), -8f, 1.4f); }, When = () => Rests() && Both }, new Transform3D(new Basis(Vector3.Up, -2.2f), On(366f, 659.6f)));
         peg.Near = 1.5f;
-        Look("ParcelLook", new Transform3D(Basis.Identity, On(363.6f, 652.4f)), ParcelLook, 2f);
+        Ask("ParcelLook", new Transform3D(Basis.Identity, On(363.6f, 652.4f)), id, 2f);
+        // From here one glides, as soon as there is a loop to glide through.
+        Spot(Beacons.Sort.Place, foot + Up(high + .06f), () => _raised > .9f && !_free, .5f);
+        Spot(Beacons.Sort.Aim, _loop, () => _raised > .9f && !_free, Vector3.Zero);
         Post(id, 374.6f, 665.4f, 60f, "table");
         if (done) (_over, _free, _carried) = (true, true, true);
         Outfit();
@@ -233,7 +233,7 @@ public partial class LongWayHome : Trail
         if (!Both)
         {
             Sfx.Play("stone_stop", _cart.Position, -6f, 1.1f);
-            Tell(_drum.Visible ? NoLine : NoDrum);
+            Lacks("trail_j1");
             if (!_drum.Visible) return;
         }
         _goal = _goal > .5f ? 0f : 1f;

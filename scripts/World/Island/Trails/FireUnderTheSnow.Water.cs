@@ -18,26 +18,20 @@ namespace HeroQuest.World.Island.Trails;
 public partial class FireUnderTheSnow
 {
     // [texts]
-    private const string TubeLook = "A spring fills a basin, and a tube of glass leads out of it, up over a saddle and down on the other side. The water frozen in the old tube beside it stands higher than the basin. Three hooks hang from the tube, and its lower end is soft and bends upwards.";
-    private const string NoBob = "Three hooks hang from the tube, and none of them holds anything.";
-    private const string PumpLeaks = "The water climbs to the saddle, and runs out at the other end before the tube is full.";
-    private const string PumpKinks = "The weight has pulled the saddle flat, and the tube is pinched. No water gets through.";
-    private const string TubeFull = "The tube is full, all the way over the saddle, and not a bubble in it.";
-    private const string TubeEmpty = "The tap turns, and nothing happens. There is only air in the tube.";
-    private const string RunsBack = "The water stands still for a moment and runs back into the basin. The far end of the tube hangs higher than the water.";
-    private const string WaterFalls = "The far end hangs lower than the basin, and the tube is full: the water climbs over the saddle all by itself, and does not stop any more. It runs down the mountain, towards the foothills in the south.";
-    private const string ColdAgain = "This water too runs down to the foothills. The pump there has enough for two.";
-    private const string ShutterLook = "Three brass mouths in the wind, one behind the other, and a shutter before each. One cord runs over four hooks. A clip on the wall can hold whatever the two outer shutters are doing.";
-    private const string NoWeight = "Four hooks on a cord, and nothing heavy enough to pull at it.";
-    private const string RowAdvice = "All three with one throw, or the ice closes again.";
-    private const string MouthsSing = "The spear goes through all three, and they sing. Behind the last one the ice cracks, and water runs over the edge, down to the foothills in the south.";
-    private const string PumpLook = "A pump, half buried. On its wheel three teeth are waiting, and each has a band with dots: one, three, two. A tooth only falls into its gap while the needle points at as many dots. Around the four the whole scale is black.";
-    private const string NoSteam = "The valve is as cold as the snow. No steam comes from the old gallery.";
-    private const string NoCold = "The tap is dry. No water comes down from the mountain.";
-    private const string Vents = "The needle jumps past the three, and the cylinder lets everything go at once. It falls back to where the last tooth holds it.";
-    private const string ToothNo = "The tooth meets metal and jumps out again, and the needle falls back to where the last one holds it.";
-    private const string ToothIn = "The tooth falls into its gap. From here the needle does not go back any more.";
-    private const string PumpRuns = "The third tooth falls in, and the wheel takes a turn by itself, and another one. The handrail grows warm, up to the hut and down to the river in the west, where a wire waits. On the lid two mittens hold hands.";
+    private const string PumpLeaks = "The water runs out at the far end before the tube is full. Close the tap first.";
+    private const string PumpKinks = "The weight hangs on the hump and pinches the tube shut. Hang it somewhere else.";
+    private const string TubeFull = "The tube is full, right over the hump. Now open the tap.";
+    private const string TubeEmpty = "The tap is open, but there is only air in the tube. Close it and work the pump first.";
+    private const string RunsBack = "The water runs back into the basin. The far end of the tube has to hang lower than the basin.";
+    private const string WaterFalls = "The water climbs over the hump all by itself! It runs down to the old pump in the foothills, in the south.";
+    private const string ColdAgain = "This water runs to the same pump in the foothills. One of the two springs was enough.";
+    private const string RowAdvice = "Not all three with one throw. Stand on the mark and aim at the last mouth.";
+    private const string RowShut = "That does not count yet: at least one shutter is still closed.";
+    private const string MouthsSing = "The spear goes through all three, and they sing! The ice cracks, and water runs down to the old pump in the foothills, in the southwest.";
+    private const string Vents = "Too much pressure! Above 3 the steam blows out, and the needle falls back.";
+    private const string ToothNo = "The needle shows the wrong number for this tooth. The tooth jumps out again.";
+    private const string ToothIn = "The tooth sits. Now the number of the next one.";
+    private const string PumpRuns = "The third tooth falls, and the pump runs by itself! Its warmth flows through the handrail, as far as the broken wire at the river in the southwest.";
     // [/texts]
 
     // ---- F4: water that falls upwards ------------------------------------------------------------------------------------
@@ -86,13 +80,13 @@ public partial class FireUnderTheSnow
         _waterfall = Put(Thing("SiphonFall", () => { Paint.Block(new Vector3(.95f, .36f, -.7f), new Vector3(.32f, .05f, 2.65f), Water_, rough: .001f); Paint.Shaft(new Vector3(.95f, .74f, .1f), new Vector3(.95f, .36f, .1f), .05f, .06f, Water_, 7); Paint.Beam(new Vector3(.95f, .36f, -2f), new Vector3(.95f, -4.5f, -3.1f), .3f, .06f, Water_); }, 220f), at);
         _bob = Put(new Swapper
         {
-            Name = "PlumbBob", Things = new Node3D[] { Bob_() }, Holds = done ? new[] { -1, -1, 0 } : new[] { 0, -1, -1 }, Near = 1f, Raise = .1f, Reach = new Vector3(0, -1.9f, .95f), Sound = "metal_ping",
+            Name = "PlumbBob", TakeIt = Lang.Key("Take the weight"), Things = new Node3D[] { Bob_() }, Holds = done ? new[] { -1, -1, 0 } : new[] { 0, -1, -1 }, Near = 1f, Raise = .1f, Reach = new Vector3(0, -1.9f, .95f), Sound = "metal_ping",
             Places = new[] { Shift(-1.05f, 1.95f, .1f), Shift(-.3f, 2.2f, .1f), Shift(.75f, 1.95f, .1f) }, When = () => Did("trail_f3") && !Did(id),
         }, at);
         for (int i = 0; i < 3; i++) _bob.GetNode<Knob>($"Place{i + 1}").Star = new Vector3(0, 1.35f, -.7f);
         Put(new Lever { Name = "TubeTap", Says = () => _tapOpen ? Lang.Key("Close the tap") : Lang.Key("Open the tap"), Done = TurnTap, When = () => !Did(id) && _emptying <= 0f, Near = 1.25f }, Along_(at, 2.05f, .35f));
         Use("TubePump", Along_(at, -1.45f, 1.1f), Lang.Key("Work the pump"), Prime, () => !Did(id) && _emptying <= 0f, 1.1f).Star = new Vector3(0, 1.25f, -.55f);
-        Look("TubeLook", Along_(at, .4f, 2.1f), TubeLook, 1.4f);
+        Ask("TubeLook", Along_(at, .4f, 2.1f), id, 1.4f);
         PostAt(id, Facing(637.3f, 110.7f, -10f), "gauge");
         if (done) (_filled, _wants, _tapOpen) = (1f, 1f, true);
         OutfitBobs();
@@ -111,7 +105,7 @@ public partial class FireUnderTheSnow
     {
         var there = _siphonAt * new Vector3(-1.45f, 1f, .5f);
         Sfx.Play("drum_turn", there, -8f, 1.8f);
-        if (!Did("trail_f3")) { Tell(NoBob); return; }
+        if (Lacks("trail_f4")) return;
         if (BobAt == 1) { Tell(PumpKinks); return; }
         if (_tapOpen) { (_wants, _emptying) = (.62f, 2.2f); Tell(PumpLeaks); return; }
         if (_wants >= 1f) return;
@@ -124,7 +118,7 @@ public partial class FireUnderTheSnow
     {
         _tapOpen = !_tapOpen;
         if (!_tapOpen) return;
-        if (_wants < 1f) { Tell(Did("trail_f3") ? TubeEmpty : NoBob); return; }
+        if (_wants < 1f) { if (!Lacks("trail_f4")) Tell(TubeEmpty); return; }
         if (BobAt == 2) { Sfx.Play("water_fall", _softEnd.GlobalPosition, -2f, 1.2f); Solve("trail_f4", _softEnd.GlobalPosition, Did("trail_f5") ? ColdAgain : WaterFalls); return; }
         (_emptying, _wants) = (1.6f, 0f);
         Sfx.Play("water_out", _siphonAt * new Vector3(-1.4f, 1.4f, 0), -6f, 1.3f);
@@ -235,12 +229,14 @@ public partial class FireUnderTheSnow
             VaultKit.Box(_boards[i], new Vector3(2.4f, 2.3f, .1f), Vector3.Zero);
             _boards[i].AddChild(_shutters[i] = Thing("Shutter", () => { for (int k = 0; k < 6; k++) Paint.Block(new Vector3(-1f + k * .4f, -1.15f, 0), new Vector3(.39f, 2.3f, .07f), Plank * Paint.Range(.8f, 1f), rough: .006f); foreach (float y in new[] { -.7f, .7f }) Paint.Block(new Vector3(0, y, .05f), new Vector3(2.4f, .14f, .04f), Iron, rough: .002f); }, 200f));
         }
-        _mouths = new RingRow { Name = "MouthRow", Rings = rings, When = () => !Did(id) && _up.All(u => u > .9f), Advice = RowAdvice, Done = done };
+        _mouths = new RingRow { Name = "MouthRow", Rings = rings, When = () => !Did(id) && _up.All(u => u > .9f), Advice = RowAdvice, NotYet = RowShut, Done = done };
         AddChild(_mouths);
+        Spot(Beacons.Sort.Place, stand + Up(.06f), () => _up.All(u => u > .9f), .45f);
+        foreach (var ring in rings) Spot(Beacons.Sort.Aim, ring, () => _up.All(u => u > .9f), Vector3.Zero);
         _mouths.Pierced += () => { Solve(id, _mouthAt[1], Did("trail_f4") ? ColdAgain : MouthsSing); OutfitShutters(); };
         _weight_ = Put(new Swapper
         {
-            Name = "ShutterBob", Things = new Node3D[] { Bob_() }, Holds = done ? new[] { -1, -1, -1, 0, -1 } : new[] { -1, -1, -1, -1, 0 }, Near = .85f, Raise = .1f, Reach = new Vector3(0, -1.9f, .9f), Sound = "metal_ping",
+            Name = "ShutterBob", TakeIt = Lang.Key("Take the weight"), Things = new Node3D[] { Bob_() }, Holds = done ? new[] { -1, -1, -1, 0, -1 } : new[] { -1, -1, -1, -1, 0 }, Near = .85f, Raise = .1f, Reach = new Vector3(0, -1.9f, .9f), Sound = "metal_ping",
             Places = Enumerable.Range(0, 5).Select(i => Shift(i == 4 ? 2.15f : HookX(i), i == 4 ? .95f : 1.98f, .1f)).ToArray(), When = () => Did("trail_f3") && !Did(id),
         }, at);
         for (int i = 0; i < 5; i++)
@@ -262,7 +258,7 @@ public partial class FireUnderTheSnow
         }, () => !Did(id), .95f).Says = () => _clipped ? Lang.Key("Open the clip") : Lang.Key("Clip the cord");
         GetNode<Knob>("ClipCord").Star = new Vector3(.3f, 1.65f, -.6f);
         _spill = Put(Thing("IceSpill", () => { Paint.Beam(Vector3.Zero, new Vector3(1.4f, -.2f, -1.6f), .5f, .07f, Water_); Paint.Beam(new Vector3(1.4f, -.2f, -1.6f), new Vector3(3.4f, -11f, -2.2f), .5f, .07f, Water_); }, 260f), new Transform3D(Basis.Identity, On(_mouthAt[2].X + .4f, _mouthAt[2].Z - 1.6f) + Up(.12f)));
-        Look("ShutterLook", Along_(at, 0, 2f), ShutterLook, 1.1f);
+        Ask("ShutterLook", Along_(at, 0, 2f), id, 1.1f);
         PostAt(id, Facing(719.6f, 129f, -20f), "gauge");
         OutfitShutters();
         OutfitBobs();
@@ -363,7 +359,7 @@ public partial class FireUnderTheSnow
         LeverAt("SteamLever", Along_(at, -1.55f, 1f), Lang.Key("Let steam in"), LetSteam, () => !Did(id)).Near = 1.2f;
         LeverAt("ColdLever", Along_(at, -.35f, 1f), Lang.Key("Let cold water in"), LetCold, () => !Did(id)).Near = 1.2f;
         LeverAt("ToothLever", Along_(at, .85f, 1f), Lang.Key("Let the tooth fall"), Seat, () => !Did(id)).Near = 1.2f;
-        Look("PumpLook", at * Shift(1.7f, 0, 2.1f), PumpLook, 1.6f);
+        Ask("PumpLook", at * Shift(1.7f, 0, 2.1f), id, 1.6f);
         Post(id, 553f, 285.4f, 10f, "rivet");
         _pumpSteam = Mist("PumpSteam", at * new Vector3(-1.05f, 2.3f, -.5f), .2f, 16, 1.6f, 200f);
         if (done) (_notch, _seated) = (2, 3);
@@ -381,7 +377,7 @@ public partial class FireUnderTheSnow
 
     private void LetSteam()
     {
-        if (!HasSteam) { Tell(NoSteam); return; }
+        if (!HasSteam) { Lacks("trail_f6"); return; }
         Sfx.Play("vent_wake", _pumpAt * new Vector3(-1f, 1f, 0), -6f, 1.3f);
         _notch += 2;
         if (_notch <= 3) return;
@@ -394,7 +390,7 @@ public partial class FireUnderTheSnow
 
     private void LetCold()
     {
-        if (!HasCold) { Tell(NoCold); return; }
+        if (!HasCold) { Lacks("trail_f6"); return; }
         Sfx.Play("metal_quench", _pumpAt * new Vector3(-1f, 1f, 0), -8f, 1.2f);
         _notch = Max(0, _notch - 1);
     }

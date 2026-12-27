@@ -16,23 +16,16 @@ namespace HeroQuest.World.Island.Trails;
 public partial class LastBoatAcross
 {
     // [texts]
-    private const string PoolsDry = "Four little pools on the wall, and all of them are dry. Four spouts are waiting for water, and each of them bears a picture of a roof.";
-    private const string NoSieve = "Water runs from all four spouts, and the pools hold it. There is a place for a sieve under each spout, but no sieve.";
-    private const string PoolLook = "Each wheel lifts the two pools beside it by one notch. The sieve lets one notch out of the pool it lies under. Leaves have piled up under the spout with the two chimneys. At the tail of the stair waits a tin fish.";
-    private const string FishFalls = "The fish leaps, and the next pool is not one step higher. It falls back into its bowl.";
-    private const string FishUp = "One, two, three, four: the fish leaps up the whole stair and strikes a little bell. Below the dam a side race opens, and its foam runs down into the gorge.";
-    private const string WheelLook = "A wheel of boards turns in front of a niche over the gorge. A quarter of it is missing. Behind it hang two tarred lines, and they show themselves for a moment when the gap goes by.";
-    private const string OneRope = "One of the two lines is cut. The wheel shudders and turns on.";
-    private const string WheelStops = "Both lines are cut. A brake falls onto the wheel and holds it, and a cable goes tight, down the gorge and to the other bank.";
-    private const string LiftDead = "A boat on a slope, and two screws between the rails. Neither of them turns as it should. {0}";
-    private const string NeedMill = "The upper one has no drive: the great wheel of the mill stands still.", NeedFoam = "The upper one is dry: no foam comes down from the dam.", NeedBrake = "The lower one runs wild: nothing holds it.";
-    private const string LiftLook = "Empty, the boat rides above both screws. Four studs are set into the low rail, two into the high one. Halfway up a basket hangs beside the track, with two studs of its own.";
-    private const string SpinsFree = "The screw turns under the keel and does not reach it. The boat lies too high.";
-    private const string RunsAground = "The keel grinds on the ground. That is too much for the boat.";
-    private const string HalfWay = "The lower screw bites and pushes the boat up to the catch. From here on it is the high rail.";
-    private const string TooDeep = "The boat lies too deep for the upper screw. It would have to be lighter.";
-    private const string NoCounter = "The boat lies right, but the upper screw does not turn. The basket beside the track hangs empty.";
-    private const string BoatUp = "The upper screw bites. The boat climbs the last stretch, knocks against the stop, and a tank tips over the salt works. A child has scratched a fish into the post, on a ladder.";
+    private const string FishFalls = "The fish falls back into its bowl. Each pool has to stand exactly one step higher than the one before it.";
+    private const string FishUp = "One, two, three, four: up the whole staircase! A side channel opens at the dam, and its water now drives the upper screw of the boat lift, east of the gorge.";
+    private const string OneRope = "One rope is cut. The other one still hangs on the other side.";
+    private const string WheelStops = "Both ropes are cut, and a brake holds the wheel! Its cable goes tight and now holds the lower screw of the boat lift as well, on the slope to the east.";
+    private const string SpinsFree = "The screw turns without gripping. The boat is too light and floats too high.";
+    private const string RunsAground = "The keel grinds on the ground. The boat is too heavy.";
+    private const string HalfWay = "Halfway up! For the upper half the boat may only weigh 2, and the basket beside the track needs 2 as well.";
+    private const string TooDeep = "Too heavy for the upper half. Here the boat may only weigh 2.";
+    private const string NoCounter = "The boat has the right weight, but the basket beside the track is still empty. It needs 2 as well.";
+    private const string BoatUp = "The boat is up! A tank tips over and fills the channels of the salt works. From now on the boat carries you as well, up and down.";
     // [/texts]
 
     // ---- D4: a gate for minnows ----------------------------------------------------------------------------------------
@@ -100,10 +93,10 @@ public partial class LastBoatAcross
             Use($"PoolWheel{i + 1}", at * Shift((PoolAt(i) + PoolAt(i + 1)) / 2f, 0, 1.05f), Lang.Key("Turn the wheel"), () => { Pour(k); Pour(k + 1); Sfx.Play("water_rise", at.Origin + Up(1f), -14f, 1.7f); }, Free, 1.2f).Star = new Vector3(0, .75f, -.55f);
         }
         Use("MoveSieve", at * Shift(1.85f, 0, 1.05f), Lang.Key("Move the sieve"), () => { _under = (_under + 1) % 4; Sfx.Play("glass_unfold", at.Origin + Up(1f), -10f, 1.7f); }, () => Free() && Did("trail_d3"), 1.15f).Star = new Vector3(0, 1.4f, -.6f);
-        LeverAt("DrainLever", at * Turn(2.95f, 0, .3f, 0), Lang.Key("Let one notch out"), () => { if (_pools[_under] > 0) _pools[_under]--; Sfx.Play("water_fall", at.Origin + Up(1f), -12f, 1.6f); }, () => Free() && Did("trail_d3")).Near = 1.3f;
+        LeverAt("DrainLever", at * Turn(2.95f, 0, .3f, 0), Lang.Key("Lower the pool under the sieve"), () => { if (_pools[_under] > 0) _pools[_under]--; Sfx.Play("water_fall", at.Origin + Up(1f), -12f, 1.6f); }, () => Free() && Did("trail_d3")).Near = 1.3f;
         LeverAt("FishLever", at * Turn(-2.95f, 0, .3f, 0), Lang.Key("Let the fish go"), LetFishGo, () => Free() && Did("trail_d3")).Near = 1.3f;
         Use("EmptyPools", at * Shift(-1.95f, 0, 1.05f), Lang.Key("Pull the plugs"), () => { for (int i = 0; i < 4; i++) _pools[i] = 1; Sfx.Play("water_fall", at.Origin + Up(1f), -8f, 1.2f); }, () => Free() && _pools.Any(p => p != 1), 1.1f).Star = new Vector3(0, .9f, -.6f);
-        Put(new Knob { Name = "PoolLook", Late = true, Star = null, Near = 2.1f, Does = Lang.Key("Look at it"), Done = () => Tell(!Fed ? PoolsDry : !Did("trail_d3") ? NoSieve : PoolLook) }, at * Shift(0, 0, 1.75f));
+        Ask("PoolLook", at * Shift(0, 0, 1.75f), id, 2.1f);
         PostAt(id, at * new Transform3D(Basis.Identity, new Vector3(-3.9f, 0, .1f)), "uphill");
         if (done) { for (int i = 0; i < 4; i++) _pools[i] = i + 1; _under = 2; }
         OutfitDam();
@@ -240,7 +233,9 @@ public partial class LastBoatAcross
             };
         }
         _shoe = Put(Thing("WheelShoe", () => { Paint.Block(new Vector3(0, -.2f, 0), new Vector3(.9f, .34f, .3f), Iron, rough: .006f); Paint.Beam(new Vector3(0, .1f, 0), new Vector3(0, 1f, 0), .14f, .14f, Tar); }), new Transform3D(at.Basis, _wheelAt));
-        Look("WheelLook", new Transform3D(Basis.Identity, stand + new Vector3(-1.6f, .1f, 0)), WheelLook, 1.6f);
+        Spot(Beacons.Sort.Place, stand + Up(.12f), () => true, .5f);
+        foreach (var rope in _ropes2) Spot(Beacons.Sort.Aim, rope.Position + Up(1.5f), () => !rope.Cut);
+        Ask("WheelLook", new Transform3D(Basis.Identity, stand + new Vector3(-1.6f, .1f, 0)), id, 1.6f);
         Post(id, 851.8f, 800.8f, -90f, "uphill");
         if (done) (_spin, _turnOf) = (0f, .4f);
         PoseWheel();
@@ -270,7 +265,6 @@ public partial class LastBoatAcross
     private const float Run = 22f, Rise = 5.4f, Half_ = .47f, Bed = .62f;
 
     private static bool MillTurns => GameState.Done.Contains(DrownedMill.Story);
-    private string LiftMissing() => !MillTurns ? NeedMill : !Did("trail_d4") ? NeedFoam : !Did("trail_d5") ? NeedBrake : "";
     private Vector3 Keel(float t) => new(0, Bed + Rise * t, -Run * t);
 
     private void UphillBoat()
@@ -372,7 +366,9 @@ public partial class LastBoatAcross
         LeverAt("BoatLeverMid", at * new Transform3D(new Basis(Vector3.Up, -Pi / 2f), mid + new Vector3(3.1f, .32f, 1.9f)), Lang.Key("Let the boat go on"), () => Go(3), () => _leg == 2 && !Did(id));
         Put(new Lever { Name = "BoatLeverBack", Does = Lang.Key("Let the boat down again"), When = () => _leg == 2 && !Did(id), Done = () => _leg = 5 }, at * new Transform3D(new Basis(Vector3.Up, -Pi / 2f), mid + new Vector3(3.1f, .32f, .4f))).Near = 1.2f;
         var look = On(foot.X + 5.4f, foot.Z + .4f);
-        Put(new Knob { Name = "LiftLook", Late = true, Star = null, Near = 2f, Does = Lang.Key("Look at it"), Done = () => { string lacks = LiftMissing(); Tell(lacks == "" ? LiftLook : Lang.T(LiftDead, Lang.T(lacks))); } }, new Transform3D(Basis.Identity, look));
+        Spot(Beacons.Sort.Place, _boat, () => _leg is 0 or 2 && !_boat.Boarded, Up(1.3f));
+        Spot(Beacons.Sort.Place, _basket, () => _leg == 2 && _basket.Load < 2, Up(1.1f));
+        Ask("LiftLook", new Transform3D(Basis.Identity, look), id, 2f);
         var post = On(foot.X + 6.8f, foot.Z - 1.2f);
         Post(id, post.X, post.Z, 60f, "pans");
         OutfitLift();
@@ -391,8 +387,7 @@ public partial class LastBoatAcross
 
     private void Go(int leg)
     {
-        string lacks = LiftMissing();
-        if (lacks != "") { Sfx.Play("wheel_spin", _boat.GlobalPosition, -8f, 1.4f); Tell(Lang.T(LiftDead, Lang.T(lacks))); return; }
+        if (Lacks("trail_d6")) { Sfx.Play("wheel_spin", _boat.GlobalPosition, -8f, 1.4f); return; }
         int load = _boat.Load;
         int want = leg == 1 ? 4 : 2;
         if (load != want)
@@ -428,7 +423,7 @@ public partial class LastBoatAcross
         _boat.Weigh(dt);
         _basket.Weigh(dt);
         _trouble = MoveToward(_trouble, 0f, dt * 1.2f);
-        bool ready = LiftMissing() == "";
+        bool ready = Guide.Complete("trail_d6");
         float low = _leg == 1 ? 7f : ready ? 1.6f : 5f, high = _leg == 3 || _ridesDown ? 7f : ready ? 1.6f : 0f;
         _lowScrew.RotateObjectLocal(Vector3.Forward, dt * low);
         _highScrew.RotateObjectLocal(Vector3.Forward, dt * high);

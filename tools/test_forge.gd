@@ -64,6 +64,8 @@ func hearths():
     for oven in [Vector3(2.06, -1.6, 23), Vector3(2.06, -1.6, 28)]:
         near = await against(oven + Vector3(2.4, 0, 1.05), oven + Vector3(0, 0, 1.05))
         check(near > .6, "walks against the jamb of an oven: %.2f" % near)
+        # Whoever lives here must not push him off the sill.
+        for foe in foes(): foe.queue_free()
         y = await drop_on(oven + Vector3(.36, 0, 0), 1.)
         check(absf(y + 1.3) < .05, "and stands on its sill: %.2f" % y)
     for heap in [[Vector3(19.4, -1.6, 16.4), 1.3], [Vector3(3.6, -1.6, 16), 1.4], [Vector3(19.6, -1.6, 21.6), .9]]:

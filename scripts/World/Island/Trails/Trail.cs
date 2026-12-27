@@ -32,7 +32,9 @@ public abstract partial class Trail : Section
     protected static bool Did(string id) => GameState.Done.Contains(id);
     protected static bool Any(params string[] ids) => ids.Any(Did);
     /// <summary>A line in the text panel. It is translated there.</summary>
-    protected void Tell(string words) => DungeonDirector.Hud(this)?.Whisper(words, this);
+    protected void Tell(string words) => Tell(words, true);
+    /// <summary>keep: it goes into the log.</summary>
+    protected void Tell(string words, bool keep) => DungeonDirector.Hud(this)?.Whisper(words, this, keep);
     protected PlayerController Hero => DungeonDirector.Hero(this);
     /// <summary>The puzzle of this trail whose post is closest to a place.</summary>
     public string Nearest(Vector3 at) => Steps.Where(Atlas.Posts.ContainsKey).MinBy(id => Atlas.Posts[id].DistanceSquaredTo(at));
@@ -59,7 +61,33 @@ public abstract partial class Trail : Section
 
     /// <summary>The post beside a puzzle. It faces along yaw and shows where the trail goes next.</summary>
     protected TrailPost Post(string id, float x, float z, float yawDeg, params string[] next) => PostAt(id, Facing(x, z, yawDeg), next);
-    protected TrailPost PostAt(string id, Transform3D at, params string[] next) => Put(new TrailPost { Name = "Post_" + id[6..], Id = id, Emblem = Emblem, Next = next }, at);
+    protected TrailPost PostAt(string id, Transform3D at, params string[] next)
+    {
+        // The place to read stands before the post. Beacons moves it a little aside where something else is in reach.
+        Put(new Reader { Name = "Sign_" + id[6..], Id = id, Near = 1.1f, High = 2.15f, Post = at }, at * Shift(0, 0, .75f));
+        return Put(new TrailPost { Name = "Post_" + id[6..], Id = id, Emblem = Emblem, Next = next }, at);
+    }
+
+    /// <summary>In front of a puzzle the hero can ask as well, wherever the key has nothing else to do. Only the post is marked for it.</summary>
+    protected Reader Ask(string name, Transform3D at, string id, float near = 1.8f) => Put(new Reader { Name = name, Id = id, Near = near }, at);
+
+    /// <summary>Here something belongs that is not done with the use key: feet or a weight, an arrow or a blade.</summary>
+    protected Hotspot Spot(Beacons.Sort sort, Vector3 at, Func<bool> when, float wide = 0f, float high = 0f, string id = "") =>
+        Put(new Hotspot { Sort = sort, When = when, Wide = wide, Id = id, Star = Up(high > 0f ? high : sort == Beacons.Sort.Aim ? 0f : .6f) }, new Transform3D(Basis.Identity, at));
+    /// <summary>The same on something that moves.</summary>
+    protected static void Spot(Beacons.Sort sort, Node3D on, Func<bool> when, Vector3 star, string id = "") => on.AddChild(new Hotspot { Sort = sort, When = when, Star = star, Id = id, Moves = true });
+
+    /// <summary>Whether something from elsewhere is still missing for this puzzle. If so, the hero hears of it, and the note says what.</summary>
+    protected bool Lacks(string id)
+    {
+        if (Guide.Parts(id).Count == 0) return false;
+        DungeonDirector.Hud(this)?.Whisper(Missing_, this, false);
+        UI.GuideCard.Of(this)?.Open(id);
+        return true;
+    }
+    // [texts]
+    private const string Missing_ = "Something is still missing here. The note on the left says what.";
+    // [/texts]
 
     /// <summary>A frame on the ground whose +Z looks along yaw: 0 = south, 90 = east.</summary>
     protected Transform3D Facing(float x, float z, float yawDeg, float lift = 0f) => new(new Basis(Vector3.Up, DegToRad(yawDeg)), On(x, z) + Up(lift));
@@ -200,7 +228,7 @@ public abstract partial class Trail : Section
     }
 }
 
-/// <summary>A place where the use key does something. A small star shows at which of several places the hero is.</summary>
+/// <summary>A place where the use key does something. Beacons marks it, so that everybody sees where there is something to do.</summary>
 public partial class Knob : Node3D, IUsable
 {
     public string Does = "";
@@ -211,17 +239,24 @@ public partial class Knob : Node3D, IUsable
     public float Near = 1.6f;
     /// <summary>Everything else in reach goes first.</summary>
     public bool Late;
-    /// <summary>Where the star floats, or null for none.</summary>
+    /// <summary>Where its sign floats, or null: over the place itself.</summary>
     public Vector3? Star = Vector3.Up * .34f;
     public string Prompt => Says?.Invoke() ?? Does;
     public Vector3 Spot => GlobalPosition;
     public float Range => Near;
     public bool Minor => Late;
-    private MeshInstance3D _star;
-    private static Mesh _shape;
-    private float _wait, _time;
+    /// <summary>What it works on lies behind a rail or in the ground: hands do not have to get there.</summary>
+    public bool Hands = true;
+    /// <summary>Still marked when the puzzle has been solved.</summary>
+    public bool Always;
+    /// <summary>There is only something to read here.</summary>
+    public bool Reads;
+    public bool NeedsHands => Hands;
+    private float _wait;
 
-    public bool CanUse(PlayerController hero) => Prompt != "" && When?.Invoke() != false && Abs(hero.GlobalPosition.Y - GlobalPosition.Y) < 2.2f;
+    /// <summary>There is something to do here now.</summary>
+    public bool Live => When?.Invoke() != false && Prompt != "";
+    public bool CanUse(PlayerController hero) => Live && Abs(hero.GlobalPosition.Y - GlobalPosition.Y) < 2.2f;
 
     public void Use(PlayerController hero)
     {
@@ -231,34 +266,11 @@ public partial class Knob : Node3D, IUsable
         Done?.Invoke();
     }
 
-    public override void _Ready()
-    {
-        AddToGroup(IUsable.Group);
-        if (Star is not { } place) return;
-        if (_shape == null)
-        {
-            var tool = new SurfaceTool();
-            tool.Begin(Mesh.PrimitiveType.Triangles);
-            var corners = new[] { Vector3.Right, Vector3.Back, Vector3.Left, Vector3.Forward };
-            foreach (int s in new[] { -1, 1 })
-                for (int i = 0; i < 4; i++)
-                    foreach (var p in new[] { corners[i] * .035f, corners[(i + 1) % 4] * .035f, Vector3.Up * s * .075f }) tool.AddVertex(p);
-            tool.SetMaterial(new StandardMaterial3D { AlbedoColor = new Color("ffe2a1"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled });
-            _shape = tool.Commit();
-        }
-        AddChild(_star = new MeshInstance3D { Mesh = _shape, Position = place, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-    }
+    public override void _Ready() => AddToGroup(IUsable.Group);
 
     public override void _Process(double delta)
     {
         if (_wait > 0f) _wait -= (float)delta;
-        if (_star == null) return;
-        bool here = DungeonDirector.Hero(this)?.Offered == this;
-        if (here != _star.Visible) _star.Visible = here;
-        if (!here) return;
-        _time += (float)delta;
-        _star.Rotation = new Vector3(0, _time * 2.4f, 0);
-        _star.Position = Star.Value + Vector3.Up * .03f * Sin(_time * 4f);
     }
 }
 

@@ -12,13 +12,12 @@ namespace HeroQuest.World.Island.Trails;
 public partial class BreadForTheRoad
 {
     // [texts]
-    private const string Tied = "Two little wooden boots, pulled up tight. Their cord runs up into the crown, to the three chimes.";
-    private const string Dance = "A tall boot and a small one. They come down on the flour, one step after the other. Left feet outside, right feet inside.";
-    private const string Miscount = "The stamp has five places. Pressed a sixth time, it wipes them clean.";
-    private const string Spacer = "A drawer springs open. In it lies a strip of brass with three seats. The cart carried three, and one of them was small.";
-    private const string Drawing = "A drawer springs open. In it lies a drawing: a child, with a loaf under its arm.";
-    private const string Hollows = "Five hollows in the seat. Two have a hole for water and rings of dried clay. Under the other three, heels have scraped the stone.";
-    private const string Wobble = "The bench rocks a little and stays as it is. It is not loaded as it used to be.";
+    private const string Dance = "Two boots print their tracks again: left feet outside, right feet inside on the tray.";
+    private const string Miscount = "The stamp only has five places. Now they are empty again, and you can count from the beginning.";
+    private const string Spacer = "A drawer springs open. Inside lies a strip of brass with three seats: three people sat on the cart. It belongs to the cart at the toll house.";
+    private const string Drawing = "A drawer springs open. Inside lies a drawing of a child with a loaf under its arm. You already have the strip with the three seats.";
+    private const string Hollows = "Nothing happens. The two jars still stand on the shelf at the end of the bench.";
+    private const string Wobble = "The bench rocks a little, but nothing opens. A jar stands in the wrong hollow, or the armrest is not between the jars and the seats.";
     // [/texts]
 
     // ---- A3: the oak kept count ----------------------------------------------------------------------------
@@ -109,7 +108,8 @@ public partial class BreadForTheRoad
             _dance = 0f;
             Tell(Dance);
         }, () => _rung && _dance < 0f && !Did(id), 1.3f).Star = new Vector3(0, 1.3f, -.6f);
-        Put(new Knob { Name = "OakLook", Does = Lang.Key("Look at it"), Near = 1.9f, Star = null, When = () => !_rung, Done = () => Tell(Tied) }, at * Shift(0, 0, 1.6f));
+        Guide.Chimed = () => IsInstanceValid(this) && Chimed;
+        Ask("OakLook", at * Shift(0, 0, 1.6f), id, 1.9f);
         Post(id, 659.6f, 775.6f, -40f, "carts");
         _rung = Chimed;
         if (Did(id)) Show(3);
@@ -319,7 +319,7 @@ public partial class BreadForTheRoad
         crank.Turned += () => { _groove = (_groove + 1) % 4; Sfx.Play("stone_slide", _armrest.GlobalPosition, -10f, 1.6f); };
         Put(crank, at * Shift(-3.05f, 0, .5f));
         _benchDrawer = Put(Drawer(), at * Shift(-.95f, .1f, 0));
-        Look("BenchLook", at * Shift(0, 0, 1.6f), Hollows, 1.9f);
+        Ask("BenchLook", at * Shift(0, 0, 1.6f), id, 1.9f);
         Post(id, 461.1f, 724.6f, 10f, "carts");
         PoseBench(1f);
     }

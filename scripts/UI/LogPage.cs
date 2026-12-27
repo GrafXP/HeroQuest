@@ -4,6 +4,7 @@ using Godot;
 using HeroQuest.Audio;
 using HeroQuest.Core;
 using HeroQuest.World.Island;
+using HeroQuest.World.Island.Trails;
 using static Godot.Mathf;
 
 namespace HeroQuest.UI;
@@ -26,8 +27,9 @@ public partial class LogPage : Control
     private float _repeat;
     private int _held;
 
-    /// <summary>What has been read at a place.</summary>
-    public static IEnumerable<Chronicle.Word> About(Atlas.Place place) => Chronicle.Words.Where(w => place.Kind == Atlas.Kind.Dungeon ? w.Chapter == place.Name : w.Spot == place.Id);
+    /// <summary>What has been read at a place, besides the note of a puzzle. Texts that have been put into other words since are left out.</summary>
+    public static IEnumerable<Chronicle.Word> About(Atlas.Place place) => Shown(Chronicle.Words).Where(w => place.Kind == Atlas.Kind.Dungeon ? w.Chapter == place.Name : w.Spot == place.Id);
+    private static IEnumerable<Chronicle.Word> Shown(IEnumerable<Chronicle.Word> words) => words.Where(w => !Guide.Holds(w) && Lang.Says(w.Text));
 
     /// <summary>Where the chapter leads to on the map: whatever is still open in it, or its first place.</summary>
     public Vector2? Place
@@ -66,7 +68,7 @@ public partial class LogPage : Control
     private static List<Chapter> Collect()
     {
         var all = new List<Chapter>();
-        List<Chronicle.Word> Of(string chapter) => Chronicle.Words.Where(w => w.Chapter == chapter).ToList();
+        List<Chronicle.Word> Of(string chapter) => Shown(Chronicle.Words).Where(w => w.Chapter == chapter).ToList();
         foreach (var place in Atlas.All.Where(p => p.Kind == Atlas.Kind.Dungeon))
         {
             var words = Of(place.Name);
@@ -82,7 +84,7 @@ public partial class LogPage : Control
             all.Add(new Chapter(title, "Trails", Lang.T("{0} of {1} solved", solved, puzzles.Length), solved == puzzles.Length, parts[0].Place, puzzles.Length - parts.Count, parts));
         }
         var rest = new List<Chapter>();
-        foreach (string title in Chronicle.Words.Select(w => w.Chapter).Distinct().Where(t => !all.Exists(c => c.Title == t)))
+        foreach (string title in Shown(Chronicle.Words).Select(w => w.Chapter).Distinct().Where(t => !all.Exists(c => c.Title == t)))
         {
             var words = Of(title);
             // First what belongs to no place in particular.
@@ -247,6 +249,7 @@ public partial class LogPage : Control
     /// <summary>The chapter that is open.</summary>
     private sealed partial class Sheet : Control
     {
+        private static readonly Color Amber = new("ffa050");
         public LogPage Page;
         private float _from, _tall;
         private readonly Dictionary<Atlas.Place, float> _tops = new();
@@ -328,7 +331,25 @@ public partial class LogPage : Control
                     Text(Lang.T(part.Place.Name), 20, MapSigns.Gold, 6f, 44f);
                     y += 6f;
                 }
-                if (part.Words.Count == 0)
+                var page = part.Place?.Kind == Atlas.Kind.Puzzle ? Guide.Of(part.Place.Id) : null;
+                if (page != null)
+                {
+                    Text(Lang.T(page.Mood), 16, new Color(MapSigns.Gold, .7f), 7f, 44f);
+                    y += 5f;
+                    Text(Lang.K(page.Task), 18, new Color(MapSigns.Pale, .95f), 8f, 44f);
+                    y += 6f;
+                    var missing = Guide.Missing(part.Place.Id);
+                    if (missing.Count > 0) Text(Lang.T("You still need:"), 17, Amber, 7f, 44f);
+                    foreach (string what in missing) Text("•  " + what, 17, Amber, 6f, 58f);
+                    if (missing.Count > 0) y += 8f;
+                    if (Guide.Hinted(part.Place.Id))
+                    {
+                        Text(Lang.T(Guide.HintHead), 17, MapSigns.Jade, 7f, 44f);
+                        Text(Lang.K(page.Hint), 18, MapSigns.Jade.Lerp(MapSigns.Pale, .55f), 8f, 44f);
+                        y += 6f;
+                    }
+                }
+                else if (part.Words.Count == 0)
                 {
                     Text(Lang.T("Nothing read here yet."), 16, new Color(MapSigns.Pale, .45f), 8f, own ? 44f : 0f);
                     y += 8f;

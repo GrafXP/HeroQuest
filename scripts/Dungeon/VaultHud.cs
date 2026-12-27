@@ -56,11 +56,11 @@ public partial class VaultHud : Control
         else if (_reading == source) _open = false;
     }
 
-    /// <summary>A short line in the text panel that leaves by itself. Longer ones stay a little longer. by: who says it, for the log.</summary>
-    public void Whisper(string text, Node by = null)
+    /// <summary>A short line in the text panel that leaves by itself. Longer ones stay a little longer. by: who says it, for the log. keep: it goes there.</summary>
+    public void Whisper(string text, Node by = null, bool keep = true)
     {
         (_reading, _text, _open, _whisper) = (null, Lang.T(text), true, Mathf.Max(WhisperTime, .09f * text.Length));
-        World.Island.Atlas.Note(by ?? this, text);
+        if (keep) World.Island.Atlas.Note(by ?? this, text);
     }
 
     /// <summary>Cut to black and fade back in.</summary>

@@ -1054,7 +1054,7 @@ msgstr ""
 msgid "Gong"
 msgstr ""
 
-#: scripts/Core/Lang.cs:33
+#: scripts/Core/Lang.cs:35
 msgid "English"
 msgstr ""
 
@@ -1194,7 +1194,7 @@ msgstr ""
 msgid "Turn the shade"
 msgstr ""
 
-#: scripts/Crypt/OvergrownCrypt.Cloister.cs:157 scripts/World/Island/Trails/TheMissingHour.Board.cs:123
+#: scripts/Crypt/OvergrownCrypt.Cloister.cs:157 scripts/World/Island/Trails/TheMissingHour.Board.cs:120
 msgid "Close the lid"
 msgstr ""
 
@@ -2012,11 +2012,11 @@ msgstr ""
 msgid "Something is in its way. No bar slides through another, and none leaves its line."
 msgstr ""
 
-#: scripts/Forge/Rings.cs:75
+#: scripts/Forge/Rings.cs:86
 msgid "Bag of Wool"
 msgstr ""
 
-#: scripts/Forge/Rings.cs:75
+#: scripts/Forge/Rings.cs:86
 msgid "Ring"
 msgstr ""
 
@@ -2320,7 +2320,7 @@ msgstr ""
 msgid "Release the pump"
 msgstr ""
 
-#: scripts/Mill/DrownedMill.Tanks.cs:95 scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:94
+#: scripts/Mill/DrownedMill.Tanks.cs:95 scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:88
 msgid "Work the pump"
 msgstr ""
 
@@ -2444,7 +2444,7 @@ msgstr ""
 msgid "The chain rattles and holds. The clasps sit on top of the yoke, and nothing from below gets there."
 msgstr ""
 
-#: scripts/Monastery/Brake.cs:22 scripts/World/Island/Trails/LettersOnTheWind.cs:133
+#: scripts/Monastery/Brake.cs:22 scripts/World/Island/Trails/LettersOnTheWind.cs:130
 msgid "Pull the pin"
 msgstr ""
 
@@ -2628,6 +2628,14 @@ msgstr ""
 msgid "sheathed"
 msgstr ""
 
+#: scripts/UI/GuideCard.cs:90 scripts/UI/LogPage.cs:342 scripts/UI/TravelBook.cs:287
+msgid "You still need:"
+msgstr ""
+
+#: scripts/UI/GuideCard.cs:95 scripts/World/Island/Trails/Guide.cs:260
+msgid "Hint"
+msgstr ""
+
 #: scripts/UI/Hud.cs:28
 msgid "WASD / Left stick"
 msgstr ""
@@ -2780,7 +2788,7 @@ msgstr ""
 msgid "M / Back, L3"
 msgstr ""
 
-#: scripts/UI/Hud.cs:48 scripts/UI/TravelBook.cs:20
+#: scripts/UI/Hud.cs:48 scripts/UI/TravelBook.cs:21
 msgid "Map"
 msgstr ""
 
@@ -2864,45 +2872,45 @@ msgstr ""
 msgid "CONTROLS"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:82
+#: scripts/UI/LogPage.cs:84
 msgid "{0} of {1} solved"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:90
+#: scripts/UI/LogPage.cs:92
 msgid "One entry"
 msgid_plural "{0} entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: scripts/UI/LogPage.cs:234 scripts/UI/TravelBook.cs:310
+#: scripts/UI/LogPage.cs:236 scripts/UI/TravelBook.cs:323
 msgid "Dungeons"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:234
+#: scripts/UI/LogPage.cs:236
 msgid "Trails"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:234
+#: scripts/UI/LogPage.cs:236
 msgid "Trails of puzzles"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:234
+#: scripts/UI/LogPage.cs:236
 msgid "Places"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:234
+#: scripts/UI/LogPage.cs:236
 msgid "On the way"
 msgstr ""
 
-#: scripts/UI/LogPage.cs:287
+#: scripts/UI/LogPage.cs:290
 msgid "Nothing has been written down yet. Whatever you read from now on can be read again here."
 msgstr ""
 
-#: scripts/UI/LogPage.cs:333 scripts/UI/TravelBook.cs:279
+#: scripts/UI/LogPage.cs:354 scripts/UI/TravelBook.cs:292
 msgid "Nothing read here yet."
 msgstr ""
 
-#: scripts/UI/LogPage.cs:348
+#: scripts/UI/LogPage.cs:369
 msgid "One more puzzle of this trail is still to be found."
 msgid_plural "{0} more puzzles of this trail are still to be found."
 msgstr[0] ""
@@ -3256,145 +3264,145 @@ msgstr ""
 msgid "This journey will be deleted. Press Delete again"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:20
+#: scripts/UI/TravelBook.cs:21
 msgid "Log"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:203
+#: scripts/UI/TravelBook.cs:204
 msgid "Travel book"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:209
+#: scripts/UI/TravelBook.cs:210
 msgid "{page}   turn the page        {zoom}   closer or further        {use}   where I am        {ui_accept}   what I have read there        {ui_cancel}   close"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:210
+#: scripts/UI/TravelBook.cs:211
 msgid "{page}   turn the page        {ui_accept}   show it on the map        {ui_cancel}   close"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:283
+#: scripts/UI/TravelBook.cs:296
 msgid "One more in the log."
 msgid_plural "{0} more in the log."
 msgstr[0] ""
 msgstr[1] ""
 
-#: scripts/UI/TravelBook.cs:289
+#: scripts/UI/TravelBook.cs:302
 msgid "This place is on no map."
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:289
+#: scripts/UI/TravelBook.cs:302
 msgid "You are here:   {0}"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:298
+#: scripts/UI/TravelBook.cs:311
 msgid "{0}, done {1}"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:303
+#: scripts/UI/TravelBook.cs:316
 msgid "Whatever you come close to appears here by itself. Land you have not seen yet has no colours."
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:310
+#: scripts/UI/TravelBook.cs:323
 msgid "Puzzles"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:310
+#: scripts/UI/TravelBook.cs:323
 msgid "Hidden treasures"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:310
+#: scripts/UI/TravelBook.cs:323
 msgid "Camp fires"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:311
+#: scripts/UI/TravelBook.cs:324
 msgid "Lookouts"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:311
+#: scripts/UI/TravelBook.cs:324
 msgid "Landmarks"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:311
+#: scripts/UI/TravelBook.cs:324
 msgid "Enemy camps"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:311
+#: scripts/UI/TravelBook.cs:324
 msgid "Giants"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:318
+#: scripts/UI/TravelBook.cs:331
 msgid "Dungeon"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:319
+#: scripts/UI/TravelBook.cs:332
 msgid "Puzzle {0} of {1}:   {2}"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:320
+#: scripts/UI/TravelBook.cs:333
 msgid "Hidden treasure"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:321
+#: scripts/UI/TravelBook.cs:334
 msgid "Camp fire"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:322
+#: scripts/UI/TravelBook.cs:335
 msgid "Lookout"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:323
+#: scripts/UI/TravelBook.cs:336
 msgid "Enemy camp"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:324
+#: scripts/UI/TravelBook.cs:337
 msgid "Giant"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:325
+#: scripts/UI/TravelBook.cs:338
 msgid "Landmark"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:331
+#: scripts/UI/TravelBook.cs:344
 msgid "Finished"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:332
+#: scripts/UI/TravelBook.cs:345
 msgid "Not finished yet"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:333
+#: scripts/UI/TravelBook.cs:346
 msgid "Solved"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:334
+#: scripts/UI/TravelBook.cs:347
 msgid "Not solved yet"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:335
+#: scripts/UI/TravelBook.cs:348
 msgid "You have its treasure"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:336
+#: scripts/UI/TravelBook.cs:349
 msgid "Its treasure is still there"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:337
+#: scripts/UI/TravelBook.cs:350
 msgid "Cleared once"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:338
+#: scripts/UI/TravelBook.cs:351
 msgid "Not cleared yet"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:339
+#: scripts/UI/TravelBook.cs:352
 msgid "Beaten"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:340
+#: scripts/UI/TravelBook.cs:353
 msgid "Not beaten yet"
 msgstr ""
 
-#: scripts/UI/TravelBook.cs:341
+#: scripts/UI/TravelBook.cs:354
 msgid "You can rest here."
 msgstr ""
 
@@ -4530,331 +4538,283 @@ msgstr ""
 msgid "A taut cord holds the lid, with the sign of a wing on its seal. Whoever tied it lives in the monastery on the cliffs."
 msgstr ""
 
+#: scripts/World/Island/Trails/Beacons.cs:329
+msgid "Get a hint"
+msgstr ""
+
+#: scripts/World/Island/Trails/Beacons.cs:329
+msgid "Put the note away"
+msgstr ""
+
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:21
-msgid "A model of the old road, from the toll house to the farm, with four stones in it and a little cart. In front of it four slabs lie in the ground. At one end of them stands the sign of the toll house, at the other the sign of the farm."
+msgid "Knock, knock, nothing, knock."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:22
-msgid "The little cart knocks twice, rolls on without a sound, and knocks once more."
+msgid "The bar falls down again, and all slabs come up. At least one of them was wrong."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:23
-msgid "The bar rises a hand's breadth and falls. All the slabs come up again."
+msgid "The bar goes up! A strip of copper with holes in the same pattern slides down a chute into the Sink. It belongs to the four hoops at the bottom."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:24
-msgid "Two slabs, a gap, and one: the bar goes up as it once did for every cart. A strip of copper slides out of the post, with holes in it in the same rhythm, and on the way it falls down a chute, towards the Sink. On the post somebody has drawn a shutter that is broken in the middle."
+msgid "Black, and full of rubble. This flue is blocked."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:25
-msgid "A lens on a stand catches the light, by day the sun's and by night that of its own little lamp, and throws it onto a mirror in half a shutter. The shutter swings, and the mirror tips. In the chimney two flues are open."
+msgid "This flue has no floor! Far, far below there is a small green light."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:26
-msgid "Down there it is black, and one smells old soot. The flue ends in rubble."
+msgid "The light falls into the blocked flue and ends on the rubble."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:27
-msgid "The flue has no floor any more. Far, far below, between broken tiles, a little green rectangle."
+msgid "The light falls all the way down to the bottom of the Sink! In the chimney a cord goes tight. The four hoops down there need it."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:28
-msgid "The light falls into the flue and lies on rubble."
+msgid "Full to the brim, and the pot sings: two short notes and a long one! A roll of clay with this pattern comes out of the wall. It belongs to the four hoops at the bottom of the Sink."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:29
-msgid "The light falls into the flue and does not stop. Far below something green flashes up, and in the chimney a cord goes tight that has hung slack for a long time."
+msgid "Two slats hit each other, or a gap stays open. The window falls back."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:30
-msgid "Three pots under three drips, and two lids. What drips onto a lid runs on into the next pot. The middle pot is cracked: whatever it catches runs out on that side. The last one has a second mouth further down, and a float in it that wants to go up."
+msgid "The window stands, and both halves fit! With every breath of the Sink it now opens and closes like a bellows. The four hoops down here need it."
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:31
-msgid "The last pot is full to the brim, and it begins to sing: two short notes and a long one. The float lifts a roll of clay out of the wall with the same three marks, and the water finds a crack that leads down to the floor of the Sink."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:32
-msgid "A window with five slats lies on the rubble, and its red hinges are on the wrong side. It belongs to the shutter that still hangs up there on the rim. What is missing up there must be here, and what is there must not be here twice."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:33
-msgid "The window comes up halfway. Slat strikes against slat somewhere, or a gap stays open, and it falls back onto the rubble."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:34
-msgid "The window stands. Where the other half has a slat it has a gap, and the other way round. A hook catches it from above, and when the Sink breathes, it opens and closes like the jaw of a bellows."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:116
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:112
 msgid "Send the little cart"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:117
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:114
 msgid "Raise the bar"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:244
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:241
 msgid "Swing the shutter"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:245
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:242
 msgid "Tip the mirror"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:249
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:246
 msgid "Look down the flue"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:371
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:355
+msgid "Take the lid"
+msgstr ""
+
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:368
 msgid "Turn the pot"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:448
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:445
 msgid "Fold the slat away"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:448
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:445
 msgid "Put the slat back"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:452
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:449
 msgid "Raise the window"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:454
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.cs:451
 msgid "Look up to the rim"
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:19
-msgid "Four hoops over a nest, each with a flap. A flap that is up catches the wind and lifts what flies over it. One that lies flat lets it pass. Beside them a rail for a strip, read from the bottom to the top."
+msgid "The bird loses the wind at one of the hoops and falls. The flap there stands wrong."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:20
-msgid "The bird does not stir. {0}"
+msgid "Through all four hoops! A wind rises behind it and stays. Ride up with the glider and meet the bird high above the rim."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:21
-msgid "Up there, in the house on the rim, the cord hangs slack."
+msgid "The bird settles on your shoulder for a moment and calls: twice, and once. Its call now reaches the pipe at the river, in the northwest."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:22
-msgid "The jaw of the bellows is missing: a window lies on its back in the rubble."
+msgid "The right end of the pipe is still plugged. The call does not get in."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:23
-msgid "The rail for the strip is empty, and nobody tells the flaps how to stand."
+msgid "The water cannot get out on the left. It comes back and pushes the right plug in again. Pull the left plug first."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:24
-msgid "The bird rises, loses the wind at one of the hoops, and flutters back into its nest."
+msgid "The water presses against the bend. Push the right plug in, and then the bend can be turned."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:25
-msgid "Lift, lift, pass, lift: the bird goes through all four and does not stop any more. The wind follows it, straight up out of the Sink. High over the rim it circles and waits."
+msgid "The call gets lost at a narrow mouth. Reeds that moved: {0} of 3."
 msgstr ""
 
 #: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:26
-msgid "The bird of cloth settles on your shoulder for the length of a breath. Then it cries, twice and once, and from the bank of the river in the northwest something wants to answer and cannot."
+msgid "All three reeds bow! The call runs up the river, and at the broken wire on the bank somebody knocks: twice, and once."
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:27
-msgid "A pipe on dry ground, as long as a cart. On the right it opens towards the Sink, on the left towards the mountain. The water in it runs to the right. A cry from the Sink has to go to the left, and it needs a wide mouth to catch it at every bend. Three reeds show how far it comes."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:28
-msgid "The skin of the drum is still. Down in the Sink nothing cries yet."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:29
-msgid "The cry breaks on the plug at the right end and stays outside."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:30
-msgid "The water finds no way out. It comes back, spits leaves out of the bend, and pushes the plug in again."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:31
-msgid "The water presses against the bend, and it does not turn."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:32
-msgid "The cry runs into a narrow neck and is lost. {0} of the three reeds have moved."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:33
-msgid "One reed after the other bows, against the stream. The cry goes out on the left, towards the mountain, and somewhere up the river a valve answers it: two knocks, and one."
-msgstr ""
-
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:86
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:78
 msgid "Lay the flap flat"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:86
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:78
 msgid "Put the flap up"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:104
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:97
 msgid "Let the bird go"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:246
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:238
 msgid "Turn the bend"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:257 scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:258
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:249 scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:250
 msgid "Push the plug in"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:257 scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:258
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:249 scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:250
 msgid "Pull the plug"
 msgstr ""
 
-#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:261
+#: scripts/World/Island/Trails/BothHalvesOfAHouse.Echo.cs:253
 msgid "Strike the drum"
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:17
-msgid "Two carts on one rope. The mark on the wheel lets it turn by one tooth, and no more. A jug stands in the lower cart."
+msgid "The upper cart is still too light. Its catch only lets go at a weight of 4."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:18
-msgid "The catch at the upper cart does not let go. Four studs are set into it."
+msgid "Much too fast! The jug flies into the net. The upper cart may only be 1 heavier than the lower one."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:19
-msgid "Up it goes, much too fast, and the jug flies into the net. The wheel should turn by one tooth only."
+msgid "The carts do not move. The upper one has to be heavier than the lower one."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:20
-msgid "The carts tremble and stay where they are."
+msgid "Slowly and safely up! At the top a box opens: in it lies the shoe of a brake. The cart at the toll house needs it."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:21
-msgid "The upper cart has pushed a box open. In it lies the shoe of a brake, hardly worn."
+msgid "The cart bumps against the edge and rolls back. A ramp is missing here."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:22
-msgid "Seven studs at the way in, four at the way out. On the wall there is a drawing: a cart, and beside it three pairs of feet that walk away."
+msgid "The cart does not feel your whole weight. It lacks the strip with the three seats."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:23
-msgid "The cart bumps against the kerb and rolls back. A ramp is missing here, and there is flour on the kerb."
+msgid "The brake squeals along the wheel and does not hold. Its shoe is missing."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:24
-msgid "The board has three marks for boots. Only one of them goes down under you."
+msgid "Too early or too late. Pull the brake just as the wheels roll through the lowest point of the dip."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:25
-msgid "The brake squeals along the wheel and does not hold. Its shoe is gone."
+msgid "The toll is paid! An iron drum runs off along the wire, to the foot of the cliffs near Pilgrims' Rest. It is needed there."
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:26
-msgid "The brake bites, but the wheel has rolled on. It has to stand in the hollow."
-msgstr ""
-
-#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:27
-msgid "The toll is paid. The house lets go of an iron drum, and it runs off along the wire, over the road and under the cliffs."
-msgstr ""
-
-#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:197 scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:199
+#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:196 scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:198
 msgid "Let the carts go"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:437
+#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:436
 msgid "Let the cart go"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:437
+#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:436
 msgid "Wind the cart back"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:438
+#: scripts/World/Island/Trails/BreadForTheRoad.Cart.cs:437
 msgid "Pull the brake"
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.cs:20
-msgid "An old print in the baked ash: a whole ear, half an ear, a bare stalk. The bricks in the door bear the same three pictures."
+msgid "The new print does not match the old one above it. The door swings open again."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.cs:21
-msgid "The new print does not look like the old one above it. The door swings open again."
+msgid "The print matches! A warm loaf comes out, and the iron hub of a wheel. The hub belongs to the signpost on the road, northeast of here."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.cs:22
-msgid "The ash gives way. A warm loaf comes out, and the hub of a wheel. Someone has stencilled a signpost on the door, with one arm on the ground."
+msgid "The third pointer still hangs level, and the hub rolls off its end. Tilt it down first."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.cs:23
-msgid "Grease and flour in an empty cradle, as wide as a hand. Something round belongs here."
+msgid "The hub reaches the board, but nothing opens. At least one of the other two pointers does not point along its track yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.cs:24
-msgid "The hub rolls off the end and into the gutter. You pick it up again."
+msgid "Both flaps spring open! The third pointer comes off: it is the ramp that the cart at the toll house lacks. The pictures under the flaps lead on to the old oak and to the bench at the barrow."
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:25
-msgid "The hub rolls down to the board, and nothing opens. Two tracks lead away from here, and each of them has a stone with a picture."
+#: scripts/World/Island/Trails/BreadForTheRoad.cs:109
+msgid "Take the brick"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:26
-msgid "The pointer is a ramp, and the ramp comes off its post. The board shows a bell in a tree, and a door in a hill."
-msgstr ""
-
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:131
+#: scripts/World/Island/Trails/BreadForTheRoad.cs:129
 msgid "Close the door"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:263
+#: scripts/World/Island/Trails/BreadForTheRoad.cs:261
 msgid "Turn the pointer"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:270
+#: scripts/World/Island/Trails/BreadForTheRoad.cs:268
 msgid "Tilt the pointer"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.cs:278
+#: scripts/World/Island/Trails/BreadForTheRoad.cs:276
 msgid "Let the hub roll"
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:15
-msgid "Two little wooden boots, pulled up tight. Their cord runs up into the crown, to the three chimes."
+msgid "Two boots print their tracks again: left feet outside, right feet inside on the tray."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:16
-msgid "A tall boot and a small one. They come down on the flour, one step after the other. Left feet outside, right feet inside."
+msgid "The stamp only has five places. Now they are empty again, and you can count from the beginning."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:17
-msgid "The stamp has five places. Pressed a sixth time, it wipes them clean."
+msgid "A drawer springs open. Inside lies a strip of brass with three seats: three people sat on the cart. It belongs to the cart at the toll house."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:18
-msgid "A drawer springs open. In it lies a strip of brass with three seats. The cart carried three, and one of them was small."
+msgid "A drawer springs open. Inside lies a drawing of a child with a loaf under its arm. You already have the strip with the three seats."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:19
-msgid "A drawer springs open. In it lies a drawing: a child, with a loaf under its arm."
+msgid "Nothing happens. The two jars still stand on the shelf at the end of the bench."
 msgstr ""
 
 #: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:20
-msgid "Five hollows in the seat. Two have a hole for water and rings of dried clay. Under the other three, heels have scraped the stone."
+msgid "The bench rocks a little, but nothing opens. A jar stands in the wrong hollow, or the armrest is not between the jars and the seats."
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:21
-msgid "The bench rocks a little and stays as it is. It is not loaded as it used to be."
-msgstr ""
-
-#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:100
+#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:99
 msgid "Turn the tray"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:105
+#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:104
 msgid "Press the stamp"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:106 scripts/World/Island/Trails/LastBoatAcross.cs:225
+#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:105 scripts/World/Island/Trails/LastBoatAcross.cs:222
 msgid "Pull the cord"
 msgstr ""
 
@@ -4874,7 +4834,7 @@ msgstr ""
 msgid "Swap the jars"
 msgstr ""
 
-#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:307 scripts/World/Island/Trails/LongWayHome.Table.cs:96
+#: scripts/World/Island/Trails/BreadForTheRoad.Load.cs:307 scripts/World/Island/Trails/LongWayHome.Table.cs:94
 msgid "Sit down"
 msgstr ""
 
@@ -4883,790 +4843,1466 @@ msgid "Slide the armrest"
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.cs:23
-msgid "A round panel from the deck of the wreck hangs face down over a trough. One only sees what is on it in the water: a coast, and two bright nail holes. Two posts of a small jetty stand in the trough."
+msgid "The panel tips: the holes do not lie over the posts. Turn it further."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.cs:24
-msgid "The panel comes down on the posts and tips. The holes are somewhere else."
+msgid "Both posts go through the holes! A drawer slides open: in it lies a compass with a long brass needle. It belongs to the folded chart at the southern lookout, in the east."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.cs:25
-msgid "Both posts go through the holes, and the panel lies flat. A drawer slides out at the side. In it lies a compass with a long brass needle, and its rose is painted the wrong way round."
+msgid "The needle gets stuck: somewhere the line of the coast still jumps."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.cs:26
-msgid "A long chart, folded many times. Its coast is broken in several places, as if two pieces of another shore had been glued in between. Beside it hangs a slot for a long needle."
+msgid "The coast runs on without a break, and the needle goes through! This chart belongs on the pilot's table on the headland, in the east. On its back two places are drawn: a wall at the beach, and a white rock in the sea."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.cs:27
-msgid "Something long and thin belongs into the slot, to hold the folds together."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:28
-msgid "The needle does not go through. The line of the coast still jumps."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:29
-msgid "The needle goes through all the folds. The coast runs on without a break, the ship on it is whole, and on the back somebody has drawn a wall by the sea and a white rock with two shutters."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:30
-msgid "Two old breakwaters, and a wall between them with three patches of mortar. The left one is almost whole, the right one half fallen. Shells still stick to both, on each as high as the water once stood there. The wall must be as old as the older one."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:31
 msgid "It sounds dull. Behind this patch there is only wall."
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:32
-msgid "Something rattles behind it. That wants a heavier blade."
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:28
+msgid "Something rattles behind this patch! But it takes a heavier blade: the greatsword."
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:33
-msgid "The patch falls in, and a beam swings out. A stone hangs on its landward end, and on the other end a wave is carved. It hangs crooked."
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:29
+msgid "The patch breaks, and a beam swings out. It hangs crooked: move its support with the crank until it lies level."
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:34
-msgid "The beam lies level, and its wave is as high as the shells. A strip of slate slides out of the wall, with two shallow rocks marked on it, one at each end."
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:30
+msgid "The beam lies level! A strip of slate slides out of the wall, with two shallow rocks marked on it. It belongs on the pilot's table on the headland, in the south."
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:35
-msgid "The same strip once more, with the two rocks at its ends. This one stays here."
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:31
+msgid "The same strip with the two shallow rocks once more. You only need one of them."
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:119
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:115
 msgid "Turn the panel"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:124
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:120
 msgid "Let the panel down"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:209
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:205
 msgid "Unfold it again"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:209
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:205
 msgid "Fold this leaf away"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:214
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:210
 msgid "Push the needle through"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:310
-msgid "Move the fulcrum"
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:306
+msgid "Move the support"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:379
+#: scripts/World/Island/Trails/CoastOnTwoCharts.cs:376
 msgid "Patch of Mortar"
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:16
-msgid "Seven pairs of feet along a rail, and in front of it two brass gulls on posts, one close and one farther out. From one of the places both of them fly through the arch as one."
+msgid "From here there are still two gulls."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:17
-msgid "One gull here, one gull there. They do not fly together."
+msgid "From here the two gulls are one, with four wings, right in the gap of the arch! Now pull the lever."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:18
-msgid "The two gulls are one, with four wings, right in the gap of the arch."
+msgid "The vane falls between the two gulls. Find the place first from which they are one."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:19
-msgid "The vane comes down, and its shadow falls between the gulls."
+msgid "It fits! A pin with a notch comes out of the rail: it belongs on the pilot's table on the headland, in the south. On the cliff in the southeast a pennant now shows where one can glide to the white rock."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:20
-msgid "The vane comes down over a gull with four wings, and its shadow points to a pin in the rail. It turns by itself. A shallow notch is cut into its head, like a dip in a coastline. On the eastern cliff a pennant goes up."
+msgid "The catch does not move. The hook on the cliff cannot be seen through both slits yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:21
-msgid "Two boards in a frame on the edge of the rock. One has an upright slit, one a level one. Whoever looks through both sees only a small piece of the cliff over there. A little gull on top looks back at the land."
+msgid "There is the hook, through both slits! The catch opens, and a strip of slate falls out, with two shallow rocks marked on it. It belongs on the pilot's table on the headland, in the southwest."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:22
-msgid "The catch does not move. There is a hook on it, and the hook wants to see another one."
+msgid "The print is wrong, and the frame opens again. Look at all three once more: the side of the chart, the strip, and the notch."
 msgstr ""
 
 #: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:23
-msgid "Through both slits one sees the painted hook, over there on the cliff. The catch gives way. A slate falls out of the frame, with two shallow rocks marked on it, one at each end."
+msgid "Three clean marks in the salt! In the west a mask of slate with three holes rises over the salt works."
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:24
-msgid "A table with nine fields and a frame that folds down on it. It lacks {0}."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:25
-msgid "the chart, and the pins that hold its north"
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:25
-msgid "a strip that says where the shallows are"
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:25
-msgid "something that marks the dip in the coast"
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:26
-msgid "The chart shows the coast as one sees it from the land. The pilot drew it as it lies in the water. The strip belongs where the sea is, the notch where the land dips, opposite of it."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:27
-msgid "The frame prints three marks into the damp salt. The two shallows lie on dry land, or the notch in the sea. It opens again."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:28
-msgid "Three clean marks in the salt: two on the left, at the top and at the bottom, one in the middle of the right side. Behind the headland a mask of slate rises over the salt works."
-msgstr ""
-
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:89
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:84
 msgid "Look along the gulls"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:98
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:93
 msgid "Let the vane down"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:193
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:188
 msgid "Push the upright slit"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:194
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:189
 msgid "Push the level slit"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:195
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:190
 msgid "Look through both slits"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:196
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:191
 msgid "Pull the catch"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:299
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:287
 msgid "Move the strip"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:300
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:288
 msgid "Move the notch"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:301
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:289
 msgid "Turn the chart over"
 msgstr ""
 
-#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:302
+#: scripts/World/Island/Trails/CoastOnTwoCharts.Pilot.cs:290
 msgid "Close the frame"
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:22
-msgid "Three pipes come out of the ground, and over them hangs a polished plate. Every few moments a patch on it goes blind, as if somebody breathed against it. A mitten of leather slides on a rail. On the lid of the bellows three miners are painted, and the one in the middle holds a mitten before his mouth."
+msgid "The air from the bellows goes into one outer pipe and comes back out of the other. These two only belong to each other."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:23
-msgid "Two wheels turn. The air goes down through one pipe and comes up again through the other, and it is cold."
+msgid "The bellows push back: the mitten covers one of the two pipes they blow through."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:24
-msgid "The bellows push back. The mitten is in the way, and no wheel turns."
+msgid "The mitten covers this pipe. Push it on first."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:25
-msgid "The mitten covers this pipe."
+msgid "The hose hangs limp. This pipe does not breathe by itself."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:26
-msgid "The hose jerks once and hangs limp. Out of this pipe comes only what the bellows blow into the other one."
+msgid "The hose fills and empties all by itself: the warm breath of the mine! It now runs along the handrail, as far as the old gallery in the west."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:27
-msgid "The hose fills by itself, slowly, and empties, and fills again. The mine breathed long before anybody built bellows. The handrail begins to tick, up the mountain and over to the old gallery in the west."
+msgid "The mortar is as cold as ice. The warm breath of the mine does not reach this place yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:28
-msgid "Two vents in an old wall, one above the other. A flap hangs before the upper one, and its cord runs to a tread. The lower one is plugged with mortar. A picture beside them: steam pushes a sleeve under the lintel, below, and only then goes out at the top."
+msgid "The plug rattles in its hole. It takes a heavier blade: the greatsword."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:29
-msgid "The mortar is cold, and behind it nothing moves. No breath comes as far as this."
+msgid "The steam escapes at the top, and the beam sinks. The upper flap was not held shut. Raise the beam again with the crank and begin anew."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:30
-msgid "The mortar rattles in its hole. Something presses from behind. That wants a heavier blade."
+msgid "The copper pipe slides under the beam and holds it. Now the steam may go up: take the stone off the tread."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:31
-msgid "The plug bursts, and the steam takes the easy way: up, and out through the flap. It tears the prop away, and the lintel sinks onto its grate."
+msgid "The flap flies open, and the beam holds! The steam runs on to an old pump in the foothills, in the east."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:32
-msgid "With the flap held shut the steam has only one way. Below, a copper sleeve slides under the lintel and stays."
+msgid "The lid does not close. At least one of the frozen lines is not level yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.cs:33
-msgid "The flap flies open, and a white plume climbs up to the ridge. The lintel holds. Behind the lower vent there is a bench of warm stone, and in the south, in the foothills, a needle moves."
+msgid "All three lines are level, and the lid closes! At two places a copper weight has come down: at the spring on the slope in the west, and on the ledge above the icicles in the east. One of the two is enough."
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:34
-msgid "Three cups of ice on a bench. The water froze in them while they stood level, and one can still see its line. Now they lean, each in its own way. The wheels below turn two of them at once."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:35
-msgid "The lid rocks on the cups and jumps up again. Not all of the lines are level."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:36
-msgid "Three lines, and behind them the horizon, and they are one. The lid sits. Through its two tubes one sees a shelf in the west, below the ridge, and a ledge over the icicles in the east. A plumb bob of copper has come down on both of them."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:112
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:109
 msgid "Fit the hose here"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:122
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:119
 msgid "Push the mitten on"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:123
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:120
 msgid "Press the bellows"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:245
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:242
 msgid "Raise the lintel again"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:378 scripts/World/Island/Trails/LastBoatAcross.Lift.cs:100
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:377 scripts/World/Island/Trails/LastBoatAcross.Lift.cs:93
 msgid "Turn the wheel"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:394
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:393
 msgid "Let the lid down"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.cs:395
+#: scripts/World/Island/Trails/FireUnderTheSnow.cs:394
 msgid "Look over the cups"
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:21
-msgid "A spring fills a basin, and a tube of glass leads out of it, up over a saddle and down on the other side. The water frozen in the old tube beside it stands higher than the basin. Three hooks hang from the tube, and its lower end is soft and bends upwards."
+msgid "The water runs out at the far end before the tube is full. Close the tap first."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:22
-msgid "Three hooks hang from the tube, and none of them holds anything."
+msgid "The weight hangs on the hump and pinches the tube shut. Hang it somewhere else."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:23
-msgid "The water climbs to the saddle, and runs out at the other end before the tube is full."
+msgid "The tube is full, right over the hump. Now open the tap."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:24
-msgid "The weight has pulled the saddle flat, and the tube is pinched. No water gets through."
+msgid "The tap is open, but there is only air in the tube. Close it and work the pump first."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:25
-msgid "The tube is full, all the way over the saddle, and not a bubble in it."
+msgid "The water runs back into the basin. The far end of the tube has to hang lower than the basin."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:26
-msgid "The tap turns, and nothing happens. There is only air in the tube."
+msgid "The water climbs over the hump all by itself! It runs down to the old pump in the foothills, in the south."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:27
-msgid "The water stands still for a moment and runs back into the basin. The far end of the tube hangs higher than the water."
+msgid "This water runs to the same pump in the foothills. One of the two springs was enough."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:28
-msgid "The far end hangs lower than the basin, and the tube is full: the water climbs over the saddle all by itself, and does not stop any more. It runs down the mountain, towards the foothills in the south."
+msgid "Not all three with one throw. Stand on the mark and aim at the last mouth."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:29
-msgid "This water too runs down to the foothills. The pump there has enough for two."
+msgid "That does not count yet: at least one shutter is still closed."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:30
-msgid "Three brass mouths in the wind, one behind the other, and a shutter before each. One cord runs over four hooks. A clip on the wall can hold whatever the two outer shutters are doing."
+msgid "The spear goes through all three, and they sing! The ice cracks, and water runs down to the old pump in the foothills, in the southwest."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:31
-msgid "Four hooks on a cord, and nothing heavy enough to pull at it."
+msgid "Too much pressure! Above 3 the steam blows out, and the needle falls back."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:32
-msgid "All three with one throw, or the ice closes again."
+msgid "The needle shows the wrong number for this tooth. The tooth jumps out again."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:33
-msgid "The spear goes through all three, and they sing. Behind the last one the ice cracks, and water runs over the edge, down to the foothills in the south."
+msgid "The tooth sits. Now the number of the next one."
 msgstr ""
 
 #: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:34
-msgid "A pump, half buried. On its wheel three teeth are waiting, and each has a band with dots: one, three, two. A tooth only falls into its gap while the needle points at as many dots. Around the four the whole scale is black."
+msgid "The third tooth falls, and the pump runs by itself! Its warmth flows through the handrail, as far as the broken wire at the river in the southwest."
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:35
-msgid "The valve is as cold as the snow. No steam comes from the old gallery."
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:239 scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:83
+msgid "Take the weight"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:36
-msgid "The tap is dry. No water comes down from the mountain."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:37
-msgid "The needle jumps past the three, and the cylinder lets everything go at once. It falls back to where the last tooth holds it."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:38
-msgid "The tooth meets metal and jumps out again, and the needle falls back to where the last one holds it."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:39
-msgid "The tooth falls into its gap. From here the needle does not go back any more."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:40
-msgid "The third tooth falls in, and the wheel takes a turn by itself, and another one. The handrail grows warm, up to the hut and down to the river in the west, where a wire waits. On the lid two mittens hold hands."
-msgstr ""
-
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:93
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:87
 msgid "Close the tap"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:93
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:87
 msgid "Open the tap"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:262
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:258
 msgid "Open the clip"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:262
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:258
 msgid "Clip the cord"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:363 scripts/World/Island/Trails/LongWayHome.Wire.cs:102
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:359 scripts/World/Island/Trails/LongWayHome.Wire.cs:99
 msgid "Let steam in"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:364 scripts/World/Island/Trails/LongWayHome.Wire.cs:104
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:360 scripts/World/Island/Trails/LongWayHome.Wire.cs:101
 msgid "Let cold water in"
 msgstr ""
 
-#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:365
+#: scripts/World/Island/Trails/FireUnderTheSnow.Water.cs:361
 msgid "Let the tooth fall"
 msgstr ""
 
+#: scripts/World/Island/Trails/Guide.cs:25
+msgid "An old bread oven. Somebody has used its door as a stamp."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:26
+msgid "The three bricks in the open door print their pictures into the ash when you close it. Swap them until the new print matches the old one above it: whole ear, half ear, bare stalk. Then close the door."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:27
+msgid "The door closes like the page of a book, so the print comes out mirrored. What belongs on the left of the print has to sit on the right of the door."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:28
+msgid "This signpost has been pointing the wrong way for a long time."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:29
+msgid "Two wheel tracks leave from here, each past a stone with a picture. Turn the pointers until each one points along the track with the same picture. Tilt the third pointer down like a ramp. Then let the iron hub roll."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:30
+msgid "The track with the oak runs east, the one with the door in the hill northwest. A click tells you when a pointer is right."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:31
+msgid "The old oak has watched everybody who left. It never forgot a step."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:32
+msgid "The prints in the flour come in pairs: a left boot outside, a right one inside. Turn the tray until the two boots of every pair stand side by side, with the same pattern on their soles. Then press the stamp once for each person who walked here."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:33
+msgid "Two feet make one person. Compare the soles: lines, dots, a cross. The small boots count as well."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:34
+msgid "Three people waited here for the rain to stop, with two jars of water."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:35
+msgid "Load the bench the way it was loaded then. Put the two jars into the hollows where jars used to stand, slide the armrest between the jars and the other seats, and sit down on a free seat."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:36
+msgid "Jars leave rings of clay, and a small hole lets their water out. Where people sat, heels have scraped the stone below."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:37
+msgid "Whoever wanted bread up here had to send something heavy down."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:38
+msgid "Two carts hang on one rope: the heavier one rolls down and pulls the other one up. Load them so that the upper cart weighs at least 4, and exactly 1 more than the lower one. Then pull the lever."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:39
+msgid "Every golden stud is 1. The iron weighs 4, the stone 2, and the jug in the lower cart 1. You can climb in as well: you weigh 3."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:40
+msgid "Nobody passes without paying. This house counts in weight, not in coins."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:41
+msgid "Roll the cart through both bars. The golden studs above each bar show how much the cart has to weigh there: 7 at the first, 4 at the second. It waits at each bar until the weight is right. When it rocks in the dip at the end, pull the brake."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:42
+msgid "The iron weighs 4, you weigh 3. Ride along as far as the first bar, and then get off. Pull the brake when the wheels are at the lowest point."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:43
+msgid "Somebody looked at this coast for so long that it ended up carved in wood."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:44
+msgid "The frame has three rings: for the tower, the lamp and the bell. Bring them over the same three pictures in the carved coast. You can turn the frame over and push it along. When all three fit, pull the pin."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:45
+msgid "The small pictures on the frame stand on their heads, so turn it over first. In the right place the two halves of the feather at the bottom meet as well."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:46
+msgid "Six stones stand around this rock. There is room for seven."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:47
+msgid "Turn the vane until its fork points into the gap where the seventh stone is missing, and fix it there. Then let the rising wind carry your glider, and fly through the striped cloth that appears in it."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:48
+msgid "Three carved birds stand around you, and all of them look into the gap. If you miss the cloth, it hangs a little lower the next time."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:49
+msgid "At night a bird with three wings sits on this wall. By day one only sees its outline."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:50
+msgid "Two lamps throw two shadows onto the wall. Bring both of them onto the outline of the bird. The lever slides one shadow. An arrow at the feather on the cliff turns the other one. Then pull the ring in the floor."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:51
+msgid "The shadow with two wings belongs in the middle. The one with a single wing has to hang straight down."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:52
+msgid "This letter has come back three times already."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:53
+msgid "The toy glider flies through three winds, one after the other. The three tabs decide whether its wings are spread or folded in each of them. Set the tabs, then pull the lever and watch where it fails."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:54
+msgid "The wind only carries spread wings. But the second hoop is narrow, like the slit in the cloth: nothing with spread wings fits through."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:55
+msgid "Two ropes hold this crane. From the front no blade gets at them."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:56
+msgid "Cut both tarred ropes with the axe. Iron protects them from the front, but a thrown axe also cuts on its way back to you. Stand on the first mark and throw it into the wooden plank. Then go to the second mark and call it back. Hold {throw_weapon} to aim and let go to throw. Press it again to call the axe back."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:57
+msgid "The axe returns in a straight line. From the second mark both ropes stand exactly between you and the plank."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:58
+msgid "The mail has to get over this wall. It used to fly there every day."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:59
+msgid "Send the kite through the frame on the wall, at the height of the ribbon. The heavier it is, the lower it flies: take its two bags off or hang them on, then pull the lever. When it has made it across, glide after it and loosen its line."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:60
+msgid "The golden studs show the weights: the kite 1, the letters 1, the stones 2. To pass at the ribbon it has to weigh exactly 2."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:61
+msgid "Somebody sat here from the first light to the last."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:62
+msgid "Print three marks into the black soot: one in the morning, one at noon, one in the evening. Move the little sun, slide the cup, and press it down. It only leaves a mark while it stands in the shadow."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:63
+msgid "The pin in the middle throws its shadow away from the sun. With the sun on the left the cup belongs on the right."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:64
+msgid "Thirteen stones, and three of them never grew."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:65
+msgid "The small stones in the middle are a model of the big circle. Turn them until the three low ones stand in the same directions as the three low ones of the big circle. Then press the right one of the thirteen pegs."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:66
+msgid "Count clockwise from one low stone to the next: 5 steps, 5 steps, 3 steps. The right peg lies beside the low stone where the two long ways begin."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:67
+msgid "A whole day, pressed as flat as a leaf."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:68
+msgid "The strip of soot hides a picture. Turn it around, slide it until its short mark lies over the crack in the wall, and fold it there. If a boot appears, press the two plates in front of it, in the way a foot comes down."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:69
+msgid "The chipped end of the strip belongs on the right. And a foot comes down with the heel first, then with the toes."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:70
+msgid "Somebody planted onions here the way others write letters."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:71
+msgid "Cut the rope that holds the lid down: that takes the axe. On the inside of the lid are three rows of dark stains. Turn the three rollers until their onions match those rows, then close the lid."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:72
+msgid "The lid folds down from the back. So its lowest row meets the roller at the back, and its highest row the one in front."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:73
+msgid "Two stones ring together. The third one is always late."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:74
+msgid "Throw the spear through all three bronze rings, with one single throw. The middle ring hangs too low: the windlass on the right raises it. Throw from the low step with the two footprints. Hold {throw_weapon} to aim and let go to throw."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:75
+msgid "All three rings have to touch the string above them. If the middle one hangs too high, keep hauling: it starts again at the bottom. The ring in the puddle is only a reflection."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:76
+msgid "Nine slabs, and one hour that no sundial shows."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:77
+msgid "Step on four slabs in the right order, and on no other one. Begin at the slab with the cup. The boot in the frame shows the direction, the hook shows the shape of the way. Put the stone on the last slab so that it stays down, then pull up the lid of the spring."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:78
+msgid "From the cup the toe points west: two slabs straight on. Then once around the corner, towards the setting suns."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:79
+msgid "Four tickets for the last boat. Each shows a piece of a village that is gone."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:80
+msgid "Hang the four tickets so that their roofs form one unbroken line. One of them hangs the wrong way round and shows a hand: take it off and turn it over at the left end of the rope. Then run the rope with the crank on the right."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:81
+msgid "Look at the edges: where one picture ends, the next one has to go on at the same height."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:82
+msgid "This bell only rang while the water was high."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:83
+msgid "Raise the block of cork with the winch, up to where the water once stood. Then the five cords are tight. Pull the one that belongs to the right roof tile."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:84
+msgid "The old water line still runs around the walls of the chapel, and the scale on the post is pale up to that height. The drawing at the ferry house marked the third tile."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:85
+msgid "This well gives more than water, if one knows whom to ask."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:86
+msgid "Send the bucket into the miller's flour chute. Lower it to the iron ring halfway down: only there can the head of the well be turned. Point it at the right house, lower the bucket to the bottom, and haul it up."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:87
+msgid "The ring is two steps down. The pictures on the rim stand for the houses around the well. A miller needs a millstone."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:88
+msgid "A small fish has to climb a very small mountain."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:89
+msgid "Build a staircase of water for the fish: from left to right the four pools have to stand at 1, 2, 3 and 4. Each wheel raises the two pools beside it by 1. The lever on the right lowers the pool under the sieve by 1. The lever on the left lets the fish go."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:90
+msgid "All pools begin at 1. Work from the right: the last wheel three times, the middle one once. After that only one pool is too high."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:91
+msgid "This wheel turns for nobody, and two ropes keep it at its work."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:92
+msgid "The ropes hang behind the turning wheel. Cut both of them with the axe: throw it through the gap in the wheel. Everywhere else the boards stop it. Hold {throw_weapon} to aim and let go to throw. Press it again to call the axe back."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:93
+msgid "Watch one full turn first, then throw just before the gap gets there. One rope hangs on the left, one on the right. The axe also cuts on its way back."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:94
+msgid "A boat that climbs a hill. Nobody in the village believed it, until it did."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:95
+msgid "The screws between the rails only grip the boat at the right weight. The golden studs beside the track show it: 4 for the lower half, 2 for the upper half. Load the boat, pull the lever, and change the load at the stop halfway up."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:96
+msgid "A stone weighs 2. Both stones for the lower half. Halfway up put one of them into the basket beside the track: it needs 2 as well. Do not stand in the boat, you weigh 3."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:97
+msgid "Somebody walked beside the deer and leaned on a stick."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:98
+msgid "Three casts of tracks belong into three places. The picture above each place shows the rhythm of the steps: close together, far apart, or beside scratched bark. The real tracks run through the mud behind you. Swap the casts until all three fit."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:99
+msgid "Do not go by size. The big hoof takes short steps. The little one had to run to keep up, so its prints lie far apart. The round mark is the end of the stick."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:100
+msgid "Five dead trees stand down there. One of them only pretends."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:101
+msgid "Find the false tree among the five pale trunks below. Walk along the wall and watch them: the false one moves between the others. Turn the antler until its long tine points at it. That unlocks it. Then go down and swing the trunk aside."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:102
+msgid "What is closer seems to move more as you walk. Four trunks stand in one row, the false one stands in front of them, nearer to the tower."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:103
+msgid "The bell asks a question. For years nobody has answered."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:104
+msgid "Shoot the bell over the river with an arrow. The wall then calls three times: big, small, both together. Answer with the three levers. But do not repeat the question: the painting beside the levers shows the right order."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:105
+msgid "In the painting the calf goes first, its mother follows, and at the end both are together."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:106
+msgid "Five stone hunters. As long as an eye is open, it misses nothing."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:107
+msgid "Bring the wooden deer past all five stones. Each pull of the lever pushes it on to the next hurdle, right past one eye. Only pull while that eye is closed. If an open eye sees the deer, it runs back to the start."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:108
+msgid "Always watch the next eye in front of the deer. Pull right after it has closed: then there is time enough."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:109
+msgid "Here the wind has learned to count, knot by knot."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:110
+msgid "Tie the three cords to the three cleats so that all three rings hang at the same height. The longer a cord, the further away its cleat. Then throw the spear through all three rings with one throw, from the stone with the two hooves. Hold {throw_weapon} to aim and let go to throw."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:111
+msgid "The knots show the length: one knot for the nearest cleat, three for the furthest. A ring that hangs too high is tied too far away."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:112
+msgid "A fence for the big ones, low doors for the small ones, and a mother who will not go alone."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:113
+msgid "Bring the calf and the doe through both gates, together. Choose a picture with the handle, then let them walk. Branch: the calf slips through its next low door. Deer: the big gate opens for the doe. Hunter: both run back to the start."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:114
+msgid "They have to meet between the two gates. The calf goes in first, the doe follows, and then the calf leads the way out."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:115
+msgid "Something breathes inside the mountain, slowly, as if it were asleep."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:116
+msgid "One of these three pipes breathes by itself, and its breath clouds the polished plate above them. Find out which one it is, and fit the hose there. You can push the mitten over one pipe at a time."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:117
+msgid "Cover one pipe after the other and watch the plate. If it stays clear, the mitten is on the right pipe. Push the mitten away again before you fit the hose."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:118
+msgid "The steam wants to get out. It only matters where it goes first."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:119
+msgid "The steam has to push the copper pipe under the beam before it may escape at the top. A stone on the tread keeps the upper flap shut. The greatsword breaks the plug in the lower hole. The drawing beside it shows the order."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:120
+msgid "First the stone onto the tread, then break the plug. When the copper pipe sits under the beam, take the stone off again."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:121
+msgid "Three cups of ice. Once they stood level, and the ice remembers it."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:122
+msgid "Turn the three cups until the line frozen into each of them is level again. Every wheel turns two cups at once. Then let the lid down. Beside the bench you can look over the cups and compare the lines with the horizon."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:123
+msgid "The order of the turns does not matter, only their number. After five turns a wheel is back where it began. From the start four turns in all are enough."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:124
+msgid "Last winter the water climbed over this hump all by itself."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:125
+msgid "Make the spring flow over the hump again. Hang the copper weight on the right one of the three hooks. Fill the tube with the pump while the tap is closed. Then open the tap."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:126
+msgid "Water only climbs over the hump if the tube is full and its far end hangs lower than the basin. The weight can pull that soft end down."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:127
+msgid "Three mouths for the wind, and somebody has closed all of them."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:128
+msgid "Open all three shutters at the same time, then throw the spear through the three brass mouths with one throw. The picture above each hook shows which shutters the weight opens there. The clip holds the two outer shutters where they are. Hold {throw_weapon} to aim and let go to throw."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:129
+msgid "One hook opens both outer shutters. Set the clip so that they stay open. Then move the weight to the hook for the middle one."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:130
+msgid "An old pump, half buried in the snow. It only has to get warm once."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:131
+msgid "Let the three teeth fall into the wheel, one after the other. A tooth only falls while the needle points at its number: first 1, then 3, then 2. Steam raises the needle by 2, cold water lowers it by 1."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:132
+msgid "The needle may never go above 3, or the steam blows out. Steam first and then water makes 1."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:133
+msgid "The ship lies on the beach, but its deck still remembers the harbour."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:134
+msgid "Two posts stand in the trough, and the round panel above them has two holes. Turn the panel until each hole lies exactly over a post, then let it down. You can only see the holes in their reflection in the water."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:135
+msgid "Do not mind the coast in the picture. Look for the two bright dots in the water: each of them has to meet a post."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:136
+msgid "Some leaves in this chart belong to a different sea."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:137
+msgid "The coast on the chart jumps wherever a wrong leaf has been glued in. Fold the wrong leaves away until the coast, the route and the ship run on without a break. Then push the needle through."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:138
+msgid "Two leaves are wrong. One of them cuts the ship in half."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:139
+msgid "The sea has written on these stones how high it once stood."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:140
+msgid "One of the three mortar patches in the wall is hollow. Find it and break it with the greatsword. A beam swings out behind it: move its support with the crank until the beam lies level."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:141
+msgid "The wall is as old as the older of the two breakwaters beside it, the half-fallen one. The hollow patch sits as high as the shells on that one."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:142
+msgid "Two gulls that have never moved, and still they can fly together."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:143
+msgid "There are seven places along the rail. From one of them the two brass gulls merge into one, right in the opening of the rock arch. Look along the gulls from each place. When you have found the right one, pull the lever."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:144
+msgid "Walk along the rail in one direction: the gulls come closer together, meet, and drift apart again. For the lever the place counts from which you looked last."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:145
+msgid "Out here there is only one thing to look at: the way back."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:146
+msgid "Somebody has painted a hook on the cliff across the water. Set the two boards so that you see this hook through both slits. One slit moves sideways, the other one up and down. Look through to check, then pull the catch."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:147
+msgid "Each slit has five positions and then begins anew. Change only one of them at a time, and look through after every step."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:148
+msgid "The pilot drew this coast twice: once for the land, and once for the sea."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:149
+msgid "Make the table ready for the print. The chart has two sides, and the pilot came from the sea. The strip with the shallow rocks belongs on the side of the water, the notch on the side of the land. Then close the frame."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:150
+msgid "Turn the chart over: it lies like the reflection at the wreck. Then the sea is on the left. The strip goes there, and the notch goes opposite, on the right."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:151
+msgid "The cart is long gone. Its rhythm has stayed in the road."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:152
+msgid "Send the little cart along the model road and listen: at some stones it knocks, at one it stays silent. Step on the big slabs in the ground in the same pattern, and leave the silent one out. Then raise the bar with the lever."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:153
+msgid "Knock, knock, nothing, knock. Begin at the end with the sign of the toll house, like the cart. The model was built from the other side, so there it is on the right."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:154
+msgid "Half a house stands on the edge. The other half lies at the bottom."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:155
+msgid "Send the beam of light down the chimney. Swing the shutter and tip the mirror until the light falls into one of the two flues. One flue is blocked, so look down both of them first."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:156
+msgid "Down the left flue you can see something green, far below: that one is open. The mirror sets the height of the light, the shutter its direction."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:157
+msgid "Three pots under three drips. The last one would like to sing."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:158
+msgid "Fill the last pot, on the right, to the brim. A pot with a lid catches nothing: its water runs on into the next pot. The middle pot has a crack and leaks to that side, but you can turn it. And the last pot has a second hole further down."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:159
+msgid "One lid belongs on the lower hole of the last pot. Then all three drips have to end up in that pot, the middle one through its crack."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:160
+msgid "Down here lies the window. Up there hangs its other half."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:161
+msgid "Make this window fit the half shutter that still hangs up on the rim. Where that one has a slat, this one needs a gap, and the other way round. Look up to the rim, fold the slats up or down, then raise the window with the lever."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:162
+msgid "The two halves face each other, so everything is mirrored. Count the slats from the red hinges on both of them."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:163
+msgid "A bird of cloth, and four hoops up into the wind. It only knows one rhythm."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:164
+msgid "Set the four flaps, then let the bird go. A raised flap lifts the bird through its hoop, a flat one lets it pass. The strip on the rail shows the pattern, from the bottom to the top. When the bird is through, ride the wind after it with the glider."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:165
+msgid "The left handle belongs to the lowest hoop. The pattern is the one of the little cart and of the singing pot: two, a gap, one."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:166
+msgid "The water runs down. The call wants to go up."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:167
+msgid "Send the bird's call through the pipe, from right to left, against the water. Turn both bends so that their wide, red mouths catch the call. Then pull the plugs at both ends and strike the drum. The bends only turn while no water presses on them."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:168
+msgid "The call comes from the right, so both red mouths have to face right. Pull the left plug first, so that the water can get out, and the right one last."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:169
+msgid "A bag of letters hangs on the wrong side of this grille. So close, and so far."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:170
+msgid "When the cart rolls down, it can pull the loop of rope up in front of the grille. Glide from the wooden ramp through the raised loop to free the bag. Then wind the cart up so that the bag comes along. The peg decides which way the line pulls."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:171
+msgid "The peg has two grooves. With the line under the peg the loop goes up. With the line over the peg the bag comes up to the cart."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:172
+msgid "Two of them crossed this wet field. They went different ways and arrived together."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:173
+msgid "Bring the calf and the doe across both ditches. Turn the drawing until the boot fits the painted gate. Lay the plank over the first ditch, put the staff into the ground beside it, and decide who goes first. The tracks in the field show the way."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:174
+msgid "The heel belongs at the gate. Follow the small prints: where they turn aside, the calf needs the plank. The staff swings the plank over to the second ditch, but only after the calf has crossed."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:175
+msgid "Nine pans of salt, and a message that can only be read in white."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:176
+msgid "Make exactly three pans white: those under the three holes of the mask. All the others have to be wet. Each bucket changes its own pan and the pans directly beside it, from white to wet or back. Then lower the mask."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:177
+msgid "The arrow on the beam points north, so the mask lies over the pans like a map. The order of the buckets does not matter, and tipping one twice changes nothing. From the start six buckets are enough."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:178
+msgid "This wire broke on a cold day. It has to be mended on a hot one."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:179
+msgid "Rivet the broken wire. Let steam in: hot iron grows and closes the gap. Hold it there with the pawl. Set the four pins to the rhythm of the knocks, and let the knocks in to drive the rivet. At the end the iron has to cool down."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:180
+msgid "The knocks come as two, a gap, one: a raised pin passes a knock on, a lowered one fits the gap. And shut the steam off before the cold water comes."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:181
+msgid "Four sit at this table, and there is a bowl for a fifth."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:182
+msgid "Seat the four guests in the right order, then sit down with them. The pictures behind the bench show who sits where: the loaf is the baker, the hoof the herder, the boat the pilot, the mitten the miner. The baker and the herder share the bread, so they sit side by side."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:183
+msgid "Read the pictures from left to right. An empty circle is a seat for somebody else. Every crossing you solve adds a picture, and two of them are enough."
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:193
+msgid "{0}   (dungeon: {1})"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:194
+msgid "the glider"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:194
+msgid "the bow"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:194
+msgid "the axe"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:195
+msgid "the greatsword"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:195
+msgid "the spear"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:201
+msgid "{0} or {1}"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:202
+msgid "{0}   (puzzle {1} of “{2}”)"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:206
+msgid "a lower lake: shoot the bronze disc in the lake with an arrow"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:210
+msgid "the iron hub"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:211
+msgid "the three chimes high up in the oak: hit all of them with arrows"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:212
+msgid "the ramp"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:212
+msgid "the strip with three seats"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:212
+msgid "the shoe of the brake"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:214
+msgid "light in both lamps on the cliff: light them with arrows"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:215 scripts/World/Island/Trails/Guide.cs:217
+msgid "the reel of thread"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:217
+msgid "the striped line"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:217
+msgid "a brass cam"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:218
+msgid "the strip of soot"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:218
+msgid "the frame with three slits"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:221
+msgid "the plate with the boot"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:221
+msgid "the tile with the hook"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:222
+msgid "the handle of the winch"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:224
+msgid "water for the pools"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:224
+msgid "the copper sieve"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:226
+msgid "the running mill: finish the dungeon in the lake"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:226
+msgid "water for the upper screw"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:226
+msgid "the brake for the lower screw"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:227
+msgid "the two calls of reed"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:228
+msgid "the key shaped like a hoof"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:229
+msgid "the lever behind the branches"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:229
+msgid "the two tracks for the walkers"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:229
+msgid "an open bolt"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:230
+msgid "the warm breath of the mine"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:231 scripts/World/Island/Trails/Guide.cs:232
+msgid "the copper weight"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:233
+msgid "the steam"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:233
+msgid "the cold water"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:234
+msgid "the brass needle"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:237
+msgid "the pilot's chart"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:237
+msgid "the strip with the shallow rocks"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:237
+msgid "the notch"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:238
+msgid "the tight cord from the house on the rim"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:238
+msgid "the window that stands upright"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:238
+msgid "the strip or the roll with the rhythm"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:239
+msgid "the call of the bird"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:240
+msgid "the iron drum"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:240
+msgid "the mail kite"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:241
+msgid "the drawing of the field"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:241
+msgid "the two wooden deer"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:242
+msgid "salt water in the channels"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:242
+msgid "the slate mask"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:243
+msgid "the steam from the peaks"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:243
+msgid "the knocks from the river"
+msgstr ""
+
+#: scripts/World/Island/Trails/Guide.cs:244
+msgid "two of the four crossings: puzzles 1 to 4 of “The Long Way Home”"
+msgstr ""
+
 #: scripts/World/Island/Trails/LastBoatAcross.cs:21
-msgid "Four wooden tickets on a loop of rope. On the front of each is a piece of a row of roofs, on the back a hand. One of them hangs the wrong way round."
+msgid "The rope stops. The line of the roofs is still broken somewhere."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:22
-msgid "The rope runs once around and stops. The line of the roofs is broken somewhere, and the hook finds no hold."
+msgid "The rope stops. One ticket still shows a hand instead of its roofs."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:23
-msgid "The rope runs once around and stops. Between the roofs a hand is waving."
+msgid "The line of the roofs is whole, and a shutter falls open! Behind it hangs the handle of a winch: it belongs to the chapel in the drowned village. On the shutter five roof tiles are drawn, and the third one is marked."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:24
-msgid "One roof after the other, without a gap. The hook catches a shutter and pulls it down. On its back somebody has drawn five ridge tiles and marked the third, and behind it hangs the handle of a winch."
+msgid "The cord is slack. The cork does not hang as high yet as the water once stood."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:25
-msgid "A block of cork on a post with a scale, a winch without a handle, and five cords that go up to the ridge of the tower. Around the walls runs the line where the water once stood."
+msgid "The cord is tight, but it belongs to the wrong roof tile."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:26
-msgid "The cord is slack. Nothing up there moves."
+msgid "The right tile tips over, and the bell rings! Far away on the dam water begins to run into four small pools."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:27
-msgid "A tile rattles somewhere up there, and that is all."
+msgid "The head of the well does not turn. The bucket has to hang in the iron ring, two steps down."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:28
-msgid "The third tile tips over. A small boat of lead starts to slide along its wire, over one roof after the other, and stops above the house with two chimneys. Far away on the dam water begins to run."
+msgid "Only a little water, and a snail. That was the wrong house."
+msgstr ""
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:28
+msgid "Only dust, grey and dry. That was the wrong house."
+msgstr ""
+
+#: scripts/World/Island/Trails/LastBoatAcross.cs:28
+msgid "The bucket comes up empty. That was the wrong house."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.cs:29
-msgid "A bucket on a rope, and a head that can be turned. On the rim are four pictures of houses. Halfway down an iron ring runs around the wall. There is flour on the handle."
+msgid "The bucket comes back white with flour! In it lie a loaf and a sieve of copper. The sieve belongs to the four small pools on the dam."
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:30
-msgid "The head only turns while the bucket hangs in the iron ring."
+#: scripts/World/Island/Trails/LastBoatAcross.cs:100
+msgid "Take the ticket off"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:31
-msgid "The bucket comes up damp. There is a little water in it, and a snail."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.cs:31
-msgid "The bucket comes up with dust in it, grey and dry."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.cs:31
-msgid "The bucket comes up empty."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.cs:32
-msgid "The bucket goes sideways into a chute and comes back white with flour. In it lie a loaf in a cloth and a sieve of copper. On the mud under it are two rings from jars, and three marks of boots."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.cs:106
+#: scripts/World/Island/Trails/LastBoatAcross.cs:103
 msgid "Turn the ticket over"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:112
+#: scripts/World/Island/Trails/LastBoatAcross.cs:109
 msgid "Run the rope"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:227
+#: scripts/World/Island/Trails/LastBoatAcross.cs:224
 msgid "Turn the winch"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:320
+#: scripts/World/Island/Trails/LastBoatAcross.cs:317
 msgid "Lower the bucket"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:321
+#: scripts/World/Island/Trails/LastBoatAcross.cs:318
 msgid "Turn the head of the well"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.cs:327
+#: scripts/World/Island/Trails/LastBoatAcross.cs:324
 msgid "Haul the bucket up"
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:19
-msgid "Four little pools on the wall, and all of them are dry. Four spouts are waiting for water, and each of them bears a picture of a roof."
+msgid "The fish falls back into its bowl. Each pool has to stand exactly one step higher than the one before it."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:20
-msgid "Water runs from all four spouts, and the pools hold it. There is a place for a sieve under each spout, but no sieve."
+msgid "One, two, three, four: up the whole staircase! A side channel opens at the dam, and its water now drives the upper screw of the boat lift, east of the gorge."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:21
-msgid "Each wheel lifts the two pools beside it by one notch. The sieve lets one notch out of the pool it lies under. Leaves have piled up under the spout with the two chimneys. At the tail of the stair waits a tin fish."
+msgid "One rope is cut. The other one still hangs on the other side."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:22
-msgid "The fish leaps, and the next pool is not one step higher. It falls back into its bowl."
+msgid "Both ropes are cut, and a brake holds the wheel! Its cable goes tight and now holds the lower screw of the boat lift as well, on the slope to the east."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:23
-msgid "One, two, three, four: the fish leaps up the whole stair and strikes a little bell. Below the dam a side race opens, and its foam runs down into the gorge."
+msgid "The screw turns without gripping. The boat is too light and floats too high."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:24
-msgid "A wheel of boards turns in front of a niche over the gorge. A quarter of it is missing. Behind it hang two tarred lines, and they show themselves for a moment when the gap goes by."
+msgid "The keel grinds on the ground. The boat is too heavy."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:25
-msgid "One of the two lines is cut. The wheel shudders and turns on."
+msgid "Halfway up! For the upper half the boat may only weigh 2, and the basket beside the track needs 2 as well."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:26
-msgid "Both lines are cut. A brake falls onto the wheel and holds it, and a cable goes tight, down the gorge and to the other bank."
+msgid "Too heavy for the upper half. Here the boat may only weigh 2."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:27
-msgid "A boat on a slope, and two screws between the rails. Neither of them turns as it should. {0}"
+msgid "The boat has the right weight, but the basket beside the track is still empty. It needs 2 as well."
 msgstr ""
 
 #: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:28
-msgid "The upper one has no drive: the great wheel of the mill stands still."
+msgid "The boat is up! A tank tips over and fills the channels of the salt works. From now on the boat carries you as well, up and down."
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:28
-msgid "The upper one is dry: no foam comes down from the dam."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:28
-msgid "The lower one runs wild: nothing holds it."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:29
-msgid "Empty, the boat rides above both screws. Four studs are set into the low rail, two into the high one. Halfway up a basket hangs beside the track, with two studs of its own."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:30
-msgid "The screw turns under the keel and does not reach it. The boat lies too high."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:31
-msgid "The keel grinds on the ground. That is too much for the boat."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:32
-msgid "The lower screw bites and pushes the boat up to the catch. From here on it is the high rail."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:33
-msgid "The boat lies too deep for the upper screw. It would have to be lighter."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:34
-msgid "The boat lies right, but the upper screw does not turn. The basket beside the track hangs empty."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:35
-msgid "The upper screw bites. The boat climbs the last stretch, knocks against the stop, and a tank tips over the salt works. A child has scratched a fish into the post, on a ladder."
-msgstr ""
-
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:102
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:95
 msgid "Move the sieve"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:103
-msgid "Let one notch out"
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:96
+msgid "Lower the pool under the sieve"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:104
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:97
 msgid "Let the fish go"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:105
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:98
 msgid "Pull the plugs"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:371
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:365
 msgid "Let the boat go"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:372
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:366
 msgid "Let the boat go on"
 msgstr ""
 
-#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:373
+#: scripts/World/Island/Trails/LastBoatAcross.Lift.cs:367
 msgid "Let the boat down again"
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:22
-msgid "A frame with three rings. Beside each of them a picture is stitched into the threads: a tower, a lamp, a bell. All three stand on their heads."
+msgid "The pin is stuck. The three rings do not lie over the tower, the lamp and the bell yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:23
-msgid "The pin does not move. Half a feather is carved into the frame, the other half into the rail, and they do not meet."
+msgid "Everything fits, and the pin comes out! A reel of thread falls into your hand. The toy glider on the terrace before the lighthouse needs it, and so does the mail kite at the monastery."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:24
-msgid "The feather is whole, and the pin comes out. A reel falls into your hand. On its drum somebody has drawn a rock in the sea, and two lamps on a wall."
+msgid "The vane springs back: it points at a stone, and not into the gap."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:25
-msgid "Seven notches around the foot of the vane, for seven stones. Six of the stones are there. The birds all look the same way."
+msgid "The wind blows through the gap. High up in the rising air a striped cloth begins to flutter. Fly through it with the glider!"
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:26
-msgid "The vane springs back. The wind does not catch in it."
+msgid "Caught! A striped line runs out towards the monastery. The mail kite in the forecourt needs it."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:27
-msgid "The fork stands in the gap, and the wind goes through it. High up in the plume a strip of cloth begins to flutter."
+msgid "It is too dark for shadows. First both lamps on the cliff have to burn: light them with arrows."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:28
-msgid "The cloth comes away in your hand, and far over your head a striped line runs out towards the monastery."
+msgid "The ring is stuck. The two shadows do not cover the outline of the bird yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.cs:29
-msgid "A white wall that faces the cliff. The dark outlines on it are waiting for a light. Up there hang two cold lamps."
+msgid "The bird is whole! A striped line runs out of the wall and up to the monastery. The mail kite in the forecourt needs it."
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:30
-msgid "Two lamps, and one bird with two heads and three wings. Something in front of the lamps throws these shadows."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:31
-msgid "The ring does not give. The wing above it points somewhere else."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:32
-msgid "The ring gives way. A striped line runs out of the wall, over the edge of the shrine and up to the monastery."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:131
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:128
 msgid "Turn the frame over"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:132
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:129
 msgid "Push the frame along"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:254
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:249
 msgid "Turn the vane"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:259
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:254
 msgid "Fix the vane"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:377
-msgid "Slide the far mask"
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:376
+msgid "Slide the shadow"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.cs:379
+#: scripts/World/Island/Trails/LettersOnTheWind.cs:378
 msgid "Pull the ring"
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:17
-msgid "A crank with an empty spindle. The toy glider beside it has no line."
+msgid "The glider drops right at the start: with folded wings the first wind cannot carry it."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:18
-msgid "A cloth with three holes, one after the other: a wide one, a slit, a wide one. Three streamers show the wind out there: away, up, and back again."
+msgid "The glider gets stuck in the second hoop: with spread wings it is too wide."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:19
-msgid "It hardly gets away from the wall. The first corner of the letter is torn."
+msgid "The glider falls on its way home: with folded wings the last wind cannot carry it."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:20
-msgid "It gets stuck in the narrow hoop. The second corner of the letter is torn."
+msgid "It flies the whole round and comes home! Under the seal of the letter sits a small brass cam. The mail kite in the forecourt of the monastery needs it."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:21
-msgid "It drops out of the wind that should have carried it home. The third corner of the letter is torn."
+msgid "One rope is cut, and a stone comes down. The other rope still holds."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:22
-msgid "The letter is back, with a stamp on it: The Gate, Forecourt. Under the seal sits a small cam of brass."
+msgid "Both ropes are cut! The bottom of the box falls open, and a small brass cam drops out. The mail kite in the forecourt of the monastery needs one."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:23
-msgid "Two lines hold the foot of the crane together. Both wear iron on the side to the rail, and one stripe of tar runs over both of them."
+msgid "Now you have two brass cams, and one is to spare. It fits the old crane on the plateau: its platform carries you down to the shore and up again."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:24
-msgid "One line has parted, and a stone has come down. The other one still holds."
+msgid "The kite hops and lies down again. With both bags it is far too heavy."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:25
-msgid "The box has a second floor, and now it hangs open. A cam of brass falls out of it."
+msgid "The kite scrapes along the bottom of the frame and comes back. It is still too heavy."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:26
-msgid "Two cams, one for the kite and one to spare. The spare one fits the old crane, and now its platform runs all the way down to the shore."
+msgid "The kite shoots up, hits the top of the frame and comes back. Now it is too light."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:27
-msgid "The kite weighs one and carries three. A bag of stones hangs on it, a bag of letters, and the ribbon in the frame shows how high it has to fly."
+msgid "Right past the ribbon! Now the kite hangs at the platform beyond the wall. Glide over there and loosen its line."
 msgstr ""
 
 #: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:28
-msgid "The stand is not complete. It lacks {0}."
+msgid "The kite flies home empty, and the letters travel on with the wind, to the foot of the cliffs near Pilgrims' Rest. The mail runs again."
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:29
-msgid "a reel"
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:29
-msgid "a striped line"
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:29
-msgid "a cam that lets the kite go"
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:30
-msgid "It hops, and lies down again. With both bags it is too heavy."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:31
-msgid "It rises, scrapes along the sill, and comes back. A little too heavy still."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:32
-msgid "It shoots up, hits the lintel, and comes back. Far too light."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:33
-msgid "Straight past the ribbon and down to the platform beyond the wall. There it hangs, and its line is hitched to a cleat."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:34
-msgid "Empty, the kite flies home high over the frame. The letters go on with the wind, to the low road under the cliffs. The mail runs again."
-msgstr ""
-
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:126
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:120
 msgid "Fold the tab"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:126
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:120
 msgid "Spread the tab"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:155
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:149
 msgid "Let the glider fly"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:493
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:484
 msgid "Take the bag of stones off"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:493
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:484
 msgid "Hang the bag of stones on"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:496
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:487
 msgid "Take the bag of letters off"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:496
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:487
 msgid "Hang the bag of letters on"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:498
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:489
 msgid "Let the kite go"
 msgstr ""
 
-#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:499
-msgid "Loose the cleat"
+#: scripts/World/Island/Trails/LettersOnTheWind.Kite.cs:490
+msgid "Loosen the line"
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.cs:17
-msgid "A bag of letters, blown flat against the wrong side of the grille. In front of it a loop of rope lies in the grass, and its line leads to a forked peg."
+msgid "The line runs over the peg, and the loop stays in the grass. Lay the line under the peg."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.cs:18
-msgid "A cart with an empty axle. A wire comes in over the road and ends right above it."
+msgid "The loop stands upright in front of the grille. Now glide through it from the wooden ramp."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.cs:19
-msgid "The drum turns, and nothing hangs on it. High above, the wind goes through an empty hook."
+msgid "The loop sinks back into the grass."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.cs:20
-msgid "The line runs over your head and off the drum again. The loop stays where it is."
+msgid "The bag comes free and hangs in the loop. Now lay the line over the peg and wind the cart up."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.cs:21
-msgid "The line goes tight under the peg, and the loop rises in front of the grille."
+msgid "The bag sinks into the grass together with the loop. For the way up the line has to run over the peg."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.cs:22
-msgid "The line goes slack, and the loop sinks back into the grass."
+msgid "The bag is up at the cart, and a new wind climbs the cliff! One letter shows a long bench: a loaf at its left end, a mitten at its right end. That is a clue for the long table near the Home Fire."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.cs:23
-msgid "The loop swings, and the bag comes clear over the grille. Now it hangs in the loop and waits for a lift."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.cs:24
-msgid "The bag sinks into the grass together with the loop. This way it does not get up to the cart."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.cs:25
-msgid "High over the peg the bag comes up to the cart. In one letter there is a drawing: a long bench, a loaf at one end of it, a mitten at the other."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.cs:187
+#: scripts/World/Island/Trails/LongWayHome.cs:184
 msgid "Lay the line under the peg"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.cs:187
+#: scripts/World/Island/Trails/LongWayHome.cs:184
 msgid "Lay the line over the peg"
 msgstr ""
 
@@ -5679,266 +6315,210 @@ msgid "Let the cart roll down"
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:16
-msgid "A wet field with two ditches in front of the farm. At its edge stands a board with the plan of it, and a farm gate painted on its upper rim."
+msgid "Long steps go straight over the first ditch. Small ones turn aside to the right before it, and vanish in a pipe at the second ditch. Long legs do not fit into a pipe."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:17
-msgid "The plan is bare. Whatever once lay on it has left three nail holes, five, five and three wide."
+msgid "They sink into the mud and come back. The drawing is not turned the right way yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:18
-msgid "The plan shows a boot, a way through the wet. But nobody is here who could walk it."
+msgid "The calf stands at the first ditch, where its tracks end. The plank has to lie exactly there."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:19
-msgid "Long steps go straight over the first ditch. Short ones turn aside before it, look for a way across, and vanish in a pipe at the second ditch. Long legs do not fit into a pipe."
+msgid "The calf is across, but the doe stands before the second ditch. The plank needs the staff beside it, so that it can swing around."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:20
-msgid "They walk into the mud up to their knees, and back again. The way on the plan does not lead from the gate."
+msgid "The doe goes ahead, but then the calf does not dare to follow, and both turn back. The other one has to go first."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Farm.cs:21
-msgid "The little one stands at the first ditch where its track ends, and there is nothing to walk on."
+msgid "Both of them are across! In front of the farm a board shows two neighbours on a bench: the hoof on the left, the boat on the right. That is a clue for the long table near the Home Fire."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:22
-msgid "The little one gets over the plank and through the pipe. The plank stays where it is, and the doe stands before the second ditch."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:23
-msgid "The doe steps over the first ditch and stands before the second. Without her the little one does not go, and both turn back."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:24
-msgid "The little one goes first. Behind it the plank swings around the staff and lies over the second ditch, and the doe follows. In front of the farm a board has come up: a hoof and a boat on one bench, the hoof on the left."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:95
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:92
 msgid "Turn the drawing"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:119
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:116
 msgid "Take the plank"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:119
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:116
 msgid "Lay the plank here"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:119
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:116
 msgid "Lay it down again"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:126
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:123
 msgid "Take the staff"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:126
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:123
 msgid "Put the staff in here"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:126 scripts/World/Island/Trails/Trail.cs:384
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:123 scripts/World/Island/Trails/Trail.cs:396
 msgid "Put it back"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:135
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:132
 msgid "Send the calf first"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Farm.cs:135
+#: scripts/World/Island/Trails/LongWayHome.Farm.cs:132
 msgid "Send the doe first"
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Salt.cs:19
-msgid "Nine pans and nine buckets, and not a drop in any of them. The tank over the channel is empty. A fish on a ladder is scratched into it."
+msgid "The three holes do not lie over three white pans, or another pan is still white. The mask goes up again."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Salt.cs:20
-msgid "A bucket turns its own pan, and the pans beside it: white ones get wet, wet ones turn white. The arrow on the beam points north."
+msgid "Three holes, three white pans! The salt breaks open a dry way. A picture shows three seats: the hoof, an empty one, and to the right of it the mitten. That is a clue for the long table near the Home Fire."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Salt.cs:21
-msgid "The beam over the pans has two hooks for something wide and flat. Nothing hangs on them."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Salt.cs:22
-msgid "The mask comes down, and its holes do not meet the white pans. It goes up again."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Salt.cs:23
-msgid "Three holes, and under each of them a white pan. The crust breaks and leaves a dry way through the works. Under the mask there is a rubbing: a hoof, an empty seat, then a mitten, and an arrow that points to the right."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Salt.cs:100
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:97
 msgid "Tip the bucket"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Salt.cs:121
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:118
 msgid "Lower the mask"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Salt.cs:122
-msgid "Flush the pans"
+#: scripts/World/Island/Trails/LongWayHome.Salt.cs:119
+msgid "Begin anew with the pans"
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Table.cs:20
-msgid "A long table, and four of wood on a bench: a baker, a herder, a pilot, a miner. On the other side stands one stool in front of one bowl. In the middle lies a loaf over two boards, with an ear of wheat on one side and a hoof on the other. Whoever shares it sits side by side. Behind the bench hang four frames."
+msgid "The stool folds up again. The bread is torn in two: the baker and the herder have to sit side by side."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Table.cs:21
-msgid "The stool does not fold out. {0} of the four frames have a picture, and with fewer than two nobody knows who sat where."
+msgid "The stool folds up again. The guests do not sit in the way one of the pictures behind them shows it."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Table.cs:22
-msgid "The stool folds up again. The loaf does not reach from the baker to the herder."
+msgid "The stool holds. Knives and spoons lie down as a map: four roads around a hole, and all of them end here. A roof of cloth unfolds over your heads. Nobody says a word, and the soup is hot."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Table.cs:23
-msgid "The stool folds up again. They do not sit as one of the pictures behind them shows it."
+msgid "Four leaves of brass lie folded in the table, one for each road. When all four crossings are solved, a lever beside the table opens them."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Table.cs:24
-msgid "The stool holds. Knives and spoons click together in the middle of the table, and they are a map: four roads around a hole, and they all end here. Over your heads a roof of cloth unfolds. Nobody says anything, and the soup is hot."
+msgid "The four leaves stand up and become a lantern. It throws the shadow of a hand that waves, like the one on the ferry tickets. At all eight camps somebody sees it and lights one as well."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Table.cs:25
-msgid "Four leaves of brass lie folded in the table, one for each road. They only open when all four of them lead here."
+#: scripts/World/Island/Trails/LongWayHome.Table.cs:89
+msgid "Take the guest"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Table.cs:26
-msgid "The four leaves stand up and are a lantern. It throws the shadow of a hand that waves, like the one on the old tickets of the ferry. At all eight camps somebody sees it and lights one as well."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Table.cs:127
+#: scripts/World/Island/Trails/LongWayHome.Table.cs:125
 msgid "Swing the leaves up"
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:20
-msgid "Two sleeves of iron, and between them a gap that is a hand too wide. The outer one can be heated, and iron grows when it is hot. Beside it a comb with four pins: a pin that is up passes a knock on, and one that finds no knock gets caught."
+msgid "The pawl slips off. The outer sleeve is not hot enough yet to reach over the gap."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:21
-msgid "The valve is cold. Nothing warm comes down from the peaks yet."
+msgid "The hot sleeve reaches over the gap, and the pawl holds it. Now the knocks."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:22
-msgid "The comb runs once around, and nobody knocks. From the ravine one only hears the water."
+msgid "The knocks push the inner sleeve, but nothing holds it. First the outer sleeve has to be hot and held by the pawl."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:23
-msgid "The pawl slides off. The sleeve does not reach over the gap."
+msgid "The rhythm of the pins is wrong. One of them gets caught, and the rivet falls beside the hole."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:24
-msgid "The hot sleeve reaches over the gap, and the pawl falls in behind it."
+msgid "The iron has cooled down, and the holes no longer lie over each other. Heat it again."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:25
-msgid "The knocks push the inner sleeve into the gap, and it slides back out. Nothing holds it there."
+msgid "The rivet sits, but it is still loose. Now the iron has to cool down: shut the steam off, then let cold water in."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:26
-msgid "A pin gets caught, the inner sleeve stops, and the rivet falls beside the hole, into its tray."
+msgid "The water boils away at once. Shut the steam off first."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:27
-msgid "The iron has cooled down, and the two holes no longer lie on top of each other. The rivet stays in its tray."
+msgid "Cooled down too early! The sleeve shrinks, the pawl jumps out, and the gap is back. Begin again with the steam."
 msgstr ""
 
 #: scripts/World/Island/Trails/LongWayHome.Wire.cs:28
-msgid "Two knocks push the inner sleeve in, and the last one drives the rivet through both holes. It sits, red and loose."
+msgid "The iron shrinks around the rivet and holds! A tray slides out with two mugs side by side: the boat on the left, the mitten on the right. That is a clue for the long table near the Home Fire."
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:29
-msgid "The water boils away before it cools anything. As long as steam comes in, this will not do."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:30
-msgid "The sleeve cools down and shrinks, the pawl jumps out, and the gap is there again."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:31
-msgid "The iron shrinks around the rivet and holds. The wire hums, from the peaks to the ravine and on to the long table. A tray slides out with two enamel mugs, side by side: a keel on the left one, a mitten on the right one."
-msgstr ""
-
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:93
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:90
 msgid "Push the pin down"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:93
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:90
 msgid "Pull the pin up"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:102
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:99
 msgid "Shut the steam off"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:103
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:100
 msgid "Let the pawl fall"
 msgstr ""
 
-#: scripts/World/Island/Trails/LongWayHome.Wire.cs:105
+#: scripts/World/Island/Trails/LongWayHome.Wire.cs:102
 msgid "Let the knocks in"
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:21
-msgid "A lid of oak over a bed, tied down with a dry line. White roots stick out under its edge."
+msgid "The onions do not meet the stains. The lid swings open again."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:22
-msgid "Three rollers with onions in them. On the inside of the lid are the stains of their roots. It is hinged at the back, so what is near the hinge down here is near the hinge up there."
+msgid "The roots print a hook into the clay: three squares in a row, and one around the corner. The tile belongs to the board with the nine slabs, on the hill to the southeast."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:23
-msgid "The roots do not meet the stains. The lid swings open again."
+msgid "The same hook as on the other tile. You only need one of them."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:24
-msgid "The roots print a hook: three squares in a row, and one that turns the corner. The tile comes out of the lid."
+msgid "Not all three with one throw. Stand on the step with the footprints and aim at the last ring."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:25
-msgid "The same hook as on the other tile. This one stays here."
+msgid "That does not count yet: the middle ring does not touch the string. Raise it with the windlass."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:26
-msgid "Three sleeves of bronze under a stretched string. Two of them touch it. The middle one hangs too low, behind the edge of a stone, and what one sees in the puddle is only its picture."
+msgid "All three! The late stone answers and rises out of the turf. The hook on it belongs to the board with the nine slabs, on the hill to the southeast."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:27
-msgid "The middle sleeve does not touch the string. The sled is tied to it."
+msgid "The slabs come up again. Begin anew at the slab with the cup."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:28
-msgid "A third stone rings, late, from under the turf. It rises, and on its face is a hook."
+msgid "The lid does not move yet. All four slabs have to be down at the same time."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:29
-msgid "Nine slabs, and none of them gives way. In the frame beside them two places are empty: one for a boot, one for a tile."
+msgid "All four slabs are down! But the last one comes up as soon as you step off. Something heavy has to stay on it."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.Board.cs:30
-msgid "Three suns that rise in the north, three that set in the south. In the middle row there is only a chipped cup, on the right."
+msgid "The spring breaks free and runs down the hill. In the bog old shutters rise and mark the firm ground. Under the lid is a drawing of the wet field at the old farm, in the east."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:31
-msgid "The slabs come up again, one after the other."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:32
-msgid "The lid over the spring does not move. Something under the board still holds it down."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:33
-msgid "The last slab goes down, and somewhere water runs. As soon as you step off, it comes up again."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:34
-msgid "The spring breaks free and runs down the hill. Far below, old shutters rise from the bog, one after the other, and mark a dry way through it."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.Board.cs:87
+#: scripts/World/Island/Trails/TheMissingHour.Board.cs:83
 msgid "Turn the roller"
 msgstr ""
 
@@ -5951,302 +6531,254 @@ msgid "Pull the lid up"
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:20
-msgid "Three burnt circles on a stone table, a copper cup with a chipped rim, and a little sun on a bow. The pin in the middle throws its shadow away from the sun."
+msgid "The cup stands in the light and leaves no mark. It has to stand in the shadow of the pin."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:21
-msgid "The cup stands in the light, and its bottom leaves no mark. Soot only comes off in the shade."
+msgid "A mark! It is as long as the shadow. Now another time of day."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:22
-msgid "A mark in the soot, as long as the shadow."
+msgid "Three marks: long, short, long. The soot comes off the table in one strip. It belongs into the press at the wall of peat, southeast of the stone circle."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:23
-msgid "Long, short, long. The soot comes off the table in one strip. Its first mark has thirteen little lines around it."
+msgid "The peg springs back. The small stones do not stand like the big ones yet."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:24
-msgid "Thirteen small stones on a ring, thirteen pegs around it. Three of the small stones are low, as low as three of the big ones out there."
+msgid "The small stones stand right, but this is the wrong peg. It belongs to a low stone, and from there it is 5, then 5, then 3 steps."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:25
-msgid "The peg springs back. The small ring does not stand like the big one."
+msgid "The peg stays down, and a frame with three slits rises from the edge. It belongs to the press at the wall of peat, southeast of here."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:26
-msgid "The small ring stands like the big one, and the peg springs back all the same. From low stone to low stone it is five steps, five, and three."
+msgid "The folded strip shows no picture. Unfold it, then turn it around or slide it further."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:27
-msgid "Where the two long ways begin the peg stays down. A frame with three slits rises from the edge."
+msgid "The holes form a boot! Now press the two plates, in the way a foot comes down."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:28
-msgid "A press in front of a wall of peat, and a crack in the wall. A strip belongs between its jaws, and a frame with three slits."
+msgid "With the toe first the boot tips over. Nobody walks like that. Begin anew."
 msgstr ""
 
 #: scripts/World/Island/Trails/TheMissingHour.cs:29
-msgid "The soot strip hangs in its frame. One of its ends is chipped like the cup. The short mark has a notch, and the hill runs down to the right."
+msgid "Heel, then toe! The press lets go of a plate in the shape of a boot. It belongs to the board with the nine slabs, on the hill to the north."
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:30
-msgid "The two halves lie on each other, and the holes make no picture."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.cs:31
-msgid "The two halves lie on each other, and their holes make a boot. It has a heel and a toe."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.cs:32
-msgid "Toe first, the boot tips over and fills with water. It drains again. Nobody walks like that."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.cs:33
-msgid "Heel, then toe. The press lets go of a thin plate with the shape of a boot. Its heel stands on the right, its toe points west."
-msgstr ""
-
-#: scripts/World/Island/Trails/TheMissingHour.cs:116
+#: scripts/World/Island/Trails/TheMissingHour.cs:112
 msgid "Move the sun on"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:117
+#: scripts/World/Island/Trails/TheMissingHour.cs:113
 msgid "Slide the cup"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:118
+#: scripts/World/Island/Trails/TheMissingHour.cs:114
 msgid "Press the cup down"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:199
+#: scripts/World/Island/Trails/TheMissingHour.cs:195
 msgid "Press the peg"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:201
+#: scripts/World/Island/Trails/TheMissingHour.cs:197
 msgid "Turn the small stones"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:320
+#: scripts/World/Island/Trails/TheMissingHour.cs:316
 msgid "Turn the strip around"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:321
+#: scripts/World/Island/Trails/TheMissingHour.cs:317
 msgid "Slide the strip"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:322
+#: scripts/World/Island/Trails/TheMissingHour.cs:318
 msgid "Unfold the strip"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:322
+#: scripts/World/Island/Trails/TheMissingHour.cs:318
 msgid "Fold the strip"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:323
+#: scripts/World/Island/Trails/TheMissingHour.cs:319
 msgid "Press the heel"
 msgstr ""
 
-#: scripts/World/Island/Trails/TheMissingHour.cs:324
+#: scripts/World/Island/Trails/TheMissingHour.cs:320
 msgid "Press the toe"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:49
+#: scripts/World/Island/Trails/Trail.cs:51
 msgid "The trail is complete."
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:49
+#: scripts/World/Island/Trails/Trail.cs:51
 msgid "{0} of {1}"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:384
+#: scripts/World/Island/Trails/Trail.cs:89
+msgid "Something is still missing here. The note on the left says what."
+msgstr ""
+
+#: scripts/World/Island/Trails/Trail.cs:396
 msgid "Take it"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:384
+#: scripts/World/Island/Trails/Trail.cs:396
 msgid "Put it here"
 msgstr ""
 
-#: scripts/World/Island/Trails/Trail.cs:384
+#: scripts/World/Island/Trails/Trail.cs:396
 msgid "Swap them"
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:21
-msgid "Three casts of clay and three places for them: footprints close together, footprints far apart, and three scratches. The tracks they were taken from still run through the mud over there."
+msgid "The tracks in the mud: a big hoof with short steps, and beside it a small one with long leaps. The round marks only stand where a trunk has been scratched."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:22
-msgid "Hardened mud. A small hoof with long leaps, a big one with short steps right beside it: the little one was running. The round marks only stand where a trunk has been scratched."
+msgid "All three fit! Behind a small gate lie two calls of reed, for the wall at the river in the west, and a key shaped like a hoof, for a box in the east of the wood."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:23
-msgid "A small gate opens under the branch. Two calls of reed lie behind it, one for a calf and one for a doe, and the cast of a little hoof hangs on a cord."
+msgid "The antler points at the false tree. Down there a bolt snaps open."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:24
-msgid "Five pale trunks stand down there in a row. If you walk along the wall, four of them stay together, and one moves between the others. It must be closer. The antler on the ledge can be turned."
+msgid "A real dead tree, with real roots."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:25
-msgid "The long tine of the antler points right at it. Down there a bolt snaps back."
+msgid "This trunk has a hinge! But it is bolted, and a wire runs from the bolt up to the tower. The antler up there has to point here first."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:26
-msgid "A dead tree, with real roots. It does not move."
+msgid "The false tree turns aside, with its whole screen of branches. Behind it a lever appears: it belongs to the old fence above the river, in the west."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:27
-msgid "This trunk is a post on a hinge, with a screen of branches on its arm. A bolt holds it, and a wire runs from the bolt up to the tower."
+msgid "The levers work, but nobody has asked a question yet. Shoot the bell over the river first."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:28
-msgid "The post turns, and the screen of branches with it. Behind it one can see down the hill to an old fence, and a lever that was hidden until now."
+msgid "The wall calls: big, small, both together. Now it waits for your answer. The painting beside the levers shows the order."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:29
-msgid "A wall with two mouths of leather, a big one and a small one, and three levers. The mouths are empty. Something has to be put into them that makes a sound."
+msgid "Wrong answer: the pictures fall down again. Who goes first in the painting?"
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:30
-msgid "The levers move, and nothing answers. Nobody has asked anything yet. Over the river hangs a bell."
+msgid "Small, big, both: the calf leads its mother home! In the southeast a bolt slides back at the old fence."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.cs:31
-msgid "The bell has woken the wall: a big voice, a small voice, both together. It keeps the three pictures and waits for an answer. Beside it is painted how a calf leads its mother home."
+msgid "Right! It is the same bolt at the old fence as before, and it is open already."
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:32
-msgid "The pictures of the answer fall down again. That was not the way home."
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:165
+msgid "Take the cast"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:33
-msgid "Small, big, both. The calf goes first. Far away in the south-east a bolt slides back."
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:222 scripts/World/Island/Trails/WhereTheDeerWent.cs:264
+msgid "Pull at the trunk"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:34
-msgid "It is the same bolt as before, and it is open already."
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:257
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:254
 msgid "Turn the antler"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:267
-msgid "Swing the arm"
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:364
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:361
 msgid "Sound the small call"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:364
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:361
 msgid "Sound the big call"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.cs:364
+#: scripts/World/Island/Trails/WhereTheDeerWent.cs:361
 msgid "Sound both calls"
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:19
-msgid "Five stones, and an eye of brass in each of them. They open and close, one after the other. A wooden deer stands on a rail in front of them, and between the eyes there are hurdles to hide behind."
+msgid "An open eye has seen the deer! It runs back to the start."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:20
-msgid "An eye has seen it. The deer runs back to where it came from."
+msgid "Past the fifth stone! From the antlers hang the two tracks that the old fence above the river lacks, in the southwest."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:21
-msgid "Past the fifth stone. The deer lifts its head, and a template with two tracks hangs from its antlers, a narrow one and a wide one."
+msgid "All three rings hang at the same height. Now throw the spear through them, from the stone with the two hooves."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:22
-msgid "Three rings, and three cords that run into a box. Its lid has a keyhole in the shape of a little hoof."
+msgid "Not all three with one throw. Stand on the stone with the two hooves and aim at the last ring."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:23
-msgid "Three rings on three cords. The knots on their ends say how long each cord is. Tied to a cleat too far away, a cord pulls its ring up. Too close, and the ring hangs down."
+msgid "That does not count yet: the three rings do not hang at the same height. Tie the cords to other cleats."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:24
-msgid "The rings hang still, all three in one line. From the stone with the two hooves one looks through all of them."
+msgid "All three with one throw! In the west a bolt slides back at the old fence."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:25
-msgid "All three with one throw, or it does not count."
+msgid "The hunter comes, and both of them run back to the start."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:26
-msgid "All three, and the wind holds its breath. Far away in the west a bolt slides back."
+msgid "The calf slips through the low door and waits between the gates."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:27
-msgid "The two walkers do not move. The fence lacks {0}."
+msgid "The big gate opens, but the doe does not go without her calf. It has to be inside first."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:28
-msgid "its lever: a screen of branches is in front of it"
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:28
-msgid "the tracks they walk in"
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:28
-msgid "somebody who draws its bolt"
+msgid "The doe walks in. Now both of them stand between the gates."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:29
-msgid "A fence with two gates, and in each of them a low door for the small one. The handle has three pictures: a hunter, a deer, a bent branch. Two wooden walkers are waiting."
+msgid "The calf runs out alone and leaves the doe behind. Bring them back with the hunter."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:30
-msgid "The hunter comes, and both of them turn back."
+msgid "Nobody moves. This picture does nothing right now."
 msgstr ""
 
 #: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:31
-msgid "The branch bends. The little one slips through the low door and waits between the gates."
+msgid "The calf goes first and opens the latch for its mother! The fence stays open, and their tracks lead to the old farm in the west."
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:32
-msgid "The big gate swings open and pins the low door shut. The doe looks around for the little one and does not go."
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:33
-msgid "The big gate opens, and the doe walks in. Now both of them stand between the gates."
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:34
-msgid "The little one runs out through the low door, alone. The doe stands behind the big gate and does not see it any more."
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:35
-msgid "Nobody moves. This gate is behind them already."
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:36
-msgid "The little one goes first and tips the latch with its nose, and the big gate opens for its mother. The fence stays open. Their tracks go on to the old farm."
-msgstr ""
-
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:93
+#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:88
 msgid "Push the deer on"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:250
+#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:247
 msgid "Untie the cord"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:250
+#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:247
 msgid "Swap the cords"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:250
+#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:247
 msgid "Tie it again"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:368
+#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:358
 msgid "Turn the handle"
 msgstr ""
 
-#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:371
+#: scripts/World/Island/Trails/WhereTheDeerWent.Fence.cs:361
 msgid "Let them walk"
 msgstr ""
 

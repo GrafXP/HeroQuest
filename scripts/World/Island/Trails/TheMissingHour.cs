@@ -17,20 +17,16 @@ public partial class TheMissingHour : Trail
 {
     // [texts]
     private const string Title = "The Missing Hour";
-    private const string TableLook = "Three burnt circles on a stone table, a copper cup with a chipped rim, and a little sun on a bow. The pin in the middle throws its shadow away from the sun.";
-    private const string NoShade = "The cup stands in the light, and its bottom leaves no mark. Soot only comes off in the shade.";
-    private const string Stamped = "A mark in the soot, as long as the shadow.";
-    private const string StripOff = "Long, short, long. The soot comes off the table in one strip. Its first mark has thirteen little lines around it.";
-    private const string DialLook = "Thirteen small stones on a ring, thirteen pegs around it. Three of the small stones are low, as low as three of the big ones out there.";
-    private const string DialWrong = "The peg springs back. The small ring does not stand like the big one.";
-    private const string PegWrong = "The small ring stands like the big one, and the peg springs back all the same. From low stone to low stone it is five steps, five, and three.";
-    private const string DialRight = "Where the two long ways begin the peg stays down. A frame with three slits rises from the edge.";
-    private const string NoStrip = "A press in front of a wall of peat, and a crack in the wall. A strip belongs between its jaws, and a frame with three slits.";
-    private const string PeatLook = "The soot strip hangs in its frame. One of its ends is chipped like the cup. The short mark has a notch, and the hill runs down to the right.";
-    private const string FoldWrong = "The two halves lie on each other, and the holes make no picture.";
-    private const string FoldRight = "The two halves lie on each other, and their holes make a boot. It has a heel and a toe.";
-    private const string ToeFirst = "Toe first, the boot tips over and fills with water. It drains again. Nobody walks like that.";
-    private const string Stencil = "Heel, then toe. The press lets go of a thin plate with the shape of a boot. Its heel stands on the right, its toe points west.";
+    private const string NoShade = "The cup stands in the light and leaves no mark. It has to stand in the shadow of the pin.";
+    private const string Stamped = "A mark! It is as long as the shadow. Now another time of day.";
+    private const string StripOff = "Three marks: long, short, long. The soot comes off the table in one strip. It belongs into the press at the wall of peat, southeast of the stone circle.";
+    private const string DialWrong = "The peg springs back. The small stones do not stand like the big ones yet.";
+    private const string PegWrong = "The small stones stand right, but this is the wrong peg. It belongs to a low stone, and from there it is 5, then 5, then 3 steps.";
+    private const string DialRight = "The peg stays down, and a frame with three slits rises from the edge. It belongs to the press at the wall of peat, southeast of here.";
+    private const string FoldWrong = "The folded strip shows no picture. Unfold it, then turn it around or slide it further.";
+    private const string FoldRight = "The holes form a boot! Now press the two plates, in the way a foot comes down.";
+    private const string ToeFirst = "With the toe first the boot tips over. Nobody walks like that. Begin anew.";
+    private const string Stencil = "Heel, then toe! The press lets go of a plate in the shape of a boot. It belongs to the board with the nine slabs, on the hill to the north.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -116,7 +112,7 @@ public partial class TheMissingHour : Trail
         Use("MoveSun", at * Shift(-1.35f, 0, 1f), Lang.Key("Move the sun on"), () => { _hour = (_hour + 1) % 3; Sfx.Play("clockwork", at * Up(1.6f), -14f, 1.6f); }, () => !Did(id), 1.3f).Star = new Vector3(0, 1.35f, -.6f);
         Use("MoveCup", at * Shift(0, 0, 1f), Lang.Key("Slide the cup"), () => { _cupAt = (_cupAt + 1) % 3; Sfx.Play("stone_slide", at * Up(.8f), -14f, 2f); }, () => !Did(id) && _dip <= 0f, 1.3f).Star = new Vector3(0, 1.35f, -.6f);
         Use("PressCup", at * Shift(1.35f, 0, 1f), Lang.Key("Press the cup down"), PressCup, () => !Did(id) && _dip <= 0f, 1.3f).Star = new Vector3(0, 1.35f, -.6f);
-        Look("TableLook", at * Shift(0, 0, 1.8f), TableLook, 1.7f);
+        Ask("TableLook", at * Shift(0, 0, 1.8f), id, 1.7f);
         Post(id, 249.4f, 399.4f, 200f, "ring");
         foreach (var mark in _marks) mark.Visible = Did(id);
         _soot.Visible = !Did(id);
@@ -209,7 +205,7 @@ public partial class TheMissingHour : Trail
             float x = -.42f;
             foreach (float gap in new[] { 0f, .3f, .3f, .18f }) { x += gap; Paint.Block(new Vector3(x, .07f, 0), new Vector3(.06f, .5f, .06f), Bronze, rough: .002f); }
         }), at * new Transform3D(new Basis(Vector3.Up, -Stone(2) + Pi / 2f), Radial(Stone(2)) * 2.05f - Up(.8f)));
-        Look("DialLook", new Transform3D(Basis.Identity, On(330f + 1.4f, 382f - 4.9f)), DialLook, 1.8f);
+        Ask("DialLook", new Transform3D(Basis.Identity, On(330f + 1.4f, 382f - 4.9f)), id, 1.8f);
         Post(id, 334.6f, 377.6f, 160f, "boot");
         if (Did(id)) (_shift, _pushed) = (0, 2);
         PoseDial(1f);
@@ -322,7 +318,7 @@ public partial class TheMissingHour : Trail
         Put(new Knob { Name = "FoldStrip", Says = () => _folded ? Lang.Key("Unfold the strip") : Lang.Key("Fold the strip"), When = () => Open() && _drain <= 0f, Near = 1.15f, Done = Fold, Star = new Vector3(0, 1.75f, -1.1f) }, at * Shift(0, 0, 1.45f));
         Use("PressHeel", at * Shift(-.55f, 0, .95f), Lang.Key("Press the heel"), () => Tread(true), () => Open() && _folded && _drain <= 0f, 1.05f).Star = new Vector3(.13f, .55f, -.4f);
         Use("PressToe", at * Shift(.55f, 0, .95f), Lang.Key("Press the toe"), () => Tread(false), () => Open() && _folded && _drain <= 0f, 1.05f).Star = new Vector3(-.13f, .55f, -.4f);
-        Put(new Knob { Name = "PeatLook", Late = true, Star = null, Near = 1.9f, Does = Lang.Key("Look at it"), Done = () => Tell(Did("trail_c1") && Did("trail_c2") ? PeatLook : NoStrip) }, at * Shift(0, 0, 2f));
+        Ask("PeatLook", at * Shift(0, 0, 2f), id, 1.9f);
         Post(id, 369.4f, 411.4f, 20f, "onion", "row");
         if (Did(id)) (_turned, _slide, _folded) = (true, CrackNotch, true);
         OutfitPeat();

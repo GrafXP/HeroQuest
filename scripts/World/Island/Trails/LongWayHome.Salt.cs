@@ -16,11 +16,8 @@ namespace HeroQuest.World.Island.Trails;
 public partial class LongWayHome
 {
     // [texts]
-    private const string PansDry = "Nine pans and nine buckets, and not a drop in any of them. The tank over the channel is empty. A fish on a ladder is scratched into it.";
-    private const string PansLook = "A bucket turns its own pan, and the pans beside it: white ones get wet, wet ones turn white. The arrow on the beam points north.";
-    private const string NoMask = "The beam over the pans has two hooks for something wide and flat. Nothing hangs on them.";
-    private const string MaskWrong = "The mask comes down, and its holes do not meet the white pans. It goes up again.";
-    private const string MaskRight = "Three holes, and under each of them a white pan. The crust breaks and leaves a dry way through the works. Under the mask there is a rubbing: a hoof, an empty seat, then a mitten, and an arrow that points to the right.";
+    private const string MaskWrong = "The three holes do not lie over three white pans, or another pan is still white. The mask goes up again.";
+    private const string MaskRight = "Three holes, three white pans! The salt breaks open a dry way. A picture shows three seats: the hoof, an empty one, and to the right of it the mitten. That is a clue for the long table near the Home Fire.";
     // [/texts]
 
     private Transform3D _pans;
@@ -119,8 +116,8 @@ public partial class LongWayHome
             Signs.Draw(Paint, "north", new Vector3(0, 1.05f, .05f), .3f, Red, Bone);
         }, 260f), at);
         LeverAt("MaskLever", at * Shift(-1.1f, 0, 8f), Lang.Key("Lower the mask"), LowerMask, () => !_lowering && !Did(id)).Near = 1.4f;
-        LeverAt("BrineLever", at * Shift(.8f, 0, 8f), Lang.Key("Flush the pans"), () => { for (int i = 0; i < 9; i++) _white[i] = First.Contains(i); Keep(); Sfx.Play("water_fall", at.Origin, -2f, 1f); }, () => HasBrine && !_lowering && !Did(id)).Near = 1.4f;
-        Put(new Knob { Name = "PansLook", Late = true, Star = null, Near = 2.1f, Does = Lang.Key("Look at it"), Done = () => Tell(HasBrine ? PansLook : PansDry) }, at * Shift(-.1f, 0, 9.3f));
+        LeverAt("BrineLever", at * Shift(.8f, 0, 8f), Lang.Key("Begin anew with the pans"), () => { for (int i = 0; i < 9; i++) _white[i] = First.Contains(i); Keep(); Sfx.Play("water_fall", at.Origin, -2f, 1f); }, () => HasBrine && !_lowering && !Did(id)).Near = 1.4f;
+        Ask("PansLook", at * Shift(-.1f, 0, 9.3f), id, 2.1f);
         _rubbing = Put(Thing("SeatRubbing", () =>
         {
             Paint.Block(new Vector3(0, -.36f, 0), new Vector3(2.02f, .74f, .012f), Bone, rough: .002f);
@@ -167,7 +164,7 @@ public partial class LongWayHome
 
     private void LowerMask()
     {
-        if (!HasMask) { Sfx.Play("coffer_locked", _pans.Origin + Up(2f), -5f, .9f); Tell(NoMask); return; }
+        if (!HasMask) { Sfx.Play("coffer_locked", _pans.Origin + Up(2f), -5f, .9f); Lacks("trail_j3"); return; }
         _lowering = true;
         bool right = Enumerable.Range(0, 9).All(i => _white[i] == Asked.Contains(i));
         var tween = CreateTween();

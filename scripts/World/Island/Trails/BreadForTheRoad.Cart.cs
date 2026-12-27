@@ -14,17 +14,15 @@ namespace HeroQuest.World.Island.Trails;
 public partial class BreadForTheRoad
 {
     // [texts]
-    private const string CartLook = "Two carts on one rope. The mark on the wheel lets it turn by one tooth, and no more. A jug stands in the lower cart.";
-    private const string CatchHeld = "The catch at the upper cart does not let go. Four studs are set into it.";
-    private const string TooFast = "Up it goes, much too fast, and the jug flies into the net. The wheel should turn by one tooth only.";
-    private const string Balanced = "The carts tremble and stay where they are.";
-    private const string Shoe = "The upper cart has pushed a box open. In it lies the shoe of a brake, hardly worn.";
-    private const string TollLook = "Seven studs at the way in, four at the way out. On the wall there is a drawing: a cart, and beside it three pairs of feet that walk away.";
-    private const string Kerb = "The cart bumps against the kerb and rolls back. A ramp is missing here, and there is flour on the kerb.";
-    private const string OneBoot = "The board has three marks for boots. Only one of them goes down under you.";
-    private const string NoShoe = "The brake squeals along the wheel and does not hold. Its shoe is gone.";
-    private const string Missed = "The brake bites, but the wheel has rolled on. It has to stand in the hollow.";
-    private const string Paid = "The toll is paid. The house lets go of an iron drum, and it runs off along the wire, over the road and under the cliffs.";
+    private const string CatchHeld = "The upper cart is still too light. Its catch only lets go at a weight of 4.";
+    private const string TooFast = "Much too fast! The jug flies into the net. The upper cart may only be 1 heavier than the lower one.";
+    private const string Balanced = "The carts do not move. The upper one has to be heavier than the lower one.";
+    private const string Shoe = "Slowly and safely up! At the top a box opens: in it lies the shoe of a brake. The cart at the toll house needs it.";
+    private const string Kerb = "The cart bumps against the edge and rolls back. A ramp is missing here.";
+    private const string OneBoot = "The cart does not feel your whole weight. It lacks the strip with the three seats.";
+    private const string NoShoe = "The brake squeals along the wheel and does not hold. Its shoe is missing.";
+    private const string Missed = "Too early or too late. Pull the brake just as the wheels roll through the lowest point of the dip.";
+    private const string Paid = "The toll is paid! An iron drum runs off along the wire, to the foot of the cliffs near Pilgrims' Rest. It is needed there.";
     // [/texts]
 
     /// <summary>As many golden studs as it weighs, in rows of four, on something that faces +Z.</summary>
@@ -194,11 +192,12 @@ public partial class BreadForTheRoad
                 Load(kind, On(p.X, p.Z) + Up(.06f), at * new Vector3(6f, 0, 0), 15f);
             }
         PlaceCarts();
+        foreach (var cart in new[] { _down, _up }) Spot(Beacons.Sort.Place, cart, () => _run == 0, Up(1.05f));
         LeverAt("CartLeverTop", at * Shift(13.2f, High, -1.7f) * new Transform3D(new Basis(Vector3.Up, Pi), Vector3.Zero), Lang.Key("Let the carts go"), LetGo, () => _run == 0 && !Did(id));
         var low = at * new Vector3(-1.5f, 0, .2f);
         LeverAt("CartLeverLow", new Transform3D(at.Basis * new Basis(Vector3.Up, -Pi / 2f), On(low.X, low.Z)), Lang.Key("Let the carts go"), LetGo, () => _run == 0 && !Did(id));
         var look = at * new Vector3(1.3f, 0, 2.6f);
-        Look("CartLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), CartLook);
+        Ask("CartLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), id);
         var post = at * new Vector3(-2.6f, 0, 2.2f);
         Post(id, post.X, post.Z, 200f, "toll");
         Gift(id, "honey", at * new Vector3(12.4f, High + .02f, 1.6f));
@@ -438,7 +437,7 @@ public partial class BreadForTheRoad
         _brake = LeverAt("CartBrake", at * Turn(2.1f, Floor_, 6.2f, -Pi / 2f), Lang.Key("Pull the brake"), Brake, () => _stage == 3);
         _shoePlate = Thing("BrakeShoe", () => Paint.Block(new Vector3(-.36f, .1f, 0), new Vector3(.16f, .3f, .24f), Bronze, rough: .003f));
         _brake.AddChild(_shoePlate);
-        Look("TollLook", at * Shift(.95f, Floor_, 0), TollLook);
+        Ask("TollLook", at * Shift(.95f, Floor_, 0), id);
         var post = at * new Vector3(4.4f, 0, -7.2f);
         Post(id, post.X, post.Z, 70f, "drum");
         if (Did(id))
@@ -448,6 +447,7 @@ public partial class BreadForTheRoad
             _drum.GlobalPosition = Vector3.Zero;
             _drum.Visible = false;
         }
+        Spot(Beacons.Sort.Place, _cart, () => _stage < 3 && !_cart.Boarded, Up(1.1f));
         Outfit();
         PlaceCart(1f);
     }

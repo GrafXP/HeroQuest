@@ -37,7 +37,7 @@ func run():
         for i in 18: await physics_frame
         if id == "mark_pier": await snap(folder + "/note.jpg")
     # What stands in the texts of the game itself.
-    for words in [["BreadForTheRoad", ["OldPrint", "NoHub", "GoodPrint"]]]:
+    for words in [["BreadForTheRoad", ["BadPrint", "GoodPrint", "Ramp"]]]:
         var code := FileAccess.get_file_as_string("res://scripts/World/Island/Trails/%s.cs" % words[0])
         for name in words[1]: world.get_node(words[0]).call("Tell", code.get_slice('const string %s = "' % name, 1).get_slice('";', 0))
     for i in 30: await physics_frame

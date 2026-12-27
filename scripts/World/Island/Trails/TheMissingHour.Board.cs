@@ -18,20 +18,16 @@ namespace HeroQuest.World.Island.Trails;
 public partial class TheMissingHour
 {
     // [texts]
-    private const string BedShut = "A lid of oak over a bed, tied down with a dry line. White roots stick out under its edge.";
-    private const string BedLook = "Three rollers with onions in them. On the inside of the lid are the stains of their roots. It is hinged at the back, so what is near the hinge down here is near the hinge up there.";
-    private const string BedWrong = "The roots do not meet the stains. The lid swings open again.";
-    private const string HookTile = "The roots print a hook: three squares in a row, and one that turns the corner. The tile comes out of the lid.";
-    private const string HookAgain = "The same hook as on the other tile. This one stays here.";
-    private const string LaneLook = "Three sleeves of bronze under a stretched string. Two of them touch it. The middle one hangs too low, behind the edge of a stone, and what one sees in the puddle is only its picture.";
-    private const string LaneAdvice = "The middle sleeve does not touch the string. The sled is tied to it.";
-    private const string LateRises = "A third stone rings, late, from under the turf. It rises, and on its face is a hook.";
-    private const string BoardLocked = "Nine slabs, and none of them gives way. In the frame beside them two places are empty: one for a boot, one for a tile.";
-    private const string BoardLook = "Three suns that rise in the north, three that set in the south. In the middle row there is only a chipped cup, on the right.";
-    private const string BoardBack = "The slabs come up again, one after the other.";
-    private const string LidHeld = "The lid over the spring does not move. Something under the board still holds it down.";
-    private const string LastSlab = "The last slab goes down, and somewhere water runs. As soon as you step off, it comes up again.";
-    private const string Shutters = "The spring breaks free and runs down the hill. Far below, old shutters rise from the bog, one after the other, and mark a dry way through it.";
+    private const string BedWrong = "The onions do not meet the stains. The lid swings open again.";
+    private const string HookTile = "The roots print a hook into the clay: three squares in a row, and one around the corner. The tile belongs to the board with the nine slabs, on the hill to the southeast.";
+    private const string HookAgain = "The same hook as on the other tile. You only need one of them.";
+    private const string LaneAdvice = "Not all three with one throw. Stand on the step with the footprints and aim at the last ring.";
+    private const string LaneLow = "That does not count yet: the middle ring does not touch the string. Raise it with the windlass.";
+    private const string LateRises = "All three! The late stone answers and rises out of the turf. The hook on it belongs to the board with the nine slabs, on the hill to the southeast.";
+    private const string BoardBack = "The slabs come up again. Begin anew at the slab with the cup.";
+    private const string LidHeld = "The lid does not move yet. All four slabs have to be down at the same time.";
+    private const string LastSlab = "All four slabs are down! But the last one comes up as soon as you step off. Something heavy has to stay on it.";
+    private const string Shutters = "The spring breaks free and runs down the hill. In the bog old shutters rise and mark the firm ground. Under the lid is a drawing of the wet field at the old farm, in the east.";
     // [/texts]
 
     // ---- C4: the garden under the floor ---------------------------------------------------------------------------
@@ -119,10 +115,11 @@ public partial class TheMissingHour
         _tile.Visible = done;
         _tie = Put(new Lashing { Name = "BedTie", High = 3f, Cut = done }, at * Shift(-1f, -.02f, 1.35f));
         _tie.Parted += () => { Sfx.Play("glass_unfold", at.Origin, -2f, .7f); };
+        Spot(Beacons.Sort.Aim, _tie.Position + Up(1.5f), () => !_tie.Cut);
         var lever = at * new Vector3(-1.75f, 0, -.35f);
         LeverAt("LidLever", new Transform3D(at.Basis * new Basis(Vector3.Up, -Pi / 2f), On(lever.X, lever.Z)), Lang.Key("Close the lid"), CloseLid, () => _tie.Cut && !_pressingBed && !Did(id)).Near = 1.35f;
         var look = at * new Vector3(.3f, 0, 2f);
-        Put(new Knob { Name = "BedLook", Late = true, Star = null, Near = 1.9f, Does = Lang.Key("Look at it"), Done = () => Tell(_tie.Cut ? BedLook : BedShut) }, new Transform3D(Basis.Identity, On(look.X, look.Z)));
+        Ask("BedLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), id, 1.9f);
         Post(id, 296.6f, 303.4f, -70f, "board");
         if (done) RightFaces.CopyTo(_faces, 0);
         _lidTurn = done ? LidOpen : 0f;
@@ -237,8 +234,11 @@ public partial class TheMissingHour
 
         var rings = new RingTarget[3];
         for (int i = 0; i < 3; i++) rings[i] = Put(new RingTarget { Name = $"Sleeve{i + 1}" }, new Transform3D(Basis.Identity, spots[i]));
-        _lane = new RingRow { Name = "SleeveRow", Rings = rings, When = () => _haul == RightHaul && !Did(id), Advice = LaneAdvice, Done = done };
+        _lane = new RingRow { Name = "SleeveRow", Rings = rings, When = () => _haul == RightHaul && !Did(id), Advice = LaneAdvice, NotYet = LaneLow, Done = done };
         AddChild(_lane);
+        Spot(Beacons.Sort.Place, _laneAt + Up(.03f), () => true, .55f);
+        // As soon as they hang in one line, there is something to aim at.
+        foreach (var ring in rings) Spot(Beacons.Sort.Aim, ring, () => _haul == RightHaul, Vector3.Zero);
         _lane.Pierced += () => Solve("trail_c5", _late.GlobalPosition + Up(1.5f), Did("trail_c4") ? HookAgain : LateRises);
         _sled = Put(Thing("TurfSled", () =>
         {
@@ -257,7 +257,7 @@ public partial class TheMissingHour
             HookPicture();
         }, 260f), new Transform3D(new Basis(Vector3.Up, .35f), On(x - 5f, 243f)));
         var look = On(x + 1.7f, 261.6f);
-        Look("LaneLook", new Transform3D(Basis.Identity, look), LaneLook, 1.8f);
+        Ask("LaneLook", new Transform3D(Basis.Identity, look), id, 1.8f);
         Post(id, x - 2.6f, 261.6f, 10f, "board");
         if (done) _haul = RightHaul;
         PoseLane(1f);
@@ -354,10 +354,12 @@ public partial class TheMissingHour
         _water.Visible = done;
         if (!done) _weight = Load(Weights.Load.Stone, On(357.4f, 341.4f) + Up(.06f), at.Origin, 12f);
         Use("SpringRing", new Transform3D(Basis.Identity, spring + new Vector3(.2f, .05f, 1.05f)), Lang.Key("Pull the lid up"), PullLid, () => !Did(id), 1.4f).Star = new Vector3(-.2f, .75f, -1f);
-        Put(new Knob { Name = "BoardLook", Late = true, Star = null, Near = 2f, Does = Lang.Key("Look at it"), Done = () => Tell(Fitted ? BoardLook : BoardLocked) }, at * Shift(0, -.2f, 3.4f));
+        Ask("BoardLook", at * Shift(0, -.2f, 3.4f), id, 2f);
         Post(id, 350.2f, 342f, -20f, "farm");
         _shutters = Put(Thing("BogShutters", BogShutters, 380f), Transform3D.Identity);
         _shutters.Visible = done;
+        Spot(Beacons.Sort.Place, SlabAt(Way[0]) + Up(.04f), () => Fitted && _walked == 0, .55f);
+        Spot(Beacons.Sort.Place, SlabAt(Way[3]) + Up(.04f), () => _walked == 4 && (_weight == null || SlabUnder(_weight.GlobalPosition, .71f) != Way[3]), .55f);
         if (done) (_walked, _springLid.Position) = (4, spring + new Vector3(1.2f, .2f, .3f));
         OutfitBoard();
         PoseBoard(1f);
@@ -445,7 +447,7 @@ public partial class TheMissingHour
         if (_walked < 4)
         {
             Sfx.Play("coffer_locked", _springLid.GlobalPosition, -5f, .8f);
-            Tell(Fitted ? LidHeld : BoardLocked);
+            if (!Lacks("trail_c6")) Tell(LidHeld);
             return;
         }
         _water.Visible = _shutters.Visible = true;

@@ -18,20 +18,16 @@ public partial class BothHalvesOfAHouse : Trail
 {
     // [texts]
     private const string Title = "Both Halves of a House";
-    private const string RoadLook = "A model of the old road, from the toll house to the farm, with four stones in it and a little cart. In front of it four slabs lie in the ground. At one end of them stands the sign of the toll house, at the other the sign of the farm.";
-    private const string CartKnocks = "The little cart knocks twice, rolls on without a sound, and knocks once more.";
-    private const string PegsOut = "The bar rises a hand's breadth and falls. All the slabs come up again.";
-    private const string BarUp = "Two slabs, a gap, and one: the bar goes up as it once did for every cart. A strip of copper slides out of the post, with holes in it in the same rhythm, and on the way it falls down a chute, towards the Sink. On the post somebody has drawn a shutter that is broken in the middle.";
-    private const string LensLook = "A lens on a stand catches the light, by day the sun's and by night that of its own little lamp, and throws it onto a mirror in half a shutter. The shutter swings, and the mirror tips. In the chimney two flues are open.";
-    private const string FlueRubble = "Down there it is black, and one smells old soot. The flue ends in rubble.";
-    private const string FlueGreen = "The flue has no floor any more. Far, far below, between broken tiles, a little green rectangle.";
-    private const string LightRubble = "The light falls into the flue and lies on rubble.";
-    private const string LightFalls = "The light falls into the flue and does not stop. Far below something green flashes up, and in the chimney a cord goes tight that has hung slack for a long time.";
-    private const string PotsLook = "Three pots under three drips, and two lids. What drips onto a lid runs on into the next pot. The middle pot is cracked: whatever it catches runs out on that side. The last one has a second mouth further down, and a float in it that wants to go up.";
-    private const string PotsSing = "The last pot is full to the brim, and it begins to sing: two short notes and a long one. The float lifts a roll of clay out of the wall with the same three marks, and the water finds a crack that leads down to the floor of the Sink.";
-    private const string WindowLook = "A window with five slats lies on the rubble, and its red hinges are on the wrong side. It belongs to the shutter that still hangs up there on the rim. What is missing up there must be here, and what is there must not be here twice.";
-    private const string SlatsClash = "The window comes up halfway. Slat strikes against slat somewhere, or a gap stays open, and it falls back onto the rubble.";
-    private const string WindowUp = "The window stands. Where the other half has a slat it has a gap, and the other way round. A hook catches it from above, and when the Sink breathes, it opens and closes like the jaw of a bellows.";
+    private const string CartKnocks = "Knock, knock, nothing, knock.";
+    private const string PegsOut = "The bar falls down again, and all slabs come up. At least one of them was wrong.";
+    private const string BarUp = "The bar goes up! A strip of copper with holes in the same pattern slides down a chute into the Sink. It belongs to the four hoops at the bottom.";
+    private const string FlueRubble = "Black, and full of rubble. This flue is blocked.";
+    private const string FlueGreen = "This flue has no floor! Far, far below there is a small green light.";
+    private const string LightRubble = "The light falls into the blocked flue and ends on the rubble.";
+    private const string LightFalls = "The light falls all the way down to the bottom of the Sink! In the chimney a cord goes tight. The four hoops down there need it.";
+    private const string PotsSing = "Full to the brim, and the pot sings: two short notes and a long one! A roll of clay with this pattern comes out of the wall. It belongs to the four hoops at the bottom of the Sink.";
+    private const string SlatsClash = "Two slats hit each other, or a gap stays open. The window falls back.";
+    private const string WindowUp = "The window stands, and both halves fit! With every breath of the Sink it now opens and closes like a bellows. The four hoops down here need it.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -114,8 +110,9 @@ public partial class BothHalvesOfAHouse : Trail
         _bar = Put(Thing("TollBar", () => { for (int i = 0; i < 8; i++) Paint.Beam(new Vector3(0, 0, -i * .3f), new Vector3(0, 0, -(i + 1) * .3f), .09f, .09f, i % 2 == 0 ? Red : Bone); }), at);
         _strip = Put(Thing("PunchedStrip", () => PunchedStrip()), at * new Transform3D(new Basis(Vector3.Right, -.5f), new Vector3(4.9f, .98f, 2.36f)));
         LeverAt("RoadCrank", at * Shift(2.6f, 0, -.7f), Lang.Key("Send the little cart"), () => { (_cartRun, _knocked) = (0f, 0); }, () => _cartRun < 0f).Near = 1.4f;
+        for (int i = 0; i < 4; i++) { int k = i; Spot(Beacons.Sort.Place, _slabs[i], () => !_pressed[k], Up(.6f)); }
         LeverAt("BarLever", at * Shift(4.1f, 0, 2.6f), Lang.Key("Raise the bar"), RaiseBar, () => !_barTries && !Did(id)).Near = 1.4f;
-        Look("RoadLook", at * Shift(-1.2f, 0, .1f), RoadLook, 1.5f);
+        Ask("RoadLook", at * Shift(-1.2f, 0, .1f), id, 1.5f);
         PostAt(id, Facing(469.6f, 550.2f, 10f), "hoops", "chimneys");
         if (done) { (_barUp, _pressed[0], _pressed[1], _pressed[3]) = (1f, true, true, true); }
         PoseToll(1f);
@@ -248,7 +245,7 @@ public partial class BothHalvesOfAHouse : Trail
             bool right = s == RightSwing;
             Use(right ? "FlueLeft" : "FlueRight", at * new Transform3D(Basis.Identity, new Vector3(SpotAt(s, 1).X + (right ? -.12f : .12f), .15f, -2.35f)), Lang.Key("Look down the flue"), () => Tell(right ? FlueGreen : FlueRubble), () => !Did(id), .95f).Star = new Vector3(right ? .12f : -.12f, 1.5f, -.6f);
         }
-        Look("LensLook", at * new Transform3D(Basis.Identity, new Vector3(2.4f, .15f, -.75f)), LensLook, 1.1f);
+        Ask("LensLook", at * new Transform3D(Basis.Identity, new Vector3(2.4f, .15f, -.75f)), id, 1.1f);
         var post = at * new Vector3(4.9f, 0, -5.4f);
         PostAt(id, Towards(On(post.X, post.Z), On(post.X, post.Z) + at.Basis * new Vector3(.4f, 0, -1f)), "shutter", "hoops");
         // The other half of the window hangs from the edge. One sees it from the floor of the Sink.
@@ -355,7 +352,7 @@ public partial class BothHalvesOfAHouse : Trail
         }
         _lids = Put(new Swapper
         {
-            Name = "PotLids", Things = Enumerable.Range(0, 2).Select(_ => (Node3D)Thing("Lid", () => { Paint.Shaft(Up(0f), Up(.05f), .3f, .27f, Pine, 14); Paint.Shaft(Up(.05f), Up(.11f), .05f, .06f, Bronze, 8); })).ToArray(),
+            Name = "PotLids", TakeIt = Lang.Key("Take the lid"), Things = Enumerable.Range(0, 2).Select(_ => (Node3D)Thing("Lid", () => { Paint.Shaft(Up(0f), Up(.05f), .3f, .27f, Pine, 14); Paint.Shaft(Up(.05f), Up(.11f), .05f, .06f, Bronze, 8); })).ToArray(),
             Holds = done ? new[] { 0, -1, -1, 1, -1, -1 } : new[] { -1, -1, -1, -1, 0, 1 }, Near = .85f, Raise = .16f, Reach = Vector3.Zero, Sound = "stone_stop",
             Places = new[] { Shift(PotX(0), .93f, -.1f), Shift(PotX(1), .93f, -.1f), Shift(PotX(2), 1.02f, -.1f), new Transform3D(new Basis(Vector3.Forward, .9f) * Basis.FromScale(Vector3.One * .42f), new Vector3(PotX(2) + .48f, .75f, .19f)), Shift(-1.62f, .47f, .1f), Shift(-1.62f, .55f, .1f) },
             When = () => !Did(id),
@@ -369,7 +366,7 @@ public partial class BothHalvesOfAHouse : Trail
             knob.Position = stand;
         }
         Use("TurnPot", at * Shift(PotX(1) - .5f, 0, 1.05f), Lang.Key("Turn the pot"), () => { _crack = (_crack + 1) % 4; Sfx.Play("stone_slide", _crackedPot.GlobalPosition, -12f, 1.8f); }, () => !Did(id), .8f).Star = new Vector3(.5f, 1.35f, -.9f);
-        Look("PotsLook", at * Shift(.55f, 0, 1.9f), PotsLook, 1f);
+        Ask("PotsLook", at * Shift(.55f, 0, 1.9f), id, 1f);
         _roll = Put(Thing("ClayRoll", () => { Paint.Shaft(new Vector3(-.3f, 0, 0), new Vector3(.3f, 0, 0), .11f, .11f, Clay, 12); foreach (var (x, long_) in new[] { (-.19f, false), (-.06f, false), (.16f, true) }) Paint.Block(new Vector3(x, .09f, .05f), new Vector3(long_ ? .17f : .06f, .04f, .06f), Bone, rough: .002f); }), at * Shift(.3f, 1.75f, -.5f));
         PostAt(id, Facing(521f, 456.6f, 60f), "hoops");
         if (done) _crack = 0;
@@ -452,7 +449,7 @@ public partial class BothHalvesOfAHouse : Trail
         LeverAt("SashLever", Along_(at, 2.5f, .5f), Lang.Key("Raise the window"), Heave, () => !_heaving && !Did(id)).Near = 1.35f;
         // On this side of the window: on the other one stands a coffer.
         Use("LookUp", Along_(at, 3.7f, .9f), Lang.Key("Look up to the rim"), () => Peek(_windowAt * new Vector3(3.7f, 1.7f, 1f), HangingAt * new Vector3(0, .85f, 0), 3f), null, 1.15f).Star = new Vector3(0, 1.6f, 0);
-        Look("WindowLook", Along_(at, 0, 2f), WindowLook, 1.1f);
+        Ask("WindowLook", Along_(at, 0, 2f), id, 1.1f);
         PostAt(id, at * new Transform3D(Basis.Identity, new Vector3(-3.6f, On((at * new Vector3(-3.6f, 0, 0)).X, (at * new Vector3(-3.6f, 0, 0)).Z).Y - at.Origin.Y, 0)), "hoops");
         if (done) { for (int i = 0; i < 5; i++) _raised[i] = Needed(i); _stands = 1f; }
         PoseWindow(1f);

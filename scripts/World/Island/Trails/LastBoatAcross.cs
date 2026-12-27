@@ -18,18 +18,15 @@ public partial class LastBoatAcross : Trail
 {
     // [texts]
     private const string Title = "Last Boat Across";
-    private const string TicketLook = "Four wooden tickets on a loop of rope. On the front of each is a piece of a row of roofs, on the back a hand. One of them hangs the wrong way round.";
-    private const string RowBroken = "The rope runs once around and stops. The line of the roofs is broken somewhere, and the hook finds no hold.";
-    private const string HandWaves = "The rope runs once around and stops. Between the roofs a hand is waving.";
-    private const string RowWhole = "One roof after the other, without a gap. The hook catches a shutter and pulls it down. On its back somebody has drawn five ridge tiles and marked the third, and behind it hangs the handle of a winch.";
-    private const string CorkLook = "A block of cork on a post with a scale, a winch without a handle, and five cords that go up to the ridge of the tower. Around the walls runs the line where the water once stood.";
-    private const string CordsSlack = "The cord is slack. Nothing up there moves.";
-    private const string WrongCord = "A tile rattles somewhere up there, and that is all.";
-    private const string BellRings = "The third tile tips over. A small boat of lead starts to slide along its wire, over one roof after the other, and stops above the house with two chimneys. Far away on the dam water begins to run.";
-    private const string WellLook = "A bucket on a rope, and a head that can be turned. On the rim are four pictures of houses. Halfway down an iron ring runs around the wall. There is flour on the handle.";
-    private const string OnlyAtRing = "The head only turns while the bucket hangs in the iron ring.";
-    private const string BucketDamp = "The bucket comes up damp. There is a little water in it, and a snail.", BucketDust = "The bucket comes up with dust in it, grey and dry.", BucketEmpty = "The bucket comes up empty.";
-    private const string BucketFlour = "The bucket goes sideways into a chute and comes back white with flour. In it lie a loaf in a cloth and a sieve of copper. On the mud under it are two rings from jars, and three marks of boots.";
+    private const string RowBroken = "The rope stops. The line of the roofs is still broken somewhere.";
+    private const string HandWaves = "The rope stops. One ticket still shows a hand instead of its roofs.";
+    private const string RowWhole = "The line of the roofs is whole, and a shutter falls open! Behind it hangs the handle of a winch: it belongs to the chapel in the drowned village. On the shutter five roof tiles are drawn, and the third one is marked.";
+    private const string CordsSlack = "The cord is slack. The cork does not hang as high yet as the water once stood.";
+    private const string WrongCord = "The cord is tight, but it belongs to the wrong roof tile.";
+    private const string BellRings = "The right tile tips over, and the bell rings! Far away on the dam water begins to run into four small pools.";
+    private const string OnlyAtRing = "The head of the well does not turn. The bucket has to hang in the iron ring, two steps down.";
+    private const string BucketDamp = "Only a little water, and a snail. That was the wrong house.", BucketDust = "Only dust, grey and dry. That was the wrong house.", BucketEmpty = "The bucket comes up empty. That was the wrong house.";
+    private const string BucketFlour = "The bucket comes back white with flour! In it lie a loaf and a sieve of copper. The sieve belongs to the four small pools on the dam.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -100,7 +97,7 @@ public partial class LastBoatAcross : Trail
         }
         _tickets = Put(new Swapper
         {
-            Name = "Tickets", Things = _faces.Select(f => f.GetParent<Node3D>()).ToArray(), Holds = done ? new[] { 0, 1, 2, 3 } : new[] { 2, 0, 3, 1 }, Near = 1.3f, Raise = .16f, Reach = new Vector3(0, -1.9f, .85f),
+            Name = "Tickets", TakeIt = Lang.Key("Take the ticket off"), Things = _faces.Select(f => f.GetParent<Node3D>()).ToArray(), Holds = done ? new[] { 0, 1, 2, 3 } : new[] { 2, 0, 3, 1 }, Near = 1.3f, Raise = .16f, Reach = new Vector3(0, -1.9f, .85f),
             Places = Enumerable.Range(0, 4).Select(i => Shift(-1.17f + i * .78f, 1.9f, .1f)).ToArray(), When = () => _loopRun < 0f && !Did(id), Sound = "climb_grab",
         }, at);
         Use("TurnTicket", at * Shift(-2.75f, 0, .7f), Lang.Key("Turn the ticket over"), () =>
@@ -128,7 +125,7 @@ public partial class LastBoatAcross : Trail
         Paint.Block(new Vector3(3.6f, 1.08f, -.2f), new Vector3(.74f, .86f, .04f), Pine, rough: .004f);
         Flush("ShutterPost", 110f);
         _handle = Put(Thing("WinchHandle", () => { Paint.Shaft(new Vector3(-.2f, 0, 0), new Vector3(.16f, 0, 0), .035f, .035f, Bronze, 7); Paint.Shaft(new Vector3(.16f, -.03f, 0), new Vector3(.16f, .2f, 0), .03f, .03f, Bronze, 7); Paint.Shaft(new Vector3(.16f, .2f, -.02f), new Vector3(.16f, .2f, .14f), .04f, .04f, Wood, 7); }), at * Shift(3.6f, 1.5f, -.12f));
-        Look("TicketLook", at * Shift(0, 0, 1.7f), TicketLook, 1.7f);
+        Ask("TicketLook", at * Shift(0, 0, 1.7f), id, 1.7f);
         var post = at * new Vector3(-3.4f, 0, .2f);
         Post(id, post.X, post.Z, 180f, "cork", "well");
         if (done) { _backwards[1] = false; _shutter.Rotation += new Vector3(2.6f, 0, 0); }
@@ -225,7 +222,7 @@ public partial class LastBoatAcross : Trail
             Use($"BellCord{i + 1}", at * new Transform3D(Basis.Identity, CordAt(i) with { Y = 0f } + new Vector3(0, 0, .75f)), Lang.Key("Pull the cord"), () => Tug(k), () => Did("trail_d1") && Dry && _tug <= 0f && !Did(id), 1.25f).Star = new Vector3(0, 1.55f, -.5f);
         }
         Use("CorkWinch", at * Shift(3.2f, 0, 4.35f), Lang.Key("Turn the winch"), () => { _rise = (_rise + 1) % 8; Sfx.Play("drum_turn", at * new Vector3(3.2f, 1f, 3.4f), -8f, 1.4f); }, () => Did("trail_d1") && Dry && !Did(id), 1.5f).Star = new Vector3(0, 1.3f, -.7f);
-        Put(new Knob { Name = "CorkLook", Late = true, Star = null, Near = 2.7f, Does = Lang.Key("Look at it"), When = () => Dry, Done = () => Tell(CorkLook) }, at * Shift(.9f, 0, 4.9f));
+        Ask("CorkLook", at * Shift(.9f, 0, 4.9f), id, 2.7f);
         PostAt(id, at * new Transform3D(Basis.Identity, new Vector3(4.6f, 0, 3.6f)), "chimneys", "stair");
         if (done) (_rise, _boatRun) = (OldLevel, 1f);
         OutfitChapel();
@@ -325,7 +322,7 @@ public partial class LastBoatAcross : Trail
             Sfx.Play("vane_turn", at.Origin + Up(2.2f), -8f, 1f);
         }, () => Works(), 1.45f).Star = new Vector3(-.5f, 1.9f, -.9f);
         Use("HaulBucket", at * Shift(0, 0, 2f), Lang.Key("Haul the bucket up"), Haul, () => Works() && _deep == 3, 1.3f).Star = new Vector3(0, 1.4f, -1f);
-        Put(new Knob { Name = "WellLook", Late = true, Star = null, Near = 2.4f, Does = Lang.Key("Look at it"), When = () => WellDry, Done = () => Tell(WellLook) }, at * Shift(0, 0, 2.4f));
+        Ask("WellLook", at * Shift(0, 0, 2.4f), id, 2.4f);
         Post(id, 806.8f, 601.8f, 30f, "stair");
         if (done) _heading = Miller;
         PoseWell(1f);

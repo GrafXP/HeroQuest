@@ -16,24 +16,19 @@ namespace HeroQuest.World.Island.Trails;
 public partial class WhereTheDeerWent
 {
     // [texts]
-    private const string HunterLook = "Five stones, and an eye of brass in each of them. They open and close, one after the other. A wooden deer stands on a rail in front of them, and between the eyes there are hurdles to hide behind.";
-    private const string Seen = "An eye has seen it. The deer runs back to where it came from.";
-    private const string Unseen = "Past the fifth stone. The deer lifts its head, and a template with two tracks hangs from its antlers, a narrow one and a wide one.";
-    private const string RingsShut = "Three rings, and three cords that run into a box. Its lid has a keyhole in the shape of a little hoof.";
-    private const string RingsLook = "Three rings on three cords. The knots on their ends say how long each cord is. Tied to a cleat too far away, a cord pulls its ring up. Too close, and the ring hangs down.";
-    private const string RingsLevel = "The rings hang still, all three in one line. From the stone with the two hooves one looks through all of them.";
-    private const string RingsAdvice = "All three with one throw, or it does not count.";
-    private const string RingsDone = "All three, and the wind holds its breath. Far away in the west a bolt slides back.";
-    private const string FenceLacks = "The two walkers do not move. The fence lacks {0}.";
-    private const string LackScreen = "its lever: a screen of branches is in front of it", LackTrack = "the tracks they walk in", LackBolt = "somebody who draws its bolt";
-    private const string FenceLook = "A fence with two gates, and in each of them a low door for the small one. The handle has three pictures: a hunter, a deer, a bent branch. Two wooden walkers are waiting.";
-    private const string TurnBack = "The hunter comes, and both of them turn back.";
-    private const string CalfIn = "The branch bends. The little one slips through the low door and waits between the gates.";
-    private const string BigFirst = "The big gate swings open and pins the low door shut. The doe looks around for the little one and does not go.";
-    private const string DoeIn = "The big gate opens, and the doe walks in. Now both of them stand between the gates.";
-    private const string CalfAlone = "The little one runs out through the low door, alone. The doe stands behind the big gate and does not see it any more.";
-    private const string NothingMoves = "Nobody moves. This gate is behind them already.";
-    private const string BothOut = "The little one goes first and tips the latch with its nose, and the big gate opens for its mother. The fence stays open. Their tracks go on to the old farm.";
+    private const string Seen = "An open eye has seen the deer! It runs back to the start.";
+    private const string Unseen = "Past the fifth stone! From the antlers hang the two tracks that the old fence above the river lacks, in the southwest.";
+    private const string RingsLevel = "All three rings hang at the same height. Now throw the spear through them, from the stone with the two hooves.";
+    private const string RingsAdvice = "Not all three with one throw. Stand on the stone with the two hooves and aim at the last ring.";
+    private const string RingsUneven = "That does not count yet: the three rings do not hang at the same height. Tie the cords to other cleats.";
+    private const string RingsDone = "All three with one throw! In the west a bolt slides back at the old fence.";
+    private const string TurnBack = "The hunter comes, and both of them run back to the start.";
+    private const string CalfIn = "The calf slips through the low door and waits between the gates.";
+    private const string BigFirst = "The big gate opens, but the doe does not go without her calf. It has to be inside first.";
+    private const string DoeIn = "The doe walks in. Now both of them stand between the gates.";
+    private const string CalfAlone = "The calf runs out alone and leaves the doe behind. Bring them back with the hunter.";
+    private const string NothingMoves = "Nobody moves. This picture does nothing right now.";
+    private const string BothOut = "The calf goes first and opens the latch for its mother! The fence stays open, and their tracks lead to the old farm in the west.";
     // [/texts]
 
     // ---- E4: five hunters, one trail -------------------------------------------------------------------------------
@@ -91,7 +86,7 @@ public partial class WhereTheDeerWent
         _template.Position = new Vector3(.72f, 1.5f, .3f);
         _template.Visible = done;
         LeverAt("PushDeer", new Transform3D(Basis.Identity, On(at.Origin.X, at.Origin.Z + 8.4f)), Lang.Key("Push the deer on"), PushDeer, () => !Did(id) && _fled <= 0f && _preyWay == _stop).Near = 1.7f;
-        Look("HunterLook", new Transform3D(Basis.Identity, On(at.Origin.X + 1.9f, at.Origin.Z + 8.6f)), HunterLook, 1.7f);
+        Ask("HunterLook", new Transform3D(Basis.Identity, On(at.Origin.X + 1.9f, at.Origin.Z + 8.6f)), id, 1.7f);
         Post(id, at.Origin.X - 2.2f, at.Origin.Z + 8.8f, 0f, "fence");
         if (done) (_stop, _preyWay) = (5, 5f);
         PosePrey();
@@ -228,8 +223,10 @@ public partial class WhereTheDeerWent
             _ringCords[i] = Put(new Cord(CordColors[i], .025f), Transform3D.Identity);
             _cleatCords[i] = Put(new Cord(CordColors[i], .02f), Transform3D.Identity);
         }
-        _rings = new RingRow { Name = "SeedRow", Rings = rings, When = () => Level && _ends.Held < 0 && !Did(id), Advice = RingsAdvice, Done = done };
+        _rings = new RingRow { Name = "SeedRow", Rings = rings, When = () => Level && _ends.Held < 0 && !Did(id), Advice = RingsAdvice, NotYet = RingsUneven, Done = done };
         AddChild(_rings);
+        Spot(Beacons.Sort.Place, _knotsAt, () => Level && _ends.Held < 0, .5f);
+        foreach (var ring in rings) Spot(Beacons.Sort.Aim, ring, () => Level && _ends.Held < 0, Vector3.Zero);
         _rings.Pierced += () => { Solve("trail_e5", _level[2], Did("trail_e3") ? AlreadyOpen : RingsDone); OutfitFence(); };
         var ends = new Node3D[3];
         for (int i = 0; i < 3; i++)
@@ -250,7 +247,7 @@ public partial class WhereTheDeerWent
             TakeIt = Lang.Key("Untie the cord"), SwapIt = Lang.Key("Swap the cords"), BackIt = Lang.Key("Tie it again"),
         }, new Transform3D(Basis.Identity, _pulley));
         var look = On(1046.8f, 326.6f);
-        Put(new Knob { Name = "RingsLook", Late = true, Star = null, Near = 2f, Does = Lang.Key("Look at it"), Done = () => Tell(Did("trail_e1") ? RingsLook : RingsShut) }, new Transform3D(Basis.Identity, look));
+        Ask("RingsLook", new Transform3D(Basis.Identity, look), id, 2f);
         Post(id, 1042.4f, 325f, 20f, "fence");
         _wasLevel = done;
         if (Did("trail_e1")) _boxLid.Rotation = new Vector3(0, 0, 1.9f);
@@ -294,13 +291,6 @@ public partial class WhereTheDeerWent
     private bool _walks, _out;
     private const float Track = .98f;
     private static readonly float[] CalfPlaces = { 3.6f, -.75f, -4.9f }, DoePlaces = { 5.3f, .95f, -3.3f };
-
-    private string FenceMissing()
-    {
-        if (!Did("trail_e2")) return LackScreen;
-        if (!Did("trail_e4")) return LackTrack;
-        return Any("trail_e3", "trail_e5") ? "" : LackBolt;
-    }
 
     private void FenceForTheSmall()
     {
@@ -369,7 +359,7 @@ public partial class WhereTheDeerWent
         crank.Turned += () => _wish = (_wish + 1) % 3;
         Put(crank, at * new Transform3D(Basis.Identity, G(-1.1f, 3.1f, 0)));
         LeverAt("FenceWalk", at * new Transform3D(Basis.Identity, G(1.5f, 3.1f, 0)), Lang.Key("Let them walk"), LetWalk, () => Did("trail_e2") && !_walks && !Did(id)).Near = 1.4f;
-        Put(new Knob { Name = "FenceLook", Late = true, Star = null, Near = 2.2f, Does = Lang.Key("Look at it"), Done = () => { string lacks = FenceMissing(); Tell(lacks == "" ? FenceLook : Lang.T(FenceLacks, Lang.T(lacks))); } }, at * new Transform3D(Basis.Identity, G(.2f, 4.2f, 0)));
+        Ask("FenceLook", at * new Transform3D(Basis.Identity, G(.2f, 4.2f, 0)), id, 2.2f);
         var post = at * new Vector3(3.6f, 0, 3.2f);
         Post(id, post.X, post.Z, 0f, "farm");
         if (done) (_calfAt, _doeAt, _calfX, _doeX, _out, _wish) = (2, 2, CalfPlaces[2], DoePlaces[2], true, 2);
@@ -388,11 +378,9 @@ public partial class WhereTheDeerWent
 
     private void LetWalk()
     {
-        string lacks = FenceMissing();
-        if (lacks != "")
+        if (Lacks("trail_e6"))
         {
             Sfx.Play("coffer_locked", _doe.GlobalPosition, -6f, .9f);
-            Tell(Lang.T(FenceLacks, Lang.T(lacks)));
             return;
         }
         switch (_wish)

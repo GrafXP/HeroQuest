@@ -50,6 +50,7 @@ public partial class Island : Node3D
     private float _stay, _listen;
     private SoundLoop _surf, _brook;
     private VaultHud _overlay;
+    private UI.GuideCard _note;
 
     /// <summary>Overlay without the emblems of the dungeons.</summary>
     private sealed partial class IslandHud : VaultHud
@@ -115,6 +116,9 @@ public partial class Island : Node3D
         var scout = new Scout { Name = "Scout" };
         AddChild(scout);
         scout.Build(this);
+        var beacons = new Trails.Beacons { Name = "Beacons" };
+        AddChild(beacons);
+        beacons.Build(this);
         // Animals and enemies choose their places on the land as it was in the beginning. Only then the lake falls.
         if (Core.GameState.Done.Contains(Sluice.Id)) Ebb(true);
         BuildTime = clock.Elapsed.TotalMilliseconds;
@@ -122,6 +126,7 @@ public partial class Island : Node3D
         var layer = new CanvasLayer { Layer = 2 };
         AddChild(layer);
         layer.AddChild(_overlay = new IslandHud());
+        layer.AddChild(_note = new UI.GuideCard { Name = "GuideCard" });
         // They hang on nothing: Listen moves them to the nearest shore and stream.
         _surf = SoundLoop.On(this, "surf", 0f, default, 1.5f);
         _brook = SoundLoop.On(this, "brook", 0f, default, 1.2f);
@@ -140,7 +145,7 @@ public partial class Island : Node3D
         if (DungeonDirector.Hero(this) is not { } hero) return;
         float dt = (float)delta;
         var at = hero.GlobalPosition;
-        _overlay.Visible = hero.Current != PlayerController.State.Find;
+        _overlay.Visible = _note.Visible = hero.Current != PlayerController.State.Find;
         var here = Land.RegionAt(at.X, at.Z);
         if (here != _entering) (_entering, _stay) = (here, 0f);
         _stay += dt;

@@ -19,17 +19,14 @@ public partial class LettersOnTheWind : Trail
 {
     // [texts]
     private const string Title = "Letters on the Wind";
-    private const string FinderLook = "A frame with three rings. Beside each of them a picture is stitched into the threads: a tower, a lamp, a bell. All three stand on their heads.";
-    private const string PinStuck = "The pin does not move. Half a feather is carved into the frame, the other half into the rail, and they do not meet.";
-    private const string PinOut = "The feather is whole, and the pin comes out. A reel falls into your hand. On its drum somebody has drawn a rock in the sea, and two lamps on a wall.";
-    private const string VaneLook = "Seven notches around the foot of the vane, for seven stones. Six of the stones are there. The birds all look the same way.";
-    private const string VaneSpring = "The vane springs back. The wind does not catch in it.";
-    private const string VaneSet = "The fork stands in the gap, and the wind goes through it. High up in the plume a strip of cloth begins to flutter.";
-    private const string TailCaught = "The cloth comes away in your hand, and far over your head a striped line runs out towards the monastery.";
-    private const string DarkWall = "A white wall that faces the cliff. The dark outlines on it are waiting for a light. Up there hang two cold lamps.";
-    private const string ShadowLook = "Two lamps, and one bird with two heads and three wings. Something in front of the lamps throws these shadows.";
-    private const string RingStuck = "The ring does not give. The wing above it points somewhere else.";
-    private const string RingOut = "The ring gives way. A striped line runs out of the wall, over the edge of the shrine and up to the monastery.";
+    private const string PinStuck = "The pin is stuck. The three rings do not lie over the tower, the lamp and the bell yet.";
+    private const string PinOut = "Everything fits, and the pin comes out! A reel of thread falls into your hand. The toy glider on the terrace before the lighthouse needs it, and so does the mail kite at the monastery.";
+    private const string VaneSpring = "The vane springs back: it points at a stone, and not into the gap.";
+    private const string VaneSet = "The wind blows through the gap. High up in the rising air a striped cloth begins to flutter. Fly through it with the glider!";
+    private const string TailCaught = "Caught! A striped line runs out towards the monastery. The mail kite in the forecourt needs it.";
+    private const string DarkWall = "It is too dark for shadows. First both lamps on the cliff have to burn: light them with arrows.";
+    private const string RingStuck = "The ring is stuck. The two shadows do not cover the outline of the bird yet.";
+    private const string RingOut = "The bird is whole! A striped line runs out of the wall and up to the monastery. The mail kite in the forecourt needs it.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -131,9 +128,7 @@ public partial class LettersOnTheWind : Trail
         Use("FinderFlip", at * Shift(1.4f, 0, .7f), Lang.Key("Turn the frame over"), () => { _upright = !_upright; Sfx.Play("glass_unfold", at * Up(1f), -8f, 1.4f); }, () => !Did(id), 1.2f).Star = new Vector3(-.2f, 1.98f, -.55f);
         Use("FinderSlide", at * Shift(.1f, 0, .75f), Lang.Key("Push the frame along"), () => { _notch = (_notch + 1) % 5; Sfx.Play("stone_slide", at * Up(1f), -12f, 1.8f); }, () => !Did(id), 1.2f).Star = new Vector3(0, 1.98f, -.6f);
         Use("FinderPin", at * Shift(-1.2f, 0, .75f), Lang.Key("Pull the pin"), PullPin, () => !Did(id), 1.25f).Star = new Vector3(-.5f, 1.05f, -.5f);
-        // The slope leaves no room in front of the frame that is not in reach of a lever. So the words come first, and later they
-        // can still be read from its left end. They do not reach as far as the coffer behind it.
-        Look("FinderLook", at * Shift(-.6f, 0, 1.1f), FinderLook, 2.3f).First = true;
+        Ask("FinderLook", at * Shift(-.6f, 0, 1.1f), id, 2.3f);
         Post(id, 201.4f, 596.2f, 70f, "skerry", "lamp");
         if (Did(id)) (_notch, _upright) = (RightNotch, true);
         _pin.Visible = !Did(id);
@@ -257,7 +252,7 @@ public partial class LettersOnTheWind : Trail
         Put(crank, new Transform3D(Basis.Identity, On(spot.X, spot.Z)));
         spot = at * new Vector3(.2f, 0, -2.1f);
         LeverAt("VanePin", new Transform3D(new Basis(Vector3.Up, Pi), On(spot.X, spot.Z)), Lang.Key("Fix the vane"), PinVane, () => !_pinned && !Did(id)).Near = 1.4f;
-        Put(new Sight { Name = "VaneLook", Words = VaneLook, Near = 1.5f }, at * Shift(0, 0, .8f));
+        Ask("VaneLook", at * Shift(0, 0, .8f), id, 1.5f);
         // The strip of cloth in the plume. It floats where somebody who rides the wind comes by.
         _tail = Put(new Node3D { Name = "ClothTail" }, at * Shift(-2.6f, 9f, 0));
         for (int i = 0; i < 7; i++)
@@ -265,6 +260,7 @@ public partial class LettersOnTheWind : Trail
             int k = i;
             _tail.AddChild(Thing("Strip", () => Paint.Quad(new Vector3(-.16f, 0, 0), new Vector3(.16f, 0, 0), new Vector3(.15f - k * .008f, -.52f, 0), new Vector3(-.15f + k * .008f, -.52f, 0), k % 2 == 0 ? Red : Chalk, .2f), 200f));
         }
+        Spot(Beacons.Sort.Aim, _tail, () => _tail.Visible, Up(-1.6f));
         _pinned = Did(id);
         if (_pinned) _aim = Gap;
         _tail.Visible = false;
@@ -374,10 +370,13 @@ public partial class LettersOnTheWind : Trail
         Flush("FeatherBracket", 200f);
         _feather = Put(new Feather { Name = "MaskFeather", Size = 1.3f, When = () => _lit && !Did(id) }, new Transform3D(new Basis(Vector3.Up, Pi / 2f), perch));
         _feather.Struck += () => _nearTurn = (_nearTurn + 1) % 6;
-        LeverAt("MaskLever", at * Turn(2.1f, -.0f, 1.9f, 0f), Lang.Key("Slide the far mask"), () => { _farSlide = (_farSlide + 1) % 5; Sfx.Play("glass_fold", at * Up(2f), -6f, 1f); }, () => _lit && !Did(id));
+        Guide.LampsLit = () => IsInstanceValid(this) && LampsLit;
+        Spot(Beacons.Sort.Aim, _feather, () => _lit, Vector3.Zero);
+        foreach (var lamp in _lamps) if (lamp != null) Spot(Beacons.Sort.Aim, lamp.GlobalPosition + Up(.35f), () => !_lit && !lamp.Lit, id: id);
+        LeverAt("MaskLever", at * Turn(2.1f, -.0f, 1.9f, 0f), Lang.Key("Slide the shadow"), () => { _farSlide = (_farSlide + 1) % 5; Sfx.Play("glass_fold", at * Up(2f), -6f, 1f); }, () => _lit && !Did(id));
         _ring = Put(Thing("FloorRing", () => Paint.Ring3(new Vector3(0, .02f, .16f), Vector3.Up, .16f, .03f, Gold, 14)), at * Shift(0, .09f, .9f));
         Use("PullRing", at * Shift(0, .05f, 1.4f), Lang.Key("Pull the ring"), PullRing, () => !Did(id), 1.3f).Star = new Vector3(0, .6f, -.3f);
-        Put(new Knob { Name = "WallLook", Late = true, Star = null, Near = 1.9f, Says = () => Lang.Key("Look at it"), Done = () => Tell(_lit ? ShadowLook : DarkWall) }, at * Shift(-1.6f, 0, 1.7f));
+        Ask("WallLook", at * Shift(-1.6f, 0, 1.7f), id, 1.9f);
         var rack = at * new Vector3(-3.9f, 0, 2.2f);
         // The hill slopes, so the barrel stands on a round stone.
         var stone = On(rack.X, rack.Z);

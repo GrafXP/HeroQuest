@@ -6,6 +6,7 @@ using HeroQuest.Core;
 using HeroQuest.Dungeon;
 using HeroQuest.Player;
 using HeroQuest.World.Island;
+using HeroQuest.World.Island.Trails;
 
 namespace HeroQuest.UI;
 
@@ -276,7 +277,19 @@ public partial class TravelBook : CanvasLayer
                 DrawLine(new Vector2(0, y), new Vector2(w, y), new Color(MapSigns.Gold, .3f), 1.5f, true);
                 y += 8f;
                 var words = LogPage.About(place).ToList();
-                if (words.Count == 0) { Text(Lang.T("Nothing read here yet."), 16, new Color(MapSigns.Pale, .5f)); return; }
+                if (place.Kind == Atlas.Kind.Puzzle && Guide.Of(place.Id) is { } page)
+                {
+                    Text(Lang.T(page.Mood), 15, new Color(MapSigns.Gold, .7f));
+                    y += 6f;
+                    Text(Lang.K(page.Task), 16, new Color(MapSigns.Pale, .93f));
+                    y += 8f;
+                    var missing = Guide.Missing(place.Id);
+                    if (missing.Count > 0) Text(Lang.T("You still need:"), 16, new Color("ffa050"));
+                    foreach (string what in missing) Text("•  " + what, 16, new Color("ffa050"));
+                    if (missing.Count > 0) y += 8f;
+                    if (Guide.Hinted(place.Id)) { Text(Lang.T(Guide.HintHead), 16, MapSigns.Jade); Text(Lang.K(page.Hint), 16, MapSigns.Jade.Lerp(MapSigns.Pale, .55f)); y += 8f; }
+                }
+                else if (words.Count == 0) { Text(Lang.T("Nothing read here yet."), 16, new Color(MapSigns.Pale, .5f)); return; }
                 for (int i = 0; i < words.Count; i++)
                 {
                     float need = PouchHud.Wrap(font, Lang.T(words[i].Text), w, 16).Count * 22f + 12f;

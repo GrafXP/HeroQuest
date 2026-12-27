@@ -17,13 +17,11 @@ public partial class BreadForTheRoad : Trail
 {
     // [texts]
     private const string Title = "Bread for the Road";
-    private const string OldPrint = "An old print in the baked ash: a whole ear, half an ear, a bare stalk. The bricks in the door bear the same three pictures.";
-    private const string BadPrint = "The new print does not look like the old one above it. The door swings open again.";
-    private const string GoodPrint = "The ash gives way. A warm loaf comes out, and the hub of a wheel. Someone has stencilled a signpost on the door, with one arm on the ground.";
-    private const string NoHub = "Grease and flour in an empty cradle, as wide as a hand. Something round belongs here.";
-    private const string HubGone = "The hub rolls off the end and into the gutter. You pick it up again.";
-    private const string HubShut = "The hub rolls down to the board, and nothing opens. Two tracks lead away from here, and each of them has a stone with a picture.";
-    private const string Ramp = "The pointer is a ramp, and the ramp comes off its post. The board shows a bell in a tree, and a door in a hill.";
+    private const string BadPrint = "The new print does not match the old one above it. The door swings open again.";
+    private const string GoodPrint = "The print matches! A warm loaf comes out, and the iron hub of a wheel. The hub belongs to the signpost on the road, northeast of here.";
+    private const string HubGone = "The third pointer still hangs level, and the hub rolls off its end. Tilt it down first.";
+    private const string HubShut = "The hub reaches the board, but nothing opens. At least one of the other two pointers does not point along its track yet.";
+    private const string Ramp = "Both flaps spring open! The third pointer comes off: it is the ramp that the cart at the toll house lacks. The pictures under the flaps lead on to the old oak and to the bench at the barrow.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -108,7 +106,7 @@ public partial class BreadForTheRoad : Trail
         _door.AddChild(stencil);
         _bricks = new Swapper
         {
-            Name = "Firebricks", Things = new Node3D[3], Holds = new[] { 1, 2, 0 }, Reach = new Vector3(0, -.8f, .85f), Near = 1.35f, Raise = .16f, When = () => !_pressing && !Did(id),
+            Name = "Firebricks", TakeIt = Lang.Key("Take the brick"), Things = new Node3D[3], Holds = new[] { 1, 2, 0 }, Reach = new Vector3(0, -.8f, .85f), Near = 1.35f, Raise = .16f, When = () => !_pressing && !Did(id),
             Places = new[] { Shift(.27f, .08f, 0), Shift(.77f, .08f, 0), Shift(1.27f, .08f, 0) },
         };
         for (int i = 0; i < 3; i++)
@@ -129,7 +127,7 @@ public partial class BreadForTheRoad : Trail
             _prints[i].Visible = false;
         }
         Use("PressDoor", at * Shift(2f, 0, .8f), Lang.Key("Close the door"), () => Press(at), () => !_pressing && _bricks.Held < 0 && !Did(id), 1.35f).Star = new Vector3(-.4f, 1.55f, -.6f);
-        Look("OvenLook", at * Shift(-1f, 0, .9f), OldPrint);
+        Ask("OvenLook", at * Shift(-1f, 0, .9f), id);
         Post(id, 499.7f, 818.4f, 90f, "ramp");
         if (Did(id)) (_door.Rotation, stencil.Visible) = (new Vector3(0, -Pi, 0), true);
         VaultKit.Light(this, at * new Vector3(-.75f, 1.2f, .8f), VaultKit.Flame, 3.4f, .7f);
@@ -276,7 +274,7 @@ public partial class BreadForTheRoad : Trail
         }
         Flush("CrankSigns", 60f);
         Use("RollHub", at * Shift(-.9f, 0, .95f), Lang.Key("Let the hub roll"), RollHub, () => Did("trail_a1") && !_rolling && !Did(id)).Star = new Vector3(.9f, 2.25f, -.95f);
-        Put(new Knob { Name = "NoHub", Does = Lang.Key("Look at it"), Star = null, Late = true, When = () => !Did("trail_a1"), Done = () => Tell(NoHub) }, at * Shift(-.9f, 0, .95f));
+        Ask("NoHub", at * Shift(-.9f, 0, .95f), id);
         Post(id, 549.6f, 778.6f, 10f, "oak", "barrow");
         if (Did(id)) { (_bearing[0], _bearing[1], _bearing[2]) = (0, 3, 1); foreach (var flap in _flaps) flap.Rotation = new Vector3(-1.9f, 0, 0); }
         PosePointers(1f);

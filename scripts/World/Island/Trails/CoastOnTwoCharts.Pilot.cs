@@ -13,19 +13,14 @@ namespace HeroQuest.World.Island.Trails;
 public partial class CoastOnTwoCharts
 {
     // [texts]
-    private const string RailLook = "Seven pairs of feet along a rail, and in front of it two brass gulls on posts, one close and one farther out. From one of the places both of them fly through the arch as one.";
-    private const string TwoGulls = "One gull here, one gull there. They do not fly together.";
-    private const string OneGull = "The two gulls are one, with four wings, right in the gap of the arch.";
-    private const string VaneWrong = "The vane comes down, and its shadow falls between the gulls.";
-    private const string VaneRight = "The vane comes down over a gull with four wings, and its shadow points to a pin in the rail. It turns by itself. A shallow notch is cut into its head, like a dip in a coastline. On the eastern cliff a pennant goes up.";
-    private const string SlitLook = "Two boards in a frame on the edge of the rock. One has an upright slit, one a level one. Whoever looks through both sees only a small piece of the cliff over there. A little gull on top looks back at the land.";
-    private const string CatchHolds = "The catch does not move. There is a hook on it, and the hook wants to see another one.";
-    private const string HookSeen = "Through both slits one sees the painted hook, over there on the cliff. The catch gives way. A slate falls out of the frame, with two shallow rocks marked on it, one at each end.";
-    private const string TableLacks = "A table with nine fields and a frame that folds down on it. It lacks {0}.";
-    private const string LackPins = "the chart, and the pins that hold its north", LackStrip = "a strip that says where the shallows are", LackNotch = "something that marks the dip in the coast";
-    private const string TableLook = "The chart shows the coast as one sees it from the land. The pilot drew it as it lies in the water. The strip belongs where the sea is, the notch where the land dips, opposite of it.";
-    private const string FrameNo = "The frame prints three marks into the damp salt. The two shallows lie on dry land, or the notch in the sea. It opens again.";
-    private const string FrameYes = "Three clean marks in the salt: two on the left, at the top and at the bottom, one in the middle of the right side. Behind the headland a mask of slate rises over the salt works.";
+    private const string TwoGulls = "From here there are still two gulls.";
+    private const string OneGull = "From here the two gulls are one, with four wings, right in the gap of the arch! Now pull the lever.";
+    private const string VaneWrong = "The vane falls between the two gulls. Find the place first from which they are one.";
+    private const string VaneRight = "It fits! A pin with a notch comes out of the rail: it belongs on the pilot's table on the headland, in the south. On the cliff in the southeast a pennant now shows where one can glide to the white rock.";
+    private const string CatchHolds = "The catch does not move. The hook on the cliff cannot be seen through both slits yet.";
+    private const string HookSeen = "There is the hook, through both slits! The catch opens, and a strip of slate falls out, with two shallow rocks marked on it. It belongs on the pilot's table on the headland, in the southwest.";
+    private const string FrameNo = "The print is wrong, and the frame opens again. Look at all three once more: the side of the chart, the strip, and the notch.";
+    private const string FrameYes = "Three clean marks in the salt! In the west a mask of slate with three holes rises over the salt works.";
     // [/texts]
 
     // ---- G4: a gull with four wings ---------------------------------------------------------------------------------------------
@@ -96,7 +91,7 @@ public partial class CoastOnTwoCharts
             }, null, .8f).Star = new Vector3(.68f, 1.2f, 0);
         }
         LeverAt("VaneLever", new Transform3D(new Basis(Vector3.Up, Pi / 2f), Stage + new Vector3(-.62f, 0, 4.45f)), Lang.Key("Let the vane down"), DropVane, () => !Did(id) && _dipped <= 0f).Near = 1.3f;
-        Look("RailLook", new Transform3D(Basis.Identity, Stage + new Vector3(-.75f, 0, -2.6f)), RailLook, 1.1f);
+        Ask("RailLook", new Transform3D(Basis.Identity, Stage + new Vector3(-.75f, 0, -2.6f)), id, 1.1f);
         Post(id, 1051.6f, 447.4f, -90f, "slits", "mask");
         // The pennant on the pole where the leap to the white rock begins.
         _pennant = Put(Thing("LeapPennant", () => { for (int i = 0; i < 3; i++) Paint.Tri(new Vector3(0, -.45f * i, 0), new Vector3(0, -.45f * i - .38f, 0), new Vector3(-1.2f + .2f * i, -.45f * i - .19f, -.3f), i % 2 == 0 ? Red : Salt, .5f); }, 300f), new Transform3D(Basis.Identity, On(1119f, 525.6f) + Up(4.9f)));
@@ -200,7 +195,7 @@ public partial class CoastOnTwoCharts
         Flush("HookCatchLook", 60f);
         _slate = Put(Thing("DepthStrip", DepthStrip), at * new Transform3D(new Basis(Vector3.Right, -.4f), new Vector3(0, .16f, .5f)));
         _slate.Visible = done;
-        Look("SlitLook", at * Shift(1.2f, 0, 2.3f), SlitLook, 1.3f);
+        Ask("SlitLook", at * Shift(1.2f, 0, 2.3f), id, 1.3f);
         Post(id, 1177.6f, 526.2f, 110f, "mask");
         if (done) (_across, _above) = (RightAcross, RightAbove);
         PoseSlits(1f);
@@ -239,13 +234,6 @@ public partial class CoastOnTwoCharts
     private bool _turnedOver, _closing;
     private float _fold;
     private const float Field = .42f, Top = .86f;
-
-    private string TableMissing()
-    {
-        if (!Did("trail_g2")) return LackPins;
-        if (!Any("trail_g3", "trail_g5")) return LackStrip;
-        return Did("trail_g4") ? "" : LackNotch;
-    }
 
     private void SeenTwice()
     {
@@ -295,12 +283,12 @@ public partial class CoastOnTwoCharts
             Paint.Shaft(new Vector3(-.15f, 0, 1.66f), new Vector3(.15f, 0, 1.66f), .03f, .03f, Wood, 7);
         }));
         for (int i = 0; i < 3; i++) _prints[i] = Put(Thing("SaltPrint", () => Paint.Shaft(Up(-.004f), Up(.02f), .13f, .13f, Tar, 14)), at * new Transform3D(Basis.Identity, new Vector3(i < 2 ? -Field : Field, .84f, i == 0 ? -Field : i == 1 ? Field : 0f)));
-        bool Free() => TableMissing() == "" && !_closing && !Did(id);
+        bool Free() => Guide.Complete("trail_g6") && !_closing && !Did(id);
         Use("MoveStrip", at * Shift(-.85f, 0, 1.55f), Lang.Key("Move the strip"), () => { _stripSide = (_stripSide + 1) % 4; Sfx.Play("stone_knock", at * Up(.9f), -10f, 1.9f); }, Free, 1.2f).Star = new Vector3(0, 1.35f, -.5f);
         Use("MoveNotch", at * Shift(.85f, 0, 1.55f), Lang.Key("Move the notch"), () => { _notchSide = (_notchSide + 1) % 4; Sfx.Play("stone_knock", at * Up(.9f), -10f, 1.6f); }, Free, 1.2f).Star = new Vector3(0, 1.35f, -.5f);
         Use("TurnChart", at * Shift(0, 0, 1.65f), Lang.Key("Turn the chart over"), () => { _turnedOver = !_turnedOver; Sfx.Play("page_turn", at * Up(.9f), -2f, .9f); }, Free, 1.1f).Star = new Vector3(0, 1.35f, -.5f);
         LeverAt("PressLever", at * Turn(1.75f, 0, 1.1f, 0), Lang.Key("Close the frame"), CloseFrame, Free).Near = 1.25f;
-        Put(new Knob { Name = "TableLook", Late = true, Star = null, Near = 2f, Does = Lang.Key("Look at it"), Done = () => { string lacks = TableMissing(); Tell(lacks == "" ? TableLook : Lang.T(TableLacks, Lang.T(lacks))); } }, at * Shift(-.3f, 0, 2f));
+        Ask("TableLook", at * Shift(-.3f, 0, 2f), id, 2f);
         Post(id, 1031.6f, 845.8f, 10f, "pans");
         if (done) (_stripSide, _notchSide, _turnedOver) = (3, 1, true);
         foreach (var print in _prints) print.Visible = done;

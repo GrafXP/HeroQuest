@@ -22,6 +22,9 @@ public partial class RingRow : Node3D
     /// <summary>Whether a throw counts now.</summary>
     public Func<bool> When = () => true;
     public string Advice = "";
+    /// <summary>Said when a spear flies through one of them although it cannot count yet.</summary>
+    public string NotYet = "";
+    private ulong _refused;
     public bool Done;
     public event Action Pierced;
     public int Struck => _flight.Struck;
@@ -35,7 +38,15 @@ public partial class RingRow : Node3D
 
     internal bool Hit(int index, in HitInfo hit)
     {
-        if (Done || !When() || !_flight.Hit(this, index, hit)) return false;
+        if (Done) return false;
+        if (!When())
+        {
+            if (NotYet == "" || hit.Weapon != Player.WeaponId.Spear || !hit.Ranged || hit.Returning || Time.GetTicksMsec() < _refused) return false;
+            _refused = Time.GetTicksMsec() + 3000;
+            DungeonDirector.Hud(this)?.Whisper(NotYet, this);
+            return false;
+        }
+        if (!_flight.Hit(this, index, hit)) return false;
         if (Struck < Rings.Length) return true;
         Done = true;
         Sfx.Play("ring_row", Rings[^1].GlobalPosition);
@@ -49,7 +60,7 @@ public partial class RingRow : Node3D
         if (Done || !_flight.Fades((float)delta)) return;
         foreach (var ring in Rings) ring.Quiet();
         // The first throw may go wrong without a word.
-        if (++_failed % 3 == 2 && Advice != "") DungeonDirector.Hud(this)?.Whisper(Advice);
+        if (++_failed % 3 == 2 && Advice != "") DungeonDirector.Hud(this)?.Whisper(Advice, this);
     }
 
     /// <summary>For another round.</summary>

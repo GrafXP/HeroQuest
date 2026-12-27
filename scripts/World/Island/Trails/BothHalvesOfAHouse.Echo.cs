@@ -16,21 +16,14 @@ namespace HeroQuest.World.Island.Trails;
 public partial class BothHalvesOfAHouse
 {
     // [texts]
-    private const string HoopLook = "Four hoops over a nest, each with a flap. A flap that is up catches the wind and lifts what flies over it. One that lies flat lets it pass. Beside them a rail for a strip, read from the bottom to the top.";
-    private const string EchoLacks = "The bird does not stir. {0}";
-    private const string LacksRoom = "Up there, in the house on the rim, the cord hangs slack.";
-    private const string LacksWindow = "The jaw of the bellows is missing: a window lies on its back in the rubble.";
-    private const string LacksStrip = "The rail for the strip is empty, and nobody tells the flaps how to stand.";
-    private const string BirdFalls = "The bird rises, loses the wind at one of the hoops, and flutters back into its nest.";
-    private const string BirdFlies = "Lift, lift, pass, lift: the bird goes through all four and does not stop any more. The wind follows it, straight up out of the Sink. High over the rim it circles and waits.";
-    private const string BirdMet = "The bird of cloth settles on your shoulder for the length of a breath. Then it cries, twice and once, and from the bank of the river in the northwest something wants to answer and cannot.";
-    private const string PipeLook = "A pipe on dry ground, as long as a cart. On the right it opens towards the Sink, on the left towards the mountain. The water in it runs to the right. A cry from the Sink has to go to the left, and it needs a wide mouth to catch it at every bend. Three reeds show how far it comes.";
-    private const string NoCry = "The skin of the drum is still. Down in the Sink nothing cries yet.";
-    private const string CryOutside = "The cry breaks on the plug at the right end and stays outside.";
-    private const string BackWash = "The water finds no way out. It comes back, spits leaves out of the bend, and pushes the plug in again.";
-    private const string BendStuck = "The water presses against the bend, and it does not turn.";
-    private const string CryLost = "The cry runs into a narrow neck and is lost. {0} of the three reeds have moved.";
-    private const string CryThrough = "One reed after the other bows, against the stream. The cry goes out on the left, towards the mountain, and somewhere up the river a valve answers it: two knocks, and one.";
+    private const string BirdFalls = "The bird loses the wind at one of the hoops and falls. The flap there stands wrong.";
+    private const string BirdFlies = "Through all four hoops! A wind rises behind it and stays. Ride up with the glider and meet the bird high above the rim.";
+    private const string BirdMet = "The bird settles on your shoulder for a moment and calls: twice, and once. Its call now reaches the pipe at the river, in the northwest.";
+    private const string CryOutside = "The right end of the pipe is still plugged. The call does not get in.";
+    private const string BackWash = "The water cannot get out on the left. It comes back and pushes the right plug in again. Pull the left plug first.";
+    private const string BendStuck = "The water presses against the bend. Push the right plug in, and then the bend can be turned.";
+    private const string CryLost = "The call gets lost at a narrow mouth. Reeds that moved: {0} of 3.";
+    private const string CryThrough = "All three reeds bow! The call runs up the river, and at the broken wire on the bank somebody knocks: twice, and once.";
     // [/texts]
 
     // ---- H5: the echo that goes up ---------------------------------------------------------------------------------------
@@ -45,7 +38,6 @@ public partial class BothHalvesOfAHouse
     private const float HoopLow = 1.75f, HoopStep = .95f;
     private Vector3 HighBird => new(_nestAt.Origin.X, 45f, _nestAt.Origin.Z);
     private static Vector3 HoopAt(int i) => new(.16f * (i % 2 == 0 ? -1 : 1), HoopLow + HoopStep * i, -1.1f + .1f * (i % 3 - 1));
-    private string EchoMissing() => !Did("trail_h2") ? LacksRoom : !Did("trail_h4") ? LacksWindow : !Any("trail_h1", "trail_h3") ? LacksStrip : "";
 
     private void EchoGoesUp()
     {
@@ -101,8 +93,9 @@ public partial class BothHalvesOfAHouse
         }
         _wind = Put(new Updraft { Name = "BirdWind", Radius = 4.4f, Height = 98f, Speed = 9.5f, Gather = 4.6f, Active = done }, at * Shift(0, .3f, -1.1f));
         Lamp(at * new Vector3(-2.05f, -.3f, .1f));
+        Spot(Beacons.Sort.Aim, _bird, () => _aloft, Up(.2f));
         LeverAt("BirdLever", Along_(at, -2.7f, .2f), Lang.Key("Let the bird go"), Release, () => _flight < 0f && !_aloft && !Did(id)).Near = 1.35f;
-        Look("HoopLook", Along_(at, 0, 2.1f), HoopLook, 1.2f);
+        Ask("HoopLook", Along_(at, 0, 2.1f), id, 1.2f);
         PostAt(id, Towards(On((at * new Vector3(3.4f, 0, .4f)).X, (at * new Vector3(3.4f, 0, .4f)).Z), Middle), "reeds");
         if (done) { for (int i = 0; i < 4; i++) _lift[i] = Knock[i]; _aloft = true; }
         OutfitEcho();
@@ -119,8 +112,7 @@ public partial class BothHalvesOfAHouse
 
     private void Release()
     {
-        string lacks = EchoMissing();
-        if (lacks != "") { Sfx.Play("vent_wake", _nestAt.Origin, -8f, 1.2f); Tell(Lang.T(EchoLacks, Lang.T(lacks))); return; }
+        if (Lacks("trail_h5")) { Sfx.Play("vent_wake", _nestAt.Origin, -8f, 1.2f); return; }
         (_flight, _reached, _fall) = (0f, 0, 0f);
         Sfx.Play("vent_wake", _nestAt.Origin, 0f, .8f);
     }
@@ -259,7 +251,7 @@ public partial class BothHalvesOfAHouse
         foreach (string plug in new[] { "OutPlugKnob", "InPlugKnob" }) GetNode<Knob>(plug).Star = new Vector3(0, 1.65f, -1.05f);
         _skin = Put(Thing("DrumSkin", () => { Paint.Shaft(new Vector3(0, 0, 0), new Vector3(.02f, 0, 0), .5f, .5f, Cloth, 18); Paint.Ring3(Vector3.Zero, Vector3.Right, .52f, .03f, Red, 18); }), at);
         LeverAt("CryLever", Along_(at, 3.75f, .7f), Lang.Key("Strike the drum"), Cry, () => _cry < 0f && !Did(id)).Near = 1.3f;
-        Look("PipeLook", at * Shift(0, 0, 2.1f), PipeLook, 1.3f);
+        Ask("PipeLook", at * Shift(0, 0, 2.1f), id, 1.3f);
         PostAt(id, Facing(472.4f, 426.2f, 10f), "rivet");
         // A handrail along the lip, once somebody has answered.
         _rail = Put(Thing("LipRail", () =>
@@ -297,7 +289,7 @@ public partial class BothHalvesOfAHouse
     private void Cry()
     {
         var there = _pipeAt * new Vector3(3.4f, .95f, -.3f);
-        if (!Did("trail_h5")) { Sfx.Play("bell_dumb", there, -8f, .7f); Tell(NoCry); return; }
+        if (Lacks("trail_h6")) { Sfx.Play("bell_dumb", there, -8f, .7f); return; }
         Sfx.Play("bird", there, 0f, .7f);
         if (!_inOpen) { Tell(CryOutside); return; }
         _cry = 0f;
@@ -311,7 +303,7 @@ public partial class BothHalvesOfAHouse
         if (_cry >= 0f && (_cry += dt) > .55f * _heard + .7f)
         {
             _cry = -1f;
-            if (_heard < 3) Tell(Lang.T(CryLost, _heard));
+            if (_heard < 3) Tell(Lang.T(CryLost, _heard), false);
             else { Sfx.Play("stone_answer", _pipeAt * new Vector3(-3f, 1f, -.3f), 0f, .9f); Solve("trail_h6", _pipeAt * new Vector3(-2.6f, 1.4f, -.2f), CryThrough); OutfitPipe(); }
         }
         PosePipe(1f - Exp(-9f * dt));

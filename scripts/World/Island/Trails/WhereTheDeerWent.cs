@@ -18,20 +18,17 @@ public partial class WhereTheDeerWent : Trail
 {
     // [texts]
     private const string Title = "Where the Deer Went";
-    private const string CastLook = "Three casts of clay and three places for them: footprints close together, footprints far apart, and three scratches. The tracks they were taken from still run through the mud over there.";
-    private const string MudLook = "Hardened mud. A small hoof with long leaps, a big one with short steps right beside it: the little one was running. The round marks only stand where a trunk has been scratched.";
-    private const string CastsFit = "A small gate opens under the branch. Two calls of reed lie behind it, one for a calf and one for a doe, and the cast of a little hoof hangs on a cord.";
-    private const string TowerLook = "Five pale trunks stand down there in a row. If you walk along the wall, four of them stay together, and one moves between the others. It must be closer. The antler on the ledge can be turned.";
-    private const string AntlerSet = "The long tine of the antler points right at it. Down there a bolt snaps back.";
-    private const string RealTree = "A dead tree, with real roots. It does not move.";
-    private const string ArmBolted = "This trunk is a post on a hinge, with a screen of branches on its arm. A bolt holds it, and a wire runs from the bolt up to the tower.";
-    private const string ScreenOpen = "The post turns, and the screen of branches with it. Behind it one can see down the hill to an old fence, and a lever that was hidden until now.";
-    private const string WallMute = "A wall with two mouths of leather, a big one and a small one, and three levers. The mouths are empty. Something has to be put into them that makes a sound.";
-    private const string WallSleeps = "The levers move, and nothing answers. Nobody has asked anything yet. Over the river hangs a bell.";
-    private const string WallAsks = "The bell has woken the wall: a big voice, a small voice, both together. It keeps the three pictures and waits for an answer. Beside it is painted how a calf leads its mother home.";
-    private const string WallNo = "The pictures of the answer fall down again. That was not the way home.";
-    private const string WallYes = "Small, big, both. The calf goes first. Far away in the south-east a bolt slides back.";
-    private const string AlreadyOpen = "It is the same bolt as before, and it is open already.";
+    private const string MudLook = "The tracks in the mud: a big hoof with short steps, and beside it a small one with long leaps. The round marks only stand where a trunk has been scratched.";
+    private const string CastsFit = "All three fit! Behind a small gate lie two calls of reed, for the wall at the river in the west, and a key shaped like a hoof, for a box in the east of the wood.";
+    private const string AntlerSet = "The antler points at the false tree. Down there a bolt snaps open.";
+    private const string RealTree = "A real dead tree, with real roots.";
+    private const string ArmBolted = "This trunk has a hinge! But it is bolted, and a wire runs from the bolt up to the tower. The antler up there has to point here first.";
+    private const string ScreenOpen = "The false tree turns aside, with its whole screen of branches. Behind it a lever appears: it belongs to the old fence above the river, in the west.";
+    private const string WallSleeps = "The levers work, but nobody has asked a question yet. Shoot the bell over the river first.";
+    private const string WallAsks = "The wall calls: big, small, both together. Now it waits for your answer. The painting beside the levers shows the order.";
+    private const string WallNo = "Wrong answer: the pictures fall down again. Who goes first in the painting?";
+    private const string WallYes = "Small, big, both: the calf leads its mother home! In the southeast a bolt slides back at the old fence.";
+    private const string AlreadyOpen = "Right! It is the same bolt at the old fence as before, and it is open already.";
     // [/texts]
 
     protected override string Name_ => Title;
@@ -165,7 +162,7 @@ public partial class WhereTheDeerWent : Trail
         }
         _casts = Put(new Swapper
         {
-            Name = "Casts", Things = things, Holds = done ? (int[])RightCasts.Clone() : new[] { 0, 2, 1 }, Near = 1.3f, Raise = .14f, Reach = new Vector3(0, -.7f, .85f), When = () => !Did(id),
+            Name = "Casts", TakeIt = Lang.Key("Take the cast"), Things = things, Holds = done ? (int[])RightCasts.Clone() : new[] { 0, 2, 1 }, Near = 1.3f, Raise = .14f, Reach = new Vector3(0, -.7f, .85f), When = () => !Did(id),
             Places = new[] { Shift(-.86f, .7f, .13f), Shift(0, .7f, .13f), Shift(.86f, .7f, .13f) },
         }, at);
         _hatch = Put(new Node3D { Name = "LowGate" }, at * Shift(2.12f, .05f, -.16f));
@@ -176,7 +173,7 @@ public partial class WhereTheDeerWent : Trail
         }));
         if (done) _hatch.Rotation = new Vector3(0, _hatch.Rotation.Y - 1.9f, 0);
         var mud = at * new Vector3(-.4f, 0, 2.3f);
-        Look("CastLook", at * Shift(0, 0, 1.6f), CastLook, 1.7f);
+        Ask("CastLook", at * Shift(0, 0, 1.6f), id, 1.7f);
         Look("MudLook", new Transform3D(Basis.Identity, On(mud.X, mud.Z) + (at * new Vector3(0, 0, 1.6f) - at.Origin)), MudLook, 1.6f);
         var post = at * new Vector3(-2.3f, 0, .3f);
         Post(id, post.X, post.Z, -90f, "tower", "flaps");
@@ -222,7 +219,7 @@ public partial class WhereTheDeerWent : Trail
             PaleTrunk(i);
             Paint.Firm = false;
             int k = i;
-            Put(new Knob { Name = $"Trunk{i + 1}", Late = true, Near = 1.6f, Star = null, Does = Lang.Key("Look at it"), Done = () => Tell(RealTree) }, new Transform3D(Basis.Identity, On(Trunks[k].X + .9f, Trunks[k].Y)));
+            Put(new Knob { Name = $"Trunk{i + 1}", Near = 1.6f, Star = Up(1.2f), Does = Lang.Key("Pull at the trunk"), When = () => !Did(id), Done = () => Tell(RealTree) }, new Transform3D(Basis.Identity, On(Trunks[k].X + .9f, Trunks[k].Y)));
         }
         Flush("PaleTrunks", 420f, false, "wood");
         var foot = On(Trunks[False_].X, Trunks[False_].Y);
@@ -263,8 +260,8 @@ public partial class WhereTheDeerWent : Trail
             Tell(AntlerSet);
         };
         Put(turn, at * Shift(1.75f, 0, .35f));
-        Look("TowerLook", at * Shift(-.3f, 0, .95f), TowerLook, 1.5f);
-        Put(new Knob { Name = "TrunkArm", Near = 1.9f, Does = Lang.Key("Swing the arm"), When = () => !Did(id), Star = Up(1.2f), Done = SwingArm }, new Transform3D(Basis.Identity, On(foot.X + 1.1f, foot.Z - .2f)));
+        Ask("TowerLook", at * Shift(-.3f, 0, .95f), id, 1.5f);
+        Put(new Knob { Name = "TrunkArm", Near = 1.9f, Does = Lang.Key("Pull at the trunk"), When = () => !Did(id), Star = Up(1.2f), Done = SwingArm }, new Transform3D(Basis.Identity, On(foot.X + 1.1f, foot.Z - .2f)));
         PostAt(id, at * new Transform3D(new Basis(Vector3.Up, .5f), new Vector3(-1.75f, 0, .4f)), "trunks", "fence");
         if (done) (_tine, _screen.Rotation) = (False_, new Vector3(0, 1.75f, 0));
         PoseAntler(1f);
@@ -364,11 +361,14 @@ public partial class WhereTheDeerWent : Trail
             var lever = LeverAt($"Voice{i + 1}", new Transform3D(at.Basis, On(spot.X, spot.Z)), v switch { 0 => Lang.Key("Sound the small call"), 1 => Lang.Key("Sound the big call"), _ => Lang.Key("Sound both calls") }, () => Say(v), () => !Did(id) && !Asking && _wrong <= 0f);
             lever.Near = 1.2f;
         }
-        Put(new Knob { Name = "WallLook", Late = true, Star = null, Near = 2f, Does = Lang.Key("Look at it"), Done = () => Tell(!Did("trail_e1") ? WallMute : _awake ? WallAsks : WallSleeps) }, at * Shift(0, 0, 2.2f));
+        Ask("WallLook", at * Shift(0, 0, 2.2f), id, 2f);
         var rack = at * new Vector3(-3f, 0, .6f);
         Put(new ArrowRack { Fills = 30 }, new Transform3D(at.Basis, On(rack.X, rack.Z)));
         Post(id, 772f, 329.6f, 0f, "fence");
-        if (GetNodeOrNull<Chime>("../MillWater/EchoBell") is { } bell) bell.Struck += BellAsks;
+        if (GetNodeOrNull<Chime>("../MillWater/EchoBell") is { } bell) {
+            bell.Struck += BellAsks;
+            Spot(Beacons.Sort.Aim, bell.GlobalPosition, () => Did("trail_e1") && !_awake && !Asking, id: id);
+        }
         if (done) { _awake = true; foreach (int v in Answer) _reply.Add(v); }
         PoseWall(1f);
     }
@@ -390,7 +390,7 @@ public partial class WhereTheDeerWent : Trail
 
     private void Say(int v)
     {
-        if (!Did("trail_e1")) { Sfx.Play("vault_air", _answerAt.Origin + Up(1.6f), -14f, 1.6f); Tell(WallMute); return; }
+        if (Lacks("trail_e3")) { Sfx.Play("vault_air", _answerAt.Origin + Up(1.6f), -14f, 1.6f); return; }
         Voice(v);
         if (!_awake) { Tell(WallSleeps); return; }
         _reply.Add(v);

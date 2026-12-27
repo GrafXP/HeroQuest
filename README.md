@@ -235,17 +235,35 @@ The 53 small puzzles of [docs/overworld](docs/overworld/README.md) are all built
 
 **Rules.** Every puzzle leaves its name in `GameState.Done` and nothing in the satchel. What it gives to another place is a part that lies there from then on. The other place looks into `Done` when it is built and hears of it afterwards (`Trail.Heard`). A right answer counts before its clue has been found. Weights that are carried off or thrown down a cliff return after a moment. Whoever walks away in the middle finds everything as it was in the beginning.
 
+**Notes.** Every puzzle explains itself. When the hero comes up to one for the first time, a note opens on the left: one sentence for the mood, then in plain words what has to be done, what can be moved and what the numbers mean. Below that stands in orange what is still missing and where it comes from ("You still need: the spear", "the ramp (puzzle 2 of “Bread for the Road”)"). The use key at the sign with the question mark opens the note again, and the next press adds a hint, which gives away the trick but not every step. The note closes by itself 32 m away or when the puzzle is solved. Map and log show the same note, and the hint once it has been asked for.
+
+**Marks.** Whatever can be done at a puzzle is marked, with a ring on the ground and a sign over the thing itself. The mark that the use key would work right now is brighter and larger. They only show nearby, only while there is something to do, and never at a solved puzzle.
+
+| Mark | Meaning |
+|---|---|
+| Gold gem | Use it, or pick it up |
+| Question mark | Read the note |
+| Jade arrow | Stand here, or put something here |
+| Orange hoop | Shoot at it, strike it, throw at it. Seen from 62 m |
+
 **Signs.** Beside each puzzle stands a `TrailPost` with the sign of its trail: a baker's fork, a split feather, a bitten sun, a hoof with a twig, a loop of rope, a gull over a keel, a mitten with three seams, a shutter that lacks a slat, two hands with a bowl. Under it hangs a picture of the next place. The sign shines when the puzzle is solved. All pictures are drawn by `Signs` with a few strokes.
 
 | File in `scripts/World/Island/Trails` | |
 |---|---|
-| `Trail.cs` | The base: solving and hearing, posts, `Knob` (a place for the use key, with a small star over the one that is meant), `Lever`, `Swapper` (things in places that can be swapped), `Cord`, `Spyglass` (what the hero sees through a sight, until they move), weights that come back, steps, ruts |
+| `Trail.cs` | The base: solving and hearing, posts, `Knob` (a place for the use key), `Lever`, `Swapper` (things in places that can be swapped), `Cord`, `Spyglass` (what the hero sees through a sight, until they move), weights that come back, steps, ruts |
+| `Guide.cs` | The notes of all 53 puzzles (mood, task, hint), and the table `Needs` of what each of them lacks without the others |
+| `Beacons.cs` | The marks, `Hotspot` (a mark for something that is no `Knob`) and `Reader` (the question mark). It also finds a place for each question mark where the hero can stand and nothing else is within reach |
+| `../../../UI/GuideCard.cs` | The note on the screen |
 | `Signs.cs` | The carved pictures |
 | `BreadForTheRoad*.cs`, `LettersOnTheWind*.cs`, `TheMissingHour*.cs`, `WhereTheDeerWent*.cs`, `LastBoatAcross*.cs`, `CoastOnTwoCharts*.cs`, `FireUnderTheSnow*.cs`, `BothHalvesOfAHouse*.cs`, `LongWayHome*.cs` | The trails |
+
+**A new puzzle** needs a page in `Guide.Pages`, a line in `Guide.Needs` if it lacks something, and marks. A `Knob` has one already. Places to stand on, to put things on or to aim at get theirs with `Spot(…)`. Texts for a wrong try say what went wrong, texts for a reward say what it is and where it belongs. When a part is missing, `Lacks(id)` says so and opens the note.
 
 Trees and bushes make room in `TRAIL_ROOM` and `TRAIL_WIRE` of `docs/world_plan.py`. That is the last thing the generator does, and what makes room only loses its size: the shape of every plant hangs on its number, so all others stay as they are.
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_trails.gd` solves all of them with real inputs, the wrong ways first. `-- --only=loaf,nohub,sign,chimes,count,bench,carts,toll,tollbare,finder,vane,shadow,litlamps,toy,notoy,crane,hoist,mail,nomail,parcel,noparcel,table,circle_,peat,garden,late,board,casts,trunk,reply,hunters,rings,fence,farm,tickets,corkbell,well,minnow,gorge,uphill,inboat,ferryback,mirror,chart,shells,gulls,slits,pilot,pans,kept,breath,vent,cups_,siphon,shutters,heat,slabs,flues,pots,window_,echo_,cry,wire,shrunk,supper,lonely,lantern_,again,againb,againc,againd,againe,againf,againg,againh` chooses scenarios. Names with `no` in front are the same places without what they need. `tools/look_trails.gd` takes pictures of them at work: the hero comes along, and fields of a trail can be set first.
+
+`tools/test_notes.gd` checks that every puzzle has its note, its marks and a question mark that can be reached, that what is missing disappears from the note once the hero has it, and that note, hint, log and saving go together; `-- --only=all_,marks,signs,needs,steps,neighbours,rows`. `tools/look_notes.gd` takes pictures of the notes: `-- --to=<folder> --lang=de a1 c5:2`, behind the colon how often the key is pressed.
 
 ## Day and night
 
@@ -440,10 +458,11 @@ The travel book has two pages. **M** opens the map, **J** the log, Q and E turn 
 
 - **The map** shows the whole island and where the hero stands and looks. Inside a dungeon a ring marks its door. Land the hero has not been to yet is only drawn in brown ink; it gets its colours within 75 m around the hero.
 - **Whatever comes close appears on it by itself**, with a note under the dial of the sun: 6 dungeons, 53 small puzzles, 15 hidden treasures, 8 camp fires, 5 lookouts, 24 landmarks and 10 enemy camps. The 6 giants only appear when they wake up. The number on a puzzle is its place in the trail, the colour belongs to the trail. A jade rim with a tick means solved, finished or cleared.
-- **The log** keeps every text word for word: stones, sights, what puzzles and dungeons say, title cards, and those remarks of the hero that help later. There is a chapter for every dungeon, every trail and every region; the chapters of the trails also show which puzzles have been found and solved. The same text is only written down once.
+- **The log** keeps every text word for word: stones, sights, what puzzles and dungeons say, title cards, and those remarks of the hero that help later. There is a chapter for every dungeon, every trail and every region. The same text is only written down once.
+- **Every puzzle that has been found** shows its [note](#small-puzzles-on-the-open-island) on the map and in the log: what has to be done, what is still missing and where it comes from, and the hint once it has been asked for.
 - Enter leads from a place on the map to its texts, and from a chapter to the map.
 
-The journal saves all of it. Older journeys get everything on the map that is already done; texts from before are not in the log until they are read again. The meadow and the arena are on no map, and in the arena M calls the enemies.
+The journal saves all of it. Older journeys get everything on the map that is already done; texts from before are not in the log until they are read again. Puzzle texts that no longer exist are hidden there, but stay in the save. The meadow and the arena are on no map, and in the arena M calls the enemies.
 
 Texts stay for twice as long as they first did: title cards 8.4 s, the text panel 10 s or more, remarks 6.4 s (`CardTime` and `WhisperTime` in `VaultHud`, `Remark` in `PlayerController.Torch.cs`).
 
