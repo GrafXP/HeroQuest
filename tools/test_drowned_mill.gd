@@ -6,7 +6,7 @@ extends "res://tools/test_lighthouse.gd"
 
 const MILL := "res://scenes/DrownedMill.tscn"
 const FLOORS := ["plug", "stream", "strainer", "wharf", "coat", "ropes", "blind", "double", "home", "winding", "demo", "tanks", "runners", "winch", "tow", "court", "ferry", "eel", "cubby", "ghost",
-    "hands", "pipes_", "moat", "pillars", "sums", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
+    "hands", "pipes_", "moat", "pillars", "sums", "signs", "lock", "refuse", "drops", "apart", "stands", "sinks", "later", "axe_", "grate", "cord_", "whole"]
 const SWIM := 20
 
 func run():
@@ -638,6 +638,50 @@ func sums():
     await swing(thing("ResetLow").global_position)
     await tick(30)
     return check(measured() == "800 from 8" and not thing("TankLift").get("Held"), "the red stone pours everything back: %s" % measured())
+
+## Everything in the hall of the tanks says what it does: the boards, the wheel, the question mark, and a target that does nothing.
+func signs():
+    var shows := func(board: String) -> Array: return [3, 5, 8].map(func(n): return thing("PlateTo%d%s" % [n, board]).get("Shows"))
+    await open_house("demo")
+    var hud: Control = get_first_node_in_group("overlay")
+    await put(Vector3(0, 1.25, 38), Vector3(0, 1, 50))
+    check(not hud.get("Near"), "no gauge next door")
+    await put(Vector3(0, 1.25, 43), Vector3(0, 1, 50))
+    check(hud.get("Near"), "the gauge comes with the hall")
+    for board in ["Low", "High"]: check(shows.call(board) == ["8>3", "8>5", "8"], "%s: every target says from where to where: %s" % [board, shows.call(board)])
+    check(thing("SourceLowBoard").get("Shows") == "8>" and thing("Tank8").get("Chosen") and not thing("Tank5").get("Chosen"), "the wheel and the tank show the source")
+    # The note: only on request, then the hint, then away.
+    var note := thing("TankNoteLow")
+    check(note.get("Stage") == 0, "it does not open by itself")
+    await stand(note.global_position + Vector3(.2, 0, 1.1), note.global_position, .2)
+    for step in [["Look at it", 1], ["Get a hint", 2], ["Put the note away", 0], ["Look at it", 1]]:
+        check(str(player.get("OfferedPrompt")) == step[0], "the key says '%s', not '%s'" % [step[0], player.get("OfferedPrompt")])
+        await press("use")
+        await tick(24)
+        check(note.get("Stage") == step[1], "stage %d" % step[1])
+    check(note.get("Missing").size() == 2, "outlet and lift are still missing: %s" % [note.get("Missing")])
+    await stand(Vector3(1.4, 1.2, 45), Vector3(1.4, 1.2, 50), .3)
+    check(note.get("Stage") == 0, "and it closes behind the hero")
+    # A target that does nothing says why.
+    var refuse := func(vane: String, why: String):
+        var before := measured()
+        await shoot(func(): return thing(vane).global_position)
+        await tick(30)
+        check(measured() == before and str(hud.get("_text")).contains(why), "%s: '%s'" % [vane, hud.get("_text")])
+    await refuse.call("VaneTo8Low", "this very tank")
+    if not check(await pour(8, 5, "Low"), "eight into five: %s" % measured()): return false
+    check(shows.call("Low") == ["8>3", "8>5 dark", "8"], "five is full: %s" % [shows.call("Low")])
+    await stand(Vector3(1.4, 1.2, 45), Vector3(1.4, 1.2, 50), .3)
+    await refuse.call("VaneTo5Low", "full to the brim")
+    # The wheel says to which tank it turns. The outlet of the small one is still shut.
+    check(str(thing("SourceLow").get("Does")).ends_with("tank 5"), "next is five: %s" % thing("SourceLow").get("Does"))
+    if not await turn("SourceLow"): return false
+    check(measured() == "350 from 5" and str(thing("SourceLow").get("Does")).ends_with("tank 8"), "and then eight again: %s" % thing("SourceLow").get("Does"))
+    check(shows.call("High") == ["5>3", "5", "5>8"] and thing("SourceHighBoard").get("Shows") == "5>", "the boards follow: %s" % [shows.call("High")])
+    # All of it is on the disk.
+    OS.delay_msec(150)
+    var file := FileAccess.get_file_as_string(str(current_scene.get_node("UI/Hud/Satchel").get("Saves")).path_join("journey.json"))
+    return check(JSON.parse_string(file)["Left"].get("mill_lower_tanks") == "3,5,0,1", "the journey knows the water: %s" % [JSON.parse_string(file)["Left"]])
 
 ## Every order in which the three vanes of the lock can be struck. The ferry never leaves the lock, and it always can be brought up.
 func lock():

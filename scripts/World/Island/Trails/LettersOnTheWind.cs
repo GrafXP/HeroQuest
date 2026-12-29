@@ -128,7 +128,6 @@ public partial class LettersOnTheWind : Trail
         Use("FinderFlip", at * Shift(1.4f, 0, .7f), Lang.Key("Turn the frame over"), () => { _upright = !_upright; Sfx.Play("glass_unfold", at * Up(1f), -8f, 1.4f); }, () => !Did(id), 1.2f).Star = new Vector3(-.2f, 1.98f, -.55f);
         Use("FinderSlide", at * Shift(.1f, 0, .75f), Lang.Key("Push the frame along"), () => { _notch = (_notch + 1) % 5; Sfx.Play("stone_slide", at * Up(1f), -12f, 1.8f); }, () => !Did(id), 1.2f).Star = new Vector3(0, 1.98f, -.6f);
         Use("FinderPin", at * Shift(-1.2f, 0, .75f), Lang.Key("Pull the pin"), PullPin, () => !Did(id), 1.25f).Star = new Vector3(-.5f, 1.05f, -.5f);
-        Ask("FinderLook", at * Shift(-.6f, 0, 1.1f), id, 2.3f);
         Post(id, 201.4f, 596.2f, 70f, "skerry", "lamp");
         if (Did(id)) (_notch, _upright) = (RightNotch, true);
         _pin.Visible = !Did(id);
@@ -252,7 +251,6 @@ public partial class LettersOnTheWind : Trail
         Put(crank, new Transform3D(Basis.Identity, On(spot.X, spot.Z)));
         spot = at * new Vector3(.2f, 0, -2.1f);
         LeverAt("VanePin", new Transform3D(new Basis(Vector3.Up, Pi), On(spot.X, spot.Z)), Lang.Key("Fix the vane"), PinVane, () => !_pinned && !Did(id)).Near = 1.4f;
-        Ask("VaneLook", at * Shift(0, 0, .8f), id, 1.5f);
         // The strip of cloth in the plume. It floats where somebody who rides the wind comes by.
         _tail = Put(new Node3D { Name = "ClothTail" }, at * Shift(-2.6f, 9f, 0));
         for (int i = 0; i < 7; i++)
@@ -376,7 +374,6 @@ public partial class LettersOnTheWind : Trail
         LeverAt("MaskLever", at * Turn(2.1f, -.0f, 1.9f, 0f), Lang.Key("Slide the shadow"), () => { _farSlide = (_farSlide + 1) % 5; Sfx.Play("glass_fold", at * Up(2f), -6f, 1f); }, () => _lit && !Did(id));
         _ring = Put(Thing("FloorRing", () => Paint.Ring3(new Vector3(0, .02f, .16f), Vector3.Up, .16f, .03f, Gold, 14)), at * Shift(0, .09f, .9f));
         Use("PullRing", at * Shift(0, .05f, 1.4f), Lang.Key("Pull the ring"), PullRing, () => !Did(id), 1.3f).Star = new Vector3(0, .6f, -.3f);
-        Ask("WallLook", at * Shift(-1.6f, 0, 1.7f), id, 1.9f);
         var rack = at * new Vector3(-3.9f, 0, 2.2f);
         // The hill slopes, so the barrel stands on a round stone.
         var stone = On(rack.X, rack.Z);

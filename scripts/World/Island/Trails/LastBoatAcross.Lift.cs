@@ -96,7 +96,6 @@ public partial class LastBoatAcross
         LeverAt("DrainLever", at * Turn(2.95f, 0, .3f, 0), Lang.Key("Lower the pool under the sieve"), () => { if (_pools[_under] > 0) _pools[_under]--; Sfx.Play("water_fall", at.Origin + Up(1f), -12f, 1.6f); }, () => Free() && Did("trail_d3")).Near = 1.3f;
         LeverAt("FishLever", at * Turn(-2.95f, 0, .3f, 0), Lang.Key("Let the fish go"), LetFishGo, () => Free() && Did("trail_d3")).Near = 1.3f;
         Use("EmptyPools", at * Shift(-1.95f, 0, 1.05f), Lang.Key("Pull the plugs"), () => { for (int i = 0; i < 4; i++) _pools[i] = 1; Sfx.Play("water_fall", at.Origin + Up(1f), -8f, 1.2f); }, () => Free() && _pools.Any(p => p != 1), 1.1f).Star = new Vector3(0, .9f, -.6f);
-        Ask("PoolLook", at * Shift(0, 0, 1.75f), id, 2.1f);
         PostAt(id, at * new Transform3D(Basis.Identity, new Vector3(-3.9f, 0, .1f)), "uphill");
         if (done) { for (int i = 0; i < 4; i++) _pools[i] = i + 1; _under = 2; }
         OutfitDam();
@@ -235,7 +234,6 @@ public partial class LastBoatAcross
         _shoe = Put(Thing("WheelShoe", () => { Paint.Block(new Vector3(0, -.2f, 0), new Vector3(.9f, .34f, .3f), Iron, rough: .006f); Paint.Beam(new Vector3(0, .1f, 0), new Vector3(0, 1f, 0), .14f, .14f, Tar); }), new Transform3D(at.Basis, _wheelAt));
         Spot(Beacons.Sort.Place, stand + Up(.12f), () => true, .5f);
         foreach (var rope in _ropes2) Spot(Beacons.Sort.Aim, rope.Position + Up(1.5f), () => !rope.Cut);
-        Ask("WheelLook", new Transform3D(Basis.Identity, stand + new Vector3(-1.6f, .1f, 0)), id, 1.6f);
         Post(id, 851.8f, 800.8f, -90f, "uphill");
         if (done) (_spin, _turnOf) = (0f, .4f);
         PoseWheel();
@@ -365,10 +363,8 @@ public partial class LastBoatAcross
         LeverAt("BoatLeverLow", at * new Transform3D(new Basis(Vector3.Up, -Pi / 2f), low), Lang.Key("Let the boat go"), () => Go(1), () => _leg == 0 && !Did(id));
         LeverAt("BoatLeverMid", at * new Transform3D(new Basis(Vector3.Up, -Pi / 2f), mid + new Vector3(3.1f, .32f, 1.9f)), Lang.Key("Let the boat go on"), () => Go(3), () => _leg == 2 && !Did(id));
         Put(new Lever { Name = "BoatLeverBack", Does = Lang.Key("Let the boat down again"), When = () => _leg == 2 && !Did(id), Done = () => _leg = 5 }, at * new Transform3D(new Basis(Vector3.Up, -Pi / 2f), mid + new Vector3(3.1f, .32f, .4f))).Near = 1.2f;
-        var look = On(foot.X + 5.4f, foot.Z + .4f);
         Spot(Beacons.Sort.Place, _boat, () => _leg is 0 or 2 && !_boat.Boarded, Up(1.3f));
         Spot(Beacons.Sort.Place, _basket, () => _leg == 2 && _basket.Load < 2, Up(1.1f));
-        Ask("LiftLook", new Transform3D(Basis.Identity, look), id, 2f);
         var post = On(foot.X + 6.8f, foot.Z - 1.2f);
         Post(id, post.X, post.Z, 60f, "pans");
         OutfitLift();

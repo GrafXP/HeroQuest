@@ -127,7 +127,6 @@ public partial class BreadForTheRoad : Trail
             _prints[i].Visible = false;
         }
         Use("PressDoor", at * Shift(2f, 0, .8f), Lang.Key("Close the door"), () => Press(at), () => !_pressing && _bricks.Held < 0 && !Did(id), 1.35f).Star = new Vector3(-.4f, 1.55f, -.6f);
-        Ask("OvenLook", at * Shift(-1f, 0, .9f), id);
         Post(id, 499.7f, 818.4f, 90f, "ramp");
         if (Did(id)) (_door.Rotation, stencil.Visible) = (new Vector3(0, -Pi, 0), true);
         VaultKit.Light(this, at * new Vector3(-.75f, 1.2f, .8f), VaultKit.Flame, 3.4f, .7f);
@@ -274,7 +273,6 @@ public partial class BreadForTheRoad : Trail
         }
         Flush("CrankSigns", 60f);
         Use("RollHub", at * Shift(-.9f, 0, .95f), Lang.Key("Let the hub roll"), RollHub, () => Did("trail_a1") && !_rolling && !Did(id)).Star = new Vector3(.9f, 2.25f, -.95f);
-        Ask("NoHub", at * Shift(-.9f, 0, .95f), id);
         Post(id, 549.6f, 778.6f, 10f, "oak", "barrow");
         if (Did(id)) { (_bearing[0], _bearing[1], _bearing[2]) = (0, 3, 1); foreach (var flap in _flaps) flap.Rotation = new Vector3(-1.9f, 0, 0); }
         PosePointers(1f);

@@ -38,6 +38,8 @@ public static class Journal
         public List<Satchel.Slot> Food = new(), Kept = new();
         public string Quick = "";
         public Dictionary<string, float> Taken = new();
+        /// <summary>Machines that were left in the middle of a puzzle.</summary>
+        public Dictionary<string, string> Left = new();
         /// <summary>The map and the log, see Chronicle.</summary>
         public List<Chronicle.Find> Found = new();
         public List<Chronicle.Word> Words = new();
@@ -109,7 +111,7 @@ public static class Journal
         {
             Day = GameState.Day, Hour = GameState.Hour, Place = GameState.Place, X = fire.At.X, Y = fire.At.Y, Z = fire.At.Z, Yaw = fire.Yaw,
             BonusHearts = GameState.BonusHearts, BonusStamina = GameState.BonusStamina, Weapon = GameState.Weapon, Arrows = GameState.Arrows, Beaten = GameState.Beaten,
-            Done = GameState.Done.ToArray(), Met = GameState.Met.ToArray(), Taken = GameState.Taken,
+            Done = GameState.Done.ToArray(), Met = GameState.Met.ToArray(), Taken = GameState.Taken, Left = GameState.Left,
         };
         if (GameState.Here is { } here)
             (page.Scene, page.At, page.Firm, page.Back) = (here.Scene, Row(here.At, here.Yaw), Row(here.Firm), Row(here.Back, here.BackYaw));
@@ -249,6 +251,7 @@ public static class Journal
         GameState.Done.UnionWith(page.Done);
         GameState.Met.UnionWith(page.Met);
         foreach (var (key, when) in page.Taken) GameState.Taken[key] = when;
+        foreach (var (key, how) in page.Left) GameState.Left[key] = how;
         Satchel.Unpack(page);
         Chronicle.Unpack(page);
         // Entries from before this was kept, and scenes that no longer exist, lead to the fire.

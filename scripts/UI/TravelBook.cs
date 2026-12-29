@@ -279,9 +279,13 @@ public partial class TravelBook : CanvasLayer
                 var words = LogPage.About(place).ToList();
                 if (place.Kind == Atlas.Kind.Puzzle && Guide.Of(place.Id) is { } page)
                 {
-                    Text(Lang.T(page.Mood), 15, new Color(MapSigns.Gold, .7f));
-                    y += 6f;
-                    Text(Lang.K(page.Task), 16, new Color(MapSigns.Pale, .93f));
+                    if (Guide.Shows(place.Id))
+                    {
+                        Text(Lang.T(page.Mood), 15, new Color(MapSigns.Gold, .7f));
+                        y += 6f;
+                        Text(Lang.K(page.Task), 16, new Color(MapSigns.Pale, .93f));
+                    }
+                    else Text(Lang.T(Guide.Unread), 16, new Color(MapSigns.Pale, .5f));
                     y += 8f;
                     var missing = Guide.Missing(place.Id);
                     if (missing.Count > 0) Text(Lang.T("You still need:"), 16, new Color("ffa050"));

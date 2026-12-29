@@ -101,7 +101,6 @@ public partial class LongWayHome
         LeverAt("ColdTap", Along_(at, .15f, .75f), Lang.Key("Let cold water in"), Quench, Busy);
         LeverAt("KnockLever", Along_(at, 1.75f, .75f), Lang.Key("Let the knocks in"), LetKnock, Busy);
         foreach (string lever in new[] { "WireSteam", "PawlLever", "ColdTap", "KnockLever" }) GetNode<Lever>(lever).Near = 1.15f;
-        Ask("WireLook", at * Shift(-.5f, 0, 2.1f), id, 1.4f);
         _mugs = Put(Thing("TwoMugs", () =>
         {
             Paint.Block(new Vector3(0, 0, 0), new Vector3(1.05f, .05f, .5f), Pine, rough: .003f);

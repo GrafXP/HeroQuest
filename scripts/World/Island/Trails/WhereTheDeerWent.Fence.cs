@@ -86,7 +86,6 @@ public partial class WhereTheDeerWent
         _template.Position = new Vector3(.72f, 1.5f, .3f);
         _template.Visible = done;
         LeverAt("PushDeer", new Transform3D(Basis.Identity, On(at.Origin.X, at.Origin.Z + 8.4f)), Lang.Key("Push the deer on"), PushDeer, () => !Did(id) && _fled <= 0f && _preyWay == _stop).Near = 1.7f;
-        Ask("HunterLook", new Transform3D(Basis.Identity, On(at.Origin.X + 1.9f, at.Origin.Z + 8.6f)), id, 1.7f);
         Post(id, at.Origin.X - 2.2f, at.Origin.Z + 8.8f, 0f, "fence");
         if (done) (_stop, _preyWay) = (5, 5f);
         PosePrey();
@@ -246,8 +245,6 @@ public partial class WhereTheDeerWent
             Places = Enumerable.Range(0, 3).Select(i => new Transform3D(Basis.Identity, CleatAt(i) - _pulley)).ToArray(), Reach = new Vector3(0, -.85f, .8f),
             TakeIt = Lang.Key("Untie the cord"), SwapIt = Lang.Key("Swap the cords"), BackIt = Lang.Key("Tie it again"),
         }, new Transform3D(Basis.Identity, _pulley));
-        var look = On(1046.8f, 326.6f);
-        Ask("RingsLook", new Transform3D(Basis.Identity, look), id, 2f);
         Post(id, 1042.4f, 325f, 20f, "fence");
         _wasLevel = done;
         if (Did("trail_e1")) _boxLid.Rotation = new Vector3(0, 0, 1.9f);
@@ -359,7 +356,6 @@ public partial class WhereTheDeerWent
         crank.Turned += () => _wish = (_wish + 1) % 3;
         Put(crank, at * new Transform3D(Basis.Identity, G(-1.1f, 3.1f, 0)));
         LeverAt("FenceWalk", at * new Transform3D(Basis.Identity, G(1.5f, 3.1f, 0)), Lang.Key("Let them walk"), LetWalk, () => Did("trail_e2") && !_walks && !Did(id)).Near = 1.4f;
-        Ask("FenceLook", at * new Transform3D(Basis.Identity, G(.2f, 4.2f, 0)), id, 2.2f);
         var post = at * new Vector3(3.6f, 0, 3.2f);
         Post(id, post.X, post.Z, 0f, "farm");
         if (done) (_calfAt, _doeAt, _calfX, _doeX, _out, _wish) = (2, 2, CalfPlaces[2], DoePlaces[2], true, 2);

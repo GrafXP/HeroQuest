@@ -2,7 +2,7 @@
 #   godot --headless --path . --fixed-fps 60 --script tools/test_notes.gd -- --only=all_,steps
 extends "res://tools/test_world.gd"
 
-const PARTS := ["all_", "marks", "signs", "needs", "steps", "neighbours", "rows"]
+const PARTS := ["all_", "marks", "signs", "needs", "steps", "lacks", "rows"]
 ## With sword, glider and bow, and nothing solved: these still need a tool.
 const TOOLS := {"b5": 1, "c4": 1, "c5": 2, "d5": 1, "e5": 2, "f2": 1, "f5": 2, "g3": 1}
 
@@ -29,7 +29,7 @@ func ids() -> Array: return Array(world.get_node("Scout").call("Places")).filter
 func readers(id: String) -> Array:
     return world.find_children("*", "Node3D", true, false).filter(func(n): return n.has_method("Use") and n.get("Id") is String and n.get("Id") == id)
 
-## Every puzzle has a note with three different texts, in every language, and at least two places to read it.
+## Every puzzle has a note with three different texts, in every language, and one place to read it: its question mark.
 func all_() -> bool:
     await load_world()
     var seen := {}
@@ -40,7 +40,7 @@ func all_() -> bool:
         for text in page:
             check(text.length() > 20 and text.length() < 330 and not seen.has(text), "%s: %d letters: %s" % [id, text.length(), text])
             seen[text] = id
-        check(readers(id).size() >= 2, "%s: read at the puzzle and at its post: %d" % [id, readers(id).size()])
+        check(readers(id).size() == 1 and str(readers(id)[0].name).begins_with("Sign_"), "%s: read at its question mark only: %s" % [id, readers(id)])
     return true
 
 ## Everything one can do is marked, and belongs to a puzzle.
@@ -95,29 +95,38 @@ func needs() -> bool:
     check(note().call("MissingOf", "trail_a6").size() == 0, "all three are there: %s" % [note().call("MissingOf", "trail_a6")])
     return true
 
-## It opens by itself the first time, gives a hint when asked, and goes away.
+## It only opens at the question mark, gives a hint when asked, and goes away as soon as the hero does.
 func steps() -> bool:
     await load_world()
-    var spot: Node3D = readers("trail_c1").filter(func(n): return not str(n.name).begins_with("Sign_"))[0]
-    player.call("Teleport", spot.global_position + spot.global_basis.z * 3. + Vector3.UP * .3, 0.)
+    # At the puzzle itself nothing opens, and what the key does there has nothing to do with the note.
+    var table: Node3D = world.get_node("TheMissingHour").find_child("PressCup", true, false)
+    player.call("Teleport", table.global_position + table.global_basis.z * .6 + Vector3.UP * .3, 0.)
     await tick(60)
-    check(note().get("Stage") == 1 and note().get("Id") == "trail_c1", "by itself: %d %s" % [note().get("Stage"), note().get("Id")])
-    var sign: Node3D = readers("trail_c1").filter(func(n): return str(n.name).begins_with("Sign_"))[0]
+    check(note().get("Stage") == 0 and player.get("OfferedPrompt") != "Look at it", "not by itself: %d '%s'" % [note().get("Stage"), player.get("OfferedPrompt")])
+    var sign: Node3D = readers("trail_c1")[0]
     player.call("Teleport", sign.global_position + Vector3.UP * .1, 0.)
-    await tick(20)
-    check(player.get("OfferedPrompt") == "Get a hint", "then a hint: %s" % player.get("OfferedPrompt"))
+    await tick(60)
+    check(note().get("Stage") == 0 and player.get("OfferedPrompt") == "Look at it", "not even beside the question mark: %d '%s'" % [note().get("Stage"), player.get("OfferedPrompt")])
+    await press("use")
+    await tick(25)
+    check(note().get("Stage") == 1 and note().get("Id") == "trail_c1" and player.get("OfferedPrompt") == "Get a hint", "whoever reads it sees it: '%s'" % player.get("OfferedPrompt"))
     await press("use")
     await tick(25)
     check(note().get("Stage") == 2 and player.get("OfferedPrompt") == "Put the note away", "and away: %s" % player.get("OfferedPrompt"))
     await press("use")
     await tick(25)
     check(note().get("Stage") == 0 and player.get("OfferedPrompt") == "Look at it", "from the beginning: %s" % player.get("OfferedPrompt"))
-    # Not a second time by itself.
-    await put(300, 300)
-    await tick(30)
-    player.call("Teleport", spot.global_position + spot.global_basis.z * 3. + Vector3.UP * .3, 0.)
-    await tick(60)
-    check(note().get("Stage") == 0, "only once by itself")
+    # Two steps away it is gone.
+    await press("use")
+    await tick(10)
+    check(note().get("Stage") == 1, "open once more")
+    var from := player.global_position
+    for i in 240:
+        await tick(1, ["move_forward"])
+        if note().get("Stage") == 0: break
+    keys([])
+    var way := flat(player.global_position, sign.global_position)
+    check(note().get("Stage") == 0 and way < 3.2 and flat(player.global_position, from) > .8, "gone after %.1f m" % way)
     # Both are in the log, and what is solved needs no note.
     var log_ := []
     var scout := world.get_node("Scout")
@@ -125,32 +134,21 @@ func steps() -> bool:
     check(log_.filter(func(w): return w[1] == "trail_c1").size() == 2, "task and hint are written down: %s" % [log_])
     story = [["trail_c1"], true]
     await load_world()
-    spot = readers("trail_c1")[0]
-    player.call("Teleport", spot.global_position + Vector3.UP * .2, 0.)
+    player.call("Teleport", readers("trail_c1")[0].global_position + Vector3.UP * .2, 0.)
     await tick(60)
     check(note().get("Stage") == 0 and player.get("OfferedPrompt") == "", "solved: nothing to say: %s" % player.get("OfferedPrompt"))
     return true
 
-## Straight from one puzzle to its neighbour: the note of the second one takes the place of the first.
-func neighbours() -> bool:
-    # Two of them lie at the bottom of the lake at first.
-    story = [["lake_fallen"], true]
+## A machine that lacks a part names it in one line and leaves the note where it is.
+func lacks() -> bool:
     await load_world()
-    var places := {}
-    for sign in world.find_children("Sign_*", "Node3D", true, false): places[sign.get("Id")] = sign.global_position
-    var pairs := []
-    for from in places:
-        for to in places:
-            var way: float = places[from].distance_to(places[to])
-            if from < to and way > 16. and way < 28.: pairs.append([from, to])
-    print("Neighbours: ", pairs)
-    for pair in pairs.slice(0, 3):
-        await load_world()
-        for id in pair:
-            player.call("Teleport", readers(id).filter(func(n): return str(n.name).begins_with("Sign_"))[0].global_position + Vector3.UP * .3, 0.)
-            await tick(60)
-            check(note().get("Stage") == 1 and note().get("Id") == id, "the note belongs to %s: %s" % [id, note().get("Id")])
-    return check(pairs.size() > 0, "there are neighbours")
+    var lever: Node3D = world.get_node("LettersOnTheWind").find_child("ToyCrank", true, false)
+    if not check(lever != null, "the lever of the toy glider"): return true
+    lever.call("Use", player)
+    await tick(10)
+    var hud := get_first_node_in_group("overlay")
+    check(note().get("Stage") == 0, "no note")
+    return check(str(hud.get("_text")).contains("the reel of thread") and str(hud.get("_text")).contains("puzzle 1"), "it says what is missing: '%s'" % hud.get("_text"))
 
 ## A throw that cannot count yet says why.
 func rows() -> bool:

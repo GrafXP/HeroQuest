@@ -173,7 +173,6 @@ public partial class WhereTheDeerWent : Trail
         }));
         if (done) _hatch.Rotation = new Vector3(0, _hatch.Rotation.Y - 1.9f, 0);
         var mud = at * new Vector3(-.4f, 0, 2.3f);
-        Ask("CastLook", at * Shift(0, 0, 1.6f), id, 1.7f);
         Look("MudLook", new Transform3D(Basis.Identity, On(mud.X, mud.Z) + (at * new Vector3(0, 0, 1.6f) - at.Origin)), MudLook, 1.6f);
         var post = at * new Vector3(-2.3f, 0, .3f);
         Post(id, post.X, post.Z, -90f, "tower", "flaps");
@@ -260,7 +259,6 @@ public partial class WhereTheDeerWent : Trail
             Tell(AntlerSet);
         };
         Put(turn, at * Shift(1.75f, 0, .35f));
-        Ask("TowerLook", at * Shift(-.3f, 0, .95f), id, 1.5f);
         Put(new Knob { Name = "TrunkArm", Near = 1.9f, Does = Lang.Key("Pull at the trunk"), When = () => !Did(id), Star = Up(1.2f), Done = SwingArm }, new Transform3D(Basis.Identity, On(foot.X + 1.1f, foot.Z - .2f)));
         PostAt(id, at * new Transform3D(new Basis(Vector3.Up, .5f), new Vector3(-1.75f, 0, .4f)), "trunks", "fence");
         if (done) (_tine, _screen.Rotation) = (False_, new Vector3(0, 1.75f, 0));
@@ -361,7 +359,6 @@ public partial class WhereTheDeerWent : Trail
             var lever = LeverAt($"Voice{i + 1}", new Transform3D(at.Basis, On(spot.X, spot.Z)), v switch { 0 => Lang.Key("Sound the small call"), 1 => Lang.Key("Sound the big call"), _ => Lang.Key("Sound both calls") }, () => Say(v), () => !Did(id) && !Asking && _wrong <= 0f);
             lever.Near = 1.2f;
         }
-        Ask("WallLook", at * Shift(0, 0, 2.2f), id, 2f);
         var rack = at * new Vector3(-3f, 0, .6f);
         Put(new ArrowRack { Fills = 30 }, new Transform3D(at.Basis, On(rack.X, rack.Z)));
         Post(id, 772f, 329.6f, 0f, "fence");

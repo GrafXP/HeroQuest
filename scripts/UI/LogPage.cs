@@ -334,9 +334,13 @@ public partial class LogPage : Control
                 var page = part.Place?.Kind == Atlas.Kind.Puzzle ? Guide.Of(part.Place.Id) : null;
                 if (page != null)
                 {
-                    Text(Lang.T(page.Mood), 16, new Color(MapSigns.Gold, .7f), 7f, 44f);
-                    y += 5f;
-                    Text(Lang.K(page.Task), 18, new Color(MapSigns.Pale, .95f), 8f, 44f);
+                    if (Guide.Shows(part.Place.Id))
+                    {
+                        Text(Lang.T(page.Mood), 16, new Color(MapSigns.Gold, .7f), 7f, 44f);
+                        y += 5f;
+                        Text(Lang.K(page.Task), 18, new Color(MapSigns.Pale, .95f), 8f, 44f);
+                    }
+                    else Text(Lang.T(Guide.Unread), 16, new Color(MapSigns.Pale, .45f), 8f, 44f);
                     y += 6f;
                     var missing = Guide.Missing(part.Place.Id);
                     if (missing.Count > 0) Text(Lang.T("You still need:"), 17, Amber, 7f, 44f);

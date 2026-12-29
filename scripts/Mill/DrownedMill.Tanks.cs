@@ -21,6 +21,17 @@ public partial class DrownedMill
     // [texts]
     private const string ChalkWords = "A drawing in chalk, half wiped away: the small tank, with two measures in it, and an arrow at the empty stripe.";
     private const string BoatsWords = "Two halves of a ferry. Between them, at the fourth stripe, a line of brass runs through both tanks.";
+    private const string TankName = "Eight measures";
+    private const string TankMood = "Somebody has sawn a ferry in two. Each half floats by itself, and neither of them gets anywhere.";
+    private const string TankTask = "Bring both halves of the ferry up to the golden line: 4 measures of water in tank 8, and 4 in tank 5. Turn the wheel to choose the tank from which the pump draws. That tank shines. Then shoot the target of the tank into which the water has to go. The pump never stops halfway: it runs until the one is empty or the other is full. The red stone starts over.";
+    private const string TankHint = "4 cannot be measured in one go. But a full tank 5 is only 1 too much. Pour from it into tank 3 at a moment when just 1 more fits in there. So first 2 measures have to be waiting in tank 3. And where do 2 come from? The model next door has shown it: 5 poured into 3 leaves 2 behind.";
+    private const string NeedOutlet = "The outlet of tank 3: it is lashed shut, behind the bars on the left, and the pump cannot draw from there. Throw the axe from the amber boot prints into the rings, go to the blue boot prints and call it back.";
+    private const string NeedLift = "The lift up to the ferry: it is locked, and comes free when tank 3 has been full to the brim once.";
+    private static readonly string[] DrawFrom = { "Let the pump draw from tank 8", "Let the pump draw from tank 5", "Let the pump draw from tank 3" };
+    private const string SameTank = "The pump draws from this very tank. Shoot another target, or choose another tank at the wheel.";
+    private const string EmptyTank = "The tank from which the pump draws is empty. Choose another one at the wheel.";
+    private const string FullTank = "This tank is full to the brim. Nothing more goes in.";
+    private const string StartOver = "The water runs back. All 8 measures are in tank 8 again.";
     // [/texts]
 
     /// <summary>One of those who stayed too long still winds his chain.</summary>
@@ -153,6 +164,9 @@ public partial class DrownedMill
         _pump = split ? new Pump(new[] { eight, five, three }, 4, 4, 0) { Done = true } : new Pump(new[] { eight, five, three }, 8, 0, 0);
         _pump.Shut[2] = !outlet;
         if (split) eight.Part();
+        // Whoever stopped in the middle finds the water as it was.
+        else if (GameState.Left.TryGetValue(Prefix + "tanks", out string left)) _pump.Recall(left);
+        ((MillHud)Overlay).Pump = _pump;
         // The line of brass at the fourth stripe goes on over the sills.
         // Each ends where the gallery and the decks begin: two boards in the same place would flicker.
         foreach (var (z0, z1, sides) in new[] { (49.7f, 50.15f, "SEWTB"), (57.97f, 58.53f, "NSEWTB"), (66.35f, 66.8f, "NEWTB") }) _m.Box(-1.6f, 1.6f, Cross - .3f, Cross, z0, z1, Surface.Stone, Brass, "Floors", sides);
@@ -177,19 +191,24 @@ public partial class DrownedMill
         // Both boards have the same three, from left to right: below the edge of the gallery, and on posts above its rail.
         void Vaned(string board, Vector3 at, int tank)
         {
-            Paddle($"VaneTo{new[] { 8, 5, 3 }[tank]}{board}", at, Pi, () => Stroke(tank), springs: true, size: .8f);
-            if (board == "Low") Paint.Shaft(at + Up(.7f), at with { Y = Cross - .4f }, .07f, .07f, Mason.Iron, 7);
+            int holds = _pump.Tanks[tank].Holds;
+            var tone = _pump.Tanks[tank].Tone.SrgbToLinear();
+            var vane = _m.Put(new Vane { Name = $"VaneTo{holds}{board}", Springs = true, Size = .8f, Tint = tone * .8f, When = () => _pump.Can(tank) }, at, Pi);
+            vane.Struck += () => Stroke(tank);
+            vane.Refused += () => Refuse(tank);
+            Paint.Ring3(at, Vector3.Back, .69f, .05f, tone);
+            bool low = board == "Low";
+            if (low) Paint.Shaft(at + Up(.7f), at with { Y = Cross - .4f }, .07f, .07f, Mason.Iron, 7);
             else Paint.Shaft(at with { Y = Cross }, at - Up(.7f), .1f, .08f, Mason.Iron, 8);
-            // As many studs as the tank holds measures, on a small board of their own.
-            var plate = at + V(0, board == "Low" ? -1f : 1.2f, 0);
-            Paint.Block(plate - Up(.24f), V(1.5f, .48f, .06f), Tar_, rough: .004f);
-            int all = new[] { 8, 5, 3 }[tank];
-            for (int k = 0; k < all; k++)
+            // A board with words for everybody: from which tank into which. An iron strap holds it to the ring.
+            var plate = at + Up(low ? -1.14f : 1.26f);
+            Paint.Block(plate - Up(.33f), V(1.9f, .66f, .06f), Tar_, rough: .004f);
+            foreach (int s in new[] { -1, 1 })
             {
-                int row = k / 4, wide = Min(4, all - row * 4);
-                var p = plate + V((k % 4 - (wide - 1) / 2f) * .32f, all > 4 ? .11f - row * .22f : 0f, 0);
-                foreach (int s in new[] { -1, 1 }) Paint.Shaft(p + V(0, 0, s * .03f), p + V(0, 0, s * .08f), .075f, .065f, Gold, 8);
+                Paint.Beam(plate + V(-.99f, s * .33f, 0), plate + V(.99f, s * .33f, 0), .1f, .06f, tone * .8f);
+                Paint.Beam(plate + V(s * .3f, low ? .3f : -.3f, .02f), at + V(s * .3f, low ? -.6f : .6f, .02f), .05f, .04f, Mason.Iron);
             }
+            _m.Put(new Plate { Name = $"PlateTo{holds}{board}", Pump = _pump, To = tank }, plate, Pi);
         }
         for (int i = 0; i < 3; i++)
         {
@@ -198,13 +217,44 @@ public partial class DrownedMill
         }
         foreach (var (name, at) in new[] { ("SourceLow", V(4.6f, Quay, 43.2f)), ("SourceHigh", V(4.4f, Cross, 46.4f)) })
         {
-            var crank = Crank(name, at, Lang.Key("Choose the tank"), () => { _pump.Next(); Sfx.Play("stone_knock", at, -6f, 1.3f); });
+            var crank = Crank(name, at, DrawFrom[_pump.Coming], () => { _pump.Next(); Keep(); Sfx.Play("stone_knock", at, -6f, 1.3f); });
             crank.When = () => !_pump.Done;
+            // The key says to which tank it would turn.
+            _watch += () => crank.Does = DrawFrom[_pump.Coming];
+            // On the wall behind it, for whoever stands at the wheel: from where the pump draws now.
+            var board = V(at.X, at.Y + 2.75f, 41.04f);
+            Paint.Block(board - Up(.55f), V(2f, 1.1f, .08f), Tar_, rough: .004f);
+            foreach (int s in new[] { -1, 1 }) Paint.Beam(board + V(-1.04f, s * .55f, 0), board + V(1.04f, s * .55f, 0), .12f, .1f, Brass);
+            _m.Put(new Plate { Name = name + "Board", Pump = _pump, High = .74f }, board);
+        }
+        // Below and above somebody can ask what all this is about.
+        foreach (var (name, at) in new[] { ("TankNoteLow", V(-2.6f, Quay, 42.3f)), ("TankNoteHigh", V(2.6f, Cross, 44.9f)) })
+        {
+            Paint.Shaft(at, at + Up(.1f), .3f, .26f, Slate, 10);
+            Paint.Shaft(at + Up(.08f), at + Up(1.02f), .07f, .06f, Mason.Oak, 8);
+            Paint.At = new Transform3D(new Basis(Vector3.Up, Pi) * new Basis(Vector3.Right, -.7f), at + Up(1.06f));
+            Paint.Block(V(0, -.24f, 0), V(.66f, .48f, .05f), Tar_, rough: .004f);
+            Paint.Block(V(0, -.2f, .02f), V(.56f, .4f, .03f), Cream, rough: .002f);
+            foreach (var (n, x) in new[] { (3, -.17f), (5, 0f), (8, .17f) }) Digits.Draw(Paint, n, new Transform3D(Basis.Identity, V(x, 0, .045f)), .2f, Tar_, .13f, .01f);
+            Paint.At = Transform3D.Identity;
+            _m.Solid(at, .2f, 1.2f);
+            _m.Put(new Notice
+            {
+                Name = name, Head = TankName, Mood = TankMood, Task = TankTask, Hint = TankHint, When = () => !_pump.Done,
+                Needs = () => new[] { Did("outlet") ? null : NeedOutlet, Did("float") ? null : NeedLift }.Where(need => need != null).ToArray(),
+            }, at);
         }
         foreach (var (name, at) in new[] { ("ResetLow", V(7.4f, Quay, 43.2f)), ("ResetHigh", V(5.8f, Cross, 48.6f)) })
         {
             var reset = _m.Put(new StrikeStone { Name = name }, at);
-            reset.Struck += () => { if (_pump.Done) return; _pump.Set(8, 0, 0); Sfx.Play("water_fall", V(0, Quay, 56)); _resets++; };
+            reset.Struck += () =>
+            {
+                if (_pump.Done) return;
+                _pump.Set(8, 0, 0);
+                Keep();
+                Sfx.Play("water_fall", V(0, Quay, 56));
+                Overlay.Whisper(StartOver, keep: false);
+            };
             Paint.Ring(at + Up(.012f), .8f, .1f, Mason.Red, 28, .25f);
         }
         // Pipes along the floor join all three. They are let into it, no higher than a step, so that nobody has to jump.
@@ -270,19 +320,38 @@ public partial class DrownedMill
     }
 
     private FlourGhost _ghost;
-    private int _resets;
 
     private void Stroke(int tank)
     {
-        if (_pump.Stroke(tank) == 0) { Sfx.Play("stone_knock", _pump.Tanks[tank].GlobalPosition + Up(2f), -2f, .7f); return; }
+        if (_pump.Stroke(tank) == 0) return;
+        Keep();
         Sfx.Play("water_rise", _pump.Tanks[tank].GlobalPosition + Up(1f), 0f);
+    }
+
+    /// <summary>A target that does nothing says why. While the water still runs, everybody can see that.</summary>
+    private void Refuse(int tank)
+    {
+        if (_pump.Done || !_pump.Still) return;
+        Overlay.Whisper(tank == _pump.Source ? SameTank : _pump.Now[_pump.Source] == 0 ? EmptyTank : FullTank, keep: false);
+    }
+
+    /// <summary>The journey remembers how much is in which tank.</summary>
+    private void Keep()
+    {
+        GameState.Left[Prefix + "tanks"] = _pump.Written;
+        Journal.Soon();
     }
 
     /// <summary>Watches what has been poured, until both boats lie level.</summary>
     private void Measure()
     {
         float dt = 1f / Engine.PhysicsTicksPerSecond;
-        for (int i = 0; i < 3; i++) _pointer[i].LightEnergy = MoveToward(_pointer[i].LightEnergy, !_pump.Done && _pump.Source == i ? 2.4f : 0f, dt * 6f);
+        for (int i = 0; i < 3; i++)
+        {
+            _pump.Tanks[i].Chosen = !_pump.Done && _pump.Source == i;
+            _pointer[i].LightEnergy = MoveToward(_pointer[i].LightEnergy, _pump.Tanks[i].Chosen ? 2.4f : 0f, dt * 6f);
+        }
+        if (Hero(this) is { } hero) ((MillHud)Overlay).Near = hero.GlobalPosition is { X: > -20f and < 20f, Z: > 41f and < 71f };
         if (!_pump.Still) return;
         if (_pump.Now[2] == 3 && !Did("float"))
         {
@@ -294,8 +363,9 @@ public partial class DrownedMill
         if (_pump.Now[1] == 5) _ghost.Rise();
         if (_pump.Done || _pump.Now[0] != 4 || _pump.Now[1] != 4) return;
         _pump.Done = true;
+        GameState.Left.Remove(Prefix + "tanks");
         Mark("split");
-        ((Tank)_pump.Tanks[0]).Part();
+        _pump.Tanks[0].Part();
         Music.Sting("breath_taken");
         Sfx.Play("bridge_fall", V(0, Cross, 58), 0f, 1.1f);
         DungeonDirector.Rumble(this, .14f, 50f);

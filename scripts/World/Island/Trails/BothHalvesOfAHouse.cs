@@ -112,7 +112,6 @@ public partial class BothHalvesOfAHouse : Trail
         LeverAt("RoadCrank", at * Shift(2.6f, 0, -.7f), Lang.Key("Send the little cart"), () => { (_cartRun, _knocked) = (0f, 0); }, () => _cartRun < 0f).Near = 1.4f;
         for (int i = 0; i < 4; i++) { int k = i; Spot(Beacons.Sort.Place, _slabs[i], () => !_pressed[k], Up(.6f)); }
         LeverAt("BarLever", at * Shift(4.1f, 0, 2.6f), Lang.Key("Raise the bar"), RaiseBar, () => !_barTries && !Did(id)).Near = 1.4f;
-        Ask("RoadLook", at * Shift(-1.2f, 0, .1f), id, 1.5f);
         PostAt(id, Facing(469.6f, 550.2f, 10f), "hoops", "chimneys");
         if (done) { (_barUp, _pressed[0], _pressed[1], _pressed[3]) = (1f, true, true, true); }
         PoseToll(1f);
@@ -245,7 +244,6 @@ public partial class BothHalvesOfAHouse : Trail
             bool right = s == RightSwing;
             Use(right ? "FlueLeft" : "FlueRight", at * new Transform3D(Basis.Identity, new Vector3(SpotAt(s, 1).X + (right ? -.12f : .12f), .15f, -2.35f)), Lang.Key("Look down the flue"), () => Tell(right ? FlueGreen : FlueRubble), () => !Did(id), .95f).Star = new Vector3(right ? .12f : -.12f, 1.5f, -.6f);
         }
-        Ask("LensLook", at * new Transform3D(Basis.Identity, new Vector3(2.4f, .15f, -.75f)), id, 1.1f);
         var post = at * new Vector3(4.9f, 0, -5.4f);
         PostAt(id, Towards(On(post.X, post.Z), On(post.X, post.Z) + at.Basis * new Vector3(.4f, 0, -1f)), "shutter", "hoops");
         // The other half of the window hangs from the edge. One sees it from the floor of the Sink.
@@ -366,7 +364,6 @@ public partial class BothHalvesOfAHouse : Trail
             knob.Position = stand;
         }
         Use("TurnPot", at * Shift(PotX(1) - .5f, 0, 1.05f), Lang.Key("Turn the pot"), () => { _crack = (_crack + 1) % 4; Sfx.Play("stone_slide", _crackedPot.GlobalPosition, -12f, 1.8f); }, () => !Did(id), .8f).Star = new Vector3(.5f, 1.35f, -.9f);
-        Ask("PotsLook", at * Shift(.55f, 0, 1.9f), id, 1f);
         _roll = Put(Thing("ClayRoll", () => { Paint.Shaft(new Vector3(-.3f, 0, 0), new Vector3(.3f, 0, 0), .11f, .11f, Clay, 12); foreach (var (x, long_) in new[] { (-.19f, false), (-.06f, false), (.16f, true) }) Paint.Block(new Vector3(x, .09f, .05f), new Vector3(long_ ? .17f : .06f, .04f, .06f), Bone, rough: .002f); }), at * Shift(.3f, 1.75f, -.5f));
         PostAt(id, Facing(521f, 456.6f, 60f), "hoops");
         if (done) _crack = 0;
@@ -449,7 +446,6 @@ public partial class BothHalvesOfAHouse : Trail
         LeverAt("SashLever", Along_(at, 2.5f, .5f), Lang.Key("Raise the window"), Heave, () => !_heaving && !Did(id)).Near = 1.35f;
         // On this side of the window: on the other one stands a coffer.
         Use("LookUp", Along_(at, 3.7f, .9f), Lang.Key("Look up to the rim"), () => Peek(_windowAt * new Vector3(3.7f, 1.7f, 1f), HangingAt * new Vector3(0, .85f, 0), 3f), null, 1.15f).Star = new Vector3(0, 1.6f, 0);
-        Ask("WindowLook", Along_(at, 0, 2f), id, 1.1f);
         PostAt(id, at * new Transform3D(Basis.Identity, new Vector3(-3.6f, On((at * new Vector3(-3.6f, 0, 0)).X, (at * new Vector3(-3.6f, 0, 0)).Z).Y - at.Origin.Y, 0)), "hoops");
         if (done) { for (int i = 0; i < 5; i++) _raised[i] = Needed(i); _stands = 1f; }
         PoseWindow(1f);

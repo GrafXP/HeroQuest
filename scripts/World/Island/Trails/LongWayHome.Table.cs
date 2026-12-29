@@ -92,7 +92,6 @@ public partial class LongWayHome
         for (int i = 0; i < 4; i++) _guests.GetNode<Knob>($"Place{i + 1}").Star = new Vector3(0, 1.75f, -2f);
         _stool = Put(Thing("FoldingStool", () => { Paint.Block(Up(.42f), new Vector3(.46f, .06f, .4f), Plank, rough: .003f); foreach (int s in new[] { -1, 1 }) { Paint.Beam(new Vector3(s * .17f, 0, -.17f), new Vector3(s * .17f, .42f, .15f), .05f, .05f, Tar, Vector3.Right); Paint.Beam(new Vector3(s * .13f, 0, .17f), new Vector3(s * .13f, .42f, -.15f), .05f, .05f, Tar, Vector3.Right); } }), at);
         Use("SitDown", at * Shift(0, 0, 1.95f), Lang.Key("Sit down"), SitWithThem, () => Hero is { Seated: false }, .85f).Star = new Vector3(0, .95f, -.35f);
-        Ask("TableLook", at * Shift(-2.9f, 0, 1.7f), id, 1.3f);
         // What a finished round brings.
         _cutlery = Put(Thing("CutleryMap", () =>
         {

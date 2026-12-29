@@ -39,6 +39,8 @@ public static class GameState
     public static int Beaten;
     /// <summary>Things that grow again: when they were taken, in days since the beginning.</summary>
     public static readonly Dictionary<string, float> Taken = new();
+    /// <summary>How a machine was left in the middle of a puzzle: its name, and whatever it needs to go on from there.</summary>
+    public static readonly Dictionary<string, string> Left = new();
     /// <summary>Where the hero last rested on the island. A journey without Here goes on from there.</summary>
     public static (Vector3 At, float Yaw)? Resume;
     /// <summary>Where the hero stands right now. The journey goes on at this place.</summary>
@@ -77,6 +79,7 @@ public static class GameState
         (Resume, Here, Place, Return, Journey, Beaten) = (null, null, "", false, !full, 0);
         Done.Clear();
         Taken.Clear();
+        Left.Clear();
         Met.Clear();
         Chronicle.Clear();
         if (full) Satchel.Fill();

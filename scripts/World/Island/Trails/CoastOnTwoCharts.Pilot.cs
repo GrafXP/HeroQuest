@@ -91,7 +91,6 @@ public partial class CoastOnTwoCharts
             }, null, .8f).Star = new Vector3(.68f, 1.2f, 0);
         }
         LeverAt("VaneLever", new Transform3D(new Basis(Vector3.Up, Pi / 2f), Stage + new Vector3(-.62f, 0, 4.45f)), Lang.Key("Let the vane down"), DropVane, () => !Did(id) && _dipped <= 0f).Near = 1.3f;
-        Ask("RailLook", new Transform3D(Basis.Identity, Stage + new Vector3(-.75f, 0, -2.6f)), id, 1.1f);
         Post(id, 1051.6f, 447.4f, -90f, "slits", "mask");
         // The pennant on the pole where the leap to the white rock begins.
         _pennant = Put(Thing("LeapPennant", () => { for (int i = 0; i < 3; i++) Paint.Tri(new Vector3(0, -.45f * i, 0), new Vector3(0, -.45f * i - .38f, 0), new Vector3(-1.2f + .2f * i, -.45f * i - .19f, -.3f), i % 2 == 0 ? Red : Salt, .5f); }, 300f), new Transform3D(Basis.Identity, On(1119f, 525.6f) + Up(4.9f)));
@@ -195,7 +194,6 @@ public partial class CoastOnTwoCharts
         Flush("HookCatchLook", 60f);
         _slate = Put(Thing("DepthStrip", DepthStrip), at * new Transform3D(new Basis(Vector3.Right, -.4f), new Vector3(0, .16f, .5f)));
         _slate.Visible = done;
-        Ask("SlitLook", at * Shift(1.2f, 0, 2.3f), id, 1.3f);
         Post(id, 1177.6f, 526.2f, 110f, "mask");
         if (done) (_across, _above) = (RightAcross, RightAbove);
         PoseSlits(1f);
@@ -288,7 +286,6 @@ public partial class CoastOnTwoCharts
         Use("MoveNotch", at * Shift(.85f, 0, 1.55f), Lang.Key("Move the notch"), () => { _notchSide = (_notchSide + 1) % 4; Sfx.Play("stone_knock", at * Up(.9f), -10f, 1.6f); }, Free, 1.2f).Star = new Vector3(0, 1.35f, -.5f);
         Use("TurnChart", at * Shift(0, 0, 1.65f), Lang.Key("Turn the chart over"), () => { _turnedOver = !_turnedOver; Sfx.Play("page_turn", at * Up(.9f), -2f, .9f); }, Free, 1.1f).Star = new Vector3(0, 1.35f, -.5f);
         LeverAt("PressLever", at * Turn(1.75f, 0, 1.1f, 0), Lang.Key("Close the frame"), CloseFrame, Free).Near = 1.25f;
-        Ask("TableLook", at * Shift(-.3f, 0, 2f), id, 2f);
         Post(id, 1031.6f, 845.8f, 10f, "pans");
         if (done) (_stripSide, _notchSide, _turnedOver) = (3, 1, true);
         foreach (var print in _prints) print.Visible = done;

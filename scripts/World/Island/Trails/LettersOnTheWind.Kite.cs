@@ -147,7 +147,6 @@ public partial class LettersOnTheWind
             Paint.Shaft(new Vector3(-.12f, 0, 0), new Vector3(.12f, 0, 0), .09f, .09f, Lime, 10);
         }), at * Shift(-1.62f, 1.05f, 0));
         Put(new Lever { Name = "ToyCrank", Does = Lang.Key("Let the glider fly"), When = () => _flight < 0f && !Did(id), Done = Launch, Near = 1.35f }, at * Shift(-1.9f, 0, .5f));
-        Ask("ToyLook", at * Shift(.4f, 0, 1.6f), id, 1.7f);
         Post(id, 184.4f, 502.4f, 20f, "yard");
         // The post stands on the paving of the terrace.
         GetNode<Node3D>("Post_b4").Position = new Vector3(184.6f, 66.12f, 500.6f);
@@ -312,8 +311,6 @@ public partial class LettersOnTheWind
         _cam = Put(Thing("Cam", Cam), new Transform3D(new Basis(Vector3.Up, yaw + .4f), box + Up(.08f)));
         _cam.Visible = false;
         (_drop, _open) = done ? (1f, 1f) : (0f, 0f);
-        var look = throw_ + along * -2.2f;
-        Ask("CraneLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), id, 2f);
         // First the throw from the first mark, then the call from the second one.
         Spot(Beacons.Sort.Place, throw_ + Up(.13f), () => Hero is { WeaponAway: false }, .8f);
         Spot(Beacons.Sort.Place, recall + Up(.13f), () => Hero is { WeaponAway: true }, .8f);
@@ -488,7 +485,6 @@ public partial class LettersOnTheWind
         letterKnob.Star = new Vector3(0, 1.75f, -.5f);
         LeverAt("KiteLever", at * Shift(1.85f, 0, .45f), Lang.Key("Let the kite go"), SendKite, () => KiteWaits).Near = 1.35f;
         Use("Cleat", new Transform3D(Basis.Identity, Balcony + new Vector3(.45f, 0, .5f)), Lang.Key("Loosen the line"), Loosen, () => _out && _kiteWay < 0f, 1.7f).Star = new Vector3(.65f, 1.2f, .4f);
-        Ask("KiteLook", at * Shift(0, 0, 1.55f), id, 1.7f);
         PostAt(id, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), new Vector3(261.35f, Court, 646f)), "drum");
         if (Did(id)) (_stones, _letters) = (false, false);
         _stoneBag.Visible = _stones;

@@ -183,7 +183,6 @@ public partial class LongWayHome : Trail
         Put(new Lever { Name = "CartLeverLow", Says = Order, Done = SendCart, When = Rests }, new Transform3D(new Basis(Vector3.Up, -Pi / 2f), crank));
         var peg = Put(new Lever { Name = "PegLever", Says = () => _over ? Lang.Key("Lay the line under the peg") : Lang.Key("Lay the line over the peg"), Done = () => { _over = !_over; Sfx.Play("rope_brake", _peg + Up(2f), -8f, 1.4f); }, When = () => Rests() && Both }, new Transform3D(new Basis(Vector3.Up, -2.2f), On(366f, 659.6f)));
         peg.Near = 1.5f;
-        Ask("ParcelLook", new Transform3D(Basis.Identity, On(363.6f, 652.4f)), id, 2f);
         // From here one glides, as soon as there is a loop to glide through.
         Spot(Beacons.Sort.Place, foot + Up(high + .06f), () => _raised > .9f && !_free, .5f);
         Spot(Beacons.Sort.Aim, _loop, () => _raised > .9f && !_free, Vector3.Zero);

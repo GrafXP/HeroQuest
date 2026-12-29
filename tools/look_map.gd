@@ -36,6 +36,8 @@ func run():
         hero.call("Teleport", scout.call("WhereIs", id) + Vector3(1.4, .3, 0), .8)
         for i in 18: await physics_frame
         if id == "mark_pier": await snap(folder + "/note.jpg")
+        # Two of the question marks are read, all others are not.
+        if id in ["trail_a1", "trail_a4"]: world.find_child("Sign_" + id.substr(6), true, false).call("Use", hero)
     # What stands in the texts of the game itself.
     for words in [["BreadForTheRoad", ["BadPrint", "GoodPrint", "Ramp"]]]:
         var code := FileAccess.get_file_as_string("res://scripts/World/Island/Trails/%s.cs" % words[0])
@@ -51,6 +53,8 @@ func run():
     view.call("Closer", 5.)
     view.call("LookAt", Vector2(scout.call("WhereIs", "trail_a5").x, scout.call("WhereIs", "trail_a5").z))
     await snap(folder + "/map_place.jpg")
+    view.call("LookAt", Vector2(scout.call("WhereIs", "trail_a4").x, scout.call("WhereIs", "trail_a4").z))
+    await snap(folder + "/map_read.jpg")
     await tap("quest_log")
     await snap(folder + "/log.jpg")
     quit()

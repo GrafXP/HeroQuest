@@ -31,7 +31,13 @@ public partial class Tank : Node3D
     public float Speed = 1f;
     public bool Still => IsEqualApprox(Level, Want);
     public AnimatableBody3D Raft { get; private set; }
-    private MeshInstance3D _water;
+    /// <summary>The pump draws from here: the whole frame shines.</summary>
+    public bool Chosen;
+    /// <summary>Every tank has a colour of its own. Its number, its vane and the flag of its boat have the same.</summary>
+    public Color Tone => Holds switch { 8 => new Color("f7b04a"), 5 => new Color("5fc0ff"), _ => new Color("a4e06c") };
+    private MeshInstance3D _water, _glow;
+    private StandardMaterial3D _shine;
+    private float _lit, _time;
     private readonly StaticBody3D[] _panes = new StaticBody3D[2];
     private static StandardMaterial3D _glass, _wet;
 
@@ -80,13 +86,49 @@ public partial class Tank : Node3D
             foreach (int s in new[] { -1, 1 })
             {
                 paint.Beam(new Vector3(s * (Half + w * .4f), y, -long_), new Vector3(s * (Half + w * .4f), y, long_), w * .4f, h, col);
-                paint.Beam(new Vector3(-long_, y, s * (Half + w * .4f)), new Vector3(long_, y, s * (Half + w * .4f)), w * .4f, h, col);
+                // Not across the opening for the boat.
+                if (Door >= 0f && y > Door) foreach (int e in new[] { -1, 1 }) paint.Beam(new Vector3(e * 1.75f, y, s * (Half + w * .4f)), new Vector3(e * 2.9f, y, s * (Half + w * .4f)), w * .4f, h, col);
+                else paint.Beam(new Vector3(-long_, y, s * (Half + w * .4f)), new Vector3(long_, y, s * (Half + w * .4f)), w * .4f, h, col);
             }
         }
         AddChild(new MeshInstance3D { Name = "Frame", Mesh = paint.Bake(House.Look) });
+        if (Solid) Number(paint);
         AddChild(_water = new MeshInstance3D { Name = "Body", Mesh = new BoxMesh { Size = new Vector3(Half * 2f - t * 1.5f, 1f, Half * 2f - t * 1.5f), Material = WaterPaint }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off });
         if (Boat) Launch(paint);
         Settle();
+    }
+
+    /// <summary>
+    /// How many measures it holds, large on every side, and a small number at every mark, as on a jug. Then the same number
+    /// and the edges once more, as they shine while the pump draws from here.
+    /// </summary>
+    private void Number(Painter paint)
+    {
+        var tone = Tone.SrgbToLinear();
+        for (int side = 0; side < 4; side++)
+        {
+            var face = new Transform3D(new Basis(Vector3.Up, side * Pi / 2f), Vector3.Zero);
+            Transform3D On(float x, float y, float out_ = .16f) => face * new Transform3D(Basis.Identity, new Vector3(x, y, Half + out_));
+            Digits.Draw(paint, Holds, On(-2.75f, 1.05f), 1.5f, tone, thick: 0f);
+            for (int k = 1; k < Holds; k++)
+            {
+                bool goal = k == Goal, door = Door >= 0f && k > Door && side % 2 == 0;
+                Digits.Draw(paint, k, On(door ? 3.3f : 1.72f, goal ? k * Step + .37f : k * Step), goal ? .52f : .42f, goal ? Gold : Chalk, thick: 0f);
+            }
+        }
+        // A coat of paint on the glass. From behind, through the water, nobody has to read it the wrong way around.
+        AddChild(new MeshInstance3D { Name = "Numbers", Mesh = paint.Bake(new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1f, EmissionEnabled = true, Emission = new Color("2a2a26") }), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        var light = new Painter(580 + Holds);
+        float high = Holds * Step;
+        for (int side = 0; side < 4; side++)
+        {
+            var turn = new Basis(Vector3.Up, side * Pi / 2f);
+            Digits.Draw(light, Holds, new Transform3D(turn, Vector3.Zero) * new Transform3D(Basis.Identity, new Vector3(-2.75f, 1.05f, Half + .19f)), 1.5f, Colors.White, .17f, 0f);
+            light.Beam(turn * new Vector3(Half, 0, Half), turn * new Vector3(Half, high, Half), .36f, .36f, Colors.White);
+            foreach (float y in new[] { 0f, high }) light.Beam(turn * new Vector3(-Half, y, Half), turn * new Vector3(Half, y, Half), .28f, .28f, Colors.White);
+        }
+        _shine = new StandardMaterial3D { AlbedoColor = new Color(Tone, 0f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
+        AddChild(_glow = new MeshInstance3D { Name = "Glow", Mesh = light.Bake(null), MaterialOverride = _shine, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false });
     }
 
     /// <summary>Half of a ferry: as long as the tank, and as wide as a door on both sides of the middle.</summary>
@@ -137,6 +179,12 @@ public partial class Tank : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_glow != null && (Chosen || _lit > 0f))
+        {
+            (_lit, _time) = (MoveToward(_lit, Chosen ? 1f : 0f, (float)delta * 3f), _time + (float)delta);
+            _glow.Visible = _lit > 0f;
+            _shine.AlbedoColor = new Color(Tone, _lit * (.8f + .2f * Sin(_time * 3f)));
+        }
         if (Still) return;
         Level = MoveToward(Level, Want, Speed * (float)delta);
         Settle();
@@ -165,17 +213,30 @@ public sealed class Pump
 
     public bool Still => Tanks.All(t => t.Still);
 
+    /// <summary>The tank from which it draws after another turn of the wheel.</summary>
+    public int Coming
+    {
+        get
+        {
+            int next = Source;
+            do next = (next + 1) % Tanks.Length; while (Shut[next]);
+            return next;
+        }
+    }
+
     public void Next()
     {
-        if (Done) return;
-        do Source = (Source + 1) % Tanks.Length; while (Shut[Source]);
+        if (!Done) Source = Coming;
     }
+
+    /// <summary>How much one stroke into this tank would move now.</summary>
+    public int Much(int to) => Done || to == Source || !Still ? 0 : Min(Now[Source], Tanks[to].Holds - Now[to]);
+    public bool Can(int to) => Much(to) > 0;
 
     /// <summary>One stroke into this tank. Returns how much has moved.</summary>
     public int Stroke(int to)
     {
-        if (Done || to == Source || !Still) return 0;
-        int much = Min(Now[Source], Tanks[to].Holds - Now[to]);
+        int much = Much(to);
         if (much == 0) return 0;
         Now[Source] -= much;
         Now[to] += much;
@@ -193,6 +254,24 @@ public sealed class Pump
     }
 
     private void Show() { for (int i = 0; i < Tanks.Length; i++) Tanks[i].Go(Now[i]); }
+
+    /// <summary>For the journey: what is in the tanks, and from which it draws.</summary>
+    public string Written => string.Join(",", Now.Append(Source));
+
+    /// <summary>As it was left. Anything that cannot be is ignored, and everything stays as it is.</summary>
+    public bool Recall(string written)
+    {
+        var parts = (written ?? "").Split(',');
+        if (Done || parts.Length != Tanks.Length + 1) return false;
+        var read = new int[parts.Length];
+        for (int i = 0; i < parts.Length; i++) if (!int.TryParse(parts[i], out read[i]) || read[i] < 0) return false;
+        int from = read[^1];
+        if (from >= Tanks.Length || Shut[from] || read.SkipLast(1).Sum() != Now.Sum()) return false;
+        for (int i = 0; i < Tanks.Length; i++) if (read[i] > Tanks[i].Holds) return false;
+        for (int i = 0; i < Tanks.Length; i++) Tanks[i].Go(Now[i] = read[i], true);
+        Source = from;
+        return true;
+    }
 }
 
 /// <summary>

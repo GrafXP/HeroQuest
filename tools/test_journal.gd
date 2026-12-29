@@ -4,10 +4,11 @@
 # "first" and "second" belong together and need two processes, one after the other, with the same -- --saves=<empty folder>.
 extends "res://tools/test_mechanics.gd"
 
-const PAGES := ["keep", "parting", "anywhere", "inside", "gone", "fights", "button", "entrance", "older", "anew", "slots", "copies", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
+const PAGES := ["keep", "parting", "anywhere", "inside", "gone", "tanks", "fights", "button", "entrance", "older", "anew", "slots", "copies", "damaged", "coffer", "painting", "sound", "loud", "tongues"]
 const MENU := "res://scenes/MainMenu.tscn"
 const ISLAND := "res://scenes/World.tscn"
 const HOUSE := "res://scenes/CliffMonastery.tscn"
+const MILL := "res://scenes/DrownedMill.tscn"
 var saves := ""
 
 func run():
@@ -281,6 +282,38 @@ func gone() -> bool:
     await again()
     if not await enter("GoOn"): return true
     check(flat(player.global_position, Vector3(whole["X"], 0, whole["Z"])) < 1. and player.is_on_floor(), "a house that is no more: %.1v" % player.global_position)
+    return true
+
+## Whoever stops in the middle of the puzzle with the three tanks finds the water as it was. Entries from before that was
+## kept, and such that cannot be, begin with a full tank and open all the same.
+func tanks() -> bool:
+    await open_house("float", MILL)
+    player.call("Teleport", Vector3(5.86, 1.25, 47.31), PI)
+    await tick(60)
+    var stood := player.global_position
+    bag().call("Keep")
+    var whole := page()
+    check(whole.get("Left") == {}, "nothing has been poured yet: %s" % [whole.get("Left")])
+    for kind in [[null, "800 from 8"], [{}, "800 from 8"], [{"mill_lower_tanks": "3,2,3,1"}, "323 from 5"], [{"mill_lower_tanks": "1,5,2,2"}, "152 from 3"], [{"mill_lower_tanks": "9,9,9,0"}, "800 from 8"],
+            [{"mill_lower_tanks": "8,0"}, "800 from 8"], [{"mill_lower_tanks": "0,5,3,7"}, "800 from 8"], [{"mill_lower_tanks": "water"}, "800 from 8"], [{"mill_lower_tanks": ""}, "800 from 8"]]:
+        var changed := whole.duplicate(true)
+        changed.erase("Left")
+        if kind[0] != null: changed["Left"] = kind[0]
+        await again()
+        alter(changed)
+        await again()
+        if not await enter("GoOn", MILL): return true
+        check(world.get("Measured") == kind[1], "%s: %s" % [kind[0], world.get("Measured")])
+        check(player.global_position.distance_to(stood) < .3 and player.is_on_floor(), "%s: at %.1v, stood at %.1v" % [kind[0], player.global_position, stood])
+        if kind[1] != "323 from 5": continue
+        # The wheel turns, the game is closed at once, and the next day it still points there.
+        await stand(Vector3(4.6, 1.2, 44.3), Vector3(4.6, 1.2, 43.2))
+        await tick(10)
+        await press("use")
+        await tick(20)
+        check(page()["Left"]["mill_lower_tanks"] == "3,2,3,2", "on the disk: %s" % [page()["Left"]])
+        await round_trip(MILL)
+        check(world.get("Measured") == "323 from 3" and world.find_child("Tank3", true, false).get("Chosen"), "and back again: %s" % world.get("Measured"))
     return true
 
 ## Whoever stops in the middle of a fight with a warden is there again, and so is the warden, with all its strength. A

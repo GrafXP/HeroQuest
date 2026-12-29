@@ -105,16 +105,17 @@ func loaf() -> bool:
     await tick(10)
     var gift := trail.get_node_or_null("trail_a1_gift") as Node3D
     if not check(gift != null, "a loaf"): return false
-    await stand(gift, trail.get_node("OvenLook").global_position - gift.global_position)
+    await stand(gift, part("PressDoor").global_transform * Vector3(-3., 0, .1) - gift.global_position)
     await press("use")
     await tick(20)
     check(not is_instance_valid(gift) or gift.is_queued_for_deletion(), "taken: '%s'" % player.get("OfferedPrompt"))
     return check(part("Hub").visible, "and the hub lies on the signpost")
 
-## Without the hub nothing rolls, but the cradle can be looked at.
+## Without the hub nothing rolls.
 func nohub() -> bool:
     check(not part("Hub").visible, "no hub yet")
-    return check(await use(part("NoHub")), "a word about it")
+    await stand(part("RollHub"))
+    return check(player.get("OfferedPrompt") == "", "nothing to roll: '%s'" % player.get("OfferedPrompt"))
 
 func sign() -> bool:
     var turn := func(n: int, times: int):
@@ -139,7 +140,8 @@ func sign() -> bool:
 
 ## The chimes let the boots down, in the same visit.
 func chimes() -> bool:
-    check(await use(part("OakLook")), "the boots are tied up")
+    for i in 2: await stand(part("Sign_a3"))
+    check(not trail.get("_rung"), "the boots are tied up")
     for i in 3:
         world.get_node("HomeMeadows/OakLatch").call("Set", true)
     await tick(30)
@@ -336,18 +338,14 @@ func again() -> bool:
 
 # ---- trail B -------------------------------------------------------------------------------------------------------
 func finder() -> bool:
-    # The note opens by itself. At the left end of the frame one can ask for the hint.
-    await stand(part("FinderPin"), part("FinderPin").global_basis * Vector3(-1.35, 0, 0))
-    await tick(20)
+    # Whoever reads the question mark sees the note, and the pin beside it stays the pin.
+    for i in 2: await stand(part("Sign_b1"))
     var note := get_first_node_in_group("guide_card")
-    check(note.get("Id") == "trail_b1" and note.get("Stage") == 1, "the note: %s, %d" % [note.get("Id"), note.get("Stage")])
-    check(player.get("OfferedNode") == part("FinderLook") and player.get("OfferedPrompt") == "Get a hint", "at the left end: %s" % player.get("OfferedPrompt"))
-    await press("use")
-    check(note.get("Stage") == 2, "the hint")
-    await tick(22)
-    await press("use")
-    check(note.get("Stage") == 0, "put away")
-    await tick(22)
+    check(note.get("Stage") == 0 and player.get("OfferedPrompt") == "Look at it", "at the question mark: %d '%s'" % [note.get("Stage"), player.get("OfferedPrompt")])
+    for stage in [1, 2, 0]:
+        await press("use")
+        check(note.get("Id") == "trail_b1" and note.get("Stage") == stage, "the note: %s, %d" % [note.get("Id"), note.get("Stage")])
+        await tick(22)
     await pull("FinderPin", Vector3.ZERO)
     check(not done("trail_b1"), "the pin is stuck")
     for i in 2: await pull("FinderSlide", Vector3.ZERO)
@@ -417,9 +415,8 @@ func litlamps() -> bool:
 
 ## With cold lamps there is nothing to read.
 func shadow() -> bool:
-    await stand(part("WallLook"))
+    await stand(part("PullRing"))
     check(not trail.get("_lit") and not trail.get("_near").visible, "no shadow")
-    check(player.get("OfferedPrompt") in ["Look at it", "Get a hint"], "'%s'" % player.get("OfferedPrompt"))
     for i in 2: world.get_node("HighCliffs/Lamp%d" % (i + 1)).call("Ignite")
     await tick(90)
     return check(trail.get("_lit") and trail.get("_near").visible, "both lamps burn, and there are shadows")
@@ -685,7 +682,7 @@ func circle_() -> bool:
 func nopeat() -> bool:
     check(part("Band").visible and not part("SlitFrame").visible, "the strip hangs there, the slits are missing")
     await stand(part("TurnStrip"))
-    return check(player.get("OfferedPrompt") in ["", "Look at it", "Get a hint"], "nothing to turn: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "", "nothing to turn: '%s'" % player.get("OfferedPrompt"))
 
 func peat() -> bool:
     await pull("FoldStrip", Vector3.ZERO)
@@ -881,7 +878,7 @@ func hunters() -> bool:
 
 func norings() -> bool:
     await stand(part("Cleats").get_node("Place1"))
-    return check(player.get("OfferedPrompt") in ["Look at it", "Get a hint"], "the box is shut: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "", "the box is shut: '%s'" % player.get("OfferedPrompt"))
 
 func rings() -> bool:
     var cleats := part("Cleats")
@@ -906,7 +903,7 @@ func rings() -> bool:
 func nofence() -> bool:
     check(part("BranchScreen").visible and part("FenceBolt").visible, "a screen, and a bolt")
     await stand(part("FenceWalk"), part("FenceWalk").global_basis * Vector3(0, 0, .8))
-    return check(player.get("OfferedPrompt") in ["", "Look at it", "Get a hint"], "the lever is behind the screen: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "", "the lever is behind the screen: '%s'" % player.get("OfferedPrompt"))
 
 func fence() -> bool:
     var walk := func():
@@ -997,7 +994,7 @@ func nocork() -> bool:
     world.call("Ebb", true)
     await tick(10)
     await stand(part("CorkWinch"))
-    return check(player.get("OfferedPrompt") in ["Look at it", "Get a hint"], "a winch without a handle: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "", "a winch without a handle: '%s'" % player.get("OfferedPrompt"))
 
 func corkbell() -> bool:
     # With a full lake all of it lies under water.
@@ -1044,7 +1041,7 @@ func well() -> bool:
 
 func nominnow() -> bool:
     await stand(part("PoolWheel1"))
-    return check(player.get("OfferedPrompt") in ["", "Look at it", "Get a hint"], "without water nothing turns: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "", "without water nothing turns: '%s'" % player.get("OfferedPrompt"))
 
 func minnow() -> bool:
     var pools := func() -> Array: return Array(trail.get("_pools"))
@@ -1315,7 +1312,7 @@ func slits() -> bool:
 
 func nopilot() -> bool:
     await stand(part("MoveStrip"))
-    return check(player.get("OfferedPrompt") in ["Look at it", "Get a hint"] and not part("Shallows").visible, "the strip is missing: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "" and not part("Shallows").visible, "the strip is missing: '%s'" % player.get("OfferedPrompt"))
 
 func pilot() -> bool:
     var shut := func():
@@ -1502,7 +1499,7 @@ func siphon() -> bool:
 
 func noshutters() -> bool:
     await stand(part("ShutterBob").get_node("Place5"))
-    return check(player.get("OfferedPrompt") in ["", "Look at it", "Get a hint"], "no weight: '%s'" % player.get("OfferedPrompt"))
+    return check(player.get("OfferedPrompt") == "", "no weight: '%s'" % player.get("OfferedPrompt"))
 
 func shutters() -> bool:
     var bob := part("ShutterBob")

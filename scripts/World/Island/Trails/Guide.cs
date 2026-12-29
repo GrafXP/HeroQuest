@@ -260,6 +260,9 @@ public static class Guide
     public static readonly string HintHead = Key("Hint");
     /// <summary>The hero has seen the note of this puzzle.</summary>
     public static bool Read(string id) => Of(id) is { } page && Chronicle.Words.Exists(w => w.Spot == id && w.Text == page.Task);
+    /// <summary>Map and log may show the note: it has been read at its question mark, or there is nothing left to give away.</summary>
+    public static bool Shows(string id) => Did(id) || Read(id);
+    public static readonly string Unread = Key("You have not read the question mark there yet.");
     /// <summary>The hero has asked for the hint.</summary>
     public static bool Hinted(string id) => Of(id) is { } page && Chronicle.Words.Exists(w => w.Spot == id && w.Text == page.Hint);
     /// <summary>These words belong to the note itself, and the log shows them there.</summary>

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using HeroQuest.Audio;
 using HeroQuest.Combat;
 using HeroQuest.Core;
 using HeroQuest.Dungeon;
@@ -54,7 +53,7 @@ public partial class Beacons : Node3D
         foreach (var node in island.GetChildren()) if (node is Trail trail) Collect(trail, trail);
         // Chests and fires belong to nobody's trail, but the key works them as well.
         var others = GetTree().GetNodesInGroup(IUsable.Group).OfType<Node3D>().Where(n => n is IUsable and not (Reader or Wild.Animal)).ToList();
-        foreach (var reader in _readers) if (reader.Post is { } post) Settle(reader, post, island.Land, others);
+        foreach (var reader in _readers) Settle(reader, reader.Post, island.Land, others);
     }
 
     /// <summary>
@@ -123,7 +122,7 @@ public partial class Beacons : Node3D
             {
                 case Reader reader:
                     _readers.Add(reader);
-                    if (reader.Post != null) Add(trail, reader, Sort.Look, () => reader.Live, Vector3.Up * reader.High, .4f);
+                    Add(trail, reader, Sort.Look, () => reader.Live, Vector3.Up * reader.High, .4f);
                     break;
                 case Lever lever: Add(trail, lever, Sort.Use, () => lever.Live, lever.Star ?? Vector3.Up * 1.45f, .52f).Always = lever.Always; break;
                 case Knob { Reads: true } words: Add(trail, words, Sort.Look, () => words.Live, Vector3.Up * 1.25f, .3f).Always = words.Always; break;
@@ -272,22 +271,6 @@ public partial class Beacons : Node3D
             var lies = spot.Ring.Transform.Basis.Orthonormalized();
             spot.Ring.Transform = spot.Ring.Transform with { Basis = lies.Scaled(Vector3.One * Max(.01f, r)) };
         }
-        if (look) Introduce(hero);
-    }
-
-    /// <summary>Whoever comes to a puzzle for the first time gets its note without having to ask.</summary>
-    private void Introduce(PlayerController hero)
-    {
-        if (GuideCard.Of(this) is not { } card || hero.Current != PlayerController.State.Move || !hero.IsOnFloor() || Music.Fighting) return;
-        // The note of the puzzle he comes from makes room, but not while he still stands there.
-        if (card.Stage > 0 && Atlas.Posts.TryGetValue(card.Id, out var last) && last.DistanceTo(hero.GlobalPosition) < 12f) return;
-        foreach (var reader in _readers)
-        {
-            var way = reader.GlobalPosition - hero.GlobalPosition;
-            if (Abs(way.Y) > 2.4f || new Vector2(way.X, way.Z).Length() > 5.5f || !reader.Live || Guide.Read(reader.Id)) continue;
-            card.Open(reader.Id);
-            return;
-        }
     }
 
     // For the tests.
@@ -309,15 +292,15 @@ public partial class Hotspot : Node3D
 }
 
 /// <summary>
-/// Where the hero can ask what a puzzle is about: in front of it, and at its post. First comes what has to be done, whoever
-/// asks again gets a hint, and after that the note can be put away.
+/// Where the hero can ask what a puzzle is about: at the question mark beside its post, and nowhere else. First comes what has
+/// to be done, whoever asks again gets a hint, and after that the note can be put away.
 /// </summary>
 public partial class Reader : Knob, IUsable
 {
     public string Id = "";
     public float High = 1.35f;
-    /// <summary>Where the post stands to which it belongs, or null for a place before the puzzle itself.</summary>
-    public Transform3D? Post;
+    /// <summary>Where the post stands to which it belongs.</summary>
+    public Transform3D Post;
     /// <summary>Places beside it that would do, the best one first, until one of them has been taken.</summary>
     internal Vector3[] Choices;
     public bool Last => true;
@@ -327,6 +310,6 @@ public partial class Reader : Knob, IUsable
         (Late, Star, Hands) = (true, null, false);
         When = () => Water.LevelAt(GlobalPosition) < GlobalPosition.Y + .3f;
         Says = () => GameState.Done.Contains(Id) ? "" : (GuideCard.Of(this) is { } card && card.Id == Id ? card.Stage : 0) switch { 1 => Lang.Key("Get a hint"), 2 => Lang.Key("Put the note away"), _ => Lang.Key("Look at it") };
-        Done = () => GuideCard.Of(this)?.Next(Id);
+        Done = () => GuideCard.Of(this)?.Next(Id, GlobalPosition);
     }
 }

@@ -117,7 +117,6 @@ public partial class LongWayHome
         }, 260f), at);
         LeverAt("MaskLever", at * Shift(-1.1f, 0, 8f), Lang.Key("Lower the mask"), LowerMask, () => !_lowering && !Did(id)).Near = 1.4f;
         LeverAt("BrineLever", at * Shift(.8f, 0, 8f), Lang.Key("Begin anew with the pans"), () => { for (int i = 0; i < 9; i++) _white[i] = First.Contains(i); Keep(); Sfx.Play("water_fall", at.Origin, -2f, 1f); }, () => HasBrine && !_lowering && !Did(id)).Near = 1.4f;
-        Ask("PansLook", at * Shift(-.1f, 0, 9.3f), id, 2.1f);
         _rubbing = Put(Thing("SeatRubbing", () =>
         {
             Paint.Block(new Vector3(0, -.36f, 0), new Vector3(2.02f, .74f, .012f), Bone, rough: .002f);

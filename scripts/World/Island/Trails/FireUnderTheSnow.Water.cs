@@ -86,7 +86,6 @@ public partial class FireUnderTheSnow
         for (int i = 0; i < 3; i++) _bob.GetNode<Knob>($"Place{i + 1}").Star = new Vector3(0, 1.35f, -.7f);
         Put(new Lever { Name = "TubeTap", Says = () => _tapOpen ? Lang.Key("Close the tap") : Lang.Key("Open the tap"), Done = TurnTap, When = () => !Did(id) && _emptying <= 0f, Near = 1.25f }, Along_(at, 2.05f, .35f));
         Use("TubePump", Along_(at, -1.45f, 1.1f), Lang.Key("Work the pump"), Prime, () => !Did(id) && _emptying <= 0f, 1.1f).Star = new Vector3(0, 1.25f, -.55f);
-        Ask("TubeLook", Along_(at, .4f, 2.1f), id, 1.4f);
         PostAt(id, Facing(637.3f, 110.7f, -10f), "gauge");
         if (done) (_filled, _wants, _tapOpen) = (1f, 1f, true);
         OutfitBobs();
@@ -258,7 +257,6 @@ public partial class FireUnderTheSnow
         }, () => !Did(id), .95f).Says = () => _clipped ? Lang.Key("Open the clip") : Lang.Key("Clip the cord");
         GetNode<Knob>("ClipCord").Star = new Vector3(.3f, 1.65f, -.6f);
         _spill = Put(Thing("IceSpill", () => { Paint.Beam(Vector3.Zero, new Vector3(1.4f, -.2f, -1.6f), .5f, .07f, Water_); Paint.Beam(new Vector3(1.4f, -.2f, -1.6f), new Vector3(3.4f, -11f, -2.2f), .5f, .07f, Water_); }, 260f), new Transform3D(Basis.Identity, On(_mouthAt[2].X + .4f, _mouthAt[2].Z - 1.6f) + Up(.12f)));
-        Ask("ShutterLook", Along_(at, 0, 2f), id, 1.1f);
         PostAt(id, Facing(719.6f, 129f, -20f), "gauge");
         OutfitShutters();
         OutfitBobs();
@@ -359,7 +357,6 @@ public partial class FireUnderTheSnow
         LeverAt("SteamLever", Along_(at, -1.55f, 1f), Lang.Key("Let steam in"), LetSteam, () => !Did(id)).Near = 1.2f;
         LeverAt("ColdLever", Along_(at, -.35f, 1f), Lang.Key("Let cold water in"), LetCold, () => !Did(id)).Near = 1.2f;
         LeverAt("ToothLever", Along_(at, .85f, 1f), Lang.Key("Let the tooth fall"), Seat, () => !Did(id)).Near = 1.2f;
-        Ask("PumpLook", at * Shift(1.7f, 0, 2.1f), id, 1.6f);
         Post(id, 553f, 285.4f, 10f, "rivet");
         _pumpSteam = Mist("PumpSteam", at * new Vector3(-1.05f, 2.3f, -.5f), .2f, 16, 1.6f, 200f);
         if (done) (_notch, _seated) = (2, 3);

@@ -109,7 +109,6 @@ public partial class BreadForTheRoad
             Tell(Dance);
         }, () => _rung && _dance < 0f && !Did(id), 1.3f).Star = new Vector3(0, 1.3f, -.6f);
         Guide.Chimed = () => IsInstanceValid(this) && Chimed;
-        Ask("OakLook", at * Shift(0, 0, 1.6f), id, 1.9f);
         Post(id, 659.6f, 775.6f, -40f, "carts");
         _rung = Chimed;
         if (Did(id)) Show(3);
@@ -319,7 +318,6 @@ public partial class BreadForTheRoad
         crank.Turned += () => { _groove = (_groove + 1) % 4; Sfx.Play("stone_slide", _armrest.GlobalPosition, -10f, 1.6f); };
         Put(crank, at * Shift(-3.05f, 0, .5f));
         _benchDrawer = Put(Drawer(), at * Shift(-.95f, .1f, 0));
-        Ask("BenchLook", at * Shift(0, 0, 1.6f), id, 1.9f);
         Post(id, 461.1f, 724.6f, 10f, "carts");
         PoseBench(1f);
     }

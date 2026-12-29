@@ -191,14 +191,3 @@ public partial class DrownedMill : House
     /// <summary>Mud that the water has left in a corner.</summary>
     private void Silt(Vector3 at, float r) => Paint.Boulder(at - Up(r * .12f), r, Paint("6a5f49") * Paint.Range(.85f, 1.05f), .24f, 0f, 2, 9);
 }
-
-/// <summary>Two diamonds under the hearts, once the pump runs: the outlet and the split.</summary>
-public partial class MillHud : VaultHud
-{
-    protected override void DrawEmblems(Vector2 origin)
-    {
-        if (!DrownedMill.Did("brake") || DrownedMill.Over) return;
-        Seeds = DrownedMill.Parts;
-        base.DrawEmblems(origin);
-    }
-}

@@ -68,26 +68,20 @@ public abstract partial class Trail : Section
         return Put(new TrailPost { Name = "Post_" + id[6..], Id = id, Emblem = Emblem, Next = next }, at);
     }
 
-    /// <summary>In front of a puzzle the hero can ask as well, wherever the key has nothing else to do. Only the post is marked for it.</summary>
-    protected Reader Ask(string name, Transform3D at, string id, float near = 1.8f) => Put(new Reader { Name = name, Id = id, Near = near }, at);
-
     /// <summary>Here something belongs that is not done with the use key: feet or a weight, an arrow or a blade.</summary>
     protected Hotspot Spot(Beacons.Sort sort, Vector3 at, Func<bool> when, float wide = 0f, float high = 0f, string id = "") =>
         Put(new Hotspot { Sort = sort, When = when, Wide = wide, Id = id, Star = Up(high > 0f ? high : sort == Beacons.Sort.Aim ? 0f : .6f) }, new Transform3D(Basis.Identity, at));
     /// <summary>The same on something that moves.</summary>
     protected static void Spot(Beacons.Sort sort, Node3D on, Func<bool> when, Vector3 star, string id = "") => on.AddChild(new Hotspot { Sort = sort, When = when, Star = star, Id = id, Moves = true });
 
-    /// <summary>Whether something from elsewhere is still missing for this puzzle. If so, the hero hears of it, and the note says what.</summary>
+    /// <summary>Whether something from elsewhere is still missing for this puzzle. If so, the hero hears what it is.</summary>
     protected bool Lacks(string id)
     {
-        if (Guide.Parts(id).Count == 0) return false;
-        DungeonDirector.Hud(this)?.Whisper(Missing_, this, false);
-        UI.GuideCard.Of(this)?.Open(id);
+        var parts = Guide.Parts(id);
+        if (parts.Count == 0) return false;
+        DungeonDirector.Hud(this)?.Whisper(Lang.T("Something is still missing here: {0}", string.Join(", ", parts)), this, false);
         return true;
     }
-    // [texts]
-    private const string Missing_ = "Something is still missing here. The note on the left says what.";
-    // [/texts]
 
     /// <summary>A frame on the ground whose +Z looks along yaw: 0 = south, 90 = east.</summary>
     protected Transform3D Facing(float x, float z, float yawDeg, float lift = 0f) => new(new Basis(Vector3.Up, DegToRad(yawDeg)), On(x, z) + Up(lift));

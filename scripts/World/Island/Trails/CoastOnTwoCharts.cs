@@ -118,7 +118,6 @@ public partial class CoastOnTwoCharts : Trail
         Put(crank, new Transform3D(at.Basis, On(spot.X, spot.Z)));
         spot = at * new Vector3(-1.75f, 0, .9f);
         LeverAt("PanelLever", new Transform3D(at.Basis, On(spot.X, spot.Z)), Lang.Key("Let the panel down"), TipPanel, () => !_tipping && !Did(id)).Near = 1.4f;
-        Ask("TroughLook", at * Shift(0, 0, 1.5f), id, 1.8f);
         spot = at * new Vector3(-2.7f, 0, .2f);
         Post(id, spot.X, spot.Z, -135f, "fold");
         if (done) (_facing, _low) = (0, 1f);
@@ -208,7 +207,6 @@ public partial class CoastOnTwoCharts : Trail
         }
         _needle = Put(Thing("BrassNeedle", () => { Paint.Shaft(new Vector3(-1.75f, 0, 0), new Vector3(1.6f, 0, 0), .014f, .006f, Gold, 6); Paint.Ring3(new Vector3(-1.8f, 0, 0), Vector3.Back, .05f, .012f, Gold, 10); }), at * Shift(-.05f, .8f, .06f));
         LeverAt("NeedleLever", at * Turn(2.35f, 0, .5f, 0), Lang.Key("Push the needle through"), PushNeedle, () => !Did(id)).Near = 1.4f;
-        Ask("ChartLook", at * Shift(0, 0, 1.7f), id, 1.7f);
         var post = at * new Vector3(-2.8f, 0, .3f);
         Post(id, post.X, post.Z, 180f, "shells", "slits");
         if (done) for (int i = 0; i < 7; i++) _tucked[i] = Foreign[i];
@@ -306,7 +304,6 @@ public partial class CoastOnTwoCharts : Trail
         var crank = new Handle { Name = "FulcrumCrank", Does = Lang.Key("Move the support"), Near = 1.6f, When = () => _open && !Did(id) };
         crank.Turned += () => { _prop = (_prop + 1) % 5; _level_ = 0f; };
         Put(crank, at * Shift(2.3f, 0, 2.2f));
-        Ask("ShellLook", at * Shift(1.4f, 0, 2.2f), id, 2f);
         foreach (var patch in _patches) Spot(Beacons.Sort.Aim, patch, () => !_open, Vector3.Back * .25f);
         PostAt(id, at * Shift(-3.4f, 0, 2.3f), "mask");
         if (done) (_open, _prop, _outward) = (true, RightProp, 1f);

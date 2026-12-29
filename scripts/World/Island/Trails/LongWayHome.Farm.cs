@@ -132,7 +132,6 @@ public partial class LongWayHome
             var lever = LeverAt(name, at * Shift(x, 0, 6.7f), small ? Lang.Key("Send the calf first") : Lang.Key("Send the doe first"), () => March(first), () => HasPlan && HasDeer && _march == 0 && !Did(id));
             lever.Near = 1.25f;
         }
-        Ask("FarmLook", at * Shift(-3.4f, 0, 8.6f), id, 1.9f);
         Put(new Knob { Name = "TracksLook", Reads = true, Late = true, Star = null, Near = 2.1f, Does = Lang.Key("Look at it"), When = () => HasDeer, Done = () => Tell(TracksLook) }, at * Shift(0, .2f, 4.6f));
         // The board that comes loose in the farm: who sat beside whom.
         _relief = Put(Thing("SeatBoard", () =>

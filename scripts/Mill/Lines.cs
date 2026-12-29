@@ -148,11 +148,18 @@ public partial class Vane : StaticBody3D, IHittable, INamed
     public bool Springs;
     public Func<bool> When;
     public event Action Struck;
+    /// <summary>A blow that turned nothing.</summary>
+    public event Action Refused;
     public float Size = 1f;
+    /// <summary>A leaf in this colour. Such a vane stands edge on and in the shade while it cannot be struck.</summary>
+    public Color? Tint;
     private Node3D _blade;
+    private MeshInstance3D _paint;
     private float _angle, _wait, _knock;
     private StandardMaterial3D _eye;
     private static Mesh _frame, _leaf;
+    private static StandardMaterial3D _shade;
+    private static StandardMaterial3D Shade => _shade ??= new StandardMaterial3D { AlbedoColor = new Color(.06f, .07f, .08f, .72f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
 
     public override void _Ready()
     {
@@ -164,28 +171,33 @@ public partial class Vane : StaticBody3D, IHittable, INamed
             for (int i = 0; i < 20; i++) paint.Shaft(new Vector3(Cos(i * Tau / 20f), Sin(i * Tau / 20f), 0) * .72f, new Vector3(Cos((i + 1) * Tau / 20f), Sin((i + 1) * Tau / 20f), 0) * .72f, .06f, .06f, i % 5 == 0 ? Gold : Bronze, 6);
             foreach (int s in new[] { -1, 1 }) paint.Shaft(new Vector3(0, s * .72f, 0), new Vector3(0, s * .92f, 0), .07f, .05f, Mason.Iron, 7);
             _frame = paint.Bake(House.Look);
-            // A leaf like the blade of an oar, blue on one side and amber on the other.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var col = side > 0 ? Paint("2f7f95") : Paint("d8973c");
-                Vector3 E(float t) => new(Cos(t) * .54f, Sin(t) * .6f, side * .03f);
-                for (int i = 0; i < 18; i++) paint.Face(new Vector3(0, 0, side * .07f), E(i * Tau / 18f), E((i + 1) * Tau / 18f), new Vector3(0, 0, -side), col * (i % 2 == 0 ? 1f : .9f));
-                for (int k = -1; k <= 1; k++) paint.Beam(new Vector3(-.34f, k * .2f - .04f, side * .07f), new Vector3(.34f, k * .2f + .04f, side * .07f), .05f, .03f, Chalk, Vector3.Up);
-            }
-            paint.Shaft(new Vector3(0, -.7f, 0), new Vector3(0, .7f, 0), .05f, .05f, Gold, 8);
-            _leaf = paint.Bake(House.Look);
+            _leaf = Leaf(paint, Paint("2f7f95"), Paint("d8973c"));
         }
         var body = new Node3D { Scale = Vector3.One * Size };
         AddChild(body);
         body.AddChild(new MeshInstance3D { Mesh = _frame });
         body.AddChild(_blade = new Node3D());
-        _blade.AddChild(new MeshInstance3D { Mesh = _leaf });
+        _blade.AddChild(_paint = new MeshInstance3D { Mesh = Tint is { } tint ? Leaf(new Painter(563), tint, tint * .8f) : _leaf });
         _eye = new StandardMaterial3D { AlbedoColor = new Color("59422a"), EmissionEnabled = true, Emission = new Color("ffcf7a") };
         body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = .09f, Height = .18f, RadialSegments = 12, Rings = 6, Material = _eye }, Position = new Vector3(0, .98f, 0) });
         VaultKit.Box(this, new Vector3(1.5f, 1.6f, .3f) * Size, Vector3.Zero);
         VaultKit.Light(this, new Vector3(0, .3f, .8f), new Color("ffd9a0"), 3.4f, .8f);
         _angle = Turned ? Pi : 0f;
         _blade.Rotation = new Vector3(0, _angle, 0);
+    }
+
+    /// <summary>A leaf like the blade of an oar, with a colour on either side.</summary>
+    private static Mesh Leaf(Painter paint, Color front, Color back)
+    {
+        foreach (int side in new[] { -1, 1 })
+        {
+            var col = side > 0 ? front : back;
+            Vector3 E(float t) => new(Cos(t) * .54f, Sin(t) * .6f, side * .03f);
+            for (int i = 0; i < 18; i++) paint.Face(new Vector3(0, 0, side * .07f), E(i * Tau / 18f), E((i + 1) * Tau / 18f), new Vector3(0, 0, -side), col * (i % 2 == 0 ? 1f : .9f));
+            for (int k = -1; k <= 1; k++) paint.Beam(new Vector3(-.34f, k * .2f - .04f, side * .07f), new Vector3(.34f, k * .2f + .04f, side * .07f), .05f, .03f, Chalk, Vector3.Up);
+        }
+        paint.Shaft(new Vector3(0, -.7f, 0), new Vector3(0, .7f, 0), .05f, .05f, Gold, 8);
+        return paint.Bake(House.Look);
     }
 
     private bool Yields => !(Stays && Turned) && When?.Invoke() != false;
@@ -198,6 +210,7 @@ public partial class Vane : StaticBody3D, IHittable, INamed
         {
             _knock = 1f;
             Sfx.Play("clang", GlobalPosition, -8f, .8f);
+            Refused?.Invoke();
             return true;
         }
         Turned = !Turned;
@@ -214,7 +227,9 @@ public partial class Vane : StaticBody3D, IHittable, INamed
         float dt = (float)delta;
         _wait -= dt;
         _knock = MoveToward(_knock, 0f, dt * 2.4f);
-        _angle = MoveToward(_angle, Turned ? Pi : 0f, dt * 7f);
+        bool shut = Tint != null && !Yields;
+        if (Tint != null) _paint.MaterialOverlay = shut ? Shade : null;
+        _angle = MoveToward(_angle, Turned ? Pi : shut ? Pi / 2f : 0f, dt * 7f);
         _blade.Rotation = new Vector3(0, _angle + .12f * _knock * Sin(_knock * 40f), 0);
         _eye.EmissionEnergyMultiplier = MoveToward(_eye.EmissionEnergyMultiplier, Yields ? 1.5f : .05f, dt * 5f);
     }

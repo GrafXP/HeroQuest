@@ -118,8 +118,6 @@ public partial class TheMissingHour
         Spot(Beacons.Sort.Aim, _tie.Position + Up(1.5f), () => !_tie.Cut);
         var lever = at * new Vector3(-1.75f, 0, -.35f);
         LeverAt("LidLever", new Transform3D(at.Basis * new Basis(Vector3.Up, -Pi / 2f), On(lever.X, lever.Z)), Lang.Key("Close the lid"), CloseLid, () => _tie.Cut && !_pressingBed && !Did(id)).Near = 1.35f;
-        var look = at * new Vector3(.3f, 0, 2f);
-        Ask("BedLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), id, 1.9f);
         Post(id, 296.6f, 303.4f, -70f, "board");
         if (done) RightFaces.CopyTo(_faces, 0);
         _lidTurn = done ? LidOpen : 0f;
@@ -256,8 +254,6 @@ public partial class TheMissingHour
             Paint.At = Shift(0, 1.5f, .45f);
             HookPicture();
         }, 260f), new Transform3D(new Basis(Vector3.Up, .35f), On(x - 5f, 243f)));
-        var look = On(x + 1.7f, 261.6f);
-        Ask("LaneLook", new Transform3D(Basis.Identity, look), id, 1.8f);
         Post(id, x - 2.6f, 261.6f, 10f, "board");
         if (done) _haul = RightHaul;
         PoseLane(1f);
@@ -354,7 +350,6 @@ public partial class TheMissingHour
         _water.Visible = done;
         if (!done) _weight = Load(Weights.Load.Stone, On(357.4f, 341.4f) + Up(.06f), at.Origin, 12f);
         Use("SpringRing", new Transform3D(Basis.Identity, spring + new Vector3(.2f, .05f, 1.05f)), Lang.Key("Pull the lid up"), PullLid, () => !Did(id), 1.4f).Star = new Vector3(-.2f, .75f, -1f);
-        Ask("BoardLook", at * Shift(0, -.2f, 3.4f), id, 2f);
         Post(id, 350.2f, 342f, -20f, "farm");
         _shutters = Put(Thing("BogShutters", BogShutters, 380f), Transform3D.Identity);
         _shutters.Visible = done;

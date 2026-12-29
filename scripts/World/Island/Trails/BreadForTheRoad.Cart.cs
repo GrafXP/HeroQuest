@@ -196,8 +196,6 @@ public partial class BreadForTheRoad
         LeverAt("CartLeverTop", at * Shift(13.2f, High, -1.7f) * new Transform3D(new Basis(Vector3.Up, Pi), Vector3.Zero), Lang.Key("Let the carts go"), LetGo, () => _run == 0 && !Did(id));
         var low = at * new Vector3(-1.5f, 0, .2f);
         LeverAt("CartLeverLow", new Transform3D(at.Basis * new Basis(Vector3.Up, -Pi / 2f), On(low.X, low.Z)), Lang.Key("Let the carts go"), LetGo, () => _run == 0 && !Did(id));
-        var look = at * new Vector3(1.3f, 0, 2.6f);
-        Ask("CartLook", new Transform3D(Basis.Identity, On(look.X, look.Z)), id);
         var post = at * new Vector3(-2.6f, 0, 2.2f);
         Post(id, post.X, post.Z, 200f, "toll");
         Gift(id, "honey", at * new Vector3(12.4f, High + .02f, 1.6f));
@@ -437,7 +435,6 @@ public partial class BreadForTheRoad
         _brake = LeverAt("CartBrake", at * Turn(2.1f, Floor_, 6.2f, -Pi / 2f), Lang.Key("Pull the brake"), Brake, () => _stage == 3);
         _shoePlate = Thing("BrakeShoe", () => Paint.Block(new Vector3(-.36f, .1f, 0), new Vector3(.16f, .3f, .24f), Bronze, rough: .003f));
         _brake.AddChild(_shoePlate);
-        Ask("TollLook", at * Shift(.95f, Floor_, 0), id);
         var post = at * new Vector3(4.4f, 0, -7.2f);
         Post(id, post.X, post.Z, 70f, "drum");
         if (Did(id))

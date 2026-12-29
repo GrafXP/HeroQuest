@@ -235,7 +235,7 @@ The 53 small puzzles of [docs/overworld](docs/overworld/README.md) are all built
 
 **Rules.** Every puzzle leaves its name in `GameState.Done` and nothing in the satchel. What it gives to another place is a part that lies there from then on. The other place looks into `Done` when it is built and hears of it afterwards (`Trail.Heard`). A right answer counts before its clue has been found. Weights that are carried off or thrown down a cliff return after a moment. Whoever walks away in the middle finds everything as it was in the beginning.
 
-**Notes.** Every puzzle explains itself. When the hero comes up to one for the first time, a note opens on the left: one sentence for the mood, then in plain words what has to be done, what can be moved and what the numbers mean. Below that stands in orange what is still missing and where it comes from ("You still need: the spear", "the ramp (puzzle 2 of “Bread for the Road”)"). The use key at the sign with the question mark opens the note again, and the next press adds a hint, which gives away the trick but not every step. The note closes by itself 32 m away or when the puzzle is solved. Map and log show the same note, and the hint once it has been asked for.
+**Notes.** Every puzzle explains itself, but only to whoever asks. Beside its post floats a question mark; the use key there opens a note on the left: one sentence for the mood, then in plain words what has to be done, what can be moved and what the numbers mean. Below that stands in orange what is still missing and where it comes from ("You still need: the spear", "the ramp (puzzle 2 of “Bread for the Road”)"). The next press adds a hint, which gives away the trick but not every step, and a third one puts the note away. It never opens by itself and is gone as soon as the hero steps away from the question mark (2.6 m). From then on map and log show the same note, and the hint once it has been asked for. Before that they only show what is missing.
 
 **Marks.** Whatever can be done at a puzzle is marked, with a ring on the ground and a sign over the thing itself. The mark that the use key would work right now is brighter and larger. They only show nearby, only while there is something to do, and never at a solved puzzle.
 
@@ -257,13 +257,13 @@ The 53 small puzzles of [docs/overworld](docs/overworld/README.md) are all built
 | `Signs.cs` | The carved pictures |
 | `BreadForTheRoad*.cs`, `LettersOnTheWind*.cs`, `TheMissingHour*.cs`, `WhereTheDeerWent*.cs`, `LastBoatAcross*.cs`, `CoastOnTwoCharts*.cs`, `FireUnderTheSnow*.cs`, `BothHalvesOfAHouse*.cs`, `LongWayHome*.cs` | The trails |
 
-**A new puzzle** needs a page in `Guide.Pages`, a line in `Guide.Needs` if it lacks something, and marks. A `Knob` has one already. Places to stand on, to put things on or to aim at get theirs with `Spot(…)`. Texts for a wrong try say what went wrong, texts for a reward say what it is and where it belongs. When a part is missing, `Lacks(id)` says so and opens the note.
+**A new puzzle** needs a page in `Guide.Pages`, a line in `Guide.Needs` if it lacks something, and marks. A `Knob` has one already. Places to stand on, to put things on or to aim at get theirs with `Spot(…)`. Texts for a wrong try say what went wrong, texts for a reward say what it is and where it belongs. When a part is missing, `Lacks(id)` says which one.
 
 Trees and bushes make room in `TRAIL_ROOM` and `TRAIL_WIRE` of `docs/world_plan.py`. That is the last thing the generator does, and what makes room only loses its size: the shape of every plant hangs on its number, so all others stay as they are.
 
 `godot --headless --path . --fixed-fps 60 --script tools/test_trails.gd` solves all of them with real inputs, the wrong ways first. `-- --only=loaf,nohub,sign,chimes,count,bench,carts,toll,tollbare,finder,vane,shadow,litlamps,toy,notoy,crane,hoist,mail,nomail,parcel,noparcel,table,circle_,peat,garden,late,board,casts,trunk,reply,hunters,rings,fence,farm,tickets,corkbell,well,minnow,gorge,uphill,inboat,ferryback,mirror,chart,shells,gulls,slits,pilot,pans,kept,breath,vent,cups_,siphon,shutters,heat,slabs,flues,pots,window_,echo_,cry,wire,shrunk,supper,lonely,lantern_,again,againb,againc,againd,againe,againf,againg,againh` chooses scenarios. Names with `no` in front are the same places without what they need. `tools/look_trails.gd` takes pictures of them at work: the hero comes along, and fields of a trail can be set first.
 
-`tools/test_notes.gd` checks that every puzzle has its note, its marks and a question mark that can be reached, that what is missing disappears from the note once the hero has it, and that note, hint, log and saving go together; `-- --only=all_,marks,signs,needs,steps,neighbours,rows`. `tools/look_notes.gd` takes pictures of the notes: `-- --to=<folder> --lang=de a1 c5:2`, behind the colon how often the key is pressed.
+`tools/test_notes.gd` checks that every puzzle has its note, its marks and a question mark that can be reached, that what is missing disappears from the note once the hero has it, and that the note only opens at the question mark and closes when the hero steps away; `-- --only=all_,marks,signs,needs,steps,lacks,rows`. `tools/look_notes.gd` takes pictures of the notes: `-- --to=<folder> --lang=de a1 c5:2`, behind the colon how often the key is pressed.
 
 ## Day and night
 
@@ -459,7 +459,7 @@ The travel book has two pages. **M** opens the map, **J** the log, Q and E turn 
 - **The map** shows the whole island and where the hero stands and looks. Inside a dungeon a ring marks its door. Land the hero has not been to yet is only drawn in brown ink; it gets its colours within 75 m around the hero.
 - **Whatever comes close appears on it by itself**, with a note under the dial of the sun: 6 dungeons, 53 small puzzles, 15 hidden treasures, 8 camp fires, 5 lookouts, 24 landmarks and 10 enemy camps. The 6 giants only appear when they wake up. The number on a puzzle is its place in the trail, the colour belongs to the trail. A jade rim with a tick means solved, finished or cleared.
 - **The log** keeps every text word for word: stones, sights, what puzzles and dungeons say, title cards, and those remarks of the hero that help later. There is a chapter for every dungeon, every trail and every region. The same text is only written down once.
-- **Every puzzle that has been found** shows its [note](#small-puzzles-on-the-open-island) on the map and in the log: what has to be done, what is still missing and where it comes from, and the hint once it has been asked for.
+- **Every puzzle that has been found** shows on the map and in the log what is still missing and where it comes from. Once its question mark has been read, the whole [note](#small-puzzles-on-the-open-island) stands there, and the hint as soon as it has been asked for.
 - Enter leads from a place on the map to its texts, and from a chapter to the map.
 
 The journal saves all of it. Older journeys get everything on the map that is already done; texts from before are not in the log until they are read again. Puzzle texts that no longer exist are hidden there, but stay in the save. The meadow and the arena are on no map, and in the arena M calls the enemies.
@@ -542,7 +542,7 @@ A new entry is written beside the old one and put in its place only when it is c
 
 **For new things on the island:** a one-time event calls `GameState.Finish("name")` and hands over what it gives in the same call. If an animation comes first, call it after the animation. Otherwise somebody who stops playing in between loses the gift for good. In a dungeon, whatever opens the way behind the hero has to be kept in `GameState.Done` as well. Otherwise somebody who goes on behind it is locked in; `--saving` finds such places. Fields can be added to `Journal.Page` at any time; older files get the default value. Raise `Journal.Current` only when old files must no longer be used.
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anywhere,inside,gone,fights,button,entrance,older,anew,slots,copies,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. With `-- --only=journey --saving`, `test_monastery.gd` saves, leaves and goes on after every room of the whole house; so do `whole` in `test_lighthouse.gd`, `test_drowned_mill.gd` and `test_crypt.gd`, `house` in `test_forge.gd` and `depths` in `test_beneath.gd`. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
+`godot --headless --path . --fixed-fps 60 --script tools/test_journal.gd` plays all of it. `-- --only=keep,parting,anywhere,inside,gone,tanks,fights,button,entrance,older,anew,slots,copies,damaged,coffer,painting,sound,loud,tongues` chooses scenarios. With `-- --only=journey --saving`, `test_monastery.gd` saves, leaves and goes on after every room of the whole house; so do `whole` in `test_lighthouse.gd`, `test_drowned_mill.gd` and `test_crypt.gd`, `house` in `test_forge.gd` and `depths` in `test_beneath.gd`. Tests save into a folder of their own and never touch your journey. To try something by hand without touching it, start the game with `-- --saves=<folder>`.
 
 | File | Role |
 |---|---|
@@ -673,7 +673,7 @@ The third dungeon of the story, below the grate in the hall of the mill at 870, 
 | Line with an iron sleeve | Bare on its far side only, so nothing but an axe that comes home gets there |
 | Vane | Any blow or shot turns it, blue or amber. With it the water changes its way, or a pump makes a stroke |
 | Ferry in the lock | Rises and falls with the water. A beam keeps it down in the west, a gate keeps it in place while the lock is full |
-| Tanks | Eight, five and three measures. A stroke runs until one is empty or the other is full |
+| Tanks | Eight, five and three measures. A stroke runs until one is empty or the other is full. The tank from which the pump draws shines, and the board at every vane says what a blow does |
 
 | Area | What happens there |
 |---|---|
@@ -694,7 +694,7 @@ The solutions, for debugging. *Lock:* amber "down", the chain, "up". *Tanks:* ei
 
 **The Ferryman** is laced to his gates on an island in a moat. His oars come down on one half of the court and then on the other. Then foam shows which third is going to be flooded; it breaks at the three piers. While the water runs off, the vanes behind the piers can be struck: his harness locks for ten seconds, with its front to that pier. The knot is on his back, where only an axe gets that comes home from beyond him. Unlaced he falls onto the shore, and a blade breaks one of three clasps. After the first the flood comes twice, and for the last one there are two straps, and only the vane behind him still turns. The scripted hero wins in 80 seconds and loses about two hearts.
 
-Falls cost nothing here. What has been opened stays open: names that begin with `mill_lower_` in `GameState.Done`, and `dungeon_3_mill` for the story. Afterwards the wheel of the mill on the island turns, and with it the gears in the hall (`Turns` in `MillPlug.cs`).
+Falls cost nothing here. What has been opened stays open: names that begin with `mill_lower_` in `GameState.Done`, and `dungeon_3_mill` for the story. The water in the three tanks is kept in `GameState.Left` until they are solved. Afterwards the wheel of the mill on the island turns, and with it the gears in the hall (`Turns` in `MillPlug.cs`).
 
 | File | |
 |---|---|
@@ -702,10 +702,12 @@ Falls cost nothing here. What has been opened stays open: names that begin with 
 | `scripts/Mill/Basin.cs` | Water between four walls that rises, falls and flows. Heroes swim in it, and the lake above stays out. Shader: `millwater` |
 | `scripts/Mill/Lines.cs` | Tarred lines and vanes |
 | `scripts/Mill/LockFerry.cs`, `Measures.cs` | The ferry in its lock. Tanks, the pump, the winch, water wheels |
+| `scripts/Mill/Signs.cs` | Painted numbers, the boards that say what a vane of the pump does, and the gauge in the corner of the picture |
+| `scripts/Dungeon/Notice.cs` | A question mark in a dungeon: the task, a hint, away. For any room that needs one |
 | `scripts/Mill/Ferryman.cs` | The warden. Model and clips: `art/blender/build_mill_creatures.py`. Shaders: `foamfan`, `floodcrest` |
 | `scripts/World/Island/MillPlug.cs` | The grate on the island |
 
-`godot --headless --path . --fixed-fps 60 --script tools/test_drowned_mill.gd` plays every room with real inputs, then the whole house (`whole`). `sums` works out all sixteen settings of the tanks, `lock` strikes the three vanes of the wharf in every order, `moat` swims against the wall under the warden's floor from all sides, `pipes_` walks over the pipes between the tanks, `pillars` walks against the half columns of the court, `apart` looks for rooms that reach into each other. `-- --only=tanks,court` chooses scenarios. `tools/look_drowned_mill.gd` saves pictures, `-- --step=arm` after a step of the story. (`tools/test_mill.gd` is about the Mill Water on the island.)
+`godot --headless --path . --fixed-fps 60 --script tools/test_drowned_mill.gd` plays every room with real inputs, then the whole house (`whole`). `sums` works out all sixteen settings of the tanks, `signs` reads the boards, the wheel and the note beside them, `lock` strikes the three vanes of the wharf in every order, `moat` swims against the wall under the warden's floor from all sides, `pipes_` walks over the pipes between the tanks, `pillars` walks against the half columns of the court, `apart` looks for rooms that reach into each other. `-- --only=tanks,court` chooses scenarios. `tools/look_drowned_mill.gd` saves pictures, `-- --step=arm` after a step of the story. (`tools/test_mill.gd` is about the Mill Water on the island.)
 
 ## The Overgrown Crypt (`scenes/OvergrownCrypt.tscn`)
 

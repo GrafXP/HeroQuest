@@ -112,7 +112,6 @@ public partial class TheMissingHour : Trail
         Use("MoveSun", at * Shift(-1.35f, 0, 1f), Lang.Key("Move the sun on"), () => { _hour = (_hour + 1) % 3; Sfx.Play("clockwork", at * Up(1.6f), -14f, 1.6f); }, () => !Did(id), 1.3f).Star = new Vector3(0, 1.35f, -.6f);
         Use("MoveCup", at * Shift(0, 0, 1f), Lang.Key("Slide the cup"), () => { _cupAt = (_cupAt + 1) % 3; Sfx.Play("stone_slide", at * Up(.8f), -14f, 2f); }, () => !Did(id) && _dip <= 0f, 1.3f).Star = new Vector3(0, 1.35f, -.6f);
         Use("PressCup", at * Shift(1.35f, 0, 1f), Lang.Key("Press the cup down"), PressCup, () => !Did(id) && _dip <= 0f, 1.3f).Star = new Vector3(0, 1.35f, -.6f);
-        Ask("TableLook", at * Shift(0, 0, 1.8f), id, 1.7f);
         Post(id, 249.4f, 399.4f, 200f, "ring");
         foreach (var mark in _marks) mark.Visible = Did(id);
         _soot.Visible = !Did(id);
@@ -205,7 +204,6 @@ public partial class TheMissingHour : Trail
             float x = -.42f;
             foreach (float gap in new[] { 0f, .3f, .3f, .18f }) { x += gap; Paint.Block(new Vector3(x, .07f, 0), new Vector3(.06f, .5f, .06f), Bronze, rough: .002f); }
         }), at * new Transform3D(new Basis(Vector3.Up, -Stone(2) + Pi / 2f), Radial(Stone(2)) * 2.05f - Up(.8f)));
-        Ask("DialLook", new Transform3D(Basis.Identity, On(330f + 1.4f, 382f - 4.9f)), id, 1.8f);
         Post(id, 334.6f, 377.6f, 160f, "boot");
         if (Did(id)) (_shift, _pushed) = (0, 2);
         PoseDial(1f);
@@ -318,7 +316,6 @@ public partial class TheMissingHour : Trail
         Put(new Knob { Name = "FoldStrip", Says = () => _folded ? Lang.Key("Unfold the strip") : Lang.Key("Fold the strip"), When = () => Open() && _drain <= 0f, Near = 1.15f, Done = Fold, Star = new Vector3(0, 1.75f, -1.1f) }, at * Shift(0, 0, 1.45f));
         Use("PressHeel", at * Shift(-.55f, 0, .95f), Lang.Key("Press the heel"), () => Tread(true), () => Open() && _folded && _drain <= 0f, 1.05f).Star = new Vector3(.13f, .55f, -.4f);
         Use("PressToe", at * Shift(.55f, 0, .95f), Lang.Key("Press the toe"), () => Tread(false), () => Open() && _folded && _drain <= 0f, 1.05f).Star = new Vector3(-.13f, .55f, -.4f);
-        Ask("PeatLook", at * Shift(0, 0, 2f), id, 1.9f);
         Post(id, 369.4f, 411.4f, 20f, "onion", "row");
         if (Did(id)) (_turned, _slide, _folded) = (true, CrackNotch, true);
         OutfitPeat();

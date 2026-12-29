@@ -95,7 +95,6 @@ public partial class BothHalvesOfAHouse
         Lamp(at * new Vector3(-2.05f, -.3f, .1f));
         Spot(Beacons.Sort.Aim, _bird, () => _aloft, Up(.2f));
         LeverAt("BirdLever", Along_(at, -2.7f, .2f), Lang.Key("Let the bird go"), Release, () => _flight < 0f && !_aloft && !Did(id)).Near = 1.35f;
-        Ask("HoopLook", Along_(at, 0, 2.1f), id, 1.2f);
         PostAt(id, Towards(On((at * new Vector3(3.4f, 0, .4f)).X, (at * new Vector3(3.4f, 0, .4f)).Z), Middle), "reeds");
         if (done) { for (int i = 0; i < 4; i++) _lift[i] = Knock[i]; _aloft = true; }
         OutfitEcho();
@@ -251,7 +250,6 @@ public partial class BothHalvesOfAHouse
         foreach (string plug in new[] { "OutPlugKnob", "InPlugKnob" }) GetNode<Knob>(plug).Star = new Vector3(0, 1.65f, -1.05f);
         _skin = Put(Thing("DrumSkin", () => { Paint.Shaft(new Vector3(0, 0, 0), new Vector3(.02f, 0, 0), .5f, .5f, Cloth, 18); Paint.Ring3(Vector3.Zero, Vector3.Right, .52f, .03f, Red, 18); }), at);
         LeverAt("CryLever", Along_(at, 3.75f, .7f), Lang.Key("Strike the drum"), Cry, () => _cry < 0f && !Did(id)).Near = 1.3f;
-        Ask("PipeLook", at * Shift(0, 0, 2.1f), id, 1.3f);
         PostAt(id, Facing(472.4f, 426.2f, 10f), "rivet");
         // A handrail along the lip, once somebody has answered.
         _rail = Put(Thing("LipRail", () =>

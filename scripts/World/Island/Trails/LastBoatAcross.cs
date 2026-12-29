@@ -125,7 +125,6 @@ public partial class LastBoatAcross : Trail
         Paint.Block(new Vector3(3.6f, 1.08f, -.2f), new Vector3(.74f, .86f, .04f), Pine, rough: .004f);
         Flush("ShutterPost", 110f);
         _handle = Put(Thing("WinchHandle", () => { Paint.Shaft(new Vector3(-.2f, 0, 0), new Vector3(.16f, 0, 0), .035f, .035f, Bronze, 7); Paint.Shaft(new Vector3(.16f, -.03f, 0), new Vector3(.16f, .2f, 0), .03f, .03f, Bronze, 7); Paint.Shaft(new Vector3(.16f, .2f, -.02f), new Vector3(.16f, .2f, .14f), .04f, .04f, Wood, 7); }), at * Shift(3.6f, 1.5f, -.12f));
-        Ask("TicketLook", at * Shift(0, 0, 1.7f), id, 1.7f);
         var post = at * new Vector3(-3.4f, 0, .2f);
         Post(id, post.X, post.Z, 180f, "cork", "well");
         if (done) { _backwards[1] = false; _shutter.Rotation += new Vector3(2.6f, 0, 0); }
@@ -222,7 +221,6 @@ public partial class LastBoatAcross : Trail
             Use($"BellCord{i + 1}", at * new Transform3D(Basis.Identity, CordAt(i) with { Y = 0f } + new Vector3(0, 0, .75f)), Lang.Key("Pull the cord"), () => Tug(k), () => Did("trail_d1") && Dry && _tug <= 0f && !Did(id), 1.25f).Star = new Vector3(0, 1.55f, -.5f);
         }
         Use("CorkWinch", at * Shift(3.2f, 0, 4.35f), Lang.Key("Turn the winch"), () => { _rise = (_rise + 1) % 8; Sfx.Play("drum_turn", at * new Vector3(3.2f, 1f, 3.4f), -8f, 1.4f); }, () => Did("trail_d1") && Dry && !Did(id), 1.5f).Star = new Vector3(0, 1.3f, -.7f);
-        Ask("CorkLook", at * Shift(.9f, 0, 4.9f), id, 2.7f);
         PostAt(id, at * new Transform3D(Basis.Identity, new Vector3(4.6f, 0, 3.6f)), "chimneys", "stair");
         if (done) (_rise, _boatRun) = (OldLevel, 1f);
         OutfitChapel();
@@ -322,7 +320,6 @@ public partial class LastBoatAcross : Trail
             Sfx.Play("vane_turn", at.Origin + Up(2.2f), -8f, 1f);
         }, () => Works(), 1.45f).Star = new Vector3(-.5f, 1.9f, -.9f);
         Use("HaulBucket", at * Shift(0, 0, 2f), Lang.Key("Haul the bucket up"), Haul, () => Works() && _deep == 3, 1.3f).Star = new Vector3(0, 1.4f, -1f);
-        Ask("WellLook", at * Shift(0, 0, 2.4f), id, 2.4f);
         Post(id, 806.8f, 601.8f, 30f, "stair");
         if (done) _heading = Miller;
         PoseWell(1f);
